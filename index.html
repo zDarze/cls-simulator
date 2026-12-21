@@ -806,7 +806,7 @@ body.th-cl .cl-mn{display:grid}.cl-bd{display:block;padding:16px 16px 40px}.cl-a
 .m3 .bt .t small{display:block;font-size:12.5px;font-weight:500;text-transform:none;letter-spacing:0;opacity:.72;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .m3 .credit{color:rgba(255,255,255,.8);margin:12px 0 0 4px;align-items:flex-start}.m3 .credit small{display:block;font-size:12px;opacity:.8;margin-top:3px;max-width:380px}
 .mv-ed{gap:8px;flex-wrap:nowrap}.mv-n{display:inline-flex;align-items:center;gap:4px;margin:0;color:var(--tx)}.mv-n input{width:64px}
-#upd-now{position:fixed;right:16px;bottom:84px;z-index:90;max-width:min(420px,calc(100vw - 32px));box-shadow:0 8px 24px rgba(0,0,0,.45);font-weight:800}#upd-now[hidden]{display:none}
+#upd-now{position:fixed;right:16px;bottom:84px;z-index:90;max-width:min(420px,calc(100vw - 32px));box-shadow:0 8px 24px rgba(0,0,0,.45);font-weight:800}#upd-now[hidden],body:has(#modals>*) #upd-now{display:none}
 .perf-on .msp{display:none}.perf-on .m3 .bt{backdrop-filter:none;background:rgba(9,12,26,.85)}
 #app:has(>.menu.m3){max-width:none}body:has(.m3) .menu-tag{color:#fff;right:64px}body:has(.m3) .ver{display:none}body:has(.m3) .lock{left:auto;right:12px;bottom:8px}
 @media(max-width:700px){.menu.m3{margin:0 auto}.m3 .bt .t small{white-space:normal}}
@@ -9589,17 +9589,26 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     }
   };
 })(globalThis.CLS);
-/* 1.0.3 — Botón de actualización (app de escritorio): aparece cuando hay una versión nueva y la instala sola, sin cerrar y abrir el juego varias veces */
+/* 1.0.3 — Botón de actualización: aparece cuando hay una versión nueva. Al tocarlo muestra los cambios y, si el jugador acepta, se instala.
+   En Windows (preload.js) el instalador vuelve a abrir el juego; en Android (mobile/bridge.js, U.mobile) el sistema pide confirmar */
 (function (C) {
   'use strict';
   const U = window.clsUpd; if (!U) return; let st = { state: 'none' }, asked = false;
   const b = document.createElement('button'); b.id = 'upd-now'; b.className = 'pri'; b.hidden = true; document.body.appendChild(b);
   const show = () => {
-    const v = st.version ? 'v' + st.version : 'nueva versión'; b.hidden = !st.version || st.state === 'none'; b.disabled = asked && st.state !== 'error';
-    b.textContent = st.state === 'error' ? `⚠️ No se pudo descargar la ${v}. Reintentar` : asked ? (st.state === 'ready' ? '⏳ Instalando… el juego vuelve a abrir solo' : `⏳ Descargando ${v}: ${st.percent || 0}%. Se instala sola al terminar`) : st.state === 'ready' ? `⬆️ Actualizar a la ${v}` : `⬆️ Actualizar a la ${v} (descargando ${st.percent || 0}%)`;
+    const v = st.version ? 'v' + st.version : 'nueva versión', again = U.mobile && st.state === 'ready'; b.hidden = !st.version || st.state === 'none'; b.disabled = asked && st.state !== 'error' && !again;
+    b.textContent = st.state === 'error' ? `⚠️ No se pudo descargar la ${v}. Reintentar` : asked ? (again ? `📲 Instalar la ${v}` : st.state === 'ready' ? '⏳ Instalando… el juego vuelve a abrir solo' : `⏳ Descargando ${v}: ${st.percent || 0}%${U.mobile ? '' : '. Se instala sola al terminar'}`) : st.state === 'ready' || st.state === 'available' ? `⬆️ Actualizar a la ${v}` : `⬆️ Actualizar a la ${v} (descargando ${st.percent || 0}%)`;
   };
-  b.addEventListener('click', () => { asked = true; C.save(true); show(); setTimeout(() => U.install(), 800); }); // da tiempo a guardar antes de cerrar
-  U.onState(s => { st = s; show(); }); U.get().then(s => { if (s) { st = s; show(); } });
+  const go = () => { asked = true; C.save(true); show(); setTimeout(() => U.install(), 800); }; // da tiempo a guardar antes de cerrar
+  b.addEventListener('click', () => {
+    if (asked) { go(); return; }
+    const L = String(st.notes || '').replace(/<[^>]*>/g, '\n').split('\n').map(x => x.replace(/^\s*[-*]\s+/, '').trim()).filter(Boolean);
+    C.modal(`<h3>⬆️ Versión ${C.esc(st.version)}${C.xBtn}</h3><p>Tienes la ${C.VER}. Tus partidas no se tocan${window.clsFS ? ' y se guarda una copia al abrir la versión nueva' : ''}.${U.mobile ? ` La descarga pesa ${Math.round(st.size / 1048576)} MB y Android te pedirá que confirmes la instalación.` : ' El juego se cierra, se actualiza y vuelve a abrir solo.'}</p>
+      <div class="row" style="margin:12px 0"><span class="sp"></span><button data-a="close">Más tarde</button><button class="pri" data-a="upd-ok">Actualizar</button></div>
+      ${L.length ? `<b>✨ Novedades</b><ul style="line-height:1.6;padding-left:18px;margin:6px 0 0">${L.map(x => `<li>${C.esc(x)}</li>`).join('')}</ul>` : ''}`);
+  });
+  C.A['upd-ok'] = () => { C.close(); go(); };
+  U.onState(s => { st = s; show(); if (s.msg) C.toast(s.msg, 6000); }); U.get().then(s => { if (s) { st = s; show(); } });
 })(globalThis.CLS);
 /* Registro de cambios */
 (function (C) {

@@ -60,7 +60,7 @@ app.whenReady().then(() => {
 let upd = { state: 'none' }, installAsked = false;
 const sendUpd = patch => { upd = Object.assign({}, upd, patch); BrowserWindow.getAllWindows().forEach(w => w.webContents.send('upd:state', upd)); };
 const install = () => setImmediate(() => autoUpdater.quitAndInstall(true, true)); // silenciosa, y vuelve a abrir el juego
-autoUpdater.on('update-available', i => sendUpd({ state: 'downloading', version: i.version, percent: 0 }));
+autoUpdater.on('update-available', i => sendUpd({ state: 'downloading', version: i.version, notes: i.releaseNotes, percent: 0 }));
 autoUpdater.on('download-progress', p => sendUpd({ state: 'downloading', percent: Math.round(p.percent) }));
 autoUpdater.on('update-downloaded', i => { sendUpd({ state: 'ready', version: i.version, percent: 100 }); if (installAsked) install(); });
 autoUpdater.on('error', e => sendUpd({ state: upd.state === 'ready' ? 'ready' : 'error', error: String(e && e.message || e) }));

@@ -32,6 +32,20 @@ La APK de prueba se llama “CLS (prueba)” y se instala al lado de la definiti
 - `mobile.js` reacomoda lo que el juego ya dibujó, después de cada `C.go`: mueve los controles originales y no los duplica. Si una pantalla nueva no necesita nada especial, funciona sin tocar `mobile.js`.
 - Cada estética web tiene su bloque en `mobile.css` y su función en `SKIN` (`mobile.js`). Los temas clásicos comparten la distribución y cambian materiales.
 
+## Publicar una versión (Windows y Android)
+
+1. Cambiar el número en `package.json` y en `C.VER`, y agregar su entrada al principio de `VERS` (`index.html`).
+2. Fusionar en `main` y subir el tag `v` con ese número.
+
+`release.yml` compila los dos, comprueba que los números coincidan (`scripts/notas.js`), saca las notas del registro de cambios y publica todo en una sola Release. Si algo falla, no se publica nada.
+
+La APK definitiva se firma con una clave que está en los secretos `ANDROID_KEYSTORE` (archivo en base64) y `ANDROID_KEYSTORE_PASSWORD` del repositorio. **Hay que guardar una copia de esa clave**: Android solo acepta una actualización firmada con la misma, y si se pierde habría que desinstalar el juego. Sin esos secretos la versión sale solo para Windows.
+
+En el juego, el aviso muestra la versión instalada, la nueva y los cambios:
+
+- **Windows**: `electron-updater` descarga en segundo plano; al aceptar, instala y vuelve a abrir el juego.
+- **Android**: `clsUpd` (`mobile/bridge.js`) consulta la última Release estable. Al aceptar, descarga la APK, comprueba su SHA-256 y que sea este juego en una versión más nueva, y abre el instalador de Android, que siempre pide confirmar. La app de prueba no busca actualizaciones.
+
 ## Partidas y copias de seguridad
 
 Igual en Windows (`main.js`) y Android (`ClsPlugin.java`): `saves/db.json`, `saves/audio/` y `saves/backups/`.

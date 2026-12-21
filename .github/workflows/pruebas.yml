@@ -24,6 +24,10 @@ jobs:
 
       - run: npm ci
 
+      # El número de versión es el mismo en package.json y en el registro de cambios del juego
+      - shell: bash
+        run: node scripts/notas.js > build/release-notes.md
+
       # Guardado, copias de seguridad e importación en la app de PC real
       - run: npx electron scripts/test-saves.js
 
@@ -34,6 +38,7 @@ jobs:
         run: |
           cat dist/latest.yml
           exe=$(sed -n 's/^path: //p' dist/latest.yml)
+          grep -q '^releaseNotes:' dist/latest.yml
           test -f "dist/$exe" && test -f "dist/$exe.blockmap"
           test "$exe" = "CLS-Simulator-Setup-$(node -p "require('./package.json').version").exe"
 
@@ -58,7 +63,19 @@ jobs:
 
       - run: npm run android:sync
 
-      - run: ./gradlew assembleDebug assembleDebugAndroidTest
+      # nueva.apk es el mismo juego con un número mayor: la prueba de actualización lo ofrece para instalar
+      - run: |
+          ./gradlew assembleDebug -PnextCode=990000
+          mkdir -p app/src/androidTest/assets && cp app/build/outputs/apk/debug/app-debug.apk app/src/androidTest/assets/nueva.apk
+          ./gradlew assembleDebug assembleDebugAndroidTest
+        working-directory: android
+
+      # La APK definitiva compila y queda firmada, con una clave descartable
+      - run: |
+          export CLS_KEYSTORE=$RUNNER_TEMP/prueba.jks CLS_KEYSTORE_PASSWORD=descartable
+          keytool -genkeypair -keystore $CLS_KEYSTORE -storepass $CLS_KEYSTORE_PASSWORD -alias cls -keyalg RSA -keysize 2048 -validity 2 -dname CN=prueba
+          ./gradlew assembleRelease
+          $(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk
         working-directory: android
 
       - uses: actions/upload-artifact@v4

@@ -6,3 +6,7 @@ dist/
 Thumbs.db
 desktop.ini
 www/
+build/release-notes.md
+android/app/src/androidTest/assets/
+*.jks
+*.keystore

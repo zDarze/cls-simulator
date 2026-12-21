@@ -381,3 +381,9 @@
 }
 .mob-s .tv3>.card:first-child>div>.row{flex-wrap:nowrap}
 .mob-s .mr-n{font-size:13px;white-space:normal!important;line-height:1.1;overflow-wrap:anywhere}
+
+/* El aviso de versión nueva solo sale en el menú y en Configuración: en las demás pantallas taparía controles */
+.mob #upd-now{right:calc(10px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom))}
+.mob:not(.mob-upd) #upd-now{display:none}
+.mob-s body:has(.m3) #upd-now{top:calc(8px + env(safe-area-inset-top));bottom:auto;right:calc(136px + env(safe-area-inset-right))}
+.mob-upd body:not(:has(.m3)):has(#upd-now:not([hidden])) #app{padding-bottom:64px}

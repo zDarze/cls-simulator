@@ -3,10 +3,13 @@ package com.cls.simulator;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+import android.accessibilityservice.AccessibilityService;
 import android.content.ContentResolver;
+import android.content.Context;
 import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.provider.MediaStore;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.inputmethod.InputMethodManager;
 import androidx.lifecycle.Lifecycle;
 import androidx.test.core.app.ActivityScenario;
@@ -14,6 +17,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.security.MessageDigest;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import org.json.JSONArray;
@@ -131,6 +137,53 @@ public class GameTest {
             assertEquals("4", run(s, "for(let i=1;i<8;i++)await clsFS.backup('2020010100000'+i+'-dia','{}');return (await clsFS.backups()).filter(n=>n.endsWith('-dia')).length"));
             assertTrue(run(s, "return clsFS.readBackup('../db')").startsWith("ERR"));
             shot("partida-recuperada");
+        }
+    }
+
+    private static final String CHECK = "const f0=window.fetch;window.fetch=async()=>({ok:true,json:async()=>({tag_name:'v99.0.0',body:'- Cambio uno\\n- Cambio dos'," +
+        "assets:[{name:'CLS-Simulator-99.0.0.apk',size:14000000,digest:'sha256:%s',browser_download_url:'%s'}]})});await clsUpd.check();window.fetch=f0;return (await clsUpd.get()).state";
+
+    /** Aviso con novedades, descarga comprobada y, al final, el instalador de Android pidiendo confirmar */
+    @Test
+    public void update() throws Exception {
+        String base = "https://github.com/zDarze/cls-simulator/releases/download/v1.0.5/", yml = "c02dce1c957dc222af39ac54abc4aa52fe273d82ad6730f912c420d80549eb96";
+        Context app = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        File apk = new File(app.getCacheDir(), "actualizacion/cls.apk");
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            waitFor(s, READY);
+            // archivos que no sirven: otra dirección, contenido cambiado y algo que no es una versión más nueva
+            assertTrue(run(s, "return clsNative('updDownload',{url:'https://example.com/x.apk',sha256:''})").startsWith("ERR Dirección"));
+            assertTrue(run(s, "return clsNative('updDownload',{url:'" + base + "latest.yml',sha256:'00'})").startsWith("ERR La descarga"));
+            assertTrue(run(s, "return clsNative('updDownload',{url:'" + base + "latest.yml',sha256:'" + yml + "'})").startsWith("ERR El archivo"));
+            assertEquals("false", String.valueOf(apk.exists()));
+
+            // la APK más nueva ya está en la caché, como después de una descarga completa
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            try (InputStream in = InstrumentationRegistry.getInstrumentation().getContext().getAssets().open("nueva.apk"); OutputStream out = new FileOutputStream(apk)) {
+                byte[] b = new byte[65536];
+                for (int n; (n = in.read(b)) > 0; ) {
+                    out.write(b, 0, n);
+                    md.update(b, 0, n);
+                }
+            }
+            StringBuilder sha = new StringBuilder();
+            for (byte x : md.digest()) sha.append(String.format("%02x", x));
+
+            run(s, "CLS.go('menu');return 1");
+            assertEquals("available", run(s, String.format(CHECK, sha, base + "x.apk")));
+            eval(s, "document.querySelector('#upd-now').click()");
+            assertEquals("true", eval(s, "document.querySelector('#modals').textContent.includes('Cambio dos')"));
+            shot("actualizacion-aviso");
+            InstrumentationRegistry.getInstrumentation().getUiAutomation().executeShellCommand("appops set " + app.getPackageName() + " REQUEST_INSTALL_PACKAGES allow").close();
+            eval(s, "document.querySelector('[data-a=upd-ok]').click()");
+            for (int i = 0; ; i++) {
+                AccessibilityNodeInfo w = InstrumentationRegistry.getInstrumentation().getUiAutomation().getRootInActiveWindow();
+                if (w != null && String.valueOf(w.getPackageName()).contains("packageinstaller")) break;
+                if (i > 60) throw new AssertionError("no abrió el instalador: " + eval(s, "clsUpd.get().then(u=>window.__u=JSON.stringify(u)),window.__u"));
+                Thread.sleep(500);
+            }
+            shot("actualizacion-instalador");
+            InstrumentationRegistry.getInstrumentation().getUiAutomation().performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK);
         }
     }
 

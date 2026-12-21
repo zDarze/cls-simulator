@@ -5,17 +5,21 @@ import android.content.ActivityNotFoundException;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.provider.Settings;
 import android.speech.tts.TextToSpeech;
 import android.util.AtomicFile;
 import android.util.Base64;
 import android.view.WindowManager;
 import androidx.activity.result.ActivityResult;
 import androidx.core.content.FileProvider;
+import androidx.core.content.pm.PackageInfoCompat;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -30,7 +34,14 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.SocketException;
+import java.net.SocketTimeoutException;
+import java.net.URL;
+import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -298,6 +309,137 @@ public class ClsPlugin extends Plugin {
             i.setClipData(android.content.ClipData.newRawUri("", uri)); // sin esto la vista previa del menú no puede leerlo
             getActivity().startActivity(Intent.createChooser(i, null));
             call.resolve();
+        } catch (IOException | ActivityNotFoundException e) {
+            call.reject(e.getMessage(), e);
+        }
+    }
+
+    /* ---------- Actualizaciones ---------- */
+
+    private static final String RELEASES = "https://github.com/zDarze/cls-simulator/releases/download/";
+
+    private File apk() throws IOException {
+        File d = new File(getContext().getCacheDir(), "actualizacion");
+        if (!d.isDirectory() && !d.mkdirs()) throw new IOException("sin caché");
+        return new File(d, "cls.apk");
+    }
+
+    private PackageInfo installed() throws IOException {
+        try {
+            return getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), 0);
+        } catch (PackageManager.NameNotFoundException e) {
+            throw new IOException(e);
+        }
+    }
+
+    /** Solo se acepta este mismo juego y en una versión más nueva. Que la firma sea la misma lo exige Android al instalar */
+    private boolean isUpdate(File f) throws IOException {
+        PackageInfo p = getContext().getPackageManager().getPackageArchiveInfo(f.getPath(), 0);
+        return p != null && p.packageName.equals(getContext().getPackageName())
+            && PackageInfoCompat.getLongVersionCode(p) > PackageInfoCompat.getLongVersionCode(installed());
+    }
+
+    private static String sha256(File f) throws IOException {
+        try (InputStream in = new FileInputStream(f)) {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] buf = new byte[65536];
+            for (int n; (n = in.read(buf)) > 0; ) md.update(buf, 0, n);
+            StringBuilder s = new StringBuilder();
+            for (byte b : md.digest()) s.append(String.format("%02x", b));
+            return s.toString();
+        } catch (NoSuchAlgorithmException e) {
+            throw new IOException(e);
+        }
+    }
+
+    @PluginMethod
+    public void updInfo(PluginCall call) {
+        try {
+            File f = apk();
+            if (f.exists() && !isUpdate(f)) f.delete(); // ya se instaló: no ocupa más lugar
+            JSObject r = new JSObject();
+            r.put("version", installed().versionName);
+            r.put("trial", getContext().getPackageName().endsWith(".prueba"));
+            call.resolve(r);
+        } catch (IOException e) {
+            call.reject(e.getMessage(), e);
+        }
+    }
+
+    /** Baja la APK a la caché y no la da por buena hasta comprobar que está entera y es una versión más nueva del juego */
+    @PluginMethod
+    public void updDownload(PluginCall call) {
+        String url = call.getString("url", ""), sha = call.getString("sha256", "");
+        new Thread(() -> {
+            try {
+                if (!url.startsWith(RELEASES)) throw new IOException("Dirección de descarga no válida");
+                File f = apk(), part = new File(f.getPath() + ".part");
+                if (!f.exists() || !sha256(f).equalsIgnoreCase(sha)) {
+                    fetch(url, part);
+                    if (!sha256(part).equalsIgnoreCase(sha)) throw new IOException("La descarga llegó incompleta. Vuelve a intentarlo");
+                    if (!part.renameTo(f)) throw new IOException("No se pudo guardar la descarga");
+                }
+                if (!isUpdate(f)) {
+                    f.delete();
+                    throw new IOException("El archivo descargado no es una versión más nueva del juego");
+                }
+                call.resolve();
+            } catch (IOException e) {
+                boolean net = e instanceof UnknownHostException || e instanceof SocketException || e instanceof SocketTimeoutException;
+                call.reject(net ? "Se cortó la conexión. Vuelve a intentarlo" : e.getMessage(), e);
+            }
+        }).start();
+    }
+
+    private void fetch(String url, File to) throws IOException {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setConnectTimeout(20000);
+        c.setReadTimeout(30000);
+        try {
+            if (c.getResponseCode() != 200) throw new IOException("GitHub respondió " + c.getResponseCode());
+            long total = c.getContentLengthLong(), got = 0;
+            int shown = -1;
+            try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(to)) {
+                byte[] buf = new byte[65536];
+                for (int n; (n = in.read(buf)) > 0; ) {
+                    out.write(buf, 0, n);
+                    got += n;
+                    int pct = total > 0 ? (int) (got * 100 / total) : 0;
+                    if (pct != shown) getBridge().triggerWindowJSEvent("clsprogress", "{\"percent\":" + (shown = pct) + "}");
+                }
+            }
+        } finally {
+            c.disconnect();
+        }
+    }
+
+    /** Abre el instalador de Android. La primera vez Android pide permitir que esta app instale otras: se abre ese ajuste y al volver se sigue */
+    @PluginMethod
+    public void updInstall(PluginCall call) {
+        if (getContext().getPackageManager().canRequestPackageInstalls()) openInstaller(call);
+        else startActivityForResult(call, new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getContext().getPackageName())), "onInstallAllowed");
+    }
+
+    @ActivityCallback
+    private void onInstallAllowed(PluginCall call, ActivityResult res) {
+        if (call == null) return;
+        if (getContext().getPackageManager().canRequestPackageInstalls()) openInstaller(call);
+        else allowed(call, false);
+    }
+
+    private static void allowed(PluginCall call, boolean ok) {
+        JSObject r = new JSObject();
+        r.put("allowed", ok);
+        call.resolve(r);
+    }
+
+    private void openInstaller(PluginCall call) {
+        try {
+            Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", apk());
+            getActivity().startActivity(new Intent(Intent.ACTION_VIEW)
+                .setDataAndType(uri, "application/vnd.android.package-archive")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+            allowed(call, true);
         } catch (IOException | ActivityNotFoundException e) {
             call.reject(e.getMessage(), e);
         }

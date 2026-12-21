@@ -20,6 +20,30 @@
     audDel: id => call('audDel', { id }),
   };
 
+  /* Actualizaciones: las mismas funciones que preload.js. GitHub solo da la última versión estable: ni borradores ni versiones de prueba.
+     La descarga empieza cuando el jugador acepta (puede estar con datos móviles) y la instalación la confirma Android. */
+  let upd = { state: 'none' }, onUpd = () => { }, apk;
+  const setUpd = p => { upd = Object.assign({}, upd, { msg: '' }, p); onUpd(upd); };
+  const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
+  addEventListener('clsprogress', e => { if (upd.state === 'downloading') setUpd({ percent: e.percent }); });
+  window.clsUpd = {
+    mobile: true, get: async () => upd, onState: f => { onUpd = f; },
+    check: async () => {
+      const r = await fetch('https://api.github.com/repos/zDarze/cls-simulator/releases/latest'); if (!r.ok) throw new Error('GitHub: ' + r.status);
+      const rel = await r.json(), a = rel.assets.find(x => x.name.endsWith('.apk')), version = rel.tag_name.replace(/^v/, '');
+      if (!a || !a.digest || !newer(version, (await call('updInfo')).version)) return;
+      apk = { url: a.browser_download_url, sha256: a.digest.replace('sha256:', '') }; setUpd({ state: 'available', version, notes: rel.body, size: a.size });
+    },
+    install: async () => {
+      try {
+        if (upd.state !== 'ready') { setUpd({ state: 'downloading', percent: 0 }); await call('updDownload', apk); setUpd({ state: 'ready' }); }
+        if (!(await call('updInstall')).allowed) setUpd({ msg: 'Para actualizar, permite que CLS Simulator instale aplicaciones' });
+      } catch (e) { setUpd({ state: 'error', msg: e.message }); }
+    },
+  };
+  // la app de prueba tiene otro nombre de paquete: la APK definitiva no la actualiza, así que no la ofrece
+  call('updInfo').then(i => { if (!i.trial) return window.clsUpd.check(); }).catch(() => { }); // sin internet no molesta
+
   /* El juego ya sabe pedirle las descargas a un anfitrión (claude.use('downloads')): aquí el anfitrión es Android.
      El archivo pasa por partes a la caché y el jugador elige si lo guarda en Descargas o lo comparte. */
   const save = async ({ filename, data }) => {

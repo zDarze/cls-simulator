@@ -102,6 +102,7 @@
   addEventListener('click', e => { const d = drawer(); if (d && !d.contains(e.target) && !e.target.closest('[data-a=pm-menu]')) { e.preventDefault(); e.stopPropagation(); A['pm-menu'](); } }, true);
 
   let last; const decorate = () => {
+    root.classList.toggle('mob-upd', C.scr === 'menu' || C.scr === 'config');
     root.classList.toggle('mob-s', small.matches); if (last !== C.scr) { delete sel[C.scr]; last = C.scr; } if (native) native('awake', { on: C.web.isFull(C.scr) }); if (!small.matches) return;
     rail(); next(); if (C.scr === 'tview' && C.skin()) SKIN[C.db.aesth](); if (DECOR[C.scr]) DECOR[C.scr]();
   };
