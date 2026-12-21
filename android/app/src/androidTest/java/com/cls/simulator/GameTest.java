@@ -5,11 +5,15 @@ import static org.junit.Assert.assertTrue;
 
 import android.content.ContentResolver;
 import android.database.Cursor;
+import android.graphics.Bitmap;
 import android.provider.MediaStore;
+import android.view.inputmethod.InputMethodManager;
 import androidx.lifecycle.Lifecycle;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import org.json.JSONArray;
@@ -108,6 +112,80 @@ public class GameTest {
         try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
             waitFor(s, READY);
             assertEquals("4321", eval(s, "String(CLS.db.coins)"));
+        }
+    }
+
+    /** Guarda lo que se ve en la pantalla real del teléfono; el workflow lo sube con los resultados */
+    private static void shot(String name) throws Exception {
+        String dir = InstrumentationRegistry.getArguments().getString("additionalTestOutputDir");
+        if (dir == null) return;
+        Thread.sleep(700);
+        Bitmap b = InstrumentationRegistry.getInstrumentation().getUiAutomation().takeScreenshot();
+        try (FileOutputStream o = new FileOutputStream(new File(dir, name + ".png"))) {
+            b.compress(Bitmap.CompressFormat.PNG, 90, o);
+        }
+    }
+
+    /** Las 11 estéticas, pantalla por pantalla: sin errores y sin que nada se salga de costado */
+    @Test
+    public void allLooks() throws Exception {
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            waitFor(s, READY);
+            assertEquals("ok", run(s, "window.__e=[];addEventListener('error',e=>__e.push(e.message));addEventListener('unhandledrejection',e=>__e.push(String(e.reason)));" +
+                "const C=CLS;C.db.set.music=0;C.LEAGUES.slice(0,1).forEach(l=>C.importLeague(l.id));" +
+                "const T=C.Tourn.create({format:'liga',name:'Liga Prueba',double:true,teams:C.db.clubs.slice(0,14).map(c=>c.id)});C.db.tourns.push(T);" +
+                "for(let i=0;i<30;i++){const n=C.Tourn.nextMatch(T);C.Tourn.apply(T,n.st,n.M,C.quickSim(C.Tourn.prepare(T,n.st,n.M,{})))}window.__t=T;return 'ok'"));
+            for (String look : new String[] { "promiedos", "sofaweb", "nineweb", "cllweb", "clasico", "wfs", "retro", "prom", "cll", "wfsold", "repromiedos" }) {
+                assertEquals(look, "", run(s, "const C=CLS,bad=[];C.db.aesth='" + look + "';C.applyTheme();" +
+                    "for(const n of ['menu','amistoso','gira','tmenu','tcreate','lmenu','intl','clubs','club','config','tview']){C.go(n,n==='club'?C.db.clubs[0].id:n==='tview'?{T:__t}:undefined);" +
+                    "await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60)));if(!document.documentElement.classList.contains('mob-s'))bad.push(n+': sin diseño móvil');" +
+                    "if(document.documentElement.scrollWidth>innerWidth+1)bad.push(n+': se sale '+document.documentElement.scrollWidth+'/'+innerWidth)}return bad.concat(__e).join(' | ')"));
+                shot(look + "-torneo");
+                eval(s, "CLS.go('menu')");
+                shot(look + "-menu");
+            }
+        }
+    }
+
+    /** Un partido en vivo se pausa al cambiar de app o con Atrás, y sigue donde estaba */
+    @Test
+    public void matchPauses() throws Exception {
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            waitFor(s, READY);
+            assertEquals("ok", run(s, "const C=CLS;C.db.set.music=0;if(C.db.clubs.length<2)C.importLeague(C.LEAGUES[0].id);C.db.set.speed='x1';" +
+                "C.go('match',{setup:C.prepareSetup(C.db.clubs[0],C.db.clubs[1],{}),friendly:true});await new Promise(r=>setTimeout(r,300));document.querySelector('[data-a=mc-start]').click();return 'ok'"));
+            waitFor(s, "parseInt(document.querySelector('#mmin').textContent)>1?'corre':''");
+            shot("partido");
+            s.moveToState(Lifecycle.State.CREATED);
+            Thread.sleep(800);
+            s.moveToState(Lifecycle.State.RESUMED);
+            waitFor(s, "CLS.mc.paused===1&&document.querySelector('.m-pz')?'pausado':''");
+            Thread.sleep(1500);
+            String min = eval(s, "String(CLS.mc.m.mm)");
+            Thread.sleep(3000);
+            assertEquals(min, eval(s, "String(CLS.mc.m.mm)"));
+            back(s);
+            waitFor(s, "CLS.mc.paused===0&&CLS.mc.m.mm>" + min + "?'sigue':''");
+            back(s);
+            waitFor(s, "CLS.mc.paused===1?'pausado con Atrás':''");
+        }
+    }
+
+    /** Con el teclado abierto, el campo que se escribe queda a la vista */
+    @Test
+    public void keyboard() throws Exception {
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            waitFor(s, READY);
+            run(s, "const C=CLS;if(!C.db.clubs.length)C.importLeague(C.LEAGUES[0].id);C.go('club',C.db.clubs[0].id);const i=document.querySelector('#prof input[data-i]')||document.querySelectorAll('#prof input')[1];i.id='campo';i.focus();return 1");
+            String before = eval(s, "String(visualViewport.height)");
+            s.onActivity(a -> {
+                a.getBridge().getWebView().requestFocus();
+                a.getSystemService(InputMethodManager.class).showSoftInput(a.getBridge().getWebView(), 0);
+            });
+            Thread.sleep(3000);
+            System.out.println("CLS teclado " + before + " -> " + eval(s, "visualViewport.height+' '+innerHeight+' '+document.activeElement.id"));
+            shot("teclado");
+            assertEquals("visible", eval(s, "(()=>{const r=document.querySelector('#campo').getBoundingClientRect();return r.top>=0&&r.bottom<=visualViewport.height+1?'visible':r.top+'-'+r.bottom+' de '+visualViewport.height})()"));
         }
     }
 }

@@ -23,6 +23,15 @@ cd android && ./gradlew assembleDebug   # android/app/build/outputs/apk/debug/ap
 
 En cada pull request, GitHub Actions compila la APK de prueba, abre el juego en un emulador y corre `GameTest.java`.
 
+La APK de prueba se llama “CLS (prueba)” y se instala al lado de la definitiva, con sus propias partidas. Para que una APK de prueba actualice a la anterior tienen que estar firmadas con la misma clave (`~/.android/debug.keystore`); esa clave no va en el repositorio.
+
+## Diseño móvil
+
+- `html.mob` está siempre en Android: controles de 44 px, texto de 12 px o más y ventanas de alto completo.
+- `html.mob-s` se agrega cuando la pantalla mide 620 px o menos de alto (celular en horizontal). Las tabletas usan la distribución de PC con los controles táctiles.
+- `mobile.js` reacomoda lo que el juego ya dibujó, después de cada `C.go`: mueve los controles originales y no los duplica. Si una pantalla nueva no necesita nada especial, funciona sin tocar `mobile.js`.
+- Cada estética web tiene su bloque en `mobile.css` y su función en `SKIN` (`mobile.js`). Los temas clásicos comparten la distribución y cambian materiales.
+
 ## Diferencias con Windows
 
 - Discord Rich Presence solo existe en Windows: usa una conexión local que la app de Discord para Android no ofrece.

@@ -27,7 +27,13 @@ android {
         }
     }
     buildTypes {
+        // la APK de prueba se instala al lado de la definitiva, con sus propias partidas
+        debug {
+            applicationIdSuffix '.prueba'
+            manifestPlaceholders.appLabel = 'CLS (prueba)'
+        }
         release {
+            manifestPlaceholders.appLabel = 'CLS Simulator'
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
