@@ -1,0 +1,37 @@
+const { app, BrowserWindow, ipcMain, Menu } = require('electron');
+const { autoUpdater } = require('electron-updater');
+const path = require('path');
+const fs = require('fs');
+
+const dir = path.join(app.getPath('userData'), 'saves');
+const audDir = path.join(dir, 'audio');
+fs.mkdirSync(audDir, { recursive: true });
+
+// ids come from the page: allow only safe file names
+const safe = id => { if (!/^[\w-]{1,64}$/.test(String(id))) throw new Error('bad id'); return String(id); };
+// write to a temp file and rename, so a crash mid-write never corrupts the save
+const atomic = (file, data) => { const tmp = file + '.tmp'; fs.writeFileSync(tmp, data); fs.renameSync(tmp, file); };
+
+ipcMain.handle('db:read', () => { try { return fs.readFileSync(path.join(dir, 'db.json'), 'utf8'); } catch { return null; } });
+ipcMain.handle('db:write', (_e, json) => atomic(path.join(dir, 'db.json'), json));
+ipcMain.handle('aud:get', (_e, id) => { const f = path.join(audDir, safe(id)); try { return { data: fs.readFileSync(f), type: fs.readFileSync(f + '.type', 'utf8') }; } catch { return null; } });
+ipcMain.handle('aud:put', (_e, id, data, type) => { const f = path.join(audDir, safe(id)); atomic(f, Buffer.from(data)); fs.writeFileSync(f + '.type', type || ''); });
+ipcMain.handle('aud:del', (_e, id) => { const f = path.join(audDir, safe(id)); fs.rmSync(f, { force: true }); fs.rmSync(f + '.type', { force: true }); });
+
+function createWindow() {
+  const win = new BrowserWindow({
+    width: 1280, height: 800, show: false, autoHideMenuBar: true, backgroundColor: '#000000',
+    icon: path.join(__dirname, 'build', 'icon.png'),
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false },
+  });
+  win.once('ready-to-show', () => { win.maximize(); win.show(); });
+  win.loadFile('index.html');
+}
+
+Menu.setApplicationMenu(null);
+app.whenReady().then(() => {
+  createWindow();
+  // downloads in background, notifies, and installs when the app closes
+  if (app.isPackaged) autoUpdater.checkForUpdatesAndNotify().catch(() => {});
+});
+app.on('window-all-closed', () => app.quit());
