@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La copia de Google admite 25 MB: las copias propias del juego no van -->
+<full-backup-content>
+    <exclude domain="file" path="saves/backups/" />
+</full-backup-content>

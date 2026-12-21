@@ -115,6 +115,25 @@ public class GameTest {
         }
     }
 
+    /** Una partida dañada se aparta y vuelve la última copia de seguridad */
+    @Test
+    public void damagedSave() throws Exception {
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            waitFor(s, READY);
+            // saveLock: que el guardado al salir no pise el archivo que prepara la prueba
+            assertEquals("ok", run(s, "CLS.saveLock=true;await new Promise(r=>setTimeout(r,500));CLS.db.coins=8765;await CLS.backup('antes');await clsFS.writeDB('{\"clubs\":[{');return 'ok'"));
+        }
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            waitFor(s, READY);
+            assertEquals("8765", eval(s, "String(CLS.db.coins)"));
+            waitFor(s, "document.querySelector('#modals').textContent.includes('Se recuperó la copia')?'avisa':''");
+            assertEquals("{\"clubs\":[{", run(s, "return clsFS.readBackup((await clsFS.backups()).find(n=>n.endsWith('-rota')))"));
+            assertEquals("4", run(s, "for(let i=1;i<8;i++)await clsFS.backup('2020010100000'+i+'-dia','{}');return (await clsFS.backups()).filter(n=>n.endsWith('-dia')).length"));
+            assertTrue(run(s, "return clsFS.readBackup('../db')").startsWith("ERR"));
+            shot("partida-recuperada");
+        }
+    }
+
     /** Guarda lo que se ve en la pantalla real del teléfono; el workflow lo sube con los resultados */
     private static void shot(String name) throws Exception {
         String dir = InstrumentationRegistry.getArguments().getString("additionalTestOutputDir");

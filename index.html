@@ -1455,9 +1455,11 @@ globalThis.CLS = globalThis.CLS || {};
     set: { music: 0.6, amb: 0.6, muteAmb: false, realism: 40, speed: 'normal' },
     dev: { rare: 1 }, activeTourn: null
   });
+  /* Formato de los datos guardados. Se sube solo si una versión anterior del juego ya no podría leerlos: esa versión se niega a abrirlos en vez de dañarlos */
+  C.FMT = 1;
   C.db = C.defaultDB();
   /** Pone en uso una base de datos completando lo que falte */
-  C.setDB = function (d) { const def = C.defaultDB(); C.db = Object.assign(C.defaultDB(), d || {}); C.db.set = Object.assign(def.set, (d && d.set) || {}); fixDB(C.db, def); if (!C.db.cats.length) C.ensureDefaultCat(); C.db.clubs.forEach(C.fixClub); };
+  C.setDB = function (d) { const def = C.defaultDB(); C.db = Object.assign(C.defaultDB(), d || {}); C.db.set = Object.assign(def.set, (d && d.set) || {}); fixDB(C.db, def); if (!C.db.cats.length) C.ensureDefaultCat(); C.db.clubs.forEach(C.fixClub); C.db.v = C.FMT; C.db.app = C.VER; };
   /* Los datos guardados se comparten entre todas las versiones abiertas desde archivos, así que al cargar se revisa su forma:
      lo que no tenga el tipo esperado se reemplaza por vacío en vez de romper la app */
   const isO = v => !!v && typeof v === 'object' && !Array.isArray(v), need = (o, arr, obj) => { arr.forEach(k => { if (o[k] != null && !Array.isArray(o[k])) delete o[k]; }); obj.forEach(k => { if (o[k] != null && !isO(o[k])) delete o[k]; }); };
@@ -1498,10 +1500,29 @@ globalThis.CLS = globalThis.CLS || {};
   const kv = (mode, f) => openDB().then(d => new Promise((res, rej) => { const t = d.transaction('kv', mode), r = f(t.objectStore('kv')); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }));
   const readLocal = () => { try { const s = localStorage.getItem(KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; } };
   const FS = window.clsFS; /* app de escritorio: guarda en un archivo .json en disco */
-  C.loadDB = async function () { let d = null; if (FS) { try { d = JSON.parse(await FS.readDB()); } catch (e) { } if (d && d.clubs) return C.setDB(d); } try { d = await kv('readonly', s => s.get('db')); } catch (e) { idbOk = false; } C.setDB(d && d.clubs ? d : readLocal()); };
+  /* Copias de seguridad, solo con archivos en disco: una por día (dia), una al abrir otra versión (version), una antes de importar, restaurar o borrar (antes)
+     y el archivo tal como estaba si no se puede leer (rota). El anfitrión conserva las 4 últimas de cada tipo */
+  const stamp = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().replace(/\D/g, '').slice(0, 14);
+  C.backup = async (tag, txt) => { if (FS) await FS.backup(stamp() + '-' + tag, txt == null ? JSON.stringify(C.db) : txt); };
+  const readFS = async () => { for (let i = 0; ; i++) try { return await FS.readDB(); } catch (e) { if (i > 3) throw e; await new Promise(r => setTimeout(r, 300)); } };
+  /** Abre la partida del disco. Si está dañada, la aparta y usa la copia más nueva que sirva; si no se puede leer ni apartar, no se guarda nada encima (C.saveLock) */
+  const loadFS = async () => {
+    let txt, d = null; try { txt = await readFS(); } catch (e) { C.saveLock = true; C.loadNote = 'No se pudo leer el archivo de tus partidas. Cierra el juego y vuelve a abrirlo. Mientras tanto no se guardará nada, para no pisar lo que tenías.'; C.setDB(null); return true; }
+    if (txt == null) return false;
+    try { d = JSON.parse(txt); if (!d.clubs) throw 0; if (!(d.v > C.FMT)) C.setDB(d); } catch (e) { d = null; }
+    if (d && d.v > C.FMT) { C.saveLock = true; C.loadNote = 'Tus partidas se guardaron con una versión más nueva del juego. Actualiza el juego para abrirlas. Mientras tanto no se guardará nada, para no dañarlas.'; C.setDB(null); return true; }
+    if (d) { try { if (d.app !== C.VER) await C.backup('version', txt); else { const t = stamp().slice(0, 8); if (!(await FS.backups()).some(n => n.startsWith(t) && n.endsWith('-dia'))) await C.backup('dia', txt); } } catch (e) { console.warn('copia de seguridad', e); } return true; }
+    try { await C.backup('rota', txt); } catch (e) { C.saveLock = true; }
+    const lock = C.saveLock ? ' No hay espacio para apartar el archivo dañado, así que por ahora no se guardará nada: libera espacio y vuelve a abrir el juego.' : ' El archivo dañado quedó apartado en Configuración → Copias de seguridad.';
+    for (const n of await FS.backups().catch(() => [])) { if (n.endsWith('-rota')) continue; try { const b = JSON.parse(await FS.readBackup(n)); if (!b.clubs || b.v > C.FMT) continue; C.setDB(b); C.loadNote = `El archivo de tus partidas estaba dañado. Se recuperó la copia del ${C.bakDate(n)}.` + lock; return true; } catch (e) { } }
+    C.loadNote = 'El archivo de tus partidas estaba dañado y no había ninguna copia para recuperar.' + lock; return false;
+  };
+  C.bakDate = n => n.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d).*$/, '$3/$2/$1 a las $4:$5');
+  C.loadDB = async function () { let d = null; if (FS && await loadFS()) return; try { d = await kv('readonly', s => s.get('db')); } catch (e) { idbOk = false; } C.setDB(d && d.clubs ? d : readLocal()); };
   const saveFail = e => { C.saveErr = true; if (C.onSaveError) C.onSaveError(e); };
   const writeLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(C.db)); return null; } catch (e) { return e; } };
   const write = () => {
+    if (C.saveLock) return;
     if (!idbOk && !FS) { /* en la app de escritorio el disco no depende de IndexedDB */ const e = writeLocal(); if (e) saveFail(e); else C.saveErr = false; return; }
     if (writing) { dirty = true; return; } writing = true; dirty = false;
     if (FS) { FS.writeDB(JSON.stringify(C.db)).then(() => { C.saveErr = false; }).catch(saveFail).finally(() => { writing = false; if (dirty) write(); }); return; }
@@ -4221,7 +4242,8 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   C.boot = async function () {
     await C.loadDB(); C.applyTheme(); C.Snd.setVol();
     C.onSaveError = () => C.toast('⚠️ No se pudo guardar (almacenamiento lleno). Exporta tus datos.', 5000);
-    C.go(C.skin() ? 'menu' : 'intro');
+    C.go(C.skin() || C.loadNote ? 'menu' : 'intro');
+    if (C.loadNote) C.modal(`<h3>💾 Tus partidas</h3><p>${C.esc(C.loadNote)}</p><div class="row"><span class="sp"></span><button class="pri" data-a="close">Entendido</button></div>`);
   };
   S.intro = () => {
     C.Snd.music('menu', 9000);
@@ -4272,8 +4294,8 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
         <label><input type="checkbox" ${s.battle ? 'checked' : ''} data-c="cfg-battle"> Batalla de hinchadas: suenan las dos hinchadas a la vez, la local más fuerte (en cancha neutral, la del club con más socios y aforo). No se juega si ninguno de los dos clubes tiene audios de hinchada propios</label>
         <div class="au-gen"><button data-a="song" data-id="gen">🎵 Sonidos generales <span class="pill">${C.audCount('gen')}/5</span></button><span class="mut sm-t">Los audios de gol y de hinchada que suenan cuando un club no tiene los suyos. Solo suenan audios importados.</span></div></div>
       ${C.cfgCards.map(f => f(s)).join('')}
-      <div class="card"><h3>💾 Datos</h3><div class="row"><button data-a="exp-all">Exportar todo</button><button data-a="imp-all">Importar todo</button><button class="dng" data-a="reset-all">Borrar todo</button></div>
-        <p class="mut sm-t">Todo se guarda en tu navegador. Exporta una copia para llevarla a otro equipo.</p></div>
+      <div class="card"><h3>💾 Datos</h3><div class="row"><button data-a="exp-all">Exportar todo</button><button data-a="imp-all">Importar todo</button>${window.clsFS ? '<button data-a="baks">Copias de seguridad</button>' : ''}<button class="dng" data-a="reset-all">Borrar todo</button></div>
+        <p class="mut sm-t">Todo se guarda en ${window.clsFS ? 'este equipo' : 'tu navegador'}. “Exportar todo” crea un solo archivo con tus partidas y tus audios, que sirve igual en Windows y en Android.</p></div>
     </div>
     ${C.shopHTML()}`;
     return { html, after: C.sumCfg };
@@ -4282,9 +4304,39 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   I['vol-a'] = el => { C.db.set.amb = el.value / 100; $('#v2').textContent = el.value + '%'; C.Snd.setVol(); C.save(); };
   I['goal-shout'] = el => { C.db.set.goalShout = el.checked; C.save(); if (el.checked) C.Snd.shout(); };
   I['mute-a'] = el => { C.db.set.muteAmb = el.checked; C.Snd.setVol(); C.save(); };
-  A['exp-all'] = () => C.download('simulador-cls-datos.json', C.db);
-  A['imp-all'] = () => C.pickFile('.json', txt => { try { const d = JSON.parse(txt); if (!d.clubs || !d.cats) throw 0; C.setDB(d); C.save(true); C.applyTheme(); C.toast('Datos importados'); C.go('config'); } catch (e) { C.toast('Archivo inválido'); } }, true);
-  A['reset-all'] = () => C.confirm('¿Borrar TODOS los datos (clubes, torneos y monedas)?', () => { C.setDB(null); C.save(true); C.applyTheme(); C.toast('Datos borrados'); C.go('config'); }, 'Borrar todo');
+  /** Cambia todos los datos por otros. Antes guarda una copia; si no se puede, no toca nada */
+  C.replaceDB = async (d, msg) => {
+    if (C.saveLock) throw new Error(C.loadNote);
+    if (d && d.v > C.FMT) throw new Error('Estos datos son de una versión más nueva del juego. Actualiza el juego y vuelve a intentarlo');
+    try { await C.backup('antes'); } catch (e) { throw new Error('no se pudo guardar una copia de seguridad, así que no se cambió nada'); }
+    const prev = C.db; try { C.setDB(d); } catch (e) { C.db = prev; throw new Error('el archivo no se puede leer, así que no se cambió nada'); }
+    C.save(true); C.applyTheme(); C.go('config'); C.toast(msg);
+  };
+  const dataURL = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
+  const unURL = s => new Blob([Uint8Array.from(atob(s.slice(s.indexOf(',') + 1)), c => c.charCodeAt(0))], { type: s.slice(5, s.indexOf(';')) });
+  A['exp-all'] = async () => {
+    const audios = {}; let miss = 0;
+    for (const a of [C.db.set.gaud, ...C.db.clubs.map(c => c.aud)].flat()) if (a && !audios[a.id]) { const b = await C.songGet(a.id).catch(() => null); if (b) audios[a.id] = await dataURL(b); else miss++; }
+    C.download('simulador-cls-datos.json', Object.assign({}, C.db, { audios })); if (miss) C.toast(`No se encontraron ${miss} audios: no van en el archivo`, 5000);
+  };
+  A['imp-all'] = () => C.pickFile('.json', txt => {
+    let d; try { d = JSON.parse(txt); } catch (e) { } if (!d || !Array.isArray(d.clubs) || !Array.isArray(d.cats)) { C.toast('Archivo inválido'); return; }
+    const aud = Object.entries(d.audios || {}); delete d.audios;
+    C.confirm(`¿Reemplazar todos tus datos por los del archivo (${d.clubs.length} clubes, ${(d.tourns || []).length} torneos)?${window.clsFS ? ' Antes se guarda una copia de los actuales.' : ''}`, async () => {
+      try { await C.replaceDB(d, 'Datos importados'); } catch (e) { C.oops(e); return; }
+      let bad = 0; for (const [id, s] of aud) try { await C.songPut(id, unURL(s)); } catch (e) { bad++; }
+      if (bad) C.toast(`No se pudieron importar ${bad} de ${aud.length} audios`, 5000);
+    }, 'Reemplazar');
+  }, true);
+  A['reset-all'] = () => C.confirm('¿Borrar TODOS los datos (clubes, torneos y monedas)?', () => C.replaceDB(null, 'Datos borrados').catch(C.oops), 'Borrar todo');
+  const BAK = { dia: 'Copia del día', version: 'Al abrir una versión nueva', antes: 'Antes de importar, restaurar o borrar', rota: 'Archivo dañado' };
+  A.baks = async () => {
+    const L = await window.clsFS.backups();
+    C.modal(`<h3>💾 Copias de seguridad${C.xBtn}</h3><p class="mut sm-t">El juego guarda una por día, una al abrir una versión nueva y una antes de importar, restaurar o borrar. Conserva las 4 últimas de cada tipo. Los audios no van en estas copias.</p>
+      ${L.map(n => { const t = n.split('-')[1]; return `<div class="row" style="margin-top:8px"><span class="sp"><b>${C.bakDate(n)}</b><br><span class="mut sm-t">${BAK[t] || t}</span></span><button class="sm" data-a="bak-exp" data-n="${n}">Exportar</button>${t === 'rota' ? '' : `<button class="sm pri" data-a="bak-ok" data-n="${n}">Restaurar</button>`}</div>`; }).join('') || '<p>Todavía no hay copias.</p>'}`);
+  };
+  A['bak-exp'] = async b => C.download(`cls-copia-${b.dataset.n}.json`, await window.clsFS.readBackup(b.dataset.n));
+  A['bak-ok'] = b => C.confirm(`¿Volver a la copia del ${C.bakDate(b.dataset.n)}? Antes se guarda una copia de los datos actuales.`, async () => { let d; try { d = JSON.parse(await window.clsFS.readBackup(b.dataset.n)); if (!d.clubs) throw 0; } catch (e) { C.toast('Esa copia no se puede leer'); return; } await C.replaceDB(d, 'Copia restaurada').catch(C.oops); }, 'Restaurar');
 
   /* ---------- Menú DEV (admin) ---------- */
   A.dev = () => {
@@ -8303,7 +8355,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   const FS = window.clsFS; /* app de escritorio: cada audio es un archivo en disco; si no está, se busca en IndexedDB (datos anteriores) */
   C.songGet = id => FS ? FS.audGet(id).then(r => r ? new Blob([r.data], { type: r.type }) : tx('readonly', s => s.get(id))) : tx('readonly', s => s.get(id));
   C.songDel = id => FS ? FS.audDel(id).then(() => tx('readwrite', s => s.delete(id)).catch(() => { })) : tx('readwrite', s => s.delete(id));
-  const putA = async (id, b) => FS ? FS.audPut(id, new Uint8Array(await b.arrayBuffer()), b.type) : tx('readwrite', s => s.put(b, id));
+  const putA = C.songPut = async (id, b) => FS ? FS.audPut(id, new Uint8Array(await b.arrayBuffer()), b.type) : tx('readwrite', s => s.put(b, id));
   const loadLame = () => window.lamejs ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'assets/lib/lame.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
   const MAXA = 5, GMAX = 4, DUCK = 0.5, FIN = 1.6, FOUT = 1.6, GOUT = 0.7, ICON = { goal: '⚽', crowd: '📣' }, KN = { goal: 'Audio de gol', crowd: 'Audio de hinchada' };
   const newCtx = () => new (window.AudioContext || window.webkitAudioContext)();

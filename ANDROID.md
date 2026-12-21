@@ -32,6 +32,16 @@ La APK de prueba se llama “CLS (prueba)” y se instala al lado de la definiti
 - `mobile.js` reacomoda lo que el juego ya dibujó, después de cada `C.go`: mueve los controles originales y no los duplica. Si una pantalla nueva no necesita nada especial, funciona sin tocar `mobile.js`.
 - Cada estética web tiene su bloque en `mobile.css` y su función en `SKIN` (`mobile.js`). Los temas clásicos comparten la distribución y cambian materiales.
 
+## Partidas y copias de seguridad
+
+Igual en Windows (`main.js`) y Android (`ClsPlugin.java`): `saves/db.json`, `saves/audio/` y `saves/backups/`.
+
+- Se guarda una copia por día, una al abrir otra versión del juego y una antes de importar, restaurar o borrar. Quedan las 4 últimas de cada tipo, en Configuración → Copias de seguridad. Las copias no incluyen los audios.
+- Si `db.json` está dañado, el juego lo aparta en `backups/…-rota.json` y abre la copia más nueva que sirva. Si no se puede leer ni apartar, no guarda nada encima.
+- “Exportar todo” crea un solo archivo con partidas y audios. Sirve para pasar de Windows a Android y al revés.
+- `C.FMT` es el número de formato. Subirlo solo cuando una versión anterior ya no podría leer los datos: esa versión se niega a abrirlos en vez de dañarlos. Los datos de versiones anteriores se completan en `fixDB`.
+- `npx electron scripts/test-saves.js` prueba todo esto en la app de PC; `GameTest.damagedSave`, en Android.
+
 ## Diferencias con Windows
 
 - Discord Rich Presence solo existe en Windows: usa una conexión local que la app de Discord para Android no ofrece.

@@ -16,6 +16,7 @@ import android.util.Base64;
 import android.view.WindowManager;
 import androidx.activity.result.ActivityResult;
 import androidx.core.content.FileProvider;
+import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -30,6 +31,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
 
 /** Lo que en Windows hace main.js: partidas y audios en archivos propios de la app, y además exportar archivos. */
@@ -90,6 +94,62 @@ public class ClsPlugin extends Plugin {
             String v = call.getString("v");
             if (v == null) throw new IOException("sin datos");
             write(new File(dir("saves"), "db.json"), v.getBytes(StandardCharsets.UTF_8));
+            call.resolve();
+        } catch (IOException e) {
+            call.reject(e.getMessage(), e);
+        }
+    }
+
+    /* Copias de seguridad: <fecha y hora>-<tipo>.json, se conservan las 4 últimas de cada tipo, igual que en main.js */
+
+    private static final String BAK = "\\d{14}-[a-z]{2,10}";
+
+    private File backupFile(String name) throws IOException {
+        if (name == null || !name.matches(BAK)) throw new IOException("bad name");
+        return new File(dir("saves/backups"), name + ".json");
+    }
+
+    private List<String> backupNames() throws IOException {
+        List<String> l = new ArrayList<>();
+        String[] files = dir("saves/backups").list();
+        if (files != null) for (String f : files) if (f.matches(BAK + "\\.json")) l.add(f.substring(0, f.length() - 5));
+        l.sort(Collections.reverseOrder());
+        return l;
+    }
+
+    @PluginMethod
+    public void backups(PluginCall call) {
+        try {
+            JSObject r = new JSObject();
+            r.put("v", new JSArray(backupNames()));
+            call.resolve(r);
+        } catch (IOException e) {
+            call.reject(e.getMessage(), e);
+        }
+    }
+
+    @PluginMethod
+    public void readBackup(PluginCall call) {
+        try {
+            byte[] b = read(backupFile(call.getString("name")));
+            if (b == null) throw new IOException("no existe");
+            JSObject r = new JSObject();
+            r.put("v", new String(b, StandardCharsets.UTF_8));
+            call.resolve(r);
+        } catch (IOException e) {
+            call.reject(e.getMessage(), e);
+        }
+    }
+
+    @PluginMethod
+    public void backup(PluginCall call) {
+        try {
+            String name = call.getString("name"), v = call.getString("v");
+            File f = backupFile(name);
+            if (v == null) throw new IOException("sin datos");
+            write(f, v.getBytes(StandardCharsets.UTF_8));
+            int same = 0;
+            for (String n : backupNames()) if (n.substring(15).equals(name.substring(15)) && ++same > 4) backupFile(n).delete();
             call.resolve();
         } catch (IOException e) {
             call.reject(e.getMessage(), e);
