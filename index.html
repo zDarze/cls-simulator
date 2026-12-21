@@ -1449,7 +1449,7 @@ globalThis.CLS = globalThis.CLS || {};
   const saveFail = e => { C.saveErr = true; if (C.onSaveError) C.onSaveError(e); };
   const writeLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(C.db)); return null; } catch (e) { return e; } };
   const write = () => {
-    if (!idbOk) { const e = writeLocal(); if (e) saveFail(e); else C.saveErr = false; return; }
+    if (!idbOk && !FS) { /* en la app de escritorio el disco no depende de IndexedDB */ const e = writeLocal(); if (e) saveFail(e); else C.saveErr = false; return; }
     if (writing) { dirty = true; return; } writing = true; dirty = false;
     if (FS) { FS.writeDB(JSON.stringify(C.db)).then(() => { C.saveErr = false; }).catch(saveFail).finally(() => { writing = false; if (dirty) write(); }); return; }
     kv('readwrite', s => s.put(C.db, 'db')).then(() => { C.saveErr = false; try { if (localStorage.getItem(KEY)) localStorage.removeItem(KEY); } catch (e) { } })
