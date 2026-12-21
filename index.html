@@ -809,6 +809,36 @@ body.th-cl .cl-mn{display:grid}.cl-bd{display:block;padding:16px 16px 40px}.cl-a
 .perf-on .msp{display:none}.perf-on .m3 .bt{backdrop-filter:none;background:rgba(9,12,26,.85)}
 #app:has(>.menu.m3){max-width:none}body:has(.m3) .menu-tag{color:#fff;right:64px}body:has(.m3) .ver{display:none}body:has(.m3) .lock{left:auto;right:12px;bottom:8px}
 @media(max-width:700px){.menu.m3{margin:0 auto}.m3 .bt .t small{white-space:normal}}
+/* ===== 1.0.4: cruces a mano, zonas, campeones, contadores y DT en lote ===== */
+.pk-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:2px 12px;margin:6px 0}.pk-h{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}.pk-l>.bad{grid-column:1/-1}.pk-h .pill.bad{color:var(--bad);border-color:currentColor}
+.pk-r{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:3px 4px;border-radius:8px}.pk-r:hover{background:var(--pn2)}.pk-r .nowrap{overflow:hidden;text-overflow:ellipsis}
+.pk-z{margin:0;padding:3px;gap:2px;border-radius:9px}.pk-z button{min-height:30px!important;padding:3px 11px;font-size:13px;font-weight:700;border-radius:7px}
+.pk-bye{display:inline-grid;place-items:center;width:22px;color:var(--mut)}
+.po-pick{border:1px solid var(--ac);background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 14%,transparent),transparent 70%),var(--pn);margin-bottom:14px;animation:cvin .28s var(--ease-out)}
+.po-hd{display:flex;gap:12px;align-items:flex-start}.po-hd h3{margin:0 0 2px}.po-hd p{margin:0;max-width:62ch;line-height:1.45}.po-ic{font-size:28px;line-height:1}
+.po-l{list-style:none;margin:12px 0;padding:0;display:grid;gap:6px;counter-reset:po}
+.po-l li{display:grid;grid-template-columns:22px 26px minmax(0,1fr) auto minmax(0,1fr) 26px;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;background:var(--pn2)}
+.po-n{font-weight:800;color:var(--mut);text-align:center;font-variant-numeric:tabular-nums}.po-vs{color:var(--mut);font-size:12px;text-transform:uppercase}.po-l select{width:100%;min-width:0}
+.po-act{gap:8px}
+.hon{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%;margin:6px 0 2px}
+.hon-i{flex:1 1 120px;max-width:170px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:12px;background:var(--pn2);text-align:center;animation:itin .4s var(--ease-out) both}.hon-i:nth-child(2){animation-delay:.08s}.hon-i:nth-child(3){animation-delay:.16s}
+.hon-i b{font-size:15px;line-height:1.2}.hon-i small{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+.ch-in{display:inline-flex;align-items:center;gap:5px;margin-right:10px;white-space:nowrap}.ch-in small{color:var(--mut);font-size:11.5px}
+.pv-hon,.ssn-h{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:center;justify-content:center}.ssn-h .ch-in{flex-direction:column;margin:0 6px}
+.cnt-b{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cnt-b .seg{margin:0}
+.cnt-hint{margin:8px 0;padding:8px 12px;border-radius:10px;background:var(--pn2);font-size:13px;line-height:1.45}
+.tbl.cnt.ed td{padding-top:3px;padding-bottom:3px}.cnt-in{width:64px;text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
+.dt-md .md{max-width:760px}.dt-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.dt-bar input[type=search]{flex:1;min-width:150px}.dt-sc{display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--tx)}
+.dt-box{max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:10px;padding-right:4px}
+.dt-gh{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;margin:0;padding:6px 8px;border-radius:9px;background:var(--pn2);backdrop-filter:blur(6px);color:var(--tx)}.dt-gh .mut{margin-left:auto}
+.dt-l{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:1px}
+.dt-l label{display:grid;grid-template-columns:auto 22px minmax(0,1fr) auto;gap:8px;align-items:center;margin:0;padding:5px 8px;border-radius:8px;cursor:pointer;color:var(--tx)}.dt-l label:hover{background:var(--pn)}
+.dt-n{display:flex;flex-direction:column;min-width:0}.dt-n b,.dt-n small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dt-n small,.dt-now{color:var(--mut);font-size:12px}
+.dt-res li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 8px;border-radius:9px;background:var(--pn);animation:itin .3s var(--ease-out) both}
+.dt-f{display:grid;grid-template-columns:auto auto auto;gap:6px;align-items:baseline;justify-items:end;text-align:right}.dt-f s{color:var(--mut)}.dt-f b{color:var(--ac2,var(--ac))}.dt-f small{grid-column:1/-1;color:var(--mut);font-size:12px}
+details.cmp.new{animation:cvin .3s var(--ease-out);box-shadow:0 0 0 2px var(--ac)}
+@media(max-width:620px){.po-l li{grid-template-columns:22px minmax(0,1fr);row-gap:2px}.po-l li>.crest{display:none}.po-vs{grid-column:2;font-size:11px;padding-left:4px}.po-l li>select:last-of-type{grid-column:2}.dt-l label{grid-template-columns:auto 22px minmax(0,1fr)}.dt-now{display:none}.pk-r{grid-template-columns:22px minmax(0,1fr) auto}.pk-r>.mut{display:none}}
+@media(prefers-reduced-motion:reduce){.hon-i,.dt-res li,.po-pick,details.cmp.new{animation:none}}
 </style>
 
 <div id="bg" aria-hidden="true">
@@ -2882,7 +2912,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   const mkId = () => 'm' + C.uid();
   Tn.FORMATS = [
     { id: 'liga', n: 'Liga todos contra todos', i: '🔁', cup: false, d: 'Una o dos ruedas. Tú eliges cuántos participantes.' },
-    { id: 'dividida', n: 'Liga con división de grupos', i: '✂️', cup: false, d: 'Fase regular y luego los equipos se dividen: la mitad superior pelea el campeonato.' },
+    { id: 'dividida', n: 'Liga dividida', i: '✂️', cup: false, d: 'Fase regular y luego los equipos se dividen: la mitad superior pelea el campeonato.' },
     { id: 'copa', n: 'Copa directa', i: '🏆', cup: true, d: 'Eliminación directa, partido único o ida y vuelta.' },
     { id: 'apcl', n: 'Apertura / Clausura', i: '🌓', cup: false, d: 'Dos torneos cortos, final opcional, tabla anual y de promedios.' },
     { id: 'playoff', n: 'Liga con playoff', i: '🎯', cup: false, d: 'Todos contra todos (1, 2 o 4 zonas) y luego playoffs.' },
@@ -2895,15 +2925,19 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   Tn.isCup = T => (Tn.FORMATS.find(f => f.id === T.cfg.format) || {}).cup;
 
   /* ---------- Generadores de fixture ---------- */
-  function rr(teams, double, R) {
-    let t = (R || C.rnd).shuffle(teams); if (t.length % 2) t.push(null); const n = t.length, rounds = [];
-    for (let r = 0; r < n - 1; r++) {
-      const ms = []; for (let i = 0; i < n / 2; i++) { let a = t[i], b = t[n - 1 - i]; if (a && b) { if ((r + i) % 2) { const x = a; a = b; b = x; } ms.push([a, b]); } }
-      rounds.push(ms); t.splice(1, 0, t.pop());
+  /** Todos contra todos con el método canónico de Werra: cada club alterna local y visitante y nunca repite más de 2 seguidos.
+      La segunda rueda invierte las localías y arranca desde la fecha 2, para que nadie juegue ida y vuelta en fechas seguidas */
+  const rr = Tn.rr = function (teams, double, R) {
+    const t = (R || C.rnd).shuffle(teams); if (t.length % 2) t.push(null); const n = t.length, m = n - 1, rounds = [];
+    for (let r = 0; r < m; r++) {
+      const ms = [], put = (x, y) => { if (t[x] && t[y]) ms.push([t[x], t[y]]); };
+      if (r % 2) put(m, r); else put(r, m);
+      for (let i = 1; i < n / 2; i++) { const a = (r + i) % m, b = (r - i + m) % m; if (i % 2) put(b, a); else put(a, b); }
+      rounds.push(ms);
     }
-    if (double) rounds.push(...rounds.map(ms => ms.map(([a, b]) => [b, a])));
+    if (double) rounds.push(...rounds.map((_, i) => rounds[(i + 1) % m].map(([a, b]) => [b, a])));
     return rounds;
-  }
+  };
   function seedOrder(p) { let a = [1]; while (a.length < p) { const n = a.length * 2; a = a.flatMap(x => [x, n + 1 - x]); } return a; }
   const isPow2 = n => n > 0 && (n & (n - 1)) === 0;
   function newStage(T, type, name, o) { return Object.assign({ id: C.uid(), type, name, M: {}, rounds: [], done: false }, o || {}); }
@@ -2975,8 +3009,11 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     const ties = pairs.map(([a, b]) => {
       const t = { id: C.uid(), a, b, legs: [], w: null, l: null, rd: ri, dist, pre: !!pre };
       if (legs === 2) { t.legs.push(addMatch(st, b, a, { tie: t.id, leg: 1, dist, ko: 1 }).id, addMatch(st, a, b, { tie: t.id, leg: 2, dist, ko: 1 }).id); }
-      else t.legs.push(addMatch(st, R_().chance(0.5) ? a : b, null, { tie: t.id, leg: 0, dist, ko: 1 }).id);
-      if (legs !== 2) { const M = st.M[t.legs[0]]; M.a = M.h === a ? b : a; }
+      else {
+        // partido único: sede neutral, local el de mejor campaña (o.rank = puesto de cada club) o, como antes, sorteado
+        const v = st.o.venue, rk = st.o.rank || {}, h = v === 'best' && rk[a] != null && rk[b] != null ? (rk[a] <= rk[b] ? a : b) : R_().chance(0.5) ? a : b;
+        t.legs.push(addMatch(st, h, h === a ? b : a, { tie: t.id, leg: 0, dist, ko: 1, neutral: v === 'neutral' || undefined }).id);
+      }
       if (fin && st.o.finalNeutral) st.M[t.legs[0]].neutral = true;
       return t;
     });
@@ -3026,12 +3063,14 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     }
   }
   /* ---- doble eliminación ---- */
-  Tn.mkDE = function (T, name, teams) {
+  /** pairs (opcional): cruces de la primera ronda de ganadores elegidos a mano, [a, b] con b = null si a pasa libre */
+  Tn.mkDE = function (T, name, teams, pairs) {
     const n = teams.length; let P = 4; while (P < n) P *= 2; const k = Math.log2(P);
     const st = newStage(T, 'de', name, { teams: teams.slice(), nodes: [], k });
     const nodes = st.nodes; const add = (br, rd, a, b) => { const nd = { id: nodes.length, br, rd, a, b, done: false, w: null, l: null, mid: null }; nodes.push(nd); return nd.id; };
     const ord = seedOrder(P); const tm = s => s <= n ? { t: 'team', id: teams[s - 1] } : { t: 'bye' };
-    const W = []; W[1] = []; for (let i = 0; i < P / 2; i++) W[1].push(add('W', 1, tm(ord[2 * i]), tm(ord[2 * i + 1])));
+    const W = [], slot = id => id ? { t: 'team', id } : { t: 'bye' }; W[1] = [];
+    if (pairs) pairs.forEach(([a, b]) => W[1].push(add('W', 1, slot(a), slot(b)))); else for (let i = 0; i < P / 2; i++) W[1].push(add('W', 1, tm(ord[2 * i]), tm(ord[2 * i + 1])));
     for (let r = 2; r <= k; r++) { W[r] = []; for (let i = 0; i < P / Math.pow(2, r); i++) W[r].push(add('W', r, { t: 'w', n: W[r - 1][2 * i] }, { t: 'w', n: W[r - 1][2 * i + 1] })); }
     const L = []; let rd = 0;
     L[++rd] = []; for (let i = 0; i < P / 4; i++) L[rd].push(add('L', rd, { t: 'l', n: W[1][2 * i] }, { t: 'l', n: W[1][2 * i + 1] }));
@@ -3055,7 +3094,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
         if (nd.mid) { const M = st.M[nd.mid]; if (M.r) { nd.done = true; nd.w = M.r.w === 'h' ? M.h : M.a; nd.l = M.r.w === 'h' ? M.a : M.h; ch = true; } return; }
         const A = deVal(st, nd.a), B = deVal(st, nd.b); if (A === undefined || B === undefined) return;
         if (A === 'BYE' || B === 'BYE') { nd.done = true; nd.l = 'BYE'; nd.w = A === 'BYE' && B === 'BYE' ? 'BYE' : (A === 'BYE' ? B : A); ch = true; return; }
-        nd.mid = addMatch(st, A, B, { ko: 1, node: nd.id, dist: nd.dist, br: nd.br, neutral: nd.br === 'F' && st.finalNeutral }).id; ch = true;
+        nd.mid = addMatch(st, A, B, { ko: 1, node: nd.id, dist: nd.dist, br: nd.br, neutral: true }).id; ch = true; // doble eliminación: todo a partido único en cancha neutral
       });
     }
     const f = st.nodes[st.final]; if (f.done) { st.done = true; st.champ = f.w; st.runner = f.l; }
@@ -3078,15 +3117,16 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     else if (f === 'copa') {
       const n0 = tm.length, isP2 = n0 >= 4 && (n0 & (n0 - 1)) === 0; let fp = null;
       const mpr = cfg.seeded === 'manual' ? cfg.manualPairs : cfg.seeded === 'order' && isP2 ? Tn.orderPairs(tm) : cfg.seeded === 'cross' && isP2 && cfg.xsrc && cfg.xsrc.length === 2 ? Tn.crossDiv(cfg.xsrc, tm) : (!cfg.reDraw && cfg.keepPairs); if (isP2 && Array.isArray(mpr) && cfg.seeded !== true) { const flat = [].concat(...mpr); if (mpr.length === n0 / 2 && new Set(flat).size === n0 && flat.every(x => tm.includes(x))) fp = mpr.map(x => x.slice()); }
-      const sd = cfg.seeded === true; const st = Tn.mkKO(T, 'Copa', sd ? T.seed : tm, { legs: cfg.koLegs, finalLegs: cfg.finalLegs, prelim: cfg.prelim, prePairs: cfg.prePairs, seeded: sd, finalNeutral: cfg.finalNeutral, firstPairs: fp }); T.stages.push(st);
+      if (!fp && isP2 && cfg.seeded === false && cfg.catDraw) fp = Tn.catPairs(tm, cfg.catDraw);
+      const sd = cfg.seeded === true; const st = Tn.mkKO(T, 'Copa', sd ? T.seed : tm, { legs: cfg.koLegs, finalLegs: cfg.finalLegs, prelim: cfg.prelim, prePairs: cfg.prePairs, seeded: sd, finalNeutral: cfg.finalNeutral, firstPairs: fp, venue: 'neutral', catDraw: cfg.seeded === false && cfg.catDraw }); T.stages.push(st);
     }
     else if (f === 'apcl') T.stages.push(Tn.mkLeague(T, 'Apertura', tm, cfg.double, { tag: 'ap' }));
     else if (f === 'playoff') {
-      if (cfg.zones > 1) { const z = cfg.zones, gs = Array.from({ length: z }, () => []); const zsrc = cfg.zoneAssign || (!cfg.reDraw && cfg.keepZones); if (zsrc && tm.every(c => zsrc[c] != null && zsrc[c] < z)) tm.forEach(c => gs[zsrc[c]].push(c)); else C.rnd.shuffle(tm).forEach((c, i) => gs[i % z].push(c)); T.stages.push(Tn.mkGroups(T, 'Fase regular (zonas)', gs, cfg.double, ['Zona A', 'Zona B', 'Zona C', 'Zona D'], { tag: 'reg' })); }
+      if (cfg.zones > 1) { const z = cfg.zones, gs = Tn.zoneDraw(tm, z, cfg); T.stages.push(Tn.mkGroups(T, 'Fase regular (zonas)', gs, cfg.double, ['Zona A', 'Zona B', 'Zona C', 'Zona D'], { tag: 'reg' })); }
       else T.stages.push(Tn.mkLeague(T, 'Fase regular', tm, cfg.double, { tag: 'reg' }));
     }
     else if (f === 'champions') T.stages.push(Tn.mkSwiss(T, 'Fase de liga', tm, Math.min(cfg.swissM || 8, tm.length - 1)));
-    else if (f === 'doble') T.stages.push(Tn.mkDE(T, 'Doble eliminación', T.seed));
+    else if (f === 'doble') { const d = Tn.deSeeds(T); T.stages.push(Tn.mkDE(T, 'Doble eliminación', d.order, d.pairs)); }
     else if (f === 'copagrupos' || f === 'gruposliguilla') {
       if (cfg.groupSize) cfg.groups = Math.max(2, Math.ceil(tm.length / cfg.groupSize));
       if (cfg.qualTotal) { cfg.advFirst = Math.max(1, Math.floor(cfg.qualTotal / cfg.groups)); cfg.advThirds = cfg.qualTotal - cfg.advFirst * cfg.groups; if (cfg.advThirds < 0) cfg.advThirds = 0; }
@@ -3102,6 +3142,51 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     }
     if (!T.stages.length) throw new Error('formato inválido');
     return T;
+  };
+  /** Liga dividida: la fase dividida tiene su propia casilla de ida y vuelta (los torneos viejos sin ella copian la de la fase regular) */
+  Tn.splitDouble = cfg => cfg.double2 == null ? !!cfg.double : !!cfg.double2;
+  const catOf = id => (C.club(id) || {}).catId;
+  /** Primera ronda de una copa sorteada según la categoría: 'avoid' = evita cruces de la misma categoría, 'same' = solo entre la misma categoría hasta donde se pueda */
+  Tn.catPairs = (teams, mode) => {
+    const by = {}; C.rnd.shuffle(teams).forEach(id => (by[catOf(id)] = by[catOf(id)] || []).push(id)); const B = Object.values(by), out = [];
+    if (mode === 'same') { const rest = []; B.forEach(L => { while (L.length > 1) out.push([L.pop(), L.pop()]); rest.push(...L); }); const r = C.rnd.shuffle(rest); for (let i = 0; i + 1 < r.length; i += 2) out.push([r[i], r[i + 1]]); return C.rnd.shuffle(out); }
+    // el club de la categoría más numerosa enfrenta a uno de la siguiente más numerosa: así quedan las menos repeticiones posibles
+    while (B.some(L => L.length)) { B.sort((a, b) => b.length - a.length); const a = B[0].pop(), o = B.slice(1).find(L => L.length) || B[0]; out.push([a, o.pop()]); }
+    return C.rnd.shuffle(out);
+  };
+  /** Zonas de la liga con playoff: a mano (cfg.zoneManual), parejas por media (en serpentina) o al azar. Si no cambia el sorteo, se repiten las de la temporada anterior */
+  Tn.zoneDraw = (tm, z, cfg) => {
+    const gs = Array.from({ length: z }, () => []), ok = m => m && tm.every(c => m[c] != null && m[c] >= 0 && m[c] < z) && gs.every((_, i) => tm.filter(c => m[c] === i).length >= 2);
+    const zsrc = cfg.zoneDraw === 'manual' && ok(cfg.zoneManual) ? cfg.zoneManual : cfg.zoneAssign || (!cfg.reDraw && cfg.keepZones);
+    if (ok(zsrc)) tm.forEach(c => gs[zsrc[c]].push(c));
+    else if (cfg.zoneDraw === 'balanced') tm.slice().sort((a, b) => C.clubMedia(C.club(b)) - C.clubMedia(C.club(a))).forEach((c, i) => { const r = Math.floor(i / z), k = i % z; gs[r % 2 ? z - 1 - k : k].push(c); });
+    else C.rnd.shuffle(tm).forEach((c, i) => gs[i % z].push(c));
+    return gs;
+  };
+  /** Orden de los clubes en la doble eliminación: por media (fuertes vs débiles), por la tabla histórica del torneo, al azar o con los cruces elegidos a mano */
+  Tn.deSeeds = T => {
+    const cf = T.cfg, n = T.teams.length; let P = 4; while (P < n) P *= 2; const m = cf.deDraw || 'level';
+    if (m === 'manual' && Tn.dePairsOk(T.teams, cf.dePairs)) return { order: T.seed, pairs: cf.dePairs.map(p => p.slice()) };
+    if (m === 'random') return { order: C.rnd.shuffle(T.teams) };
+    if (m === 'hist') { const Ts = C.db.tourns.filter(x => x !== T && x.stages && (T.comp ? x.comp === T.comp && x.sys === T.sys : x.key === T.key)), H = Tn.allTimeTable ? Tn.allTimeTable(Ts).map(r => r.id) : [], at = id => { const i = H.indexOf(id); return i < 0 ? 1e4 + T.seed.indexOf(id) : i; }; return { order: T.teams.slice().sort((a, b) => at(a) - at(b)) }; }
+    return { order: T.seed };
+  };
+  /** ¿Los cruces a mano de la doble eliminación sirven para estos clubes? Cada club una vez, ningún cruce vacío y los libres justos */
+  Tn.dePairsOk = (teams, pairs) => { let P = 4; while (P < teams.length) P *= 2; const fl = Array.isArray(pairs) ? [].concat(...pairs).filter(Boolean) : []; return !!pairs && pairs.length === P / 2 && pairs.every(p => p[0] || p[1]) && fl.length === teams.length && new Set(fl).size === fl.length && fl.every(x => teams.includes(x)); };
+  /** Propuesta de cruces a mano: la misma llave que arma el orden por media */
+  Tn.deDefault = teams => { let P = 4; while (P < teams.length) P *= 2; const sd = teams.slice().sort((a, b) => C.clubMedia(C.club(b)) - C.clubMedia(C.club(a))), o = seedOrder(P), at = k => sd[k - 1] || null; return Array.from({ length: P / 2 }, (_, i) => { const x = [at(o[2 * i]), at(o[2 * i + 1])]; return x[0] ? x : [x[1], null]; }); };
+  /** Playoff con cruces a mano: rehace la fase con los cruces que eligió el usuario y la deja lista para jugar */
+  /** keep = sigue esperando (el usuario todavía está eligiendo; la llave ya muestra los cruces nuevos) */
+  Tn.pickConfirm = (T, st, pairs, keep) => { const i = T.stages.indexOf(st); if (i < 0 || !st.pick) return st; const ns = Tn.mkKO(T, st.name, st.teams, Object.assign({}, st.o, { firstPairs: pairs.map(p => p.slice()) })); ns.id = st.id; if (keep) { ns.pick = true; ns.pickPairs = pairs.map(p => p.slice()); } T.stages[i] = ns; C.save(); return ns; };
+  /** Los mismos campeones agrupados por club: [{ id, labels }] */
+  Tn.champGroups = T => Tn.champList(T).reduce((r, x) => { const g = r.find(y => y.id === x.id); if (g) g.labels.push(x.label); else r.push({ id: x.id, labels: [x.label] }); return r; }, []);
+  /** ¿Hay que mostrar más de un título (o uno con su etiqueta)? */
+  Tn.multiChamp = T => { const G = Tn.champGroups(T); return G.length > 1 || !!(G[0] && (G[0].labels.length > 1 || G[0].labels[0] !== 'Campeón')); };
+  /** Campeones que se muestran: en Apertura/Clausura, cada título que cuenta (Apertura, Clausura, final, tabla anual); en la liga con playoff, también el puntero si suma título */
+  Tn.champList = T => {
+    if (!T.done) return [];
+    if (T.cfg.format === 'apcl') { const hs = (T.honors || Tn.apclHonors(T)).filter(h => T.cfg[h.flag] !== false && h.c); if (hs.length) return hs.map(h => ({ label: h.label.replace(/ \(.*\)$/, ''), id: h.c })); }
+    const L = [{ label: 'Campeón', id: T.champion }]; if (T.regChamp) L.push({ label: 'Fase regular', id: T.regChamp }); return L;
   };
   /** Cuántos pasan de una fase de grupos: los k primeros de cada uno y los th mejores del puesto siguiente */
   const advance = (q, g) => ({ advFirst: Math.floor(q / g), advThirds: q % g });
@@ -3159,7 +3244,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     const cfg = T.cfg, f = cfg.format;
     if (f === 'dividida' && st.tag === 'reg') {
       const tb = Tn.table(st), h = Math.ceil(tb.length / 2); const top = tb.slice(0, h).map(r => r.id), bot = tb.slice(h).map(r => r.id);
-      const ns = Tn.mkGroups(T, 'Fase final', [top, bot], cfg.double2 !== false && cfg.double, ['Grupo campeonato', 'Grupo inferior'], { tag: 'split', carry: {} });
+      const ns = Tn.mkGroups(T, 'Fase dividida', [top, bot], Tn.splitDouble(cfg), ['Grupo campeonato', 'Grupo inferior'], { tag: 'split', carry: {} });
       tb.forEach(r => { const k = cfg.carry === 'full' ? 1 : cfg.carry === 'half' ? 0.5 : 0; if (k) ns.carry[r.id] = { pts: Math.round(r.pts * k), pj: 0 }; }); return ns;
     }
     if (f === 'apcl' && st.tag === 'ap') { T.titles.push({ name: 'Apertura', cid: Tn.table(st)[0].id }); return Tn.mkLeague(T, 'Clausura', T.teams, cfg.double, { tag: 'cl' }); }
@@ -3173,7 +3258,9 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
       let q;
       if (st.type === 'groups') { const per = Math.max(1, Math.floor(cfg.qual / cfg.zones)); const lists = st.groups.map((g, gi) => Tn.table(st, gi).map(r => r.id).slice(0, per)); q = []; for (let i = 0; i < per; i++) lists.forEach(l => l[i] && q.push(l[i])); }
       else q = Tn.table(st).slice(0, cfg.qual).map(r => r.id);
-      return Tn.mkKO(T, 'Playoffs', q, { legs: cfg.koLegs, finalLegs: cfg.finalLegs, prelim: cfg.prelim, seeded: true, finalNeutral: cfg.finalNeutral });
+      const pp = cfg.poPair || 'pos', rank = Object.fromEntries(q.map((id, i) => [id, i])), ko = Tn.mkKO(T, 'Playoffs', q, { legs: cfg.koLegs, finalLegs: cfg.finalLegs, prelim: cfg.prelim, seeded: pp !== 'random', finalNeutral: cfg.finalNeutral, venue: cfg.koVenue || 'best', rank });
+      if (pp === 'manual' && !ko.rounds[0].pre && q.length > 2) ko.pick = true; // se juega cuando el usuario confirma los cruces
+      return ko;
     }
     if (f === 'champions' && st.type === 'swiss') {
       const q = Tn.table(st).slice(0, cfg.qual).map(r => r.id);
@@ -3293,6 +3380,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
       hs.forEach(h => { if (cf[h.flag] !== false) H.champs.push({ season: T.season, champ: cn(h.c), runner: h.r ? cn(h.r) : '', third: '', cid: h.c, kind: h.label }); });
       T.honorCount = hs.filter(h => cf[h.flag] !== false).map(h => h.c);
     } else H.champs.push({ season: T.season, champ: cn(ch), runner: ru ? cn(ru) : '', third: th ? cn(th) : '', cid: ch });
+    if (T.cfg.format === 'playoff' && T.cfg.poTitle) { const rs = T.stages.find(x => x.tag === 'reg'), lead = rs && Tn.stageOrder(rs)[0]; if (lead) { T.regChamp = lead; H.champs.push({ season: T.season, champ: cn(lead), runner: '', third: '', cid: lead, kind: 'Fase regular' }); if (T.cfg.linkTrophy) { const cc = C.club(lead); if (cc) Tn.addTitle(cc, Object.assign({}, T, { name: T.name + ' (fase regular)', key: T.key + ' (fase regular)' })); } } }
     if (T.mvp) H.mvps.push({ season: T.season, n: T.mvp.n, c: T.mvp.c });
     if (T.cfg.linkTrophy) (T.cfg.format === 'apcl' ? T.honorCount : [ch]).forEach(cid => { const cc = C.club(cid); if (cc) Tn.addTitle(cc, T); });
     if (T.cfg.format === 'apcl') { const ann = Tn.annualTable(T); const h = C.db.avgHist[T.key] = C.db.avgHist[T.key] || {}; ann.forEach(r => { (h[r.id] = h[r.id] || []).push({ pts: r.pts, pj: r.pj }); h[r.id] = h[r.id].slice(-4); }); }
@@ -3304,7 +3392,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
 
   /* ---------- Partidos ---------- */
   Tn.canPlay = function (T, st, M) {
-    if (M.r) return false; if (st !== T.stages[T.si]) return false;
+    if (M.r || st.pick) return false; if (st !== T.stages[T.si]) return false;
     if (M.leg === 2) { const t = st.rounds.flatMap(r => r.ties).find(t => t.id === M.tie); return !!(t && st.M[t.legs[0]].r); }
     return !!(M.h && M.a);
   };
@@ -3591,7 +3679,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     const label = sys.year || sys.season, log = closeTables(sys); closeMoves(sys, label); log.forEach(l => Tn.news(sys, l, '🔁', { ss: label, w: 'Cierre' }));
     if (year && (sys.eco || sys.dynamic)) safe(s => Tn.careers(s, year)); delete sys.power; if (sys.archive) safe(Tn.archive);
     if (sys.sync) {
-      sys.comps.forEach(c => { const lk = c.tagLink; if (!lk || !lk.catId) return; (c.teams || []).forEach(id => { const cl = C.club(id); if (cl) { cl.catId = lk.catId; if (lk.tagId) cl.tagId = lk.tagId; } }); });
+      sys.comps.forEach(c => { const lk = c.tagLink; if (!lk || !lk.catId) return; (c.teams || []).forEach(id => { const cl = C.club(id); if (cl) { cl.catId = lk.catId; if (lk.tagId) cl.tagId = lk.tagId; if (lk.tagId2) cl.tagId2 = lk.tagId2; } }); });
       Tn.syncOut(sys);
     }
     if (sys.eco) safe(Tn.ecoPost);
@@ -3780,7 +3868,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     const D = (k, name, si, n, o) => Object.assign({ k, name, si, n: st(si) && st(si).rounds && !(o && o.g != null) ? st(si).rounds.length : n }, o), K = (k, name, si, n) => ({ k, name, si, keys: koKeys(st(si) ? st(si).teams.length : n) });
     const groups = () => { const g = cf.groupSize ? Math.max(2, Math.ceil(N / cf.groupSize)) : cf.groups || 2; return [g, cf.qualTotal ? Math.max(g, cf.qualTotal) : (cf.advFirst || 1) * g + (cf.advThirds || 0)]; }; let L = [];
     if (f === 'liga') L = [D('reg', 'Liga', 0, dates(N, cf.double))];
-    else if (f === 'dividida') { const h = Math.ceil(N / 2), d2 = cf.double2 !== false && cf.double, a = dates(h, d2), b = dates(N - h, d2); L = [D('reg', 'Fase regular', 0, dates(N, cf.double)), D('both', 'Las dos mitades', 1, Math.max(a, b)), D('top', 'Mitad superior', 1, a, { g: 0 }), D('bot', 'Mitad inferior', 1, b, { g: 1 })]; }
+    else if (f === 'dividida') { const h = Math.ceil(N / 2), d2 = Tn.splitDouble(cf), a = dates(h, d2), b = dates(N - h, d2); L = [D('reg', 'Fase regular', 0, dates(N, cf.double)), D('both', 'Las dos mitades', 1, Math.max(a, b)), D('top', 'Mitad superior', 1, a, { g: 0 }), D('bot', 'Mitad inferior', 1, b, { g: 1 })]; }
     else if (f === 'copa') L = [K('ko', 'Copa', 0, N)];
     else if (f === 'apcl') { L = [D('ap', 'Apertura', 0, dates(N, cf.double)), D('cl', 'Clausura', 1, dates(N, cf.double))]; if (cf.apFinal) L.push(K('ko', 'Final Apertura / Clausura', 2, 2)); }
     else if (f === 'playoff') { const z = cf.zones > 1 ? cf.zones : 1; L = [D('reg', z > 1 ? 'Fase zonal' : 'Fase regular', 0, dates(sz(N, z), cf.double)), K('ko', 'Playoffs', 1, Math.min(N, z > 1 ? Math.max(1, Math.floor(cf.qual / z)) * z : cf.qual))]; }
@@ -3852,8 +3940,10 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   const PAL = ['#f5cb25', '#23ebe4', '#6faa54', '#b98cff'], RED = '#e61034', ORA = '#ff8c1a';
   /** Zonas de una tabla: las que eligió el usuario o, si no hay, las que salen del formato y de los vínculos del sistema.
       o = { key, qn, n (cantidad de clubes), th (mejores terceros) } → [{ from, to, color, label }] */
+  /** Dónde viven las posiciones resaltadas: en un campeonato libre, en la competición (así los cambios valen para la temporada en juego y las siguientes) */
+  Tn.hlCfg = T => { const s = Tn.sysOf(T), c = s && s.comps.find(x => x.id === T.comp), cf = T.cfg || {}; return c && (c.hl || c.hl4 || c.hl3 || !(cf.hl || cf.hl4 || cf.hl3)) ? c : cf; };
   Tn.zones = function (T, st, o) {
-    const cf = T.cfg || {}, n = o.n, L = (o.key && cf.hl4 && cf.hl4[o.key]) || cf.hl || [], out = [];
+    const cf = T.cfg || {}, H = Tn.hlCfg(T), n = o.n, L = (o.key && H.hl4 && H.hl4[o.key]) || H.hl || [], out = [];
     if (L.length) L.forEach(h => out.push({ from: h.from, to: h.to, color: h.color, label: h.label || (h.from === h.to ? `Puesto ${h.from}` : `Puestos ${h.from} a ${h.to}`) }));
     else {
       const s = Tn.sysOf(T), name = id => (s.comps.find(c => c.id === id) || { name: '?' }).name, f = cf.format, tb = o.key || (/^(ap|cl)$/.test(st.tag) ? st.tag : '');
@@ -3871,6 +3961,8 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     if (o.th) out.push({ third: o.th, from: 0, to: 0, color: o.th.color, label: 'Mejores terceros' });
     return out;
   };
+  /** Qué juego de posiciones resaltadas usa una tabla: Apertura, Clausura o, en la liga dividida, la fase regular y cada grupo de la fase dividida */
+  Tn.tableKey = (T, st, rows) => !st ? null : st.tag === 'ap' || st.tag === 'cl' ? st.tag : T.cfg.format !== 'dividida' ? null : st.tag === 'reg' ? 'reg' : st.tag === 'split' ? (rows && rows[0] && st.groups[1] && st.groups[1].teams.includes(rows[0].id) ? 'split2' : 'split') : null;
   /** Zonas para la leyenda: las que tienen varios tramos de puestos salen una sola vez */
   Tn.legend = Z => Z.filter((z, i) => Z.findIndex(x => x.label === z.label && x.color === z.color) === i);
   /** Zona de la fila i (desde 0) */
@@ -4139,7 +4231,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     return `<div class="intro" data-a="intro-skip"><img src="assets/ludwig.webp" alt="Ludwig Qüide"><div style="font-size:14px;color:var(--mut);letter-spacing:4px">PRESENTA</div><div class="logo">Simulador de Fútbol<small>CLS</small></div><div style="font-size:20px">Hecho por <b>Ludwig Qüide</b></div><div class="mut blink">Presiona ESPACIO para saltar</div></div>`;
   };
   /* ---------- Menú principal ---------- */
-  C.VER = '1.0.3';
+  C.VER = '1.0.4';
   C.SVG_TROPHY = s => `<svg viewBox="0 0 64 64" width="${s || 30}" height="${s || 30}" fill="#fff"><path d="M18 6h28v4h10v8c0 8-6 14-14 15-2 4-5 7-9 8v6h7v6H24v-6h7v-6c-4-1-7-4-9-8-8-1-14-7-14-15v-8h10V6zm-6 8v4c0 4 3 8 8 9V14h-8zm40 0h-8v13c5-1 8-5 8-9v-4z"/></svg>`;
   /** Botón del menú: ícono PNG y, en modo rendimiento, el emoji de siempre */
   const mBt = (s, png, emo, t, sub) => `<button class="bt" data-a="go" data-s="${s}"><span class="i"><img class="i-png" src="assets/icons/${png}.png" alt="" width="40" height="40"><span class="i-emo">${emo}</span></span><span class="t">${t}<small>${sub}</small></span></button>`;
@@ -4249,7 +4341,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     return `<div class="top"><button data-a="back">← Menú</button><h2>🛡️ Clubes y categorías</h2><span class="sp"></span><button class="sm" data-a="st-exp" title="Exportar estadísticas históricas">📤 Exportar stats históricas</button><button class="sm" data-a="st-imp" title="Importar estadísticas históricas">📥 Importar stats históricas</button><button class="pri" data-a="cl-new">+ Nuevo club</button></div>
     <div class="grid clubs-g">
       <div class="card"><div class="it ${!cs.cat ? 'sel' : ''}" data-a="cl-cat" data-id="">📚 <b>Todas</b></div>${side}
-        <div class="col" style="margin-top:10px"><button class="sm" data-a="dm-open">🎚️ Definir media de planteles</button><button class="sm" data-a="sm-open">🎲 Sortear medias</button><button class="sm" data-a="cat-mgr">📁 Gestionar categorías y etiquetas</button><button class="sm" data-a="tpl">📥 Plantillas de ligas reales</button>
+        <div class="col" style="margin-top:10px"><button class="sm" data-a="dt-all">👔 Adaptar planteles según su DT</button><button class="sm" data-a="dm-open">🎚️ Definir media de planteles</button><button class="sm" data-a="sm-open">🎲 Sortear medias</button><button class="sm" data-a="cat-mgr">📁 Gestionar categorías y etiquetas</button><button class="sm" data-a="tpl">📥 Plantillas de ligas reales</button>
         <button class="sm" data-a="cat-exp">⬆️ Exportar categoría</button><button class="sm" data-a="cat-imp">⬇️ Importar categoría</button><button class="sm" data-a="club-imp">⬇️ Importar club</button></div></div>
       <div>${body}</div></div>`;
   };
@@ -4778,7 +4870,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     C.addCoins(5); if (T.done && !T.coinsPaid) { T.coinsPaid = true; C.addCoins(25); if (!C.hold) C.toast('🏆 ¡Campeonato terminado! +25 LudwigCoins', 4000); }
   };
   const cn = C.clubName;
-  const FMT_OPT = { liga: ['double'], dividida: ['double', 'carry'], copa: ['legs', 'seed', 'prelim', 'neutral', 'redraw'], apcl: ['double', 'apfinal', 'neutral', 'honors'], playoff: ['double', 'zones', 'qual', 'legs', 'prelim', 'neutral', 'redraw'], champions: ['swiss', 'swissdraw', 'qual', 'legs', 'prelim', 'neutral'], doble: [], copagrupos: ['groups2', 'qualtotal', 'draw', 'double', 'legs', 'prelim', 'kopair', 'neutral', 'redraw'], gruposliguilla: ['groups2', 'qualtotal', 'draw', 'double', 'liguilla', 'redraw'], dosgrupos: ['dg', 'draw', 'double', 'liguilla', 'legs', 'kopair', 'prelim', 'neutral', 'redraw'] };
+  const FMT_OPT = { liga: ['double'], dividida: ['double', 'split2', 'carry'], copa: ['legs', 'seed', 'prelim', 'neutral', 'redraw'], apcl: ['double', 'apfinal', 'neutral', 'honors'], playoff: ['double', 'zones', 'qual', 'legs', 'venue', 'popair', 'prelim', 'neutral', 'potitle', 'redraw'], champions: ['swiss', 'swissdraw', 'qual', 'legs', 'prelim', 'neutral'], doble: ['dedraw'], copagrupos: ['groups2', 'qualtotal', 'draw', 'double', 'legs', 'prelim', 'kopair', 'neutral', 'redraw'], gruposliguilla: ['groups2', 'qualtotal', 'draw', 'double', 'liguilla', 'redraw'], dosgrupos: ['dg', 'draw', 'double', 'liguilla', 'legs', 'kopair', 'prelim', 'neutral', 'redraw'] };
   /** Formatos históricos de doble fase de grupos: [nombre, grupos 1.ª, pasan, grupos 2.ª, al mata-mata, clubes] */
   const DG = [['Mundial 1950', 4, 4, 1, 0, 16], ['Mundial 1974 y 1978', 4, 8, 2, 2, 16], ['Mundial 1982', 6, 12, 4, 4, 24], ['Libertadores de antes', 5, 6, 2, 2, 20]];
 
@@ -4796,14 +4888,21 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
       <div class="row dg-p"><span class="mut sm-t">Como en</span>${DG.map((d, i) => `<button class="sm ${dg.g1 === d[1] && dg.q1 === d[2] && dg.g2 === d[3] && dg.q2 === d[4] ? 'pri' : ''}" data-a="dg-pre" data-o="${o}" data-i="${i}" title="Pensado para ${d[5]} clubes">${d[0]}</button>`).join('')}</div>
       <div class="grid g2">${nm('g1', 'Grupos en la primera fase', 1, Math.floor(N / 2))}${nm('q1', 'Clubes que pasan a la segunda fase', Math.max(dg.g1, 2 * dg.g2), N)}${nm('g2', 'Grupos en la segunda fase', 1, Math.floor(N / 2))}<div><label>Clubes que pasan al mata-mata</label><select data-c="cfg" data-o="${o}" data-k="q2" data-t="n" data-r="1" style="width:100%"><option value="0" ${dg.q2 ? '' : 'selected'}>Ninguno: termina en la segunda fase</option>${Array.from({ length: Math.max(0, Math.min(32, dg.q1) - Math.max(2, dg.g2) + 1) }, (_, i) => Math.max(2, dg.g2) + i).map(v => `<option value="${v}" ${v === dg.q2 ? 'selected' : ''}>${v}${Number.isInteger(Math.log2(v)) ? ' · ' + Tn.koName(v / 2) : ' · con fase previa'}</option>`).join('')}</select></div></div>`;
     }
-    if (has('double')) h += chk('double', dg ? 'Primera fase a ida y vuelta' : f === 'copagrupos' || f === 'gruposliguilla' ? 'Grupos a ida y vuelta' : 'Ida y vuelta (2 ruedas)');
-    if (has('carry')) h += sel('carry', 'Puntos de la fase regular en la fase final', [['none', 'No se arrastran'], ['half', 'La mitad'], ['full', 'Todos']]);
+    if (has('double')) h += chk('double', dg ? 'Primera fase a ida y vuelta' : f === 'copagrupos' || f === 'gruposliguilla' ? 'Grupos a ida y vuelta' : f === 'dividida' ? 'Fase regular a ida y vuelta (2 ruedas)' : 'Ida y vuelta (2 ruedas)');
+    if (has('split2')) h += `<label class="row" style="margin:6px 0;color:var(--tx)"><input type="checkbox" ${Tn.splitDouble(cfg) ? 'checked' : ''} data-c="cfg" data-o="${o}" data-k="double2" data-t="b"> Fase dividida a ida y vuelta (2 ruedas)</label>`;
+    if (has('carry')) h += sel('carry', 'Puntos de la fase regular en la fase dividida', [['none', 'No se arrastran'], ['half', 'La mitad'], ['full', 'Todos']]);
     if (has('zones')) h += sel('zones', 'Zonas', [[1, 'Todos contra todos'], [2, '2 zonas'], [4, '4 zonas']], 'n');
+    if (has('zones') && cfg.zones > 1) { h += sel('zoneDraw', 'Cómo se arman las zonas', [['random', 'Sorteo al azar'], ['balanced', 'Parejas: se reparten según la media de los clubes'], ['manual', 'Las elijo a mano']]); if (cfg.zoneDraw === 'manual') h += zoneHTML(cfg, o); }
     if (has('qual')) h += num('qual', f === 'champions' ? 'Clasifican a la segunda fase' : 'Clasifican a playoff (total)', 2, 64);
     if (has('swiss')) h += num('swissM', 'Partidos por equipo en la fase de liga', 2, 12);
     if (has('legs')) h += `<div class="grid g2">${sel('koLegs', 'Eliminatorias', legs, 'n')}${sel('finalLegs', 'La final', legs, 'n')}</div>`;
+    if (has('venue') && (cfg.koLegs === 1 || cfg.finalLegs === 1)) h += sel('koVenue', 'Los partidos únicos se juegan', [['best', 'En la cancha del de mejor campaña'], ['neutral', 'En cancha neutral']]);
+    if (has('popair')) h += sel('poPair', 'Cruces del playoff', [['pos', 'Por posición: 1.º vs último clasificado, 2.º vs anteúltimo…'], ['random', 'Sorteo al azar'], ['manual', 'A mano, cuando termina la fase de liga']]) + (cfg.poPair === 'manual' ? '<div class="mut sm-t">Al terminar la fase de liga se frena el torneo hasta que armes los cruces. Necesita 4, 8, 16… clasificados (con fase previa se usa el orden por posición).</div>' : '');
+    if (has('potitle')) h += chk('poTitle', 'El primero de la fase de liga también gana un título');
+    if (has('dedraw')) { h += sel('deDraw', 'Sorteo de los cruces', [['level', 'Por nivel: los más fuertes contra los más débiles'], ['hist', 'Por la tabla histórica del torneo'], ['random', 'Al azar'], ['manual', 'Los elijo a mano']]); if (cfg.deDraw === 'manual') h += deHTML(cfg, o); }
     if (has('seed')) { h += sel('seeded', 'Cruces de la copa', [['false', 'Al azar'], ['true', 'Por ranking de media (fuertes vs débiles)'], ['order', 'Mejor posicionado vs peor posicionado (según el orden de los clubes)']].concat(C.copaCross && C.copaCross(o) ? [['cross', 'Cruzando divisiones (1.º de una vs último de la otra, en llaves opuestas)']] : [], [['manual', 'Elegir los cruces a mano']]), 'bm');
       if (cfg.seeded === 'manual' && o === 'tc') { const tm = cfg.teams || [], np = tm.length; if (np < 4 || (np & (np - 1))) h += '<div class="mut sm-t">⚠ Los cruces a mano necesitan 4, 8, 16, 32… clubes.</div>'; else { const mp = C.tc.manualPairs = (Array.isArray(C.tc.manualPairs) && C.tc.manualPairs.length === np / 2 && [].concat(...C.tc.manualPairs).every(x => tm.includes(x))) ? C.tc.manualPairs : Array.from({ length: np / 2 }, (_, k) => [tm[2 * k], tm[2 * k + 1]]); const op = v => tm.map(t => `<option value="${t}" ${t === v ? 'selected' : ''}>${esc(cn(t))}</option>`).join(''); h += `<div class="mini" style="margin:6px 0"><div class="b sm-t">Cruces de la primera ronda (las llaves siguen este orden)</div>${mp.map((pr, k) => `<div class="row" style="gap:6px;margin:3px 0"><span class="mut sm-t" style="width:22px">${k + 1}</span><select data-c="mp" data-i="${k}" data-s="0" style="flex:1">${op(pr[0])}</select><b>vs</b><select data-c="mp" data-i="${k}" data-s="1" style="flex:1">${op(pr[1])}</select></div>`).join('')}</div>`; } } }
+    if (has('seed') && cfg.seeded === false) h += sel('catDraw', 'En el sorteo de la primera ronda', [['', 'Sin restricciones'], ['avoid', 'Evitar cruces entre clubes de la misma categoría'], ['same', 'Solo cruces entre clubes de la misma categoría (cuando se pueda)']]);
     if (has('prelim')) h += sel('prelim', 'Si hay cantidad impar: la fase previa la juegan', [['random', 'Clubes al azar'], ['worst', 'Exclusivamente los peores'], ['worstcat', 'Los peor posicionados considerando la categoría (último de 1ra es mejor que 1ro de 2da)']].concat(f === 'copa' ? [['manual', 'Elegir a mano quiénes la juegan y quiénes pasan directo']] : [], f === 'copagrupos' ? [['fewest', 'Los que menos puntos sumaron']] : []));
     if (f === 'copa' && cfg.prelim === 'manual') { const comp = compOf(o), tm = o === 'tc' ? cfg.teams || [] : comp && comp.mode !== 'links' ? comp.teams : null; h += !tm ? '<div class="mut sm-t" style="margin:4px 0">Cuando se definan los clasificados te vamos a preguntar quiénes juegan la fase previa.</div>' : Tn.preCount(tm.length) ? C.preHTML(cfg, tm, o) : `<div class="mut sm-t" style="margin:4px 0">Con ${tm.length} clubes no hace falta fase previa.</div>`; }
     if (has('kopair')) h += sel('koPair', 'Cruces del mata-mata', [['cross', '1.º Grupo A vs 2.º Grupo B, 1.º Grupo C vs 2.º Grupo D…'], ['seeded', 'Los mejores contra los peores'], ['random', 'Al azar']]);
@@ -4830,6 +4929,31 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   }
   A['dg-pre'] = el => { const d = DG[+el.dataset.i]; Object.assign(getCfg(el.dataset.o), { g1: d[1], q1: d[2], g2: d[3], q2: d[4] }); C.save(); tvGo(); };
   I.mp = el => { const mp = C.tc.manualPairs; if (mp) mp[+el.dataset.i][+el.dataset.s] = el.value; };
+  /** Clubes ya elegidos para la competición (null si salen de los vínculos y todavía no se conocen) */
+  const teamsOf = o => { if (o === 'tc') return C.tc.teams || []; const c = compOf(o); return c && c.mode !== 'links' ? c.teams : null; };
+  const LET = i => String.fromCharCode(65 + i);
+  /** Zonas a mano: una fila por club con su zona */
+  function zoneHTML(cfg, o) {
+    const tm = teamsOf(o), z = cfg.zones; if (!tm) return '<div class="mut sm-t">Los clubes salen de los vínculos: las zonas se reparten parejas hasta que los elijas.</div>';
+    const by = tm.slice().sort((a, b) => C.clubMedia(C.club(b)) - C.clubMedia(C.club(a))), M = cfg.zoneManual = Object.assign({}, cfg.zoneManual); by.forEach((t, i) => { if (!(M[t] >= 0 && M[t] < z)) M[t] = i % z; });
+    const cnt = Array.from({ length: z }, (_, k) => tm.filter(t => M[t] === k).length);
+    return `<div class="mini pk-l"><div class="pk-h"><b class="sm-t">Zonas</b>${cnt.map((n, k) => `<span class="pill ${n < 2 ? 'bad' : ''}">Zona ${LET(k)} · ${n}</span>`).join('')}</div>${by.map(t => `<div class="pk-r">${crest(t, 20)}<span class="nowrap">${esc(cn(t))}</span><span class="mut sm-t">${C.clubMedia(C.club(t))}</span><div class="seg pk-z" role="radiogroup" aria-label="Zona de ${esc(cn(t))}">${cnt.map((_, k) => `<button role="radio" aria-checked="${M[t] === k}" class="${M[t] === k ? 'on' : ''}" data-a="zm" data-o="${o}" data-id="${t}" data-k="${k}">${LET(k)}</button>`).join('')}</div></div>`).join('')}${cnt.some(n => n < 2) ? '<div class="bad sm-t">Cada zona necesita al menos 2 clubes: si no, se reparten parejas.</div>' : ''}</div>`;
+  }
+  A.zm = el => { const cfg = getCfg(el.dataset.o); cfg.zoneManual = Object.assign({}, cfg.zoneManual, { [el.dataset.id]: +el.dataset.k }); C.save(); tvGo(); };
+  /** Doble eliminación a mano: cruces de la primera ronda de ganadores; el segundo club puede quedar libre */
+  function deHTML(cfg, o) {
+    const tm = teamsOf(o); if (!tm || tm.length < 3) return `<div class="mut sm-t">${tm ? 'Elige al menos 3 clubes para armar los cruces.' : 'Los clubes salen de los vínculos: hasta que se conozcan, los cruces van por nivel.'}</div>`;
+    const P = cfg.dePairs = Tn.dePairsOk(tm, cfg.dePairs) ? cfg.dePairs : Tn.deDefault(tm), by = tm.slice().sort((a, b) => cn(a).localeCompare(cn(b))), byes = P.length * 2 - tm.length;
+    const pick = (i, k) => `<select data-c="dp" data-o="${o}" data-i="${i}" data-s="${k}" aria-label="Club ${k + 1} del cruce ${i + 1}">${k ? `<option value="" ${P[i][1] ? '' : 'selected'}>— Pasa libre —</option>` : ''}${by.map(t => `<option value="${t}" ${t === P[i][k] ? 'selected' : ''}>${esc(cn(t))}</option>`).join('')}</select>`;
+    return `<div class="mini pre"><div class="b sm-t">Primera ronda de la llave de ganadores${byes ? ` · ${byes} ${byes > 1 ? 'pasan' : 'pasa'} libre` : ''}</div>${P.map((p, i) => `<div class="pre-r">${crest(p[0], 22)}${pick(i, 0)}<b>vs</b>${pick(i, 1)}${p[1] ? crest(p[1], 22) : '<span class="pk-bye" aria-hidden="true">—</span>'}</div>`).join('')}<div class="mut sm-t" style="margin-top:6px">Si eliges un club que ya está en otro cruce, se intercambian.</div></div>`;
+  }
+  I.dp = el => {
+    const cfg = getCfg(el.dataset.o), i = +el.dataset.i, k = +el.dataset.s, v = el.value || null, Q = cfg.dePairs.map(p => p.slice()), was = Q[i][k];
+    if (v) Q.forEach(p => p.forEach((x, j) => { if (x === v) p[j] = was; }));
+    else { const f = Q.findIndex((p, j) => j !== i && p[0] && !p[1]); if (f < 0) { C.toast('No quedan cruces con un lugar libre para mover a ' + cn(was)); tvGo(); return; } Q[f][1] = was; }
+    Q[i][k] = v; Q.forEach(p => { if (!p[0] && p[1]) { p[0] = p[1]; p[1] = null; } });
+    if (Q.some(p => !p[0])) C.toast('Así un cruce quedaría sin clubes: elige otro'); else { cfg.dePairs = Q; C.save(); } tvGo();
+  };
   I.gm = el => { C.tc.groupManual = C.tc.groupManual || {}; C.tc.groupManual[el.dataset.id] = +el.value; };
   const compOf = o => { const [, sid, cid] = String(o).split(':'), sys = C.db.systems.find(s => s.id === sid); return sys && sys.comps.find(c => c.id === cid); };
   const getCfg = o => o === 'tc' ? C.tc : o === 'tmp' ? C.ppTmp : compOf(o).cfg;
@@ -4844,7 +4968,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     if (k === 'format') { Object.assign(cfg, defaults(cfg.format, cfg)); }
     if (el.dataset.r || k === 'format' || k === 'potsManualOn' || k === 'draw' || k === 'swissPots' || k === 'groups' || k === 'groupSize') { if (C.scr === 'tcreate') C.go('tcreate'); else if (C.scr === 'lcreate') C.go('lcreate', C.arg); }
   };
-  const defaults = (f, cfg) => Object.assign({ double: false, carry: 'none', zones: 1, qual: 8, swissM: 8, koLegs: 1, finalLegs: 1, seeded: false, prelim: f === 'champions' || f === 'copagrupos' || f === 'dosgrupos' ? 'worst' : 'random', finalNeutral: false, apFinal: true, groups: 4, groupSize: 4, qualTotal: 0, koPair: 'cross', advFirst: 2, advThirds: 0, draw: 'pots', sameCat: true, liveDraw: false, double2: false, dynamic: false, ribbon: '#e53946', swissPots: 4, potsManualOn: false, reDraw: false, g1: 0, q1: 0, g2: 2, q2: 4, titleAp: true, titleCl: true, titleAnnual: false, titleFinal: true, annual: true, avgT: true, relBase: 'annual' }, f === 'liga' || f === 'dividida' || f === 'apcl' || f === 'playoff' ? { double: true } : {}, f === 'copagrupos' ? { double: true, koLegs: 2, finalLegs: 1, finalNeutral: true, koPair: 'cross', draw: 'pots' } : {}, f === 'gruposliguilla' ? { double: true, draw: 'pots' } : {}, cfg.__keep || {});
+  const defaults = (f, cfg) => Object.assign({ double: false, carry: 'none', zones: 1, qual: 8, swissM: 8, koLegs: 1, finalLegs: 1, seeded: false, prelim: f === 'champions' || f === 'copagrupos' || f === 'dosgrupos' ? 'worst' : 'random', finalNeutral: false, apFinal: true, groups: 4, groupSize: 4, qualTotal: 0, koPair: 'cross', advFirst: 2, advThirds: 0, draw: 'pots', sameCat: true, liveDraw: false, double2: false, dynamic: false, ribbon: '#e53946', swissPots: 4, potsManualOn: false, reDraw: false, g1: 0, q1: 0, g2: 2, q2: 4, titleAp: true, titleCl: true, titleAnnual: false, titleFinal: true, annual: true, avgT: true, relBase: 'annual', zoneDraw: 'random', poPair: 'pos', koVenue: 'best', poTitle: false, deDraw: 'level', catDraw: '' }, f === 'liga' || f === 'dividida' || f === 'apcl' || f === 'playoff' ? { double: true } : {}, f === 'copagrupos' ? { double: true, koLegs: 2, finalLegs: 1, finalNeutral: true, koPair: 'cross', draw: 'pots' } : {}, f === 'gruposliguilla' ? { double: true, draw: 'pots' } : {}, cfg.__keep || {});
 
   /* ================= Menú de torneos ================= */
   /** Abre un torneo en la pantalla que le corresponde (las copas internacionales tienen la suya) */
@@ -4907,7 +5031,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     return `<div class="row" style="justify-content:space-between"><button class="sm ic" data-a="tv-rd" data-d="-1" ${ri <= 0 ? 'disabled' : ''}>◀</button><b style="text-transform:uppercase;text-align:center">${esc(names[ri])}</b><button class="sm ic" data-a="tv-rd" data-d="1" ${ri >= names.length - 1 ? 'disabled' : ''}>▶</button></div><div style="margin-top:8px;max-height:60vh;overflow:auto">${body}</div>`;
   }
   function tableHTML(T, st, rows, qn, title, key, th) {
-    key = key || (st && (st.tag === 'ap' ? 'ap' : st.tag === 'cl' ? 'cl' : null)); if (C.skin()) return C.skin().table(T, st, rows, { qn, title, key, th });
+    key = key || Tn.tableKey(T, st, rows); if (C.skin()) return C.skin().table(T, st, rows, { qn, title, key, th });
     const Z = Tn.zones(T, st, { key, qn, n: rows.length, th, champ: st.type !== 'groups' || (rows[0] && st.groups[0].teams.includes(rows[0].id)) }), hl = (r, i) => { const z = Tn.zoneAt(Z, i, r.id); return z ? `style="background:${esc(z.color)}30;box-shadow:inset 5px 0 0 ${esc(z.color)}"` : ''; };
     return `${title ? `<div class="b" style="margin:4px 0">${esc(title)}</div>` : ''}<table class="tbl"><tr><th>#</th><th class="l">Club</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>GF</th><th>GC</th><th>DIF</th><th>PTS</th></tr>${rows.map((r, i) => `<tr ${hl(r, i)}><td>${i + 1}</td><td class="l nowrap">${crest(r.id)} ${esc(cn(r.id))}</td><td>${r.pj}</td><td>${r.pg}</td><td>${r.pe}</td><td>${r.pp}</td><td>${r.gf}</td><td>${r.gc}</td><td>${r.dif > 0 ? '+' : ''}${r.dif}</td><td><b>${r.pts}</b></td></tr>`).join('')}</table>${legend(Z)}`;
   }
@@ -4929,6 +5053,26 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     return `${tg}<div style="overflow:auto;padding-bottom:8px">${h}</div>`;
   }
   A['bk-view'] = el => { C.tv.bkv = el.dataset.v; tvGo(); };
+  A['tv-dv'] = el => { C.tv.dv = el.dataset.v; tvGo(); };
+  const andJoin = L => L.length > 1 ? L.slice(0, -1).join(', ') + ' y ' + L[L.length - 1] : L[0] || '';
+  /** Campeón en una línea; con varios títulos (Apertura y Clausura, fase regular) cada club lleva su etiqueta */
+  C.champInline = (T, z) => { const G = Tn.champGroups(T); return Tn.multiChamp(T) ? G.map(g => `<span class="ch-in">${crest(g.id, z || 18)} <b class="nowrap">${esc(cn(g.id))}</b> <small>${esc(andJoin(g.labels))}</small></span>`).join('') : `${crest(T.champion, z || 18)} <b class="nowrap">${esc(cn(T.champion))}</b>`; };
+  /** Tarjeta del final del torneo con varios campeones */
+  const honorsHTML = G => `<div class="hon" role="list">${G.map(g => `<div class="hon-i" role="listitem">${crest(g.id, 64)}<b>${esc(cn(g.id))}</b><small>${esc(andJoin(g.labels))}</small></div>`).join('')}</div>`;
+  /** Playoff con cruces a mano: se eligen al terminar la fase de liga; cada club muestra su puesto */
+  function pickHTML(T, st) {
+    const P = st.pickPairs = st.pickPairs || st.rounds[0].ties.map(t => [t.a, t.b]), rk = st.o.rank || {}, by = st.teams.slice().sort((a, b) => (rk[a] || 0) - (rk[b] || 0)), pos = id => rk[id] != null ? rk[id] + 1 + '.º' : '';
+    const pick = (i, k) => `<select data-c="po-p" data-i="${i}" data-s="${k}" aria-label="Club ${k + 1} del cruce ${i + 1}">${by.map(t => `<option value="${t}" ${t === P[i][k] ? 'selected' : ''}>${pos(t)} ${esc(cn(t))}</option>`).join('')}</select>`;
+    return `<section class="card po-pick" aria-labelledby="po-h"><div class="po-hd"><span class="po-ic" aria-hidden="true">✋</span><div><h3 id="po-h">Arma los cruces del playoff</h3><p class="mut sm-t">Terminó la fase de liga. Elige quién enfrenta a quién: si eliges un club que ya está en otro cruce, se intercambian. La llave sigue este orden.</p></div></div>
+      <ol class="po-l">${P.map((p, i) => `<li><span class="po-n">${i + 1}</span>${crest(p[0], 26)}${pick(i, 0)}<b class="po-vs">vs</b>${pick(i, 1)}${crest(p[1], 26)}</li>`).join('')}</ol>
+      <div class="row po-act"><button class="sm" data-a="po-reset">↺ Por posición</button><button class="sm" data-a="po-rand">🎲 Sortear</button><span class="sp"></span><button class="pri" data-a="po-ok">✔ Confirmar cruces</button></div></section>`;
+  }
+  const curPick = () => { const T = C.arg.T, st = T.stages[T.si]; return st && st.pick ? { T, st } : null; };
+  const setPick = P => { const x = curPick(); if (x) Tn.pickConfirm(x.T, x.st, P, true); tvGo(); };
+  I['po-p'] = el => { const x = curPick(); if (!x) return; const P = x.st.pickPairs.map(p => p.slice()), i = +el.dataset.i, k = +el.dataset.s, v = el.value, was = P[i][k]; P.forEach(p => p.forEach((y, j) => { if (y === v) p[j] = was; })); P[i][k] = v; setPick(P); };
+  A['po-reset'] = () => { const x = curPick(); if (x) setPick(Tn.orderPairs(x.st.teams)); };
+  A['po-rand'] = () => { const x = curPick(); if (x) setPick(C.rnd.shuffle(x.st.teams).reduce((r, id, i) => (i % 2 ? r[r.length - 1].push(id) : r.push([id]), r), [])); };
+  A['po-ok'] = () => { const x = curPick(); if (!x) return; Tn.pickConfirm(x.T, x.st, x.st.pickPairs); C.toast('✔ Cruces confirmados: ¡a jugar el playoff!'); tvGo(); };
   A['bk-tie'] = el => { const T = C.arg.T; for (const st of T.stages) { if (st.type !== 'ko') continue; const t = st.rounds.flatMap(r => r.ties).find(x => x.id === el.dataset.tie); if (t) { const m = st.M[t.legs.find(id => !st.M[id].r) || t.legs[0]]; return A['tv-m']({ dataset: { mid: m.id } }); } } };
   function centerHTML(T, st) {
     const cfg = T.cfg; let h = '';
@@ -4945,12 +5089,17 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
       }
       return tableHTML(T, st, Tn.table(st), qn);
     }
-    if (st.type === 'groups') {
-      let extra = ''; const cf = T.cfg, adv = Tn.advOf(T, st); let th = null; if (cf.hl3 && cf.hl3.on && st.groups.length > 1) { const k3 = Math.max(0, (cf.hl3.pos || ((cf.advFirst || 1) + 1)) - 1), n3 = cf.hl3.n || cf.advThirds || 0; const best = st.groups.map((g, gi) => Tn.table(st, gi)[k3]).filter(Boolean).sort((a, b) => b.pts - a.pts || b.dif - a.dif || b.gf - a.gf).slice(0, n3); th = { k: k3, ids: new Set(best.map(r => r.id)), color: cf.hl3.color || '#f1c40f' }; }
-      if (adv.advThirds > 0) { const k = adv.advFirst; const rows = st.groups.map((g, gi) => Tn.table(st, gi)[k]).filter(Boolean).sort((a, b) => b.pts - a.pts || b.dif - a.dif || b.gf - a.gf); extra = `<div class="card gcard" style="margin-top:14px"><div class="gname">Mejores ${k + 1}.os puestos (pasan ${adv.advThirds})</div>${tableHTML(T, st, rows, adv.advThirds, null, 'x')}</div>`; }
-      return `<div class="groupgrid">${st.groups.map((g, i) => `<div class="card gcard"><div class="gname">${esc(g.name)}</div>${tableHTML(T, st, Tn.table(st, i), adv.advFirst, null, null, st.tag === 'groups2' ? null : th)}</div>`).join('')}</div>${extra}`;
+    if (st.tag === 'split') {
+      const reg = T.stages.find(x => x.tag === 'reg'), v = C.tv.dv === 'reg' && reg ? 'reg' : 'split';
+      h = `<div class="tabs" role="tablist" aria-label="Tabla">${[['split', 'Fase dividida'], ['reg', 'Fase regular']].map(x => `<button role="tab" aria-selected="${v === x[0]}" class="${v === x[0] ? 'on' : ''}" data-a="tv-dv" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`;
+      if (v === 'reg') return h + tableHTML(T, reg, Tn.table(reg), Math.ceil(reg.teams.length / 2));
     }
-    if (st.type === 'ko') return bracketHTML(T, st);
+    if (st.type === 'groups') {
+      let extra = ''; const cf = Object.assign({}, T.cfg, { hl3: Tn.hlCfg(T).hl3 }), adv = Tn.advOf(T, st); let th = null; if (cf.hl3 && cf.hl3.on && st.groups.length > 1) { const k3 = Math.max(0, (cf.hl3.pos || ((cf.advFirst || 1) + 1)) - 1), n3 = cf.hl3.n || cf.advThirds || 0; const best = st.groups.map((g, gi) => Tn.table(st, gi)[k3]).filter(Boolean).sort((a, b) => b.pts - a.pts || b.dif - a.dif || b.gf - a.gf).slice(0, n3); th = { k: k3, ids: new Set(best.map(r => r.id)), color: cf.hl3.color || '#f1c40f' }; }
+      if (adv.advThirds > 0) { const k = adv.advFirst; const rows = st.groups.map((g, gi) => Tn.table(st, gi)[k]).filter(Boolean).sort((a, b) => b.pts - a.pts || b.dif - a.dif || b.gf - a.gf); extra = `<div class="card gcard" style="margin-top:14px"><div class="gname">Mejores ${k + 1}.os puestos (pasan ${adv.advThirds})</div>${tableHTML(T, st, rows, adv.advThirds, null, 'x')}</div>`; }
+      return `${h}<div class="groupgrid">${st.groups.map((g, i) => `<div class="card gcard"><div class="gname">${esc(g.name)}</div>${tableHTML(T, st, Tn.table(st, i), adv.advFirst, null, null, st.tag === 'groups2' ? null : th)}</div>`).join('')}</div>${extra}`;
+    }
+    if (st.type === 'ko') return (st.pick && T.stages[T.si] === st ? pickHTML(T, st) : '') + bracketHTML(T, st);
     if (st.type === 'de') {
       const rs = Tn.deRounds(st); const col = br => rs.filter(r => r.nodes[0].br === br).map(r => `<div style="min-width:190px"><div class="b c sm-t" style="margin-bottom:6px">${esc(r.name)}</div>${r.nodes.map(nd => { const M = nd.mid && st.M[nd.mid]; if (!M) return `<div class="mini mut sm-t" style="margin-bottom:8px">${nd.done ? 'Bye' : 'Por definir'}</div>`; const w = M.r ? (M.r.w === 'h' ? M.h : M.a) : null; const row = (x, g) => `<div class="row" style="gap:5px;${w && w !== x ? 'opacity:.5' : w === x ? 'font-weight:800' : ''}">${crest(x, 18)}<span class="nowrap" style="flex:1">${esc(cn(x))}</span><b>${M.r ? g : ''}</b></div>`; return `<div class="mini" style="margin-bottom:8px">${row(M.h, M.r && M.r.hg)}${row(M.a, M.r && M.r.ag)}</div>`; }).join('')}</div>`).join('');
       return `<div class="b">Llave de ganadores</div><div style="display:flex;gap:12px;overflow:auto;padding-bottom:6px">${col('W')}</div><div class="b" style="margin-top:8px">Llave de perdedores</div><div style="display:flex;gap:12px;overflow:auto;padding-bottom:6px">${col('L')}</div><div class="b" style="margin-top:8px">Final</div><div style="display:flex;gap:12px">${col('F')}</div>`;
@@ -4963,7 +5112,8 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     const dec = Tn.decisive(T); 
     const cal = C.calInfo(T), mine = cal && cal.mine, nm = nextOf(T), calT = mine ? cal.txt : '';
     const right = mine && cal.done ? `<div class="card c col" style="align-items:center">${calT}<b>${esc(cal.comp.name)}: tramo completo</b><button class="pri" data-a="cal-next" style="width:100%">📅 Próximo evento del calendario</button><button class="sm" data-a="tv-back-sys" data-id="${T.sys}" style="width:100%">← Salir al sistema</button></div>`
-      : T.done ? `<div class="card c col nx-win" style="align-items:center">${calT}<div>${C.trophyIcon(Tn.trophyOf(T), 52)}</div><b style="font-size:20px">${esc(cn(T.champion))}</b>${crest(T.champion, 90)}<div class="mut">Campeón de ${esc(T.name)} ${esc(T.season)}</div><div class="row"><span class="pill">🥈 ${esc(T.runner ? cn(T.runner) : '—')}</span><span class="pill">🥉 ${esc(T.third ? cn(T.third) : '—')}</span></div>${T.mvp ? `<div class="pill">⭐ MVP: ${esc(T.mvp.n)} (${esc(T.mvp.c)})</div>` : ''}<button class="sm" data-a="tv-party">🎉 Festejar</button>${T.sys || T.intl ? '' : '<button class="pri sm" data-a="tv-next" style="width:100%">▶ Simular temporada siguiente</button>'}</div>`
+      : T.done ? `<div class="card c col nx-win" style="align-items:center">${calT}<div>${C.trophyIcon(Tn.trophyOf(T), 52)}</div>${(G => Tn.multiChamp(T) ? `${honorsHTML(G)}<div class="mut">Campeones de ${esc(T.name)} ${esc(T.season)}</div>` : `<b style="font-size:20px">${esc(cn(T.champion))}</b>${crest(T.champion, 90)}<div class="mut">Campeón de ${esc(T.name)} ${esc(T.season)}</div>`)(Tn.champGroups(T))}<div class="row"><span class="pill">🥈 ${esc(T.runner ? cn(T.runner) : '—')}</span><span class="pill">🥉 ${esc(T.third ? cn(T.third) : '—')}</span></div>${T.mvp ? `<div class="pill">⭐ MVP: ${esc(T.mvp.n)} (${esc(T.mvp.c)})</div>` : ''}<button class="sm" data-a="tv-party">🎉 Festejar</button>${T.sys || T.intl ? '' : '<button class="pri sm" data-a="tv-next" style="width:100%">▶ Simular temporada siguiente</button>'}</div>`
+      : !nm && (T.stages[T.si] || {}).pick ? `<div class="card c col nx" style="align-items:center"><span style="font-size:34px" aria-hidden="true">✋</span><b>Faltan los cruces del playoff</b><div class="mut sm-t">Ármalos en el panel del centro y confirma para seguir jugando.</div></div>`
       : nm && !ro ? `<div class="card c col nx" style="align-items:center">${calT}<div class="b sm-t mut nx-h">PRÓXIMO PARTIDO · ${esc(roundNames(T, nm.st)[nm.ri])}</div><div class="nx-m"><div class="nx-t">${crest(nm.M.h, 64)}<b>${esc(cn(nm.M.h))}</b></div><span class="mut">VS</span><div class="nx-t">${crest(nm.M.a, 64)}<b>${esc(cn(nm.M.a))}</b></div></div>
         <div class="nx-c"><div class="b sm-t" style="margin-top:6px">Velocidad:</div><div class="row" style="justify-content:center">${C.speedSelect(C.curSpeed(), 'data-c="tv-spd"')}</div><button class="pri" data-a="tv-sim" style="width:100%">▶ Simular partido</button>
         <hr style="width:100%;border:none;border-top:1px solid var(--ln)"><button class="sm" data-a="tv-round" style="width:100%">⏩ Simular jornada/ronda</button><button class="sm" data-a="tv-live" style="width:100%">📺 Simular jornada en vivo (10 s)</button>${dec.length >= 2 && !nm.ok ? `<button class="sm pri" data-a="tv-split" style="width:100%">🔀 Pantalla dividida: ${dec.length} partidos definen el título</button>` : ''}<button class="sm dng" data-a="tv-all" style="width:100%">⏭️ Simular campeonato</button></div></div>` : '<div class="card mut">Sin partidos pendientes.</div>';
@@ -5193,7 +5343,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   const chk = (c, k, on, l) => `<label class="row" style="color:var(--tx)"><input type="checkbox" data-c="${c}" data-k="${k}" ${on ? 'checked' : ''}> ${l}</label>`;
   /** Tarjeta de una competición dentro del editor de sistemas */
   function compCard(s, c) {
-    return `<details class="card cmp" ${C.fold(s, 'e:' + c.id)}><summary>${C.compBadge(c, 30)}<span class="cmp-n"><b>${esc(c.name)}</b><small>${(Tn.FORMATS.find(f => f.id === c.cfg.format) || {}).n} · ${c.mode === 'links' ? Tn.compSize(s, c) + ' clasificados' : c.teams.length + ' clubes'}</small></span>${C.CHEV}</summary><div class="cmp-b"><div class="row"><input data-c="lc-name" aria-label="Nombre de la competición" data-id="${c.id}" value="${esc(c.name)}" style="flex:1"><button class="sm dng" data-a="lc-del" data-id="${c.id}">🗑️</button></div>
+    return `<details class="card cmp" ${C.fold(s, 'e:' + c.id)}><summary>${C.compBadge(c, 30)}<span class="cmp-n"><b>${esc(c.name)}</b><small>${(Tn.FORMATS.find(f => f.id === c.cfg.format) || {}).n} · ${c.mode === 'links' ? Tn.compSize(s, c) + ' clasificados' : c.teams.length + ' clubes'}</small></span>${C.CHEV}</summary><div class="cmp-b"><div class="row"><input data-c="lc-name" aria-label="Nombre de la competición" data-id="${c.id}" value="${esc(c.name)}" style="flex:1"><button class="sm" data-a="lc-dup" data-id="${c.id}" title="Crea otra competición con este mismo formato, sin clubes" aria-label="Duplicar el formato de esta competición">⧉ Duplicar</button><button class="sm dng" data-a="lc-del" data-id="${c.id}" aria-label="Quitar competición">🗑️</button></div>
       <label>Formato</label><select data-c="cfg" data-o="lc:${s.id}:${c.id}" data-k="format" data-t="s" style="width:100%">${Tn.FORMATS.map(f => opt(f.id, c.cfg.format, f.i + ' ' + f.n)).join('')}</select>
       ${optsHTML(c.cfg, `lc:${s.id}:${c.id}`, c.mode === 'links' ? Tn.compSize(s, c) : c.teams.length)}
       <div class="mini" style="margin:6px 0"><div class="row" style="gap:6px;flex-wrap:wrap"><input placeholder="Etiquetas (ej: liga, copa)" value="${esc(c.tags || '')}" data-c="cx-tags" data-id="${c.id}" style="flex:1;min-width:120px">
@@ -5255,8 +5405,8 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     const cats = C.db.cats;
     return `<div class="card" style="margin-top:12px"><h3>🔗 Vínculo con “Clubes y categorías”</h3>
       <label class="row" style="color:var(--tx)"><input type="checkbox" data-c="sy-sync" ${s.sync ? 'checked' : ''}> Sincronizar con el editor de equipos al cerrar cada temporada (etiquetas, planteles y estadísticas)</label>
-      <p class="mut sm-t">Cada competencia puede asociarse a una categoría y una división (etiquetas). Al ascender o descender, la etiqueta del club se actualiza sola. Los planteles y estadísticas del sistema se copian al editor.</p>
-      ${s.comps.map(c => { const lk = c.tagLink || {}, cat = C.cat(lk.catId); return `<div class="row" style="gap:6px;margin:4px 0;flex-wrap:wrap"><b style="width:150px">${esc(c.name)}</b><select data-c="sy-cat" data-id="${c.id}"><option value="">Sin categoría</option>${cats.map(k => opt(k.id, lk.catId, k.name)).join('')}</select><select data-c="sy-tag" data-id="${c.id}"><option value="">Sin división</option>${(cat ? cat.tags : []).map(t => opt(t.id, lk.tagId, t.name)).join('')}</select></div>`; }).join('')}
+      <p class="mut sm-t">Cada competencia puede asociarse a una categoría, una división (etiqueta primaria) y una etiqueta secundaria. Al ascender o descender, las etiquetas del club se actualizan solas. Los planteles y estadísticas del sistema se copian al editor.</p>
+      ${s.comps.map(c => { const lk = c.tagLink || {}, cat = C.cat(lk.catId); return `<div class="row" style="gap:6px;margin:4px 0;flex-wrap:wrap"><b style="width:150px">${esc(c.name)}</b><select data-c="sy-cat" data-id="${c.id}"><option value="">Sin categoría</option>${cats.map(k => opt(k.id, lk.catId, k.name)).join('')}</select><select data-c="sy-tag" data-id="${c.id}" aria-label="Etiqueta primaria de ${esc(c.name)}"><option value="">Sin división</option>${(cat ? cat.tags : []).map(t => opt(t.id, lk.tagId, t.name)).join('')}</select><select data-c="sy-tag2" data-id="${c.id}" aria-label="Etiqueta secundaria de ${esc(c.name)}" ${cat && C.tagsOf(cat, true).length ? '' : 'disabled title="Esta categoría no tiene etiquetas secundarias"'}><option value="">Sin etiqueta secundaria</option>${C.tagsOf(cat, true).map(t => opt(t.id, lk.tagId2, '🏷️ ' + t.name)).join('')}</select></div>`; }).join('')}
       <hr style="border:none;border-top:1px solid var(--ln)"><label class="row" style="color:var(--tx)"><input type="checkbox" data-c="sy-eco" ${s.eco ? 'checked' : ''}> <b>Sistema de economía y canteranos</b> (finanzas, sponsors, potencial, juveniles, ojeadores, lesiones, presidentes, crisis)</label>
       ${s.eco ? `<p class="mut sm-t">Activo: los clubes de este sistema muestran 💰 Finanzas, 🧒 Cantera y 🏛️ Presidente en su perfil, y el sistema suma “Economía y fichajes”. Los premios por competencia se configuran acá abajo.</p>
       ${C.ecoSetup(s)}
@@ -5304,6 +5454,14 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   I['lk-man'] = el => { SYS().links[+el.dataset.i].man = el.checked; C.save(); };
   I['cx-palm'] = el => { SYS().comps.find(c => c.id === el.dataset.id).palm = el.checked; C.save(); };
   A['lc-add'] = () => { const c = Tn.sysComp(SYS(), { name: 'Nueva competición' }); Object.assign(c.cfg, defaults('liga', {})); C.save(); C.go('lcreate', C.arg); };
+  /** Otra competición con el mismo formato y estilo, sin los clubes ni nada que dependa de ellos (cruces, grupos o zonas a mano) */
+  A['lc-dup'] = el => {
+    const s = SYS(), i = s.comps.findIndex(x => x.id === el.dataset.id), c = s.comps[i]; if (!c) return; const cfg = C.deep(c.cfg);
+    ['manualPairs', 'prePairs', 'groupManual', 'zoneManual', 'zoneAssign', 'dePairs', 'keepPairs', 'keepZones', 'keepGroups', 'potsManual', 'xsrc', 'teams', 'rounds'].forEach(k => delete cfg[k]);
+    const n = Object.assign(C.deep(Object.fromEntries(['hl', 'hl4', 'hl3', 'imp', 'palm', 'trophy', 'trophyImg', 'logo', 'tags'].filter(k => c[k] != null).map(k => [k, c[k]]))), { id: C.uid(), name: c.name + ' (copia)', cfg, teams: [], mode: 'fixed' });
+    s.comps.splice(i + 1, 0, n); C.save(); C.go('lcreate', C.arg); C.toast(`⧉ “${n.name}” creada con el formato de ${c.name}. Elige sus clubes.`, 3500);
+    const card = C.$(`[data-a="lc-dup"][data-id="${n.id}"]`); if (card) { const d = card.closest('details'); if (d) { d.open = true; d.classList.add('new'); d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
+  };
   A['lc-del'] = el => { const s = SYS(); s.comps = s.comps.filter(c => c.id !== el.dataset.id); s.links = s.links.filter(l => l.from !== el.dataset.id && l.to !== el.dataset.id); s.cal = (s.cal || []).filter(e => e.cid !== el.dataset.id); C.save(); C.go('lcreate', C.arg); };
   A['lc-teams'] = el => { const c = SYS().comps.find(x => x.id === el.dataset.id); C.pickClubs({ title: 'Clubes de ' + c.name, multi: true, pre: c.teams, open: true, used: [].concat(...SYS().comps.filter(x => x !== c).map(x => x.teams)), onDone: ids => { c.teams = ids; C.save(); C.go('lcreate', C.arg); } }); };
   A['lk-add'] = el => {
@@ -5426,8 +5584,8 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   /** Ascensos, descensos y temporadas en primera (top) de cada club en el sistema, contando la que está en juego */
   Tn.moveCount = s => {
     const R = {}, on = id => R[id] = R[id] || { id, up: 0, down: 0, top: 0 }, tops = Tn.topDivs(s).map(c => c.id), by = new Map(C.db.tourns.map(t => [t.id, t]));
-    Tn.clubIds(s).forEach(on); s.history.forEach(h => Object.entries(h.res).forEach(([cid, r]) => { const T = by.get(r.tid); if (T) T.teams.forEach(id => { on(id); if (tops.includes(cid)) R[id].top++; }); })); if (Tn.sysStarted(s)) s.comps.forEach(c => { if (tops.includes(c.id)) c.teams.forEach(id => { on(id).top++; }); });
-    return Object.values(R).filter(r => { const c = C.club(r.id); if (c) { (c.moves || []).forEach(x => { if (x.k.split('|')[0] === s.id && !(c.movOff || {})[x.k]) r[x.t]++; }); Object.entries(c.movAdj || {}).forEach(([k, a]) => { if (k.split('|')[0] === s.id && !(c.movOff || {})[k]) { r.up += a.up || 0; r.down += a.down || 0; } }); } return c; });
+    Tn.clubIds(s).forEach(on); Object.keys(s.topAdj || {}).forEach(on); s.history.forEach(h => Object.entries(h.res).forEach(([cid, r]) => { const T = by.get(r.tid); if (T) T.teams.forEach(id => { on(id); if (tops.includes(cid)) R[id].top++; }); })); if (Tn.sysStarted(s)) s.comps.forEach(c => { if (tops.includes(c.id)) c.teams.forEach(id => { on(id).top++; }); });
+    return Object.values(R).filter(r => { const c = C.club(r.id); if (c) { r.top = Math.max(0, r.top + ((s.topAdj || {})[r.id] || 0)); (c.moves || []).forEach(x => { if (x.k.split('|')[0] === s.id && !(c.movOff || {})[x.k]) r[x.t]++; }); Object.entries(c.movAdj || {}).forEach(([k, a]) => { if (k.split('|')[0] === s.id && !(c.movOff || {})[k]) { r.up += a.up || 0; r.down += a.down || 0; } }); } return c; });
   };
   /** Vistas del contador: descensos, ascensos y clubes que jugaron en primera y nunca descendieron */
   Tn.CNT = {
@@ -5435,11 +5593,23 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     up: { n: 'Ascensos', t: 'Contador de ascensos', f: R => R.sort((a, b) => b.up - a.up || a.down - b.down) },
     top: { n: 'Nunca descendieron', t: 'Nunca descendieron', f: R => R.filter(r => r.top && !r.down).sort((a, b) => b.top - a.top || a.up - b.up) }
   };
+  /** Corrige a mano un contador del sistema: los ascensos y descensos van al ajuste del club para este sistema; las temporadas en primera, al del sistema */
+  Tn.setCount = (s, id, t, v) => {
+    const r = Tn.moveCount(s).find(x => x.id === id), c = C.club(id); if (!r || !c) return; const dv = Math.max(0, Math.round(+v || 0)) - (r[t] || 0); if (!dv) return;
+    if (t === 'top') { const A0 = s.topAdj = s.topAdj || {}; A0[id] = (A0[id] || 0) + dv; if (!A0[id]) delete A0[id]; return; }
+    const k = s.id + '|man', A0 = c.movAdj = c.movAdj || {}, a = A0[k] = A0[k] || {}; a[t] = (a[t] || 0) + dv; if (!a.up && !a.down) delete A0[k];
+  };
   A['lv-cnt'] = el => {
-    const s = C.db.systems.find(x => x.id === el.dataset.id), all = Tn.moveCount(s), top = Tn.topDivs(s).map(c => c.name).join(' o '), ov = C.modal('', 'w'); let k = 'down';
-    const d = () => { const V = Tn.CNT[k], rows = V.f(all.slice()), th = (x, l) => `<th class="${x === k ? 'on' : ''}">${l}</th>`; $('.md', ov).innerHTML = `<h3>↕️ Ascensos y descensos de ${esc(s.name)}${C.xBtn}</h3><div class="cnt-b"><div class="seg" role="tablist">${Object.entries(Tn.CNT).map(([x, v]) => `<button role="tab" aria-selected="${x === k}" class="${x === k ? 'on' : ''}" data-a="cnt-k" data-k="${x}">${v.n}</button>`).join('')}</div><button data-a="cnt-img" ${rows.length ? '' : 'disabled'}>🖼️ Exportar</button></div>
-      ${k === 'top' ? `<p class="mut sm-t">Clubes que jugaron en ${esc(top || 'primera')} y no descendieron ni una vez en este sistema.</p>` : ''}${rows.length ? `<div class="statscroll" style="max-height:62vh"><table class="tbl cnt"><tr><th>#</th><th class="l">Club</th>${th('up', 'Ascensos')}${th('down', 'Descensos')}${th('top', 'Temporadas en 1.ª')}</tr>${rows.map((r, i) => `<tr><td>${i + 1}</td><td class="l"><span class="fv-t">${crest(r.id, 24)}<b>${esc(cn(r.id))}</b></span></td>${['up', 'down', 'top'].map(x => `<td class="${x === k ? 'on' : ''}">${r[x] || '–'}</td>`).join('')}</tr>`).join('')}</table></div>` : `<p class="mut">${k === 'top' ? 'Ningún club cumple las dos condiciones: todos los que pasaron por primera descendieron alguna vez.' : 'Este sistema todavía no tiene clubes.'}</p>`}`; }; d();
-    A['cnt-k'] = e => { k = e.dataset.k; d(); }; A['cnt-img'] = () => C.exportCount(s, k);
+    const s = C.db.systems.find(x => x.id === el.dataset.id), top = Tn.topDivs(s).map(c => c.name).join(' o '), ov = C.modal('', 'w'); let k = 'down', ed = false, all = Tn.moveCount(s), order = null;
+    const d = () => { const V = Tn.CNT[k], rows = ed && order ? order.map(id => all.find(r => r.id === id)).filter(Boolean) : V.f(all.slice()), th = (x, l) => `<th class="${x === k ? 'on' : ''}">${l}</th>`, cell = (r, x) => ed ? `<td class="${x === k ? 'on' : ''}"><input class="cnt-in" type="number" min="0" step="1" inputmode="numeric" value="${r[x] || 0}" data-c="cnt-n" data-id="${r.id}" data-t="${x}" aria-label="${{ up: 'Ascensos', down: 'Descensos', top: 'Temporadas en primera' }[x]} de ${esc(cn(r.id))}"></td>` : `<td class="${x === k ? 'on' : ''}">${r[x] || '–'}</td>`;
+      $('.md', ov).innerHTML = `<h3>↕️ Ascensos y descensos de ${esc(s.name)}${C.xBtn}</h3><div class="cnt-b"><div class="seg" role="tablist">${Object.entries(Tn.CNT).map(([x, v]) => `<button role="tab" aria-selected="${x === k}" class="${x === k ? 'on' : ''}" data-a="cnt-k" data-k="${x}">${v.n}</button>`).join('')}</div><span class="sp"></span><button class="${ed ? 'pri' : ''}" data-a="cnt-ed" aria-pressed="${ed}">${ed ? '✔ Listo' : '✏️ Editar números'}</button><button data-a="cnt-img" ${rows.length && !ed ? '' : 'disabled'}>🖼️ Exportar</button></div>
+      ${ed ? `<p class="cnt-hint">Escribe la cantidad que quieras en cada casilla: se guarda sola y vale solo para este sistema. Mientras editas se ven todos los clubes y el orden se actualiza al tocar <b>Listo</b>.</p>` : k === 'top' ? `<p class="mut sm-t">Clubes que jugaron en ${esc(top || 'primera')} y no descendieron ni una vez en este sistema.</p>` : ''}${rows.length ? `<div class="statscroll" style="max-height:62vh"><table class="tbl cnt ${ed ? 'ed' : ''}"><tr><th>#</th><th class="l">Club</th>${th('up', 'Ascensos')}${th('down', 'Descensos')}${th('top', 'Temporadas en 1.ª')}</tr>${rows.map((r, i) => `<tr><td>${i + 1}</td><td class="l"><span class="fv-t">${crest(r.id, 24)}<b>${esc(cn(r.id))}</b></span></td>${['up', 'down', 'top'].map(x => cell(r, x)).join('')}</tr>`).join('')}</table></div>` : `<p class="mut">${k === 'top' ? 'Ningún club cumple las dos condiciones: todos los que pasaron por primera descendieron alguna vez.' : 'Este sistema todavía no tiene clubes.'}</p>`}`; }; d();
+    // al editar se ven todos los clubes (también los que esconde “Nunca descendieron”) y el orden queda fijo mientras escribes
+    const fix = () => { order = all.slice().sort((a, b) => b[k] - a[k] || cn(a.id).localeCompare(cn(b.id))).map(r => r.id); };
+    A['cnt-k'] = e => { k = e.dataset.k; if (ed) fix(); d(); };
+    A['cnt-ed'] = () => { ed = !ed; all = Tn.moveCount(s); if (ed) fix(); else order = null; d(); };
+    I['cnt-n'] = e => { Tn.setCount(s, e.dataset.id, e.dataset.t, e.value); C.save(); all = Tn.moveCount(s); d(); };
+    A['cnt-img'] = () => C.exportCount(s, k);
   };
 
   /* ================= 3. Estadísticas históricas de jugadores e ídolos ================= */
@@ -5880,7 +6050,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
       const r = h.res[cid], T = C.db.tourns.find(t => t.id === r.tid), name = T ? T.name : (s.comps.find(c => c.id === cid) || { name: 'Competición eliminada' }).name; if (!T) return `<section class="card"><h3>${esc(name)}</h3><p>🏆 ${esc(r.champ)}</p><p class="mut sm-t">El detalle de este torneo ya no está guardado.</p></section>`;
       const V = finalViews(T, mv), best = Tn.isCup(T) ? V.length - 1 : V.reduce((b, v, k) => v.main > V[b].main && v.main !== 2 ? k : b, 0), t = Math.min((C.fvTab || {})[T.id] == null ? best : C.fvTab[T.id], V.length - 1);
       return `<section class="card pv"><div class="pv-h">${C.trophyIcon(Tn.trophyOf(T), 30)}<div><h3>${esc(name)}</h3><span class="mut sm-t">${(Tn.FORMATS.find(f => f.id === T.cfg.format) || {}).n || ''} · ${T.teams.length} clubes</span></div><span class="sp"></span><button class="sm" data-a="lv-open" data-id="${T.id}">Ver torneo</button></div>
-        <div class="pv-c">${crest(T.champion, 44)}<div><span class="mut sm-t">Campeón</span><b>${esc(cn(T.champion))}</b></div>${T.runner ? `<div class="pv-2"><span class="mut sm-t">Subcampeón</span><span class="fv-t">${crest(T.runner, 18)}<span>${esc(cn(T.runner))}</span></span></div>` : ''}</div>
+        <div class="pv-c">${Tn.multiChamp(T) ? `<div class="pv-hon">${C.champInline(T, 30)}</div>` : `${crest(T.champion, 44)}<div><span class="mut sm-t">Campeón</span><b>${esc(cn(T.champion))}</b></div>`}${T.runner ? `<div class="pv-2"><span class="mut sm-t">Subcampeón</span><span class="fv-t">${crest(T.runner, 18)}<span>${esc(cn(T.runner))}</span></span></div>` : ''}</div>
         ${V.length > 1 ? `<div class="seg" role="tablist">${V.map((v, k) => `<button role="tab" aria-selected="${k === t}" class="${k === t ? 'on' : ''}" data-a="fv-tab" data-id="${T.id}" data-i="${k}">${esc(v.n)}</button>`).join('')}</div>` : ''}${V[t].html}</section>`;
     };
     const ties = C.db.tourns.filter(T => T.sys === s.id && T.promoTie && T.snum === h.season && T.done);
@@ -5894,10 +6064,10 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     const tagsAll = [...new Set(s.comps.flatMap(c => (c.tags || '').split(',').map(x => x.trim()).filter(Boolean)))];
     const hasTag = c => !C.tagF || (c.tags || '').split(',').map(x => x.trim()).includes(C.tagF);
     const card = c => { const T = Tn.sysTourn(s, c.id), pend = s.pend[c.id]; const hasLinks = c.mode === 'links';
-      const fmt = (Tn.FORMATS.find(f => f.id === c.cfg.format) || {}).n, sum = T && T.done ? `${crest(T.champion, 18)} ${esc(cn(T.champion))}` : T ? `En juego · ${Math.round(Tn.progress(T) * 100)}%` : pend && pend.wait ? 'Espera una decisión tuya' : 'Sin comenzar';
+      const fmt = (Tn.FORMATS.find(f => f.id === c.cfg.format) || {}).n, sum = T && T.done ? C.champInline(T) : T ? `En juego · ${Math.round(Tn.progress(T) * 100)}%` : pend && pend.wait ? 'Espera una decisión tuya' : 'Sin comenzar';
       return `<details class="card cmp" ${C.fold(s, 'c:' + c.id)}><summary>${C.compBadge(c, 34)}<span class="cmp-n"><b>${esc(c.name)}</b><small>${fmt} · ${sum}</small></span><button class="sm" data-a="lv-points" data-id="${c.id}" title="Tabla histórica de ${esc(c.name)}" aria-label="Tabla histórica de ${esc(c.name)}">⏳</button>${C.CHEV}</summary><div class="cmp-b col">${c.tags ? `<div class="row">${c.tags.split(',').map(x => x.trim()).filter(Boolean).map(x => `<span class="pill">#${esc(x)}</span>`).join('')}</div>` : ''}
         <div class="mut sm-t">${hasLinks ? 'Participan los clasificados de otros torneos' : c.teams.length + ' clubes'}</div>
-        ${T ? `<div>${T.done ? trI(c) + ' ' + esc(cn(T.champion)) : 'En juego · ' + T.played + ' partidos'}</div><button class="pri sm" data-a="lv-open" data-id="${T.id}">Abrir</button>` : pend && pend.wait && pend.pre ? `<div class="mut">Son ${pend.cand.length} clubes: falta definir quiénes juegan la fase previa.</div><button class="pri sm" data-a="lv-pre" data-id="${c.id}">Elegir la fase previa</button>` : pend && pend.wait ? `<div class="mut">Los clasificados están listos para definir.</div><button class="pri sm" data-a="lv-qual" data-id="${c.id}">Elegir clasificados</button>` : hasLinks ? '<div class="mut">Esperando a que terminen los torneos previos</div>' : '<div class="mut">Sin comenzar</div>'}</div></details>`; };
+        ${T ? `<div>${T.done ? trI(c) + ' ' + C.champInline(T) : 'En juego · ' + T.played + ' partidos'}</div><button class="pri sm" data-a="lv-open" data-id="${T.id}">Abrir</button>` : pend && pend.wait && pend.pre ? `<div class="mut">Son ${pend.cand.length} clubes: falta definir quiénes juegan la fase previa.</div><button class="pri sm" data-a="lv-pre" data-id="${c.id}">Elegir la fase previa</button>` : pend && pend.wait ? `<div class="mut">Los clasificados están listos para definir.</div><button class="pri sm" data-a="lv-qual" data-id="${c.id}">Elegir clasificados</button>` : hasLinks ? '<div class="mut">Esperando a que terminen los torneos previos</div>' : '<div class="mut">Sin comenzar</div>'}</div></details>`; };
     const G = comps(s), solo = G.filter(g => g.length < 2).flat().filter(hasTag), groups = G.map(g => { const vis = g.filter(hasTag); if (!vis.length) return ''; return g.length > 1 ? `<details class="card cmp grp" ${C.fold(s, 'g:' + g[0].id)}><summary><span class="cmp-n"><b>${g.map(c => esc(c.name)).join(' <i>›</i> ')}</b><small>${g.length} divisiones con ascensos y descensos</small></span>${C.CHEV}</summary><div class="cmp-b"><div class="grid g2 cmp-g">${vis.map(card).join('')}</div><div class="row" style="margin-top:6px"><button class="sm" data-a="ls-edit" data-id="${s.id}">⚙️ Configurar ascensos y descensos</button></div></div></details>` : ''; }).join('') + (solo.length ? `<div class="grid g2 cmp-g" style="margin-bottom:12px">${solo.map(card).join('')}</div>` : '');
     const calE = (s.cal || [])[s.calI || 0], past = s.history.length;
     const hasProm = s.links.some(l => l.type === 'prom' || l.type === 'redu'), end = started && ready, over = end && (!hasProm || s.manualProm === false || (s.promo && !pp.length));
@@ -5957,7 +6127,8 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   /* ---------- Sistema: vínculos con el editor, economía, etiquetas ---------- */
   const SYS = () => C.arg.sys;
   I['sy-sync'] = e => { SYS().sync = e.checked; C.save(); };
-  I['sy-cat'] = e => { const c = SYS().comps.find(x => x.id === e.dataset.id); c.tagLink = { catId: e.value || null, tagId: null }; C.save(); C.go('lcreate', C.arg); };
+  I['sy-cat'] = e => { const c = SYS().comps.find(x => x.id === e.dataset.id); c.tagLink = { catId: e.value || null, tagId: null, tagId2: null }; C.save(); C.go('lcreate', C.arg); };
+  I['sy-tag2'] = e => { const c = SYS().comps.find(x => x.id === e.dataset.id); c.tagLink = c.tagLink || {}; c.tagLink.tagId2 = e.value || null; C.save(); };
   I['sy-tag'] = e => { const c = SYS().comps.find(x => x.id === e.dataset.id); c.tagLink = c.tagLink || {}; c.tagLink.tagId = e.value || null; C.save(); };
   I['sy-eco'] = e => { SYS().eco = e.checked; C.save(); C.go('lcreate', C.arg); };
   I['sy-pz'] = e => { const c = SYS().comps.find(x => x.id === e.dataset.id); c.prize = c.prize || {}; if (e.value === '') delete c.prize[e.dataset.k]; else c.prize[e.dataset.k] = +e.value || 0; C.save(); };
@@ -6961,8 +7132,8 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   const sources = T => {
     const out = [], cf = T.cfg, mk = (st, rows, o) => { const stages = o.stages || [st], R = Tn.teamRatings(T, stages); rows.forEach(r => { r.rat = R[r.id] == null ? null : R[r.id]; }); return { t: o.t, rows, Z: Tn.zones(T, st, Object.assign({ n: rows.length }, o)), F: Tn.formMap(stages) }; };
     T.stages.forEach((st, si) => {
-      if (st.type === 'league' || st.type === 'swiss') { const qn = ['playoff', 'champions'].includes(cf.format) ? cf.qual : cf.format === 'dividida' ? Math.ceil(st.teams.length / 2) : 0; out.push({ id: si + ':', name: st.name === 'Liga' ? 'Temporada regular' : st.name, blocks: [mk(st, Tn.table(st), { t: st.name === 'Liga' ? 'Temporada regular' : st.name, qn, key: st.tag === 'ap' ? 'ap' : st.tag === 'cl' ? 'cl' : null })] }); }
-      if (st.type === 'groups') { const qn = Tn.advOf(T, st).advFirst, B = st.groups.map((g, i) => mk(st, Tn.table(st, i), { t: g.name, qn, champ: i === 0 })); out.push({ id: si + ':', name: `${st.name} (todos)`, blocks: B }); B.forEach((b, i) => out.push({ id: si + ':' + i, name: b.t, blocks: [b] })); }
+      if (st.type === 'league' || st.type === 'swiss') { const qn = ['playoff', 'champions'].includes(cf.format) ? cf.qual : cf.format === 'dividida' ? Math.ceil(st.teams.length / 2) : 0; out.push({ id: si + ':', name: st.name === 'Liga' ? 'Temporada regular' : st.name, blocks: [mk(st, Tn.table(st), { t: st.name === 'Liga' ? 'Temporada regular' : st.name, qn, key: Tn.tableKey(T, st) })] }); }
+      if (st.type === 'groups') { const qn = Tn.advOf(T, st).advFirst, B = st.groups.map((g, i) => { const rows = Tn.table(st, i); return mk(st, rows, { t: g.name, qn, champ: i === 0, key: Tn.tableKey(T, st, rows) }); }); out.push({ id: si + ':', name: `${st.name} (todos)`, blocks: B }); B.forEach((b, i) => out.push({ id: si + ':' + i, name: b.t, blocks: [b] })); }
     });
     if (cf.format === 'apcl' && cf.annual !== false) { const L = T.stages.filter(s => s.tag === 'ap' || s.tag === 'cl'); out.push({ id: 'an', name: 'Tabla anual', blocks: [mk(L[0], Tn.annualTable(T), { t: 'Tabla anual', qn: 1, key: 'an', stages: L })] }); }
     return out;
@@ -8008,7 +8179,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   C.songDel = id => FS ? FS.audDel(id).then(() => tx('readwrite', s => s.delete(id)).catch(() => { })) : tx('readwrite', s => s.delete(id));
   const putA = async (id, b) => FS ? FS.audPut(id, new Uint8Array(await b.arrayBuffer()), b.type) : tx('readwrite', s => s.put(b, id));
   const loadLame = () => window.lamejs ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
-  const MAXA = 5, GMAX = 4, FIN = 1.6, FOUT = 1.6, GOUT = 0.7, ICON = { goal: '⚽', crowd: '📣' }, KN = { goal: 'Audio de gol', crowd: 'Audio de hinchada' };
+  const MAXA = 5, GMAX = 4, DUCK = 0.5, FIN = 1.6, FOUT = 1.6, GOUT = 0.7, ICON = { goal: '⚽', crowd: '📣' }, KN = { goal: 'Audio de gol', crowd: 'Audio de hinchada' };
   const newCtx = () => new (window.AudioContext || window.webkitAudioContext)();
   const decode = async blob => { const ctx = newCtx(); try { return await ctx.decodeAudioData(await blob.arrayBuffer()); } finally { if (ctx.close) ctx.close(); } };
   /** Fragmento [a, b] en mono a 32 kHz: MP3 de 64 kbps, o WAV si el codificador no carga (sin internet). Así el peso es el que corresponde a esa duración */
@@ -8046,17 +8217,17 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   const dur = el => isFinite(el.duration) ? el.duration : 0;
   /** Una hinchada elige un audio al azar; si vuelve a tocar uno que quedó a medias, sigue desde ahí */
   const voicePlay = async v => {
-    const tok = P.tok; if (!P.on || P.goal || !v.L.length) return;
-    const a = v.L[Math.floor(Math.random() * v.L.length)], el = await elOf(a); if (tok !== P.tok || !P.on || !el || P.goal) return;
+    const tok = P.tok; if (!P.on || !v.L.length) return;
+    const a = v.L[Math.floor(Math.random() * v.L.length)], el = await elOf(a); if (tok !== P.tok || !P.on || !el) return;
     if (v.el && v.el !== el) v.el.pause();
     if (el.ended || (dur(el) && el.currentTime >= dur(el) - 0.05)) el.currentTime = 0;
-    v.el = el; v.t0 = performance.now(); el.volume = 0; el.onended = () => { if (v.el === el && !P.goal) voicePlay(v); };
+    v.el = el; v.t0 = performance.now(); el.volume = 0; el.onended = () => { if (v.el === el) voicePlay(v); };
     el.play().catch(() => { });
   };
   const tick = () => {
-    const b = vol0(), now = performance.now();
+    const b = vol0(), now = performance.now(), duck = P.goal && !P.goal.paused ? DUCK : 1;
     P.voices.forEach(v => { const el = v.el; if (!el || el.paused) return; const d = dur(el), fi = Math.min(FIN, (d || 9) / 3), fo = d ? Math.min(FOUT, d / 3) : 1;
-      el.volume = C.clamp(b * v.g * Math.min(1, (now - v.t0) / 1000 / fi, d ? (d - el.currentTime) / fo : 1), 0, 1); });
+      el.volume = C.clamp(b * v.g * duck * Math.min(1, (now - v.t0) / 1000 / fi, d ? (d - el.currentTime) / fo : 1), 0, 1); });
     const g = P.goal; if (g && !g.paused) { const d = dur(g), fo = d ? Math.min(GOUT, d / 3) : 1; g.volume = C.clamp(b * (d ? Math.min(1, (d - g.currentTime) / fo) : 1), 0, 1); }
   };
   const stopAll = () => { P.on = false; P.tok++; clearInterval(P.iv); P.iv = null; Object.values(P.els).forEach(el => { el.onended = null; el.pause(); URL.revokeObjectURL(el.src); }); P.els = {}; P.voices = []; P.goal = null; };
@@ -8074,17 +8245,17 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     stopAll(); P.on = true; P.iv = setInterval(tick, 60); P.voices = crowdOff() ? [] : C.crowdPlan(m); P.voices.forEach(voicePlay);
   };
   C.Aud = {
-    /** Gol de un lado: corta de golpe a la hinchada (sin reiniciarla) y, cuando termina, vuelve una hinchada al azar */
+    /** Gol de un lado: suena encima de la hinchada, que sigue cantando más baja (DUCK) mientras dura el grito */
     goal: async s => {
       if (set().goalShout) C.Snd.shout();
       const m = C.mc && C.mc.m, mu = set().mu || {}; if (!P.on || !m || mu.goal || set().muteAmb) return;
       const L = pool(m.T[s].club, m.T[s === 'h' ? 'a' : 'h'].club, 'goal').L; if (!L.length) return;
       const tok = P.tok, el = await elOf(L[Math.floor(Math.random() * L.length)]); if (tok !== P.tok || !el) return;
-      P.voices.forEach(v => v.el && v.el.pause()); if (P.goal && P.goal !== el) P.goal.pause();
-      const back = () => { if (P.goal === el) { P.goal = null; P.voices.forEach(voicePlay); } };
+      if (P.goal && P.goal !== el) P.goal.pause();
+      const back = () => { if (P.goal === el) P.goal = null; };
       P.goal = el; el.currentTime = 0; el.volume = vol0(); el.onended = back; el.play().catch(back);
     },
-    cutGoal: () => { const g = P.goal; if (!g) return; P.goal = null; g.pause(); P.voices.forEach(voicePlay); }
+    cutGoal: () => { const g = P.goal; if (!g) return; P.goal = null; g.pause(); }
   };
 
   /* ---- recorte: forma de onda, bordes arrastrables y ventana de 4 s para el gol ---- */
@@ -8137,7 +8308,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     const d = () => { const n = O.aud.length, full = n >= MAXA; $('.md', ov).innerHTML = `<h3>🎵 Audios · ${O.gen ? '' : C.crest(O, 26) + ' '}${esc(O.name)}${C.xBtn}</h3>
       <p class="mut sm-t">${O.gen ? 'Suenan en los partidos de los clubes que no tienen audios propios.' : `Suenan en los partidos de ${esc(O.name)}. Si le falta algún tipo, se usan los sonidos generales de Configuración.`} Solo suenan los audios importados.</p>
       <div class="au-top"><span class="au-cnt" aria-label="${n} de ${MAXA} audios"><b>${n}</b>/${MAXA}</span><span class="au-bar" aria-hidden="true">${Array.from({ length: MAXA }, (_, i) => `<i class="${i < n ? (O.aud[i].k === 'goal' ? 'g' : 'c') : ''}"></i>`).join('')}</span><span class="sp"></span><button class="sm" data-a="au-add" data-k="goal" ${full ? 'disabled' : ''}>＋ Audio de gol</button><button class="sm pri" data-a="au-add" data-k="crowd" ${full ? 'disabled' : ''}>＋ Audio de hinchada</button></div>
-      ${sec('goal', 'Gol', 'Suena cuando convierte, máx. 4 s, y corta a la hinchada')}${sec('crowd', 'Hinchada', 'De fondo, de a uno y al azar; el gol los pausa y siguen donde quedaron')}
+      ${sec('goal', 'Gol', 'Suena cuando convierte, máx. 4 s, por encima de la hinchada')}${sec('crowd', 'Hinchada', 'De fondo, de a uno y al azar; con el gol bajan el volumen y siguen sonando')}
       <div class="row" style="margin-top:12px"><span class="mut sm-t">${full ? 'Llegaste al máximo de 5 audios.' : 'MP3, WAV u OGG de hasta 15 MB. Se comprimen al guardarlos.'}</span><span class="sp"></span><button data-a="close">Cerrar</button></div>`; };
     d();
     /* audios de versiones anteriores: se mide su duración y su peso al abrir */
@@ -8262,10 +8433,12 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
 
   /* ===== resaltar posiciones: 4 tablas y mejores terceros ===== */
   const COL = ['#f1c40f', '#3498db', '#e74c3c', '#2ecc71', '#9b59b6'];
-  const hlEd = (H, isApcl, after) => { const ov = C.modal('', 'w', after); let key = isApcl ? 'ap' : null;
-    const get = () => key ? ((H.hl4 = H.hl4 || {})[key] = H.hl4[key] || (key === 'ap' && H.hl ? H.hl.map(x => Object.assign({}, x)) : [])) : (H.hl = H.hl || []);
+  /** Pestañas del editor de posiciones resaltadas según el formato */
+  const HL_TABS = { apcl: [['ap', 'Apertura'], ['cl', 'Clausura'], ['an', 'Tabla anual'], ['av', 'Promedios']], dividida: [['reg', 'Fase regular'], ['split', 'Grupo campeonato'], ['split2', 'Grupo inferior']] };
+  const hlEd = (H, fmt, after) => { const ov = C.modal('', 'w', after), tabs = HL_TABS[fmt]; let key = tabs ? tabs[0][0] : null;
+    const get = () => key ? ((H.hl4 = H.hl4 || {})[key] = H.hl4[key] || (tabs && key === tabs[0][0] && H.hl ? H.hl.map(x => Object.assign({}, x)) : [])) : (H.hl = H.hl || []);
     const d = () => { const L = get(), t3 = H.hl3 = H.hl3 || { on: false, color: '#f1c40f', pos: 0, n: 0 };
-      $('.md', ov).innerHTML = `<h3>🎨 Resaltar posiciones${C.xBtn}</h3>${isApcl ? `<div class="tabs">${[['ap', 'Apertura'], ['cl', 'Clausura'], ['an', 'Tabla anual'], ['av', 'Promedios']].map(x => `<button class="${key === x[0] ? 'on' : ''}" data-a="hl8-tab" data-k="${x[0]}">${x[1]}</button>`).join('')}</div>` : ''}
+      $('.md', ov).innerHTML = `<h3>🎨 Resaltar posiciones${C.xBtn}</h3>${tabs ? `<div class="tabs">${tabs.map(x => `<button class="${key === x[0] ? 'on' : ''}" data-a="hl8-tab" data-k="${x[0]}">${x[1]}</button>`).join('')}</div>` : ''}
       <p class="mut sm-t">Elige un rango de posiciones y un color. En torneos con grupos, el rango se resalta en todos los grupos.</p>
       ${L.map((h, i) => `<div class="row" style="gap:6px;margin:4px 0"><span>Del</span><input type="number" min="1" value="${h.from}" data-c="hl8" data-i="${i}" data-k="from" style="width:60px"><span>al</span><input type="number" min="1" value="${h.to}" data-c="hl8" data-i="${i}" data-k="to" style="width:60px"><input type="color" value="${h.color}" data-c="hl8" data-i="${i}" data-k="color"><input placeholder="Etiqueta (opcional)" value="${esc(h.label || '')}" data-c="hl8" data-i="${i}" data-k="label" style="flex:1"><button class="sm dng" data-a="hl8-del" data-i="${i}">✕</button></div>`).join('')}
       <div class="row" style="margin-top:8px"><button class="sm pri" data-a="hl8-add">+ Rango</button></div>
@@ -8277,8 +8450,8 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     I.hl8 = e => { const h = get()[+e.dataset.i]; h[e.dataset.k] = e.type === 'number' ? Math.max(1, +e.value || 1) : e.value; C.save(); };
     I['hl8-3'] = e => { const t = H.hl3, k = e.dataset.k; t[k] = e.type === 'checkbox' ? e.checked : e.type === 'number' ? (+e.value || 0) : e.value; C.save(); };
   };
-  A['tv-hl'] = () => { const T = C.arg.T; hlEd(T.cfg, T.cfg.format === 'apcl', () => C.go(C.scr, C.arg)); };
-  A['cx-hl'] = el => { const c = C.arg.sys.comps.find(x => x.id === el.dataset.id); hlEd(c, (c.cfg || {}).format === 'apcl'); };
+  A['tv-hl'] = () => { const T = C.arg.T; hlEd(Tn.hlCfg(T), T.cfg.format, () => C.go(C.scr, C.arg)); };
+  A['cx-hl'] = el => { const c = C.arg.sys.comps.find(x => x.id === el.dataset.id); hlEd(c, (c.cfg || {}).format); };
 
   /* ===== filtro de jugadores por edad ===== */
   C.ageOf = (T, x) => { let q = null; const sy = T && T.sys && C.db.systems.find(s => s.id === T.sys); if (sy && sy.sq && sy.sq[x.c]) q = sy.sq[x.c].players; const cl = C.club(x.c); const p = ((q || (cl && cl.players) || []).find(p => p.name === x.n)); return p ? p.age : null; };
@@ -8323,6 +8496,33 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     d(); A['ss-hist'] = () => { SS.hist = !SS.hist; d(); }; I['ss-club'] = e => { SS.club = e.value; d(); };
     A['ss-tab'] = e => { SS.tab = e.dataset.k; d(); }; I['ss-div'] = e => { SS.off[e.dataset.id] = !e.checked; d(); };
     A['ss-img'] = () => { if (SS.hist) { const st = Tn.allTimeStats(s, SS.club), title = `${SS.club ? cn(SS.club) : s.name} · Histórico`; if (SS.tab === 'xi') { C.exportXI({ title, stats: st }); return; } C.exportStats({ title, stat: SS.tab, rank: k => Tn.rank(st, k), teams: SS.club ? [SS.club] : Tn.allTimeClubs(s) }); return; } const stats = merged(), only = on(), title = `${only.length === 1 ? only[0].name : s.name} ${Tn.sysSeason(s)}`; if (SS.tab === 'xi') { C.exportXI({ title, stats }); return; } C.exportStats({ title, logo: only.length === 1 && Tn.trophyOf(only[0].Ts[0]).logo, stat: SS.tab, rank: k => Tn.rank(stats, k), teams: only.flatMap(x => x.Ts.flatMap(T => T.teams)) }); };
+  };
+
+  /* ===== adaptar varios planteles a las ideas de su DT ===== */
+  /** Elige categorías, etiquetas o clubes sueltos; cada DT arma formación, actitud, once y capitán como en el panel de formación de un club */
+  A['dt-all'] = () => {
+    const ok = c => c.players && c.players.length >= 11, view = C.viewClubs().filter(ok), sel = new Set((view.length ? view : C.db.clubs.filter(ok)).map(c => c.id)), ov = C.modal('', 'w dt-md'); let res = null, q = '', sc = '';
+    const scopes = [['', 'Todos los clubes']].concat(...C.db.cats.filter(k => C.db.clubs.some(c => c.catId === k.id && ok(c))).map(k => [['c:' + k.id, k.name]].concat(C.tagsOf(k).map(t => ['t:' + t.id, k.name + ' · ' + t.name]), C.tagsOf(k, true).map(t => ['t:' + t.id, k.name + ' · ' + t.name + ' (secundaria)']))));
+    const inScope = (c, v) => !v || (v[0] === 'c' ? c.catId === v.slice(2) : c.tagId === v.slice(2) || c.tagId2 === v.slice(2));
+    const co = c => c.coach || {}, line = c => `${esc(c.formation)} · ${esc((C.ATT[c.attitude] || { n: c.attitude }).n)}`;
+    const d = () => {
+      const md = $('.md', ov);
+      if (res) { md.innerHTML = `<h3>👔 Planteles adaptados${C.xBtn}</h3><p class="mut sm-t">${res.length} ${res.length === 1 ? 'club cambió' : 'clubes cambiaron'} su once según las ideas de su DT.</p>
+        <ul class="dt-l dt-res">${res.map(r => `<li>${C.crest(r.c, 26)}<span class="dt-n"><b>${esc(r.c.name)}</b><small>👔 ${esc(co(r.c).name || 'DT')} · ${'★'.repeat(co(r.c).exp || 3)}</small></span><span class="dt-f"><s>${esc(r.f0)}</s><span aria-hidden="true">→</span><b>${esc(r.c.formation)}</b><small>${esc((C.ATT[r.c.attitude] || {}).n || '')}${r.inn ? ` · ${r.inn} ${r.inn === 1 ? 'cambio' : 'cambios'} en el once` : ' · mismo once'}</small></span></li>`).join('')}</ul>
+        <div class="row" style="margin-top:12px"><button data-a="dt-back">← Adaptar otros</button><span class="sp"></span><button class="pri" data-a="close">Listo</button></div>`; return; }
+      const L = C.db.clubs.filter(ok).filter(c => !q || c.name.toLowerCase().includes(q)), n = sel.size, groups = C.db.cats.map(k => [k, L.filter(c => c.catId === k.id)]).filter(x => x[1].length);
+      md.innerHTML = `<h3>👔 Adaptar planteles según su DT${C.xBtn}</h3><p class="mut sm-t">Cada DT elige formación, actitud, once titular y capitán según su perfil táctico y su experiencia: los que tienen poco recorrido pueden equivocarse.</p>
+        <div class="dt-bar"><label class="dt-sc">Marcar <select data-c="dt-scope" aria-label="Marcar una categoría o etiqueta">${scopes.map(x => `<option value="${esc(x[0])}" ${x[0] === sc ? 'selected' : ''}>${esc(x[1])}</option>`).join('')}</select></label><input type="search" placeholder="Buscar club" value="${esc(q)}" data-i="dt-q" aria-label="Buscar club"><button class="sm" data-a="dt-none">Ninguno</button></div>
+        <div class="dt-box">${groups.map(([k, G]) => { const on = G.filter(c => sel.has(c.id)).length; return `<section class="dt-g"><label class="dt-gh"><input type="checkbox" data-c="dt-cat" data-id="${k.id}" ${on === G.length ? 'checked' : ''} ${on && on < G.length ? 'data-mixed="1"' : ''}>${C.icon(k, 20)}<b>${esc(k.name)}</b><span class="mut sm-t">${on}/${G.length}</span></label><ul class="dt-l">${G.map(c => `<li><label><input type="checkbox" data-c="dt-ck" value="${c.id}" ${sel.has(c.id) ? 'checked' : ''}>${C.crest(c, 22)}<span class="dt-n"><b>${esc(c.name)}</b><small>${esc(co(c).name || 'Sin DT')} · ${esc(co(c).prof || 'equilibrado')}</small></span><span class="dt-now">${line(c)}</span></label></li>`).join('')}</ul></section>`; }).join('') || '<p class="mut">No hay clubes con al menos 11 jugadores.</p>'}</div>
+        <div class="row" style="margin-top:12px"><span class="mut sm-t">${n} ${n === 1 ? 'club marcado' : 'clubes marcados'}</span><span class="sp"></span><button data-a="close">Cancelar</button><button class="pri" data-a="dt-go" ${n ? '' : 'disabled'}>👔 Adaptar ${n || ''} ${n === 1 ? 'plantel' : 'planteles'}</button></div>`;
+      md.querySelectorAll('[data-mixed]').forEach(x => { x.indeterminate = true; });
+    }; d();
+    I['dt-scope'] = e => { sc = e.value; sel.clear(); C.db.clubs.filter(c => ok(c) && inScope(c, e.value)).forEach(c => sel.add(c.id)); d(); };
+    I['dt-ck'] = e => { if (e.checked) sel.add(e.value); else sel.delete(e.value); d(); };
+    I['dt-cat'] = e => { C.db.clubs.filter(c => ok(c) && c.catId === e.dataset.id).forEach(c => e.checked ? sel.add(c.id) : sel.delete(c.id)); d(); };
+    I['dt-q'] = e => { q = e.value.trim().toLowerCase(); d(); const i = $('[data-i="dt-q"]', ov); i.focus(); i.setSelectionRange(i.value.length, i.value.length); };
+    A['dt-none'] = () => { sel.clear(); d(); }; A['dt-back'] = () => { res = null; d(); };
+    A['dt-go'] = () => { res = [...sel].map(id => C.club(id)).filter(c => c && ok(c)).map(c => { const f0 = c.formation, was = new Set(c.starters), p = C.coachPlan(c); c.formation = p.form; c.attitude = p.att; c.starters = p.xi; c.captain = p.captain; return { c, f0, inn: p.xi.filter(id => !was.has(id)).length }; }); C.save(); C.toast(`👔 ${res.length} ${res.length === 1 ? 'plantel adaptado' : 'planteles adaptados'}`); d(); };
   };
 
   /* ===== definir la media de todos los planteles ===== */
@@ -8766,13 +8966,13 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     }
     for (let g = 0; g < 20000; g++) {
       const live = s.comps.map(c => Tn.sysTourn(s, c.id)).filter(T => T && !T.done && Tn.nextMatch(T));
-      if (!live.length) { const w = waiting(); if (w) return { need: 'pick', comp: w }; if (Tn.sysActivate(s)) continue; break; }
+      if (!live.length) { const w = waiting(); if (w) return { need: 'pick', comp: w }; const pk = s.comps.map(c => Tn.sysTourn(s, c.id)).find(T => T && !T.done && (T.stages[T.si] || {}).pick); if (pk) return { need: 'po', T: pk }; if (Tn.sysActivate(s)) continue; break; }
       const T = live.sort((a, b) => Tn.progress(a) - Tn.progress(b))[0]; ready(T); const nm = Tn.nextMatch(T), st = nm.st;
       for (;;) { const M = Tn.roundMatches(st, nm.ri).find(x => Tn.canPlay(T, st, x)); if (!M) break; if (!play(T, { st, M })) return { need: 'club', T }; yield T; if (T.done || T.stages[T.si] !== st) break; }
     }
     if (hasProm && Tn.sysReady(s) && s.manualProm !== false) return yield* promos(); if (Tn.sysReady(s) && Tn.promWait(s)) return { need: 'prom' }; return null;
   };
-  const compRows = s => s.comps.map(c => { const T = Tn.sysTourn(s, c.id), p = T ? Tn.progress(T) : 0; let who = ''; if (T && T.done) who = `${C.trophyIcon(Tn.trophyOf(T), 18)} ${crest(T.champion, 20)} <b class="nowrap">${esc(cn(T.champion))}</b>`; else if (T) { const st = T.stages[T.si]; who = st.type === 'league' || st.type === 'swiss' ? (() => { const r = Tn.table(st)[0]; return r && r.pj ? `<span class="mut">Puntero</span> ${crest(r.id, 20)} <span class="nowrap">${esc(cn(r.id))}</span>` : ''; })() : `<span class="mut">${esc(st.type === 'ko' ? st.rounds[st.rounds.length - 1].name : st.name)}</span>`; } else who = '<span class="mut">Espera clasificados</span>';
+  const compRows = s => s.comps.map(c => { const T = Tn.sysTourn(s, c.id), p = T ? Tn.progress(T) : 0; let who = ''; if (T && T.done) who = `${C.trophyIcon(Tn.trophyOf(T), 18)} ${C.champInline(T, 20)}`; else if (T) { const st = T.stages[T.si]; who = st.type === 'league' || st.type === 'swiss' ? (() => { const r = Tn.table(st)[0]; return r && r.pj ? `<span class="mut">Puntero</span> ${crest(r.id, 20)} <span class="nowrap">${esc(cn(r.id))}</span>` : ''; })() : `<span class="mut">${esc(st.type === 'ko' ? st.rounds[st.rounds.length - 1].name : st.name)}</span>`; } else who = '<span class="mut">Espera clasificados</span>';
     return `<div class="ssn-r ${T && T.done ? 'ok' : ''}"><b class="nowrap">${esc(c.name)}</b><div class="ssn-b"><i style="transform:scaleX(${p.toFixed(3)})"></i></div><div class="ssn-w">${who}</div></div>`; }).join('');
   A['lv-season'] = async () => {
     const s = SYS(); if (!Tn.sysStarted(s)) { A['lv-start'](); if (!Tn.sysStarted(s)) return; } if (Tn.sysReady(s) && !Tn.promoPending(s).length && (s.promo || !s.links.some(l => l.type === 'prom' || l.type === 'redu'))) { C.toast('Esta temporada ya se jugó completa'); return; }
@@ -8782,11 +8982,11 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     try { for (;;) { const t0 = performance.now(); while (performance.now() - t0 < 45 && !stop) { r = run.next(); if (r.done) break; n++; } draw(n); if (stop || (r && r.done)) break; await new Promise(x => setTimeout(x, 0)); } }
     finally { const h = C.hold; C.hold = null; if (h.coins) C.addCoins(h.coins); C.save(); C.close(ov); }
     const v = r && r.done ? r.value : null; C.go('lview', { sys: s });
-    if (v && v.need === 'pick') { C.toast(`“${v.comp.name}” necesita una decisión tuya antes de seguir`, 4000); const p = s.pend[v.comp.id]; A[p.pre ? 'lv-pre' : 'lv-qual']({ dataset: { id: v.comp.id, go: '1' } }); return; } if (v && v.need === 'club') return; if (v && v.need === 'prom') { Tn.promEdit(s, () => { C.go('lview', { sys: s }); if (s.manualProm !== false) A['lv-season'](); }); return; } if (stop) { C.toast(`Simulación detenida después de ${plural(n, 'partido', 'partidos')}`); return; }
+    if (v && v.need === 'pick') { C.toast(`“${v.comp.name}” necesita una decisión tuya antes de seguir`, 4000); const p = s.pend[v.comp.id]; A[p.pre ? 'lv-pre' : 'lv-qual']({ dataset: { id: v.comp.id, go: '1' } }); return; } if (v && v.need === 'club') return; if (v && v.need === 'po') { C.toast(`${v.T.name}: arma los cruces del playoff para seguir`, 4000); C.go('tview', { T: v.T }); return; } if (v && v.need === 'prom') { Tn.promEdit(s, () => { C.go('lview', { sys: s }); if (s.manualProm !== false) A['lv-season'](); }); return; } if (stop) { C.toast(`Simulación detenida después de ${plural(n, 'partido', 'partidos')}`); return; }
     seasonCard(s, n);
   };
   const seasonCard = (s, n) => {
-    const rows = s.comps.map(c => [c, Tn.sysTourn(s, c.id)]).filter(x => x[1] && x[1].done), champs = rows.map(([c, T]) => `<div class="ssn-c">${C.trophyIcon(Tn.trophyOf(T), 34)}${crest(T.champion, 52)}<b>${esc(cn(T.champion))}</b><span class="mut sm-t">${esc(c.name)}</span>${T.runner ? `<span class="sm-t">🥈 ${esc(cn(T.runner))}</span>` : ''}</div>`).join('');
+    const rows = s.comps.map(c => [c, Tn.sysTourn(s, c.id)]).filter(x => x[1] && x[1].done), champs = rows.map(([c, T]) => `<div class="ssn-c">${C.trophyIcon(Tn.trophyOf(T), 34)}${Tn.multiChamp(T) ? `<div class="ssn-h">${C.champInline(T, 34)}</div>` : `${crest(T.champion, 52)}<b>${esc(cn(T.champion))}</b>`}<span class="mut sm-t">${esc(c.name)}</span>${T.runner ? `<span class="sm-t">🥈 ${esc(cn(T.runner))}</span>` : ''}</div>`).join('');
     const top = Tn.rank(Tn.mergeStats(rows.map(([c, T]) => ({ name: c.name, stats: T.stats }))), 'goles')[0];
     C.modal(`<h3>🏁 ${esc(Tn.sysLab(s))} completa${C.xBtn}</h3><p class="mut sm-t" style="margin:0 0 12px">${plural(n, 'partido simulado', 'partidos simulados')}${top ? ` · Goleador: <b style="color:var(--tx)">${esc(top.n)}</b> (${esc(cn(top.c))}), ${top.v} goles` : ''}</p><div class="ssn-cs">${champs}</div><div class="row" style="margin-top:14px"><span class="sp"></span><button class="pri" data-a="close">Ir al cierre de temporada</button></div>`, 'w');
   };
@@ -9228,6 +9428,20 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   'use strict';
   const A = C.A;
   const VERS = [
+    ['1.0.4', ['🏟️ Doble eliminación: todos los partidos, en la llave de ganadores y en la de perdedores, se juegan en cancha neutral',
+      '🏆 Copa directa a partido único: los cruces se juegan en sede neutral, ya no en la cancha del club de la izquierda',
+      '🎨 Las posiciones resaltadas aparecen siempre, también en la tabla de Promedios. En los campeonatos libres se guardan en la competición: valen para la temporada en juego y las siguientes',
+      '✏️ Contador de ascensos y descensos de los campeonatos libres: botón “Editar números” para cambiar a mano ascensos, descensos y temporadas en primera de cada club',
+      '🌓 Apertura / Clausura: al terminar se muestran los campeones del Apertura y del Clausura (y de la final o la tabla anual si cuentan como título), también en el campeonato libre y en el resumen de la temporada',
+      '🎵 El audio de gol ya no corta a la hinchada: suena encima, más fuerte, y la hinchada sigue cantando más baja mientras dura el grito',
+      '👔 “Adaptar planteles según su DT” en Clubes y categorías: marca una categoría, una etiqueta o clubes sueltos y cada DT arma su formación, actitud, once y capitán de una sola vez',
+      '📅 Fixtures realistas: cada club alterna local y visitante, nunca más de 2 seguidos, y la segunda rueda no repite rival en fechas seguidas. Vale para todas las ligas y grupos a 1 o 2 ruedas',
+      '✂️ “Liga con división de grupos” ahora se llama Liga dividida: ida y vuelta por separado para la fase regular y la dividida, botones para ver la tabla dividida o la regular, y posiciones resaltadas distintas para la fase regular, el grupo campeonato y el grupo inferior',
+      '🎯 Liga con playoff: partidos únicos en cancha neutral o en la del club de mejor campaña; cruces por posición (1.º vs 8.º, 2.º vs 7.º…), al azar o armados a mano al terminar la fase de liga; el puntero puede sumar un título; y zonas al azar, a mano o parejas según la media',
+      '♊ Doble eliminación: los cruces se sortean por nivel (fuertes vs débiles), por la tabla histórica del torneo, al azar o se eligen a mano, con lugares libres si hace falta',
+      '🎲 Copa directa: en el sorteo de la primera ronda se puede evitar que se crucen clubes de la misma categoría, o que solo se crucen entre ellos hasta donde se pueda',
+      '⧉ Campeonato libre: botón “Duplicar” en cada competición para crear otra con el mismo formato, sin sus clubes',
+      '🏷️ Vínculo con “Clubes y categorías”: cada competición también puede asociarse a una etiqueta secundaria']],
     ['1.0.3', ['🚀 Desde esta versión, el número del juego es el mismo que el de la app de escritorio',
       '🎨 Menú principal nuevo: botones con ícono, título y descripción, pegados a la izquierda, y logo grande',
       '🪐 Al abrir el menú, en 10 segundos el fondo gris con la pelota grande se convierte en un universo con un Saturno naranja girando',
