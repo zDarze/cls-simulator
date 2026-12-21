@@ -387,3 +387,7 @@
 .mob:not(.mob-upd) #upd-now{display:none}
 .mob-s body:has(.m3) #upd-now{top:calc(8px + env(safe-area-inset-top));bottom:auto;right:calc(136px + env(safe-area-inset-right))}
 .mob-upd body:not(:has(.m3)):has(#upd-now:not([hidden])) #app{padding-bottom:64px}
+
+/* Letras de la forma (V E D) y textos chicos de las estéticas web: nunca por debajo de 12 px */
+.mob i:is(.uV,.uE,.uD){font-size:12px!important}
+.mob.mob small{font-size:max(12px,.8em)}
