@@ -270,6 +270,7 @@ body .exp .exp-s:active{transform:scale(.97)}body .exp .exp-s.on{border-color:va
 .exp-th{display:flex;flex-direction:column;justify-content:center;gap:4px;width:100%;height:42px;border-radius:6px;padding:0 8px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)}.exp-th i{display:block;height:7px;border-radius:2px;background:linear-gradient(90deg,var(--z) 0 7px,transparent 7px 12px,var(--t) 12px 62%,transparent 62% 80%,var(--t) 80%);opacity:.9}.exp-th i:nth-child(2){opacity:.65}.exp-th i:nth-child(3){opacity:.4}
 .xi .exp-pv canvas{max-height:calc(96vh - 110px)}.xi-th{width:100%;height:42px;border-radius:6px}.exp .xi-rep svg{opacity:.85}.xi-cks{margin-top:10px}.exp-k:has(:disabled){opacity:.45;cursor:not-allowed}.exp-k{display:flex;align-items:center;gap:8px;color:var(--tx);margin:0;padding:6px 0;cursor:pointer}.exp-k input,.exp-cols input{flex:none;margin:0}
 .exp-bg{display:flex;gap:8px;align-items:center}.exp-bg input[type=color]{width:46px;height:36px;flex:none;cursor:pointer;border-radius:8px}.exp-bg input[type=color]::-webkit-color-swatch-wrapper{padding:0}.exp-bg input[type=color]::-webkit-color-swatch{border:1px solid rgba(128,128,128,.6);border-radius:8px}.exp-bg #exp-hex{flex:1;min-width:0;font-variant-numeric:tabular-nums}
+.exp-ui .tabs{flex-wrap:wrap}body .exp .exp-ui .tabs button{padding:8px 9px;font-size:13px}
 .exp-hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:6px}.exp-q{display:flex;gap:2px}
 body .exp .exp-link{background:none;border:0;box-shadow:none;padding:4px 6px;font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--tx);opacity:.75;border-radius:6px;transform:none}body .exp .exp-link:not(:disabled):hover{opacity:1;background:var(--pn2)}body .exp .exp-link.on{opacity:1;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:var(--ac)}body .exp .exp-link:disabled{opacity:.3}
 .exp-cols{list-style:none;margin:2px 0 6px;padding:0;border:1px solid var(--ln);border-radius:10px;position:relative;overflow:hidden}
@@ -4231,7 +4232,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     return `<div class="intro" data-a="intro-skip"><img src="assets/ludwig.webp" alt="Ludwig Qüide"><div style="font-size:14px;color:var(--mut);letter-spacing:4px">PRESENTA</div><div class="logo">Simulador de Fútbol<small>CLS</small></div><div style="font-size:20px">Hecho por <b>Ludwig Qüide</b></div><div class="mut blink">Presiona ESPACIO para saltar</div></div>`;
   };
   /* ---------- Menú principal ---------- */
-  C.VER = '1.0.4';
+  C.VER = '1.0.5';
   C.SVG_TROPHY = s => `<svg viewBox="0 0 64 64" width="${s || 30}" height="${s || 30}" fill="#fff"><path d="M18 6h28v4h10v8c0 8-6 14-14 15-2 4-5 7-9 8v6h7v6H24v-6h7v-6c-4-1-7-4-9-8-8-1-14-7-14-15v-8h10V6zm-6 8v4c0 4 3 8 8 9V14h-8zm40 0h-8v13c5-1 8-5 8-9v-4z"/></svg>`;
   /** Botón del menú: ícono PNG y, en modo rendimiento, el emoji de siempre */
   const mBt = (s, png, emo, t, sub) => `<button class="bt" data-a="go" data-s="${s}"><span class="i"><img class="i-png" src="assets/icons/${png}.png" alt="" width="40" height="40"><span class="i-emo">${emo}</span></span><span class="t">${t}<small>${sub}</small></span></button>`;
@@ -5130,7 +5131,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     const xi = T.done ? Tn.bestXI(T) : null;
     return { cal, right, stats: statsHTML,
       stages: T.stages.length > 1 ? `<div class="tabs">${T.stages.map((s, i) => `<button class="${i === si ? 'on' : ''}" data-a="tv-stage" data-i="${i}">${esc(s.name)}</button>`).join('')}</div>` : '',
-      fixtures: fixturesHTML(T, st), center: `<div class="row" style="justify-content:flex-end;margin-bottom:6px"><button class="sm" data-a="tv-zoom">${C.tv.zoom ? '🗗 Minimizar' : '🔍 Zoom'}</button></div>${centerHTML(T, st)}`,
+      fixtures: `<div>${fixturesHTML(T, st)}<button class="sm" data-a="tv-rd-img" title="Exportar los resultados de esta fecha como imagen" style="width:100%;margin-top:8px">🖼️ Exportar resultados</button></div>`, center: `<div class="row" style="justify-content:flex-end;margin-bottom:6px"><button class="sm" data-a="tv-zoom">${C.tv.zoom ? '🗗 Minimizar' : '🔍 Zoom'}</button></div>${centerHTML(T, st)}`,
       xi: xi ? `<div class="card" style="margin-top:12px"><div class="row"><b>🌟 Mejor 11 del campeonato</b><span class="sp"></span><button class="sm" data-a="tv-xi-img">🖼️ Exportar</button></div><div class="grid g3" style="margin-top:8px">${['ARQ', 'DEF', 'MED', 'DEL'].map(p => `<div><div class="mut sm-t">${p}</div>${xi[p].map(x => `<div class="row">${crest(x.c, 20)} ${esc(x.n)} <span class="mut sm-t">${(x.rt / x.rn).toFixed(1)}</span></div>`).join('')}</div>`).join('')}</div></div>` : '' };
   };
   C.tvInit = T => { if (C.tv.tid !== T.id) C.tv = { tid: T.id, si: T.si, ri: null, tab: 0 }; };
@@ -5138,7 +5139,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     const T = arg.T; C.tvInit(T);
     if (T.draw && !T.draw.done) return { html: '<div id="drawbox"></div>', after: () => drawCeremony(T) }; if (C.skin()) return C.skin().tview(T);
     const p = C.tvParts(T), back = T.sys ? `<button data-a="tv-back-sys" data-id="${T.sys}">← Sistema</button>` : '<button data-a="go" data-s="tmenu">← Torneos</button>';
-    return `<div class="top">${back}<h2>${(Tn.FORMATS.find(f => f.id === T.cfg.format) || {}).i || ''} ${esc(T.name)} ${seasonSel(T)}</h2><span class="sp"></span>${C.coinsHTML()}<button class="sm" data-a="tv-img" title="Exportar la tabla o las llaves como imagen">🖼️ Exportar imagen</button><button class="sm" data-a="tv-hl" title="Resaltar posiciones">🎨</button><button class="sm" data-a="tv-xi">🌟 Mejor 11</button><button class="sm" data-a="tv-points" title="Suma de todas las temporadas">⏳ Tabla histórica</button><button class="sm" data-a="tv-hist">🕒 Historia</button></div>
+    return `<div class="top">${back}<h2>${(Tn.FORMATS.find(f => f.id === T.cfg.format) || {}).i || ''} ${esc(T.name)} ${seasonSel(T)}</h2><span class="sp"></span>${C.coinsHTML()}<button class="sm" data-a="tv-img" title="Exportar la tabla, los resultados o las llaves como imagen, o la tabla fecha a fecha en video">🖼️ Exportar</button><button class="sm" data-a="tv-hl" title="Resaltar posiciones">🎨</button><button class="sm" data-a="tv-xi">🌟 Mejor 11</button><button class="sm" data-a="tv-points" title="Suma de todas las temporadas">⏳ Tabla histórica</button><button class="sm" data-a="tv-hist">🕒 Historia</button></div>
     ${p.cal && !p.cal.mine ? '<div class="card row" style="gap:8px">📅 Hay un calendario activo <button class="sm pri" data-a="cal-next">Ir al evento actual</button></div>' : ''}${p.stages}
     <div class="grid tv3" style="align-items:start">
       <div class="card">${p.fixtures}<button class="team-power" data-a="tv-power" style="width:100%;margin-top:10px">⚡ TEAM POWER</button></div><div class="card ${C.tv.zoom ? 'zoomed' : ''}" style="overflow:auto">${p.center}</div><div>${p.right}</div></div>
@@ -6869,7 +6870,8 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     lpf: { m: [30, 44, 30, 44], pad: 0, rh: 38, hh: 36, th: 48, pw: 50, cs: 26, nf: `700 19px ${MS}`, vf: `700 18px ${MS}`, kf: `700 18px ${MS}`, pf: `700 18px ${MS}`, sf: `500 12px ${MS}`, hf: `900 14px ${MS}`, up: 1, ord: ['pts', 'pj', 'g', 'e', 'p', 'gol', 'gf', 'gc', 'dif', 'rat'], lb: { u: 'ÚLTIMOS', n: 'EQUIPO', j: 'JUGADOR' }, name: 270, cw: { pts: 60, pj: 54, gol: 78, dif: 56, g: 42, e: 42, p: 42 }, u: 24, lh: 34, pal: { '#f5cb25': '#25b9d4', '#23ebe4': '#1d1fa0', '#e61034': '#8f1230' } },
     cll: { m: [24, 24, 24, 24], pad: 0, rh: 38, hh: 34, th: 44, pw: 46, cs: 24, nf: `700 16px ${RB}`, vf: `400 15px ${RB}`, kf: `700 17px ${RB}`, pf: `700 15px ${RB}`, sf: `400 11.5px ${RB}`, hf: `700 12px ${RB}`, sign: 1, ord: ['pts', 'pj', 'g', 'e', 'p', 'gol', 'gf', 'gc', 'dif', 'rat'], lb: { gol: 'GOLES', u: 'ÚLTIMOS', n: 'EQUIPO', j: 'JUGADOR' }, name: 220, cw: { pts: 50, pj: 42, gol: 66, dif: 48, g: 36, e: 36, p: 36 }, u: 23, lh: 32 }
   };
-  const canvas = (W, H, draw) => { const k = Math.min(3, 9000 / Math.max(W, H)), cv = document.createElement('canvas'); cv.width = Math.round(W * k); cv.height = Math.round(H * k); const g = cv.getContext('2d'); g.scale(k, k); draw(g); return cv; };
+  /** k0 y cv0 (opcionales): escala y lienzo a reutilizar, para los cuadros del video. lw y lh = medidas sin escalar */
+  const canvas = (W, H, draw, k0, cv0) => { const k = k0 || Math.min(3, 9000 / Math.max(W, H)), cv = cv0 || document.createElement('canvas'); cv.width = Math.round(W * k); cv.height = Math.round(H * k); cv.lw = W; cv.lh = H; const g = cv.getContext('2d'); g.scale(k, k); draw(g); return cv; };
   const probe = document.createElement('canvas').getContext('2d');
 
   /** Todas las columnas en el orden elegido; las que no estaban guardadas van al final. key = estadística principal de una tabla de jugadores */
@@ -6899,24 +6901,26 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     F.forEach((q, k) => { box(g, x0 + k * sw, my - h / 2, sw - (k < n - 1 ? 1 : 0), h, 0, M[q][0]); txt(g, q, x0 + (k + 0.5) * sw, my + 0.5, `600 12px ${GT}`, M[q][1], 'center'); }); g.restore();
   };
 
-  /** src = { kind: 'tab' | 'st', key, blocks: [{ t, rows, Z, F, from }] }, o = { style, list, forma, leg, crests, club, bg, title } */
+  const FOOT = 'Simulador de Fútbol CLS', lpfCups = (g, W, H, P) => [[-0.02, 0.8], [1.02, 0.8]].forEach(p => trophy(g, W * p[0], H * p[1], Math.min(H * 0.5, 420), P.star[1]));
+  /** src = { kind: 'tab' | 'st', key, blocks: [{ t, rows, Z, F, from }] }, o = { style, list, forma, leg, crests, club, bg, title }
+      Para el video: src.all = filas con las que se miden las columnas, o.bare = sin fondo ni firma, o.k y o.cv = escala y lienzo, o.move = { from: puesto anterior de cada club por bloque, e: avance de 0 a 1 } */
   C.drawTable = function (src, o) {
     const st = o.style, S = TS[st], P = palette(st, customBg(o)), B = src.blocks, n = B.length, one = n === 1, pl = src.kind === 'st', key = src.key || 'pts', cols = o.list, defs = src.defs || COL[pl ? 'st' : 'tab'], pad = S.pad;
     const is = (...x) => x.includes(st), rh = pl && o.club ? Math.max(S.rh, 44) : S.rh, lab = k => (S.lb && S.lb[k]) || defs[k].l, colz = z => (S.pal && z.auto !== false && S.pal[z.color]) || z.color;
     const nm = r => { const s = pl ? r.n : cn(r.id); return S.up ? s.toUpperCase() : s; }, cid = r => pl ? r.c : r.id, val = (k, r) => { const v = defs[k].v(r); return k === 'dif' && S.sign && v > 0 ? '+' + v : v; };
     /* medidas: cada columna nueva toma el ancho de su contenido */
-    const all = B.flatMap(b => b.rows), cw = {}; cols.forEach(k => { cw[k] = Math.max((!pl && S.cw[k]) || 0, defs[k].badge ? 58 : 0, meas(probe, lab(k), S.hkf || S.hf) + 14, defs[k].badge ? 0 : Math.max(0, ...all.map(r => meas(probe, val(k, r), k === key ? S.kf : S.vf))) + 14); });
+    const all = src.all || B.flatMap(b => b.rows), cw = {}; cols.forEach(k => { cw[k] = Math.max((!pl && S.cw[k]) || 0, defs[k].badge ? 58 : 0, meas(probe, lab(k), S.hkf || S.hf) + 14, defs[k].badge ? 0 : Math.max(0, ...all.map(r => meas(probe, val(k, r), k === key ? S.kf : S.vf))) + 14); });
     const nameW = r => Math.max(meas(probe, nm(r), S.nf, S.ls), pl && o.club ? meas(probe, cn(r.c), S.sf) : 0), uw = o.forma ? Math.max(84, o.forma * S.u + 18) : 0, colW = cols.reduce((t, k) => t + cw[k], 0), pw = Math.max(S.pw, 0);
     let nw = Math.min(400, Math.max(S.name, ...all.map(nameW)) + (o.crests ? S.cs + 22 : 14) + 14); nw += Math.max(0, (pl ? (one ? 440 : 360) : 0) - pw - nw - colW - uw); const tw = pw + nw + colW + uw;
     const legs = []; B.forEach(b => b.Z.forEach(z => { if (!legs.some(x => x.label === z.label)) legs.push(z); })); const leg = o.leg && legs.length > 0, secs = st === 'sofascore' && one && leg, SH = 34;
     /* tramos de zona seguidos: en Sofascore cada uno lleva su nombre encima */
     const lay = b => { const ys = [], runs = []; let y = 0; b.rows.forEach((r, i) => { const z = Tn.zoneAt(b.Z, i, r.id) || null, last = runs[runs.length - 1]; if (!last || last.z !== z) { runs.push({ z, y, i }); if (secs && z) y += SH; else if (secs && i) y += 10; } ys.push(y); y += rh; runs[runs.length - 1].e = y; }); return { ys, runs, h: y }; }, LY = B.map(lay);
     const titled = B.some(b => b.t), inT = one ? st === 'promiedos' : titled, bt = inT ? S.th : 0, nc = one ? 1 : n <= 6 ? 2 : n <= 9 ? 3 : 4, gap = is('sofascore') ? 26 : 18, bh = Math.max(...LY.map(l => l.h)) + S.hh + bt, nr = Math.ceil(n / nc), gw = nc * tw + (nc - 1) * gap, gh = nr * bh + (nr - 1) * gap;
-    const side = st === 'champions' && one, fits = z => { const a = B[0].rows.filter((r, i) => Tn.zoneAt(B[0].Z, i, r.id) === z).length; return z.third || (a > 0 && (a * rh - 12) / meas(probe, z.label.toUpperCase(), `900 15px ${MS}`) > 0.45); }, under = side && leg && B[0].Z.some(z => !fits(z));
+    const side = st === 'champions' && one && !o.bare, fits = z => { const a = B[0].rows.filter((r, i) => Tn.zoneAt(B[0].Z, i, r.id) === z).length; return z.third || (a > 0 && (a * rh - 12) / meas(probe, z.label.toUpperCase(), `900 15px ${MS}`) > 0.45); }, under = side && leg && B[0].Z.some(z => !fits(z));
     const L = side ? 118 : 0, Rb = side && leg ? 56 : 0, head = st === 'lpf' ? 92 : side || (one && st === 'promiedos') ? 0 : st === 'elnine' ? 50 : st === 'sofascore' ? 52 : 62, legH = leg && !secs && (!side || under) ? (pad ? legs.length * S.lh + (one ? 0 : 10) : legs.length * S.lh + 16) : 0;
     const [mt, mr, mb, ml] = S.m, W = ml + pad + L + gw + Rb + pad + mr, H = mt + pad + head + gh + legH + pad + mb + 18;
     return canvas(W, H, g => {
-      BG[st](g, W, H, P); const x0 = ml + pad + L, y0 = mt + pad + head, T = S.up || is('promiedos', 'elnine') ? o.title.toUpperCase() : o.title;
+      if (!o.bare) BG[st](g, W, H, P); const x0 = ml + pad + L, y0 = mt + pad + head, T = S.up || is('promiedos', 'elnine') ? o.title.toUpperCase() : o.title;
       if (pad) box(g, ml, mt, W - ml - mr, H - mt - mb - 18, st === 'promiedos' ? 10 : st === 'sofascore' ? 14 : 2, P.bg, st === 'elnine' ? P.ln : null);
       /* encabezado */
       if (st === 'elnine') head1(g, T, W / 2, mt + 32, 15, s => `900 ${s}px ${MS}`, P.custom ? P.tx : '#e4ece7', 'center', gw, 2);
@@ -6924,7 +6928,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
       if (st === 'sofascore') { head1(g, T, x0 + 6, mt + pad + 19, 20, s => `700 ${s}px ${GT}`, P.tx, 'left', gw - 12); line(g, [[ml, y0 - 8], [W - mr, y0 - 8]], P.ln); }
       if (st === 'cll') { box(g, ml, mt + 8, 5, 34, 0, P.tx); head1(g, T, ml + 16, mt + 26, 25, s => `700 ${s}px ${RB}`, P.tx, 'left', gw - 20); }
       if (st === 'champions' && !side) head1(g, T, W / 2, mt + 28, 28, s => `900 ${s}px ${MS}`, P.tx, 'center', gw, 1);
-      if (st === 'lpf') { [[-0.02, 0.8], [1.02, 0.8]].forEach(p => trophy(g, W * p[0], H * p[1], Math.min(H * 0.5, 420), P.star[1])); box(g, ml, mt + 6, 62, 56, 9, P.tx); logo(g, o.logo, ml + 31, mt + 34, cache.get(o.logo) ? 50 : 44, P.custom ? P.bg : '#0b1a5e'); head1(g, T, ml + 78, mt + 35, 27, s => `900 ${s}px ${MS}`, P.ac, 'left', gw - 78); }
+      if (st === 'lpf') { if (!o.bare) lpfCups(g, W, H, P); box(g, ml, mt + 6, 62, 56, 9, P.tx); logo(g, o.logo, ml + 31, mt + 34, cache.get(o.logo) ? 50 : 44, P.custom ? P.bg : '#0b1a5e'); head1(g, T, ml + 78, mt + 35, 27, s => `900 ${s}px ${MS}`, P.ac, 'left', gw - 78); }
       if (side) {
         const gx = ml - 8; box(g, gx - 18, 0, L + 12, H, 0, grad(g, 0, 0, 0, H, [[0, P.band[0]], [1, P.band[1]]])); g.save(); g.beginPath(); g.rect(gx - 18, 0, L + 12, H); g.clip(); ['#ff2d8a', '#2ee6e0', '#3f6bff', '#ff2d8a', '#2ee6e0'].forEach((c, i) => { g.globalAlpha = 0.75; line(g, [[gx - 40 + i * 7, H + 10], [gx + L + 20, H - 190 + i * 34]], c, 5 - i * 0.6); }); g.restore();
         logo(g, o.logo, gx + L / 2 - 14, mt + 34, 52, P.tx); g.save(); g.translate(gx + L / 2 - 12, H / 2 + 20); g.rotate(-Math.PI / 2); const f0 = meas(g, T, `900 54px ${MS}`), fs = Math.min(54, 54 * (H - 190) / f0); txt(g, T, 0, 0, `900 ${fs}px ${MS}`, P.tx, 'center'); g.restore();
@@ -6948,6 +6952,12 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
           if (is('promiedos', 'champions')) box(g, x, ry, tw, rh, 0, P.rows[i % 2]); else if (hot) box(g, x - 8, ry + 1, tw + 16, rh - 2, 0, zc); else if (st !== 'sofascore') line(g, [[x, ry + rh], [x + tw, ry + rh]], P.ln2);
           if (zc && is('promiedos', 'elnine')) box(g, x, ry, pw, rh, 0, zc); if (zc && st === 'promiedos') line(g, [[x, ry + rh], [x + pw, ry + rh]], 'rgba(0,0,0,.14)'); if (zc && st === 'cll') box(g, x + 9, my - 13, 28, 26, 5, zc); if (zc && st === 'champions' && !side) box(g, x, ry, 5, rh, 0, zc);
           txt(g, pos, x + pw / 2, my, S.pf, on || (zc && is('promiedos', 'elnine', 'cll') ? (st === 'cll' || P.custom ? (dark(zc) ? '#fff' : '#111') : '#fff') : P.num), 'center');
+        });
+        /* datos de cada club: en el video viajan de un puesto al otro; primero los quietos, después los que bajan y arriba de todo los que suben */
+        const mv = o.move, was = (r, i) => mv && mv.e < 1 && mv.from[bi][r.id] != null ? mv.from[bi][r.id] : i, L = b.rows.map((r, i) => ({ r, i, f: was(r, i) })); if (mv) L.sort((p, q) => (p.f > p.i) - (q.f > q.i) || (p.f !== p.i) - (q.f !== q.i));
+        L.forEach(({ r, i, f }) => {
+          const at = f === i ? i : Math.round(f + (i - f) * mv.e), ry = yy + (f === i ? ys[i] : ys[f] + (ys[i] - ys[f]) * mv.e), my = ry + rh / 2, z = Tn.zoneAt(b.Z, at, r.id), zc = z && colz(z), hot = st === 'lpf' && zc, on = hot ? (dark(zc) ? '#ffffff' : '#111111') : null;
+          if (f !== i) { const X = x + pw, w = tw - pw; box(g, X, ry, w, rh, 0, hot ? zc : P.bg); if (!hot && P.rows) box(g, X, ry, w, rh, 0, P.rows[at % 2]); g.globalAlpha = 1.6 * mv.e * (1 - mv.e); box(g, X, ry, w, rh, 0, i < f ? '#22c55e' : '#ef4444'); g.globalAlpha = 1; }
           let nx = x + pw + (st === 'champions' ? 6 : 8); if (o.crests) { crest(g, cid(r), nx + S.cs / 2, my, S.cs); nx += S.cs + (st === 'elnine' || st === 'sofascore' ? 9 : 7); } const mw = x + pw + nw - nx - 4, two = pl && o.club;
           txt(g, nm(r), nx, two ? my - 7 : my, S.nf, on || (st === 'lpf' ? P.mut : P.tx), 'left', mw, S.ls); if (two) txt(g, cn(r.c), nx, my + 11, S.sf, P.hd, 'left', mw);
           cols.forEach(k => { if (defs[k].badge) { badge(g, defs[k].v(r), cx[k], my, st, P, pl ? SHIFT.player : SHIFT.team); return; } const main = k === key; let c = main ? P.tx : P.mut; if (k === 'dif' && st === 'elnine') c = r.dif > 0 ? (P.light ? '#2f7a1c' : '#7fc463') : r.dif < 0 ? (P.light ? '#c32020' : '#ff5a5a') : P.tx; txt(g, val(k, r), cx[k], my, main ? S.kf : S.vf, on || (st === 'lpf' ? P.mut : c), 'center'); });
@@ -6963,8 +6973,8 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
           if (Rb) [0].concat(cut).forEach((a, i) => { const e = cut[i] || nR, z = Tn.zoneAt(b.Z, a, b.rows[a].id), h = (e - a) * rh; box(g, x + tw + 8, yy + a * rh, Rb - 8, h, 0, z ? colz(z) : '#14151c'); g.save(); g.translate(x + tw + 8 + (Rb - 8) / 2, yy + a * rh + h / 2); g.rotate(Math.PI / 2); const t = (z ? z.label : 'Sin clasificación').toUpperCase(), mw = meas(g, t, `900 15px ${MS}`), fs = Math.min(15, 15 * (h - 12) / mw); if (fs > 6.75) txt(g, t, 0, 0, `900 ${fs}px ${MS}`, z && !dark(colz(z)) ? '#03045e' : '#fff', 'center'); g.restore(); }); }
       });
       if (legH && !(one && pad)) legs.forEach((z, i) => { const ly = y0 + gh + 16 + i * S.lh + S.lh / 2 - (pad ? 6 : 0); if (st === 'sofascore') box(g, x0 + 6, ly - 5, 10, 10, 5, colz(z)); else box(g, x0, ly - 9, 20, 18, st === 'cll' ? 4 : st === 'promiedos' ? 9 : 0, colz(z)); txt(g, S.up ? z.label.toUpperCase() : z.label, x0 + 30, ly, S.up ? `700 14px ${MS}` : st === 'sofascore' ? `500 13px ${GT}` : `400 15px ${RB}`, P.tx, 'left', gw - 40); });
-      txt(g, 'Simulador de Fútbol CLS', W - mr, H - 12, `400 11px ${RB}`, P.foot, 'right');
-    });
+      if (!o.bare) txt(g, FOOT, W - mr, H - 12, `400 11px ${RB}`, P.foot, 'right');
+    }, o.k, o.cv);
   };
 
   /* ================= Llaves ================= */
@@ -7122,10 +7132,109 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     });
   };
 
+  /* ================= Resultados de una fecha =================
+     D = { title, sub, secs: [{ t, games: [{ h, a, r: [goles, goles] | null, w: ganador, note }] }] }. Promiedos, ElNine, Champions, Liga Argentina y Cancha Llena: un club a cada lado del
+     marcador; Sofascore: un club debajo del otro. o = lo mismo que las tablas, más o.w = ancho fijo */
+  const RS = { promiedos: { f: RC, rh: 40, gap: 0, sf: `700 18px ${RB}` }, sofascore: { f: GT, rh: 62, gap: 0, sf: `600 16px ${GT}` }, elnine: { f: MS, rh: 46, gap: 8, r: 6, sf: `900 17px ${MS}` }, champions: { f: MS, rh: 46, gap: 6, r: 4, sf: `900 19px ${MS}` }, lpf: { f: MS, rh: 48, gap: 6, r: 6, sf: `900 20px ${MS}` }, cll: { f: RB, rh: 46, gap: 0, sf: `700 21px ${RB}` } };
+  C.drawRound = function (D, o) {
+    const st = o.style, S = TS[st], R = RS[st], P = palette(st, customBg(o)), stack = st === 'sofascore', cards = R.gap > 0, up = S.up || st === 'elnine' || st === 'promiedos', cs = o.crests ? S.cs + 4 : 0, SW = 78, NH = 20, ST = 32, nm = id => S.up ? cn(id).toUpperCase() : cn(id), cased1 = v => up ? v.toUpperCase() : v;
+    const names = D.secs.flatMap(x => x.games).flatMap(m => [m.h, m.a]).map(id => meas(probe, nm(id), S.nf, S.ls)), nw = Math.max(90, ...names) + cs + 30, [mt, mr, mb, ml] = S.m, pad = S.pad, out = ml + mr + 2 * pad;
+    const inner = o.w ? o.w - out : stack ? C.clamp(nw + 130, 400, 620) : C.clamp(2 * nw + SW, 460, 900), W = inner + out, hd = (D.title ? 38 : 0) + 38, gh = m => R.rh + (m.note ? NH : 0), H = mt + pad + hd + D.secs.reduce((t, x) => t + (x.t ? ST : 0) + x.games.reduce((u, m) => u + gh(m) + R.gap, 0), 0) + pad + mb + 18;
+    return canvas(W, H, g => {
+      const x = ml + pad, xr = x + inner, mid = x + inner / 2; let y = mt + pad; if (!o.bare) { BG[st](g, W, H, P); if (st === 'lpf') lpfCups(g, W, H, P); }
+      if (pad) box(g, ml, mt, W - ml - mr, H - mt - mb - 18, st === 'promiedos' ? 10 : stack ? 14 : 2, P.bg, st === 'elnine' || st === 'promiedos' ? P.ln : null);
+      const left = stack || st === 'cll', hx = left ? x + 6 : mid, ha = left ? 'left' : 'center', hw = st === 'champions' || st === 'lpf' ? 900 : 700;
+      if (D.title) { head1(g, cased1(D.title), hx, y + 19, 23, z => `${hw} ${z}px ${R.f}`, P.tx, ha, inner - 12); y += 38; }
+      head1(g, cased1(D.sub), hx, y + 17, D.title ? 16 : 21, z => `${hw} ${z}px ${R.f}`, P.custom || !D.title ? P.tx : st === 'lpf' || st === 'champions' ? P.ac : P.hd, ha, inner - 12); y += 38; if (!cards) line(g, [[x, y - 3], [xr, y - 3]], P.ln);
+      D.secs.forEach(sec => {
+        if (sec.t) { txt(g, cased1(sec.t), hx, y + ST / 2, `700 14px ${R.f}`, P.round, ha, inner - 12); y += ST; }
+        sec.games.forEach((m, i) => {
+          const h = gh(m), my = y + R.rh / 2, tx = id => m.w && m.w !== id ? P.off : P.tx, num = v => m.r ? m.r[v] : '–';
+          if (cards) box(g, x, y, inner, h, R.r, P.card, P.cardLn); else if (st === 'promiedos') box(g, x, y, inner, h, 0, P.rows[i % 2]); else line(g, [[x, y + h], [xr, y + h]], P.ln2);
+          if (stack) {
+            txt(g, m.r ? 'FT' : 'vs', x + 24, my, `500 13px ${GT}`, P.hd, 'center'); line(g, [[x + 50, y + 10], [x + 50, y + R.rh - 10]], P.ln);
+            [m.h, m.a].forEach((id, k) => { const ly = my + (k ? 13 : -13); if (cs) crest(g, id, x + 64 + cs / 2, ly, S.cs); txt(g, nm(id), x + 64 + (cs ? cs + 8 : 0), ly, S.nf, tx(id), 'left', inner - 110 - cs); txt(g, num(k), xr - 20, ly, R.sf, tx(id), 'center'); });
+          } else {
+            [m.h, m.a].forEach((id, k) => { const d = k ? 1 : -1, e = mid + d * (SW / 2 + 8); if (cs) crest(g, id, e + d * cs / 2, my, cs); txt(g, nm(id), e + d * (cs ? cs + 8 : 0), my, S.nf, tx(id), k ? 'left' : 'right', (inner - SW) / 2 - cs - 26, S.ls); });
+            if (!m.r) txt(g, 'vs', mid, my, S.vf, P.hd, 'center');
+            else if (st === 'promiedos' || st === 'elnine') [0, 1].forEach(k => { const e = mid + (k ? 2 : -34); box(g, e, my - 14, 32, 28, 3, P.custom ? P.win : st === 'elnine' ? P.bg : P.card, st === 'elnine' ? P.cardLn : null); txt(g, m.r[k], e + 16, my, R.sf, P.tx, 'center'); });
+            else { if (st === 'lpf') box(g, mid - 35, my - 15, 70, 30, 5, P.ac); if (st === 'champions') box(g, mid - 35, my - 15, 70, 30, 3, P.band[1]); txt(g, `${m.r[0]} - ${m.r[1]}`, mid, my, R.sf, st === 'lpf' ? (toHex(P.ac) && dark(P.ac) ? '#ffffff' : '#0a1248') : st === 'champions' ? P.num : P.tx, 'center'); }
+          }
+          if (m.note) txt(g, m.note, stack ? x + 64 : mid, y + R.rh + NH / 2 - 4, `500 12px ${GT}`, P.hd, stack ? 'left' : 'center', inner - 80);
+          y += h + R.gap;
+        });
+      });
+      if (!o.bare) txt(g, FOOT, W - mr, H - 12, `400 11px ${RB}`, P.foot, 'right');
+    }, o.k, o.cv);
+  };
+  const played = st => i => Tn.roundMatches(st, i).some(M => M && M.r), roundName = (st, i) => (st.type === 'de' ? Tn.deRounds(st) : st.rounds)[i].name.replace(/^Jornada/, 'Fecha');
+  /** Partidos de una fecha listos para dibujar. gi (opcional) = solo ese grupo */
+  const roundSecs = (st, i, gi) => C.web.blocks(st, i).map(([t, L]) => ({ t, games: L.filter(M => gi == null || M.g === gi).map(M => {
+    const r = M.r, p = r && r.pens, tie = M.leg === 2 && st.rounds[i].ties.find(x => x.id === M.tie), G = tie && r && Tn.tieScore(st, tie), pens = p ? `Penales ${p[0]} - ${p[1]}` : '';
+    return { h: M.h, a: M.a, r: r && [r.hg, r.ag], w: !r ? null : G ? tie.w : r.hg !== r.ag ? (r.hg > r.ag ? M.h : M.a) : p ? (p[0] > p[1] ? M.h : M.a) : null, note: G ? [`Global ${M.h === G.a ? `${G.sa} - ${G.sb}` : `${G.sb} - ${G.sa}`}`, pens].filter(Boolean).join(' · ') : pens };
+  }) })).filter(x => x.games.length).map((x, _, all) => gi != null && all.length === 1 ? { games: x.games } : x);
+  /** Todas las fechas con partidos definidos, de todas las fases */
+  const roundsOf = T => T.stages.flatMap((st, si) => Array.from({ length: Tn.nRounds(st) }, (_, i) => ({ id: si + ':' + i, st, i })).filter(x => Tn.roundMatches(st, x.i).some(Boolean)).map(x => Object.assign(x, { name: (T.stages.length > 1 ? st.name + ' · ' : '') + roundName(st, x.i) })));
+
+  /* ================= Video de la tabla fecha a fecha ================= */
+  const FPS = 30, MOVE = 27, VW = 1920, VH = 1080; // MOVE = cuadros que dura el cambio de una fecha a la otra
+  /** Fechas jugadas de una tabla (id de sources), cada una con la tabla tal como quedó y sus resultados */
+  const history = (T, id) => {
+    const [si, gi] = id.split(':'), g = gi ? +gi : null, L = id === 'an' ? T.stages.filter(s => s.tag === 'ap' || s.tag === 'cl') : [T.stages[si]], seen = new Map(L.map(st => [st, {}]));
+    return L.flatMap(st => Array.from({ length: Tn.nRounds(st) }, (_, i) => i).filter(played(st)).map(i => {
+      Tn.roundMatches(st, i).forEach(M => { seen.get(st)[M.id] = M; }); const past = Object.assign({}, T, { stages: T.stages.map(s => seen.has(s) ? Object.assign({}, s, { M: Object.assign({}, seen.get(s)) }) : s) });
+      return { name: (L.length > 1 ? st.name + ' · ' : '') + roundName(st, i), secs: roundSecs(st, i, g), src: sources(past).find(s => s.id === id) };
+    })).filter(x => x.secs.length);
+  };
+  /** Prepara el video: { frames, draw(cuadro) } sobre el lienzo cv. secs = cuántos segundos queda quieta cada fecha */
+  const movie = (R, o, secs, cv) => {
+    cv.width = VW; cv.height = VH; const g = cv.getContext('2d'), P = palette(o.style, customBg(o)), all = R.flatMap(x => x.src.blocks.flatMap(b => b.rows)), hold = Math.round(secs * FPS), last = Math.max(hold, 3 * FPS), step = hold + MOVE, bo = Object.assign({}, o, { bare: true });
+    const tab = (i, x) => C.drawTable(Object.assign({}, R[i].src, { all }), Object.assign({}, bo, x)), res = (i, x) => C.drawRound({ sub: R[i].name, secs: R[i].secs }, Object.assign({}, bo, x));
+    /* medidas: la tabla ocupa todo el alto que puede y los resultados crecen en el lugar que queda, con el mismo aire a los lados y en el medio */
+    const t0 = tab(0, { k: 0.1 }), P0 = R.map((_, i) => res(i, { k: 0.1 })), tw = t0.lw, th = t0.lh, pw = Math.max(...P0.map(c => c.lw)), ph = Math.max(...P0.map(c => c.lh)), k = Math.min(2, VH / th, VW / (tw + pw)), kr = Math.min(k * 1.6, VH / ph, (VW - tw * k) / pw), air = (VW - tw * k - pw * kr) / 3, px = air, tx = air * 2 + pw * kr, ty = (VH - th * k) / 2, top = (VH - ph * kr) / 2;
+    const bg = canvas(VW, VH, c => { BG[o.style](c, VW, VH, P); if (o.style === 'lpf') lpfCups(c, VW, VH, P); txt(c, FOOT, VW - 28, VH - 20, `400 16px ${RB}`, P.foot, 'right'); }, 1), tcv = document.createElement('canvas'), pan = new Map(); let now = '';
+    const panel = i => { if (!pan.has(i)) { if (pan.size > 1) pan.delete(pan.keys().next().value); pan.set(i, res(i, { k: kr, w: pw })); } return pan.get(i); }, ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(2 - 2 * x, 3) / 2;
+    const order = R.map(x => x.src.blocks.map(b => Object.fromEntries(b.rows.map((r, i) => [r.id, i]))));
+    return { frames: hold + (R.length - 2) * step + MOVE + last, draw(f) {
+      const i = f < hold ? 0 : Math.min(R.length - 1, 1 + Math.floor((f - hold) / step)), q = i ? Math.min(1, (f - hold - (i - 1) * step + 1) / MOVE) : 1, key = i + '|' + q; if (key === now) return; now = key;
+      tab(i, { k, cv: tcv, move: q < 1 ? { from: order[i - 1], e: ease(q) } : null }); g.drawImage(bg, 0, 0); g.drawImage(tcv, Math.round(tx), Math.round(ty));
+      if (q < 0.3) { g.globalAlpha = 1 - q / 0.3; g.drawImage(panel(i - 1), Math.round(px), Math.round(top)); } else { g.globalAlpha = Math.min(1, (q - 0.3) / 0.4); g.drawImage(panel(i), Math.round(px), Math.round(top)); } g.globalAlpha = 1;
+    } };
+  };
+  /** Archivo MP4 con una sola pista H.264. S = cuadros ya comprimidos, keys = cuáles son completos (desde 1), avcC = configuración del códec */
+  const mp4 = (S, keys, avcC, w, h) => {
+    const enc = new TextEncoder(), u = (n, v) => Array.from({ length: n }, (_, i) => Math.floor(v / 256 ** (n - 1 - i)) % 256), z = n => new Array(n).fill(0), cat = L => { const r = new Uint8Array(L.reduce((t, x) => t + x.length, 0)); let p = 0; L.forEach(x => { r.set(x, p); p += x.length; }); return r; };
+    const bx = (t, ...L) => { const d = cat(L); return cat([u(4, d.length + 8), enc.encode(t), d]); }, list = L => cat(L.map(v => u(4, v))), n = S.length, one = [0, 1, 0, 0], MX = [...one, ...z(12), ...one, ...z(12), 64, 0, 0, 0];
+    const ftyp = bx('ftyp', enc.encode('isom'), u(4, 512), enc.encode('isomiso2avc1mp41')), len = S.reduce((t, x) => t + x.length, 0);
+    const moov = at => bx('moov', bx('mvhd', z(12), u(4, FPS), u(4, n), one, [1, 0], z(10), MX, z(24), u(4, 2)), bx('trak', bx('tkhd', u(4, 3), z(8), u(4, 1), z(4), u(4, n), z(16), MX, u(2, w), z(2), u(2, h), z(2)),
+      bx('mdia', bx('mdhd', z(12), u(4, FPS), u(4, n), [0x55, 0xc4], z(2)), bx('hdlr', z(8), enc.encode('vide'), z(12), enc.encode('Video'), z(1)), bx('minf', bx('vmhd', u(4, 1), z(8)), bx('dinf', bx('dref', z(4), u(4, 1), bx('url ', u(4, 1)))),
+        bx('stbl', bx('stsd', z(4), u(4, 1), bx('avc1', z(6), u(2, 1), z(16), u(2, w), u(2, h), [0, 72, 0, 0], [0, 72, 0, 0], z(4), u(2, 1), z(32), u(2, 24), u(2, 65535), bx('avcC', avcC))), bx('stts', z(4), u(4, 1), u(4, n), u(4, 1)),
+          bx('stss', z(4), u(4, keys.length), list(keys)), bx('stsc', z(4), u(4, 1), u(4, 1), u(4, n), u(4, 1)), bx('stsz', z(8), u(4, n), list(S.map(x => x.length))), bx('stco', z(4), u(4, 1), u(4, at)))))));
+    return new Blob([ftyp, moov(ftyp.length + moov(0).length + 8), cat([u(4, len + 8), enc.encode('mdat')]), ...S], { type: 'video/mp4' });
+  };
+  /** Comprime los cuadros de v (dibujados en cv) y devuelve el MP4, o null si se canceló. tick(avance de 0 a 1) = false cancela */
+  // shortcut: los cuadros se guardan en el orden en que salen del compresor; si alguno reordenara cuadros (B-frames), hay que agregar la caja ctts
+  const encode = async (cv, v, tick) => {
+    let cfg = null; const S = [], keys = []; let avcC = null, err = null;
+    if (globalThis.VideoEncoder) for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42e028']) { const c = { codec, width: VW, height: VH, bitrate: 8e6, framerate: FPS, avc: { format: 'avc' } }; if ((await VideoEncoder.isConfigSupported(c).catch(() => ({}))).supported) { cfg = c; break; } }
+    if (!cfg) throw new Error('este navegador no puede crear videos MP4');
+    const enc = new VideoEncoder({ error: e => { err = e; }, output: (c, m) => { const d = m && m.decoderConfig && m.decoderConfig.description, b = new Uint8Array(c.byteLength); c.copyTo(b); S.push(b); if (c.type === 'key') keys.push(S.length); if (d) avcC = new Uint8Array(ArrayBuffer.isView(d) ? d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength) : d); } });
+    try {
+      enc.configure(cfg);
+      for (let f = 0; f < v.frames; f++) {
+        v.draw(f); const fr = new VideoFrame(cv, { timestamp: Math.round(f * 1e6 / FPS), duration: Math.round(1e6 / FPS) }); enc.encode(fr, { keyFrame: f % (FPS * 5) === 0 }); fr.close();
+        if (f % 4 === 3) { do await new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); }); while (enc.encodeQueueSize > 8 && !err); if (err) throw err; if (tick(f / v.frames) === false) return null; }
+      }
+      await enc.flush(); if (err) throw err;
+    } finally { if (enc.state !== 'closed') enc.close(); }
+    return mp4(S, keys, avcC, VW, VH);
+  };
+
   /* ================= Copiar y guardar ================= */
   const blobOf = (cv, f) => { if (!cv) return; try { cv.toBlob(b => b ? f(b) : C.toast('No se pudo crear la imagen')); } catch (e) { C.toast('No se pudo crear la imagen'); } }, noCopy = () => C.toast('Tu navegador no permite copiar imágenes: guárdala como archivo');
   const copyCv = cv => blobOf(cv, b => { try { navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]).then(() => C.toast('Imagen copiada'), noCopy); } catch (e) { noCopy(); } });
-  const saveCv = (cv, base) => blobOf(cv, b => { const name = (base + '.png').replace(/[^\wáéíóúñü.\- ]+/gi, ''); if (globalThis.claude && claude.use) { claude.use('downloads').then(d => d ? d.save({ filename: name, data: b }).catch(() => C.toast('No se pudo guardar')) : C.toast('Descarga no disponible')); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); C.toast('Imagen guardada'); });
+  const saveBlob = (b, file, ok) => { const name = file.replace(/[^\wáéíóúñü.\- ]+/gi, ''); if (globalThis.claude && claude.use) { claude.use('downloads').then(d => d ? d.save({ filename: name, data: b }).catch(() => C.toast('No se pudo guardar')) : C.toast('Descarga no disponible')); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); C.toast(ok); };
+  const saveCv = (cv, base) => blobOf(cv, b => saveBlob(b, base + '.png', 'Imagen guardada'));
 
   /* ================= Ventana de exportación ================= */
   /** Tablas del torneo que se pueden exportar */
@@ -7140,8 +7249,8 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   };
   /** Opciones guardadas del usuario, completadas con los valores de fábrica */
   const options = () => {
-    const o = C.db.set.exp = Object.assign({ style: 'promiedos', cols: {}, scols: {}, ord: null, sord: null, bg: {}, forma: 5, leg: true, crests: true, res: true, legs: true, agg: true, blank: true, split: 'auto', names: false, top: 10, club: true, two: false }, C.db.set.exp);
-    if (!PAL[o.style]) o.style = 'promiedos'; o.cols = Object.assign({ pts: true, pj: true, gol: true, gf: false, gc: false, dif: true, g: true, e: true, p: true, rat: false }, o.cols); o.scols = Object.assign({ pj: true }, o.scols); o.bg = o.bg || {}; o.top = C.clamp(+o.top || 10, 10, 50); return o;
+    const o = C.db.set.exp = Object.assign({ style: 'promiedos', cols: {}, scols: {}, ord: null, sord: null, bg: {}, forma: 5, leg: true, crests: true, res: true, legs: true, agg: true, blank: true, split: 'auto', names: false, top: 10, club: true, two: false, vsec: 2 }, C.db.set.exp);
+    if (!PAL[o.style]) o.style = 'promiedos'; o.cols = Object.assign({ pts: true, pj: true, gol: true, gf: false, gc: false, dif: true, g: true, e: true, p: true, rat: false }, o.cols); o.scols = Object.assign({ pj: true }, o.scols); o.bg = o.bg || {}; o.top = C.clamp(+o.top || 10, 10, 50); o.vsec = C.clamp(+o.vsec || 2, 0.5, 10); return o;
   };
   const GRIP = C.GRIP = '<svg viewBox="0 0 10 16" width="10" height="16" fill="currentColor" aria-hidden="true"><circle cx="2" cy="3" r="1.4"/><circle cx="8" cy="3" r="1.4"/><circle cx="2" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="2" cy="13" r="1.4"/><circle cx="8" cy="13" r="1.4"/></svg>';
   const PIN = '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>';
@@ -7169,21 +7278,23 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
 
   /** p = { title, tables, keys, rank (clave → ranking de jugadores), kind, sid, kst, stat, venue(st), teams } */
   const openExport = async p => {
-    const o = options(), src = p.tables || [], keys = p.keys || [], KIND = [src.length && ['tab', 'Tabla'], keys.length && ['key', 'Llaves'], p.rank && ['st', 'Estadísticas'], p.moves && ['mov', 'Ascensos y descensos'], p.counts && ['cnt', p.cntTab || 'Contadores']].filter(Boolean);
-    let kind = p.kind, sid = p.sid, kst = p.kst, pre = 'no', stat = p.stat || 'goles', title = p.title, until = null, part = 'all', mi = 0, sea = p.season, ck0 = p.count, clubs = p.clubs || 20, more = new Set(p.more || []), cv = null, tmr = 0, ready = false;
+    const o = options(), src = p.tables || [], keys = p.keys || [], rounds = p.rounds || [], vids = p.vids || [], KIND = [src.length && ['tab', 'Tabla'], vids.length && ['vid', '🎬 Video'], rounds.length && ['rd', 'Resultados'], keys.length && ['key', 'Llaves'], p.rank && ['st', 'Estadísticas'], p.moves && ['mov', 'Ascensos y descensos'], p.counts && ['cnt', p.cntTab || 'Contadores']].filter(Boolean);
+    let kind = p.kind, sid = p.sid, kst = p.kst, pre = 'no', stat = p.stat || 'goles', title = p.title, until = null, part = 'all', mi = 0, sea = p.season, ck0 = p.count, clubs = p.clubs || 20, more = new Set(p.more || []), cv = null, tmr = 0, ready = false, rid = p.rid, play = 0, busy = false, vcv = null;
     const ov = C.modal('', 'xl exp', () => C.save()), ck = (k, l, cls) => `<label class="exp-k ${cls || ''}"><input type="checkbox" data-c="exp-ck" data-k="${k}" ${o[k] ? 'checked' : ''}> ${l}</label>`;
     const opt = (v, cur, l) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(l)}</option>`, STAT = k => Tn.STATS.find(x => x.k === k), bgNow = () => customBg(o) || PAL[o.style].bg;
-    const colList = () => { const d = COL[kind], L = orderOf(kind, o, stat); return `<div class="exp-hd"><label>Columnas y orden</label><button class="exp-link" data-a="exp-ord0" ${(kind === 'st' ? o.sord : o.ord) ? '' : 'disabled'}>Orden original</button></div>
+    const colList = () => { const d = COL[kind] || COL.tab, L = orderOf(kind, o, stat); return `<div class="exp-hd"><label>Columnas y orden</label><button class="exp-link" data-a="exp-ord0" ${(kind === 'st' ? o.sord : o.ord) ? '' : 'disabled'}>Orden original</button></div>
       <ul class="exp-cols"><li class="pin"><span class="exp-pin">${PIN}</span><span>${kind === 'st' ? 'Jugador' : 'Equipo'}</span><small>Siempre a la izquierda</small></li>
         ${L.map(k => `<li data-k="${k}"><button class="exp-h" aria-label="Mover ${esc(d[k].n)}: arrastra o usa las flechas" title="Arrastra para ordenar">${GRIP}</button><label><input type="checkbox" data-c="exp-col" data-k="${k}" ${isOn(kind, o, k, stat) ? 'checked' : ''} ${kind === 'st' && k === stat ? 'disabled' : ''}><span>${d[k].n}</span></label><small>${d[k].l}</small></li>`).join('')}
-        ${kind === 'tab' ? `<li class="pin end"><span class="exp-pin">${PIN}</span><span>Últimos partidos</span><small>Siempre a la derecha</small></li>` : ''}</ul>`; };
+        ${kind !== 'st' ? `<li class="pin end"><span class="exp-pin">${PIN}</span><span>Últimos partidos</span><small>Siempre a la derecha</small></li>` : ''}</ul>`; };
     /* ascensos y descensos: los de la temporada elegida, uno por división y sentido */
     const movs = () => p.moves.find(x => x.id === sea).list, cnt = () => p.counts.find(x => x.k === ck0), retitle = () => { title = kind === 'mov' ? (movs()[mi] || {}).title || '' : cnt().title; };
     const panel = {
       mov: () => `<label>Temporada</label><select data-c="exp-sea" style="width:100%">${p.moves.map(x => opt(x.id, sea, x.name)).join('')}</select><label>División</label><div class="exp-mv">${movs().map((m, i) => `<button class="${i === mi ? 'on' : ''}" aria-pressed="${i === mi}" data-a="exp-mv" data-i="${i}">${C.mvIc(m.up)}<span>${esc(m.title)}</span><small>${m.ids.length}</small></button>`).join('')}</div>`,
       cnt: () => { const c = cnt(); return `<label>${p.cntLab || 'Contador'}</label><select data-c="exp-cnt" style="width:100%">${p.counts.map(x => opt(x.k, ck0, x.name)).join('')}</select>${c.rows.length > 5 ? `<label>Clubes: los <b id="exp-cn">${Math.min(clubs, c.rows.length)}</b> primeros</label><input type="range" min="5" max="${Math.min(60, c.rows.length)}" value="${Math.min(clubs, c.rows.length)}" data-i="exp-clubs" aria-label="Cantidad de clubes">` : ''}
         <label>Columnas</label>${Object.entries(c.defs).map(([k, d]) => `<label class="exp-k"><input type="checkbox" data-c="exp-cc" data-k="${esc(k)}" ${k === c.key || more.has(k) ? 'checked' : ''} ${k === c.key ? 'disabled' : ''}> ${esc(d.n)}</label>`).join('')}${ck('crests', 'Mostrar los escudos')}${ck('two', 'Repartir en 2 columnas')}`; },
-      tab: () => `${src.length > 1 ? `<label>Tabla a exportar</label><select data-c="exp-src" style="width:100%">${src.map(s => opt(s.id, sid, s.name)).join('')}</select>` : ''}${colList()}
+      vid: () => { if (!vids.some(s => s.id === sid)) sid = vids[0].id; return `<label>Cada fecha se ve durante <b id="exp-vn">${secTxt(o.vsec)}</b></label><input type="range" min="0.5" max="10" step="0.5" value="${o.vsec}" data-i="exp-vsec" aria-label="Segundos que se ve cada fecha"><div class="mut sm-t" id="exp-vt"></div>${panel.tab()}`; },
+      rd: () => `<label>Fecha a exportar</label><select data-c="exp-rid" style="width:100%">${rounds.map(r => opt(r.id, rid, r.name)).join('')}</select>${ck('crests', 'Mostrar los escudos')}`,
+      tab: () => `${(kind === 'vid' ? vids : src).length > 1 ? `<label>Tabla a exportar</label><select data-c="exp-src" style="width:100%">${(kind === 'vid' ? vids : src).map(s => opt(s.id, sid, s.name)).join('')}</select>` : ''}${colList()}
         <label>Últimos partidos: <b id="exp-fn">${o.forma}</b></label><input type="range" min="0" max="6" value="${o.forma}" data-i="exp-forma" aria-label="Últimos partidos">
         ${ck('leg', 'Mostrar qué significa cada color')}${ck('crests', 'Mostrar los escudos')}`,
       st: () => `<label>Estadística</label><select data-c="exp-stat" style="width:100%">${Tn.STATS.map(x => opt(x.k, stat, `${x.n} (${p.rank(x.k).length})`)).join('')}</select>
@@ -7203,21 +7314,34 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
         <label>Estilo</label><div class="exp-st">${STY.map(([k, n]) => { const P = palette(k, toHex(o.bg[k])), z = { promiedos: '#6faa54', sofascore: '#39b57a', elnine: '#ff4b4b', champions: '#2ee6e0', lpf: '#25b9d4', cll: '#ffffff' }[k], r = P.rows || [P.bg, P.bg]; return `<button class="exp-s ${o.style === k ? 'on' : ''}" aria-pressed="${o.style === k}" data-a="exp-style" data-v="${k}"><span class="exp-th" style="background:${P.bg};--t:${P.tx};--z:${z};--r:${r[0]}"><i></i><i></i><i></i></span>${n}</button>`; }).join('')}</div>
         <label>Color de fondo</label><div class="exp-bg"><input type="color" value="${bgNow()}" data-i="exp-bg" aria-label="Elegir color de fondo"><input id="exp-hex" value="${bgNow()}" data-c="exp-hex" maxlength="7" spellcheck="false" aria-label="Color en hexadecimal"><button class="sm" data-a="exp-bg0" ${customBg(o) ? '' : 'disabled'}>↺ Original</button></div>
         <label>Título</label><input data-i="exp-title" value="${esc(title)}" style="width:100%">
-        ${panel[kind]()}`;
+        ${panel[kind]()}`; acts();
+    };
+    const tabName = s => s.blocks.length === 1 && s.name !== 'Temporada regular' ? `${title} · ${s.name}` : title, secTxt = v => `${String(v).replace('.', ',')} s`, lists = () => orderOf(kind, o, stat).filter(k => isOn(kind, o, k, stat));
+    /* video: la vista previa se reproduce en el mismo lienzo que después se graba */
+    const film = () => { const s = src.find(x => x.id === sid); return movie(p.history(sid), Object.assign({}, o, { logo: p.logo, list: lists(), title: tabName(s) }), o.vsec, vcv = vcv || document.createElement('canvas')); };
+    const preview = v => { const id = ++play, t0 = performance.now(); (function go(t) { if (id !== play || busy || !ov.isConnected) return; v.draw(Math.floor(Math.max(0, t - t0) * FPS / 1000) % v.frames); requestAnimationFrame(go); })(t0); };
+    const acts = () => { const b = $('[data-a=img-save]', ov), c = $('[data-a=img-copy]', ov); c.style.display = kind === 'vid' ? 'none' : ''; b.textContent = kind !== 'vid' ? '💾 Guardar PNG' : busy ? '✕ Cancelar' : '🎬 Guardar MP4'; };
+    const saveVid = async () => {
+      if (busy) { busy = false; return; } busy = true; ov._lock = true; acts(); const U = $('.exp-ui', ov), sz = $('#exp-sz', ov), name = `tabla-${o.style}-${title}.mp4`; U.inert = true;
+      try { const b = await encode(vcv, film(), x => { sz.textContent = `Creando el video… ${Math.round(x * 100)} %`; return busy && ov.isConnected; }); if (b) saveBlob(b, name, 'Video guardado'); else if (ov.isConnected) C.toast('Video cancelado'); }
+      catch (e) { console.error(e); C.toast('No se pudo crear el video: ' + (e && e.message || e), 6000); } finally { busy = false; ov._lock = false; U.inert = false; acts(); draw(); }
     };
     const statSrc = () => { const rows = p.rank(stat).slice(0, o.top), few = $('#exp-few', ov), half = Math.ceil(rows.length / 2); if (few) few.textContent = rows.length < o.top ? `Solo ${rows.length} jugador${rows.length === 1 ? '' : 'es'} tiene${rows.length === 1 ? '' : 'n'} esta estadística.` : ''; const blk = (R, from) => ({ rows: R, Z: [], F: {}, from }); return { kind: 'st', key: stat, blocks: o.two && rows.length > 1 ? [blk(rows.slice(0, half), 0), blk(rows.slice(half), half)] : [blk(rows, 0)] }; };
     const render = () => {
+      play++; if (kind === 'vid') { const v = film(), s = Math.round(v.frames / FPS); $('#exp-vt', ov).textContent = `Duración total: ${s >= 60 ? `${Math.floor(s / 60)} min ` : ''}${s % 60} s`; preview(v); return vcv; }
+      if (kind === 'rd') { const r = rounds.find(x => x.id === rid); return C.drawRound({ title, sub: r.name, secs: roundSecs(r.st, r.i) }, o); }
       if (kind === 'mov') { const m = movs()[mi]; return m ? C.drawMoves(m, Object.assign({}, o, { logo: null, title })) : null; }
       if (kind === 'cnt') { const c = cnt(), rows = c.rows.slice(0, clubs), half = Math.ceil(rows.length / 2), blk = (R, from) => ({ rows: R, Z: [], F: {}, from }); return rows.length ? C.drawTable({ kind: 'cnt', key: c.key, defs: c.defs, blocks: o.two && rows.length > 1 ? [blk(rows.slice(0, half), 0), blk(rows.slice(half), half)] : [blk(rows, 0)] }, Object.assign({}, o, { list: Object.keys(c.defs).filter(k => k === c.key || more.has(k)), forma: 0, leg: false, title })) : null; }
       if (kind === 'key' && kst.type === 'de') return C.drawDE(kst, Object.assign({}, o, { logo: p.logo, title, part }));
       const name = kind === 'st' ? `${title}${title ? ' · ' : ''}${STAT(stat).n}` : title, list = kind === 'key' ? [] : orderOf(kind, o, stat).filter(k => isOn(kind, o, k, stat));
       if (kind === 'key') { const ko = Object.assign({}, o, { logo: p.logo, title, until: until == null ? 99 : until, venue: p.venue ? p.venue(kst) : '' }), pc = pre !== 'no' && C.drawPre(kst, ko); return !pc ? C.drawBracket(kst, ko) : pre === 'solo' ? pc : C.stackCv([pc, C.drawBracket(kst, ko)], palette(o.style, customBg(o)).bg); }
       if (kind === 'st') { const s = statSrc(); return s.blocks[0].rows.length ? C.drawTable(s, Object.assign({}, o, { logo: p.logo, list, forma: 0, leg: false, title: name })) : null; }
-      const s = src.find(x => x.id === sid); return C.drawTable(s, Object.assign({}, o, { logo: p.logo, list, title: s.blocks.length === 1 && s.name !== 'Temporada regular' ? `${title} · ${s.name}` : title }));
+      const s = src.find(x => x.id === sid); return C.drawTable(s, Object.assign({}, o, { logo: p.logo, list, title: tabName(s) }));
     };
     /* como mucho un dibujo cada 60 ms: la vista previa sigue al selector de color mientras se arrastra */
-    const draw = () => { if (!ready || tmr) return; tmr = setTimeout(() => { tmr = 0; if (!ov.isConnected) return; const h = $('.exp-pv', ov), sz = $('#exp-sz', ov); try { cv = render(); } catch (e) { cv = null; console.error(e); C.toast('No se pudo dibujar la imagen'); } h.replaceChildren(cv || Object.assign(document.createElement('span'), { className: 'mut', textContent: 'No hay datos para mostrar todavía.' })); sz.textContent = cv ? `${cv.width} × ${cv.height} px` : ''; ov.querySelectorAll('.exp-act button').forEach(b => { b.disabled = !cv; }); }, 60); };
-    ov.querySelector('.md').innerHTML = `<h3>🖼️ Exportar imagen${C.xBtn}</h3><div class="exp-w"><div class="exp-ui"></div><div class="exp-r"><div class="exp-act"><span class="mut sm-t" id="exp-sz"></span><button data-a="img-copy" disabled>📋 Copiar</button><button class="pri" data-a="img-save" disabled>💾 Guardar PNG</button></div><div class="exp-pv"><span class="mut">Preparando escudos y tipografías…</span></div></div></div>`; if (title == null) retitle(); ui();
+    const draw = () => { if (!ready || tmr || busy) return; tmr = setTimeout(() => { tmr = 0; if (!ov.isConnected || busy) return; const h = $('.exp-pv', ov), sz = $('#exp-sz', ov); try { cv = render(); } catch (e) { cv = null; console.error(e); C.toast('No se pudo dibujar la imagen'); } h.replaceChildren(cv || Object.assign(document.createElement('span'), { className: 'mut', textContent: 'No hay datos para mostrar todavía.' })); sz.textContent = cv ? `${cv.width} × ${cv.height} px` : ''; ov.querySelectorAll('.exp-act button').forEach(b => { b.disabled = !cv; }); }, 60); };
+    ov.querySelector('.md').innerHTML = `<h3>🖼️ Exportar${C.xBtn}</h3><div class="exp-w"><div class="exp-ui"></div><div class="exp-r"><div class="exp-act"><span class="mut sm-t" id="exp-sz"></span><button data-a="img-copy" disabled>📋 Copiar</button><button class="pri" data-a="img-save" disabled>💾 Guardar PNG</button></div><div class="exp-pv"><span class="mut">Preparando escudos y tipografías…</span></div></div></div>`; if (title == null) retitle(); ui();
+    I['exp-rid'] = e => { rid = e.value; draw(); }; I['exp-vsec'] = e => { o.vsec = +e.value; $('#exp-vn', ov).textContent = secTxt(o.vsec); draw(); };
     I['exp-part'] = e => { part = e.value; both(); }; I['exp-sea'] = e => { sea = e.value; mi = 0; retitle(); both(); }; A['exp-mv'] = e => { mi = +e.dataset.i; retitle(); both(); };
     I['exp-cnt'] = e => { ck0 = e.value; if (!p.more) more.clear(); retitle(); both(); }; I['exp-clubs'] = e => { clubs = +e.value; $('#exp-cn', ov).textContent = e.value; draw(); }; I['exp-cc'] = e => { if (e.checked) more.add(e.dataset.k); else more.delete(e.dataset.k); draw(); };
     const both = () => { ui(); draw(); }, setBg = v => { if (!v || v === PAL[o.style].bg) delete o.bg[o.style]; else o.bg[o.style] = v; };
@@ -7230,7 +7354,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     const setTop = n => { o.top = n; $('#exp-tn', ov).textContent = n; $('[data-i=exp-top]', ov).value = n; ov.querySelectorAll('[data-a=exp-topn]').forEach(b => b.classList.toggle('on', +b.dataset.v === n)); draw(); }; I['exp-top'] = e => setTop(+e.value); A['exp-topn'] = e => setTop(+e.dataset.v); I['exp-stat'] = e => { stat = e.value; both(); };
     I['exp-key'] = e => { kst = keys[+e.value]; until = null; pre = 'no'; both(); }; I['exp-pre'] = e => { pre = e.value; draw(); }; I['exp-until'] = e => { until = +e.value; draw(); }; I['exp-split'] = e => { o.split = e.value; draw(); };
     A['img-copy'] = () => copyCv(cv);
-    A['img-save'] = () => saveCv(cv, `${{ tab: 'tabla', st: stat, key: 'llaves', mov: 'movimientos', cnt: p.cntFile || 'contador' }[kind]}-${o.style}-${title}`);
+    A['img-save'] = () => kind === 'vid' ? saveVid() : saveCv(cv, kind === 'rd' ? `resultados-${o.style}-${title} ${rounds.find(x => x.id === rid).name}` : `${{ tab: 'tabla', st: stat, key: 'llaves', mov: 'movimientos', cnt: p.cntFile || 'contador' }[kind]}-${o.style}-${title}`);
     await Promise.all([loadFonts(), loadCrests(p.teams), loadImg(p.logo), ...(p.imgs || []).map(loadImg)]); ready = true; draw();
   };
   /** Exporta un ranking de jugadores que no es de un solo torneo: { title, stat, rank, teams } */
@@ -7255,13 +7379,15 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     const counts = comps.filter(c => c.rows.length).map(c => ({ k: c.id, key: 'pts', name: c.name, title: `Tabla histórica · ${c.name}`, rows: c.rows, defs })); if (!counts.length) { C.toast('Todavía no se jugó ningún partido'); return null; }
     return openExport({ kind: 'cnt', title: null, counts, count: (counts.find(c => c.k === cur) || counts[0]).k, cntTab: 'Tabla histórica', cntLab: 'Campeonato', cntFile: 'tabla-historica', more: ['tm', 'ti', 'pj', 'pg', 'pe', 'pp', 'gf', 'gc', 'dif'], teams: counts.flatMap(c => c.rows.map(r => r.id)) });
   };
-  const exportT = wantStats => {
-    const T = C.arg.T, tables = sources(T), keys = T.stages.filter(s => s.type === 'ko' || s.type === 'de'), cur = T.stages[Math.min(C.tv.si, T.stages.length - 1)], any = Object.keys(T.stats).length, rank = wantStats && C.tv.rank ? C.tv.rank : k => Tn.rank(T.stats, k);
-    if (!tables.length && !keys.length && !any) { C.toast('Todavía no hay nada para exportar'); return null; }
-    const kind = wantStats || (!tables.length && !keys.length) ? 'st' : (keys.includes(cur) || !tables.length) && keys.length ? 'key' : 'tab';
-    return openExport({ title: `${T.name} ${T.season}`, logo: Tn.trophyOf(T).logo, tables, keys, rank: any ? rank : null, kind, stat: (wantStats && C.tv.stat) || 'goles', sid: (tables.find(s => s.id === T.stages.indexOf(cur) + ':') || tables[0] || {}).id, kst: keys.includes(cur) ? cur : keys[keys.length - 1], venue: st => T.venue && st.o && st.o.finalNeutral ? T.venue.name : '', teams: T.teams });
+  /** what = 'rd' abre los resultados de la fecha que se está viendo; true, las estadísticas de jugadores */
+  const exportT = what => {
+    const wantStats = what === true, T = C.arg.T, tables = sources(T), rounds = roundsOf(T), vids = Tn.isCup(T) ? [] : tables.filter(s => history(T, s.id).length > 1), keys = T.stages.filter(s => s.type === 'ko' || s.type === 'de'), cur = T.stages[Math.min(C.tv.si, T.stages.length - 1)], any = Object.keys(T.stats).length, rank = wantStats && C.tv.rank ? C.tv.rank : k => Tn.rank(T.stats, k);
+    if (!tables.length && !keys.length && !any && !rounds.length) { C.toast('Todavía no hay nada para exportar'); return null; }
+    const seen = rounds.filter(r => r.st === cur), i0 = C.tv.ri == null ? 0 : C.tv.ri, rd = seen.find(r => r.i === i0 && (what === 'rd' || played(cur)(r.i))) || seen.filter(r => played(cur)(r.i)).pop() || seen[0] || rounds[0];
+    const kind = what === 'rd' && rd ? 'rd' : wantStats || (!tables.length && !keys.length) ? 'st' : (keys.includes(cur) || !tables.length) && keys.length ? 'key' : 'tab';
+    return openExport({ title: `${T.name} ${T.season}`, logo: Tn.trophyOf(T).logo, tables, keys, rounds, rid: rd && rd.id, vids, history: id => history(T, id), rank: any ? rank : null, kind, stat: (wantStats && C.tv.stat) || 'goles', sid: (tables.find(s => s.id === T.stages.indexOf(cur) + ':') || tables[0] || {}).id, kst: keys.includes(cur) ? cur : keys[keys.length - 1], venue: st => T.venue && st.o && st.o.finalNeutral ? T.venue.name : '', teams: T.teams });
   };
-  A['tv-img'] = () => exportT(false); A['tv-st-img'] = () => exportT(true);
+  A['tv-img'] = () => exportT(false); A['tv-rd-img'] = () => exportT('rd'); A['tv-st-img'] = () => exportT(true);
 
   /* ================= Resumen del partido =================
      D = datos ya filtrados por lo que eligió el usuario; cada estética es una función (g, ancho, alto, D) que dibuja de arriba abajo y devuelve hasta dónde llegó.
@@ -7668,7 +7794,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     };
     return `<div class="pm-title">${tIcon(T, 24)}<h1>${esc(T.name)}</h1><small>${esc(T.season)}</small></div>
     <div class="pm-sec">${[['fix', 'Fixture y tablas'], ['eq', 'Equipos y estadísticas'], ['camp', 'Campeones']].map(x => `<button class="${sec === x[0] ? 'on' : ''}" data-a="pm-sec" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
-    <div class="row pm-tools">${T.sys ? `<button class="sm" data-a="tv-back-sys" data-id="${T.sys}">← Sistema</button>` : '<button class="sm" data-a="go" data-s="tmenu">← Torneos</button>'}<span class="sp"></span><button class="sm" data-a="tv-img">🖼️ Exportar imagen</button><button class="sm" data-a="tv-hl" title="Elegir colores y significado de las posiciones">🎨 Posiciones</button><button class="sm" data-a="tv-xi">🌟 Mejor 11</button><button class="sm" data-a="tv-power">⚡ Team Power</button><button class="sm" data-a="tv-points" title="Suma de todas las temporadas">⏳ Tabla histórica</button></div>
+    <div class="row pm-tools">${T.sys ? `<button class="sm" data-a="tv-back-sys" data-id="${T.sys}">← Sistema</button>` : '<button class="sm" data-a="go" data-s="tmenu">← Torneos</button>'}<span class="sp"></span><button class="sm" data-a="tv-img">🖼️ Exportar</button><button class="sm" data-a="tv-hl" title="Elegir colores y significado de las posiciones">🎨 Posiciones</button><button class="sm" data-a="tv-xi">🌟 Mejor 11</button><button class="sm" data-a="tv-power">⚡ Team Power</button><button class="sm" data-a="tv-points" title="Suma de todas las temporadas">⏳ Tabla histórica</button></div>
     ${p.cal && !p.cal.mine ? '<div class="card row" style="gap:8px;margin-bottom:12px">📅 Hay un calendario activo <button class="sm pri" data-a="cal-next">Ir al evento actual</button></div>' : ''}${(body[sec] || body.fix)()}`;
   };
   A['pm-sec'] = el => { C.tv.sec = el.dataset.v; C.go(C.scr, C.arg); };
@@ -7799,7 +7925,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   W.roundSel = (names, ri, nm) => `<label class="w-sel"><span>${nm(names[ri])}</span>${W.ic('down', 14)}<select data-c="tv-ri" aria-label="Elegir fecha">${names.map((n, i) => `<option value="${i}" ${i === ri ? 'selected' : ''}>${nm(n)}</option>`).join('')}</select></label>`;
   W.roundBtn = (d, off, cls) => `<button class="${cls}" data-a="tv-rd" data-d="${d}" ${off ? 'disabled' : ''} aria-label="${d < 0 ? 'Fecha anterior' : 'Fecha siguiente'}">${W.ic(d < 0 ? 'left' : 'right', 16)}</button>`;
   W.nm = n => esc(String(n).replace(/^Jornada/, 'Fecha'));
-  W.tools = T => `<div class="w-tools"><button class="sm" data-a="tv-img">🖼️ Exportar imagen</button><button class="sm" data-a="tv-hl" title="Elegir colores y significado de las posiciones">🎨 Posiciones</button><button class="sm" data-a="tv-xi">🌟 Mejor 11</button><button class="sm" data-a="tv-power">⚡ Team Power</button><button class="sm" data-a="tv-points" title="Suma de todas las temporadas">⏳ Tabla histórica</button></div>`;
+  W.tools = T => `<div class="w-tools"><button class="sm" data-a="tv-img">🖼️ Exportar</button><button class="sm" data-a="tv-hl" title="Elegir colores y significado de las posiciones">🎨 Posiciones</button><button class="sm" data-a="tv-xi">🌟 Mejor 11</button><button class="sm" data-a="tv-power">⚡ Team Power</button><button class="sm" data-a="tv-points" title="Suma de todas las temporadas">⏳ Tabla histórica</button></div>`;
   W.cal = p => p.cal && !p.cal.mine ? '<div class="card row w-cal">📅 Hay un calendario activo <button class="sm pri" data-a="cal-next">Ir al evento actual</button></div>' : '';
   W.champs = T => {
     const H = (C.db.hist[T.key] || { champs: [] }).champs, c = n => { const k = n && C.db.clubs.find(z => z.name === n); return `<span class="w-tc">${k ? C.crest(k, 20) : ''}<b>${esc(n || '—')}</b></span>`; };
@@ -8898,7 +9024,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
       fix: () => `${p.stages}<div class="grid it-main"><div class="card">${p.fixtures}</div><div>${p.right}</div></div>`,
       st: () => p.stats + p.xi, cl: () => K.kind === 'final' ? `<div class="it-vs">${T.teams.map(id => `<div class="card c">${crest(id, 110)}<h2>${esc(cn(id))}</h2></div>`).join('<b>VS</b>')}</div>` : spiralHTML(s, t)
     };
-    return `<div class="top"><button data-a="intl-season" data-y="${s.id}">← Temporada ${s.year}</button><span class="sp"></span><button class="sm" data-a="tv-img">🖼️ Exportar imagen</button><button class="sm" data-a="tv-xi">🌟 Mejor 11</button><button class="sm" data-a="tv-hist">🕒 Historia</button>${ad ? '<button class="sm" data-a="tv-hl" title="Resaltar posiciones">🎨</button>' : ''}${ad && !T.done ? '<button class="sm dng" data-a="it-reset">↺ Rehacer sorteo</button>' : ''}</div>
+    return `<div class="top"><button data-a="intl-season" data-y="${s.id}">← Temporada ${s.year}</button><span class="sp"></span><button class="sm" data-a="tv-img">🖼️ Exportar</button><button class="sm" data-a="tv-xi">🌟 Mejor 11</button><button class="sm" data-a="tv-hist">🕒 Historia</button>${ad ? '<button class="sm" data-a="tv-hl" title="Resaltar posiciones">🎨</button>' : ''}${ad && !T.done ? '<button class="sm dng" data-a="it-reset">↺ Rehacer sorteo</button>' : ''}</div>
     <div class="intl-hd" style="background:linear-gradient(120deg,${K.c1},${K.c2}${K.c3 ? ',' + K.c3 : ''});color:${K.dark ? '#06304a' : '#fff'}"><img src="${img(t)}" alt=""><div style="flex:1"><h1 style="margin:0">${K.n}</h1><div>Temporada ${s.year} · ${T.teams.length} clubes${T.done ? ' · 🏆 ' + esc(cn(T.champion)) : ''}</div></div>${fin ? `<div class="r">🏟️ Sede de la final<br><b>${T.venue ? esc(T.venue.name) : 'Sin elegir'}</b>${ad && !T.done ? ' <button class="sm" data-a="it-venue">Elegir</button>' : ''}</div>` : ''}</div>
     <div class="tabs" style="margin-top:12px">${[['tab', lg], ['fix', '📅 Fixture'], ['st', '📊 Estadísticas'], ['cl', '🛡️ Clasificados']].map(x => `<button class="${tab === x[0] ? 'on' : ''}" data-a="it-tab" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>${body[tab]()}`;
   };
@@ -9428,6 +9554,8 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   'use strict';
   const A = C.A;
   const VERS = [
+    ['1.0.5', ['🎬 Exporta la tabla de una liga en video MP4: muestra cómo cambió fecha a fecha, con los equipos subiendo y bajando de posición y los resultados de cada fecha a la izquierda. Funciona con todas las estéticas y eliges cuántos segundos se ve cada fecha',
+      '🖼️ Exporta los resultados de una fecha de cualquier torneo como imagen, con todas las estéticas: botón “Exportar resultados” debajo de los partidos, o pestaña “Resultados” en la ventana de exportar']],
     ['1.0.4', ['🏟️ Doble eliminación: todos los partidos, en la llave de ganadores y en la de perdedores, se juegan en cancha neutral',
       '🏆 Copa directa a partido único: los cruces se juegan en sede neutral, ya no en la cancha del club de la izquierda',
       '🎨 Las posiciones resaltadas aparecen siempre, también en la tabla de Promedios. En los campeonatos libres se guardan en la competición: valen para la temporada en juego y las siguientes',
