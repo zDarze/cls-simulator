@@ -2,6 +2,13 @@ const { app, BrowserWindow, ipcMain, Menu } = require('electron');
 const { autoUpdater } = require('electron-updater');
 const path = require('path');
 const fs = require('fs');
+const { createPresence } = require('./presence');
+
+// Discord Rich Presence: Application ID de la app "CLS Simulator" en https://discord.com/developers/applications
+// (el nombre que muestra Discord es el de esa app). Vacío = integración desactivada.
+const DISCORD_CLIENT_ID = '1584445838598475826';
+const presence = createPresence({ clientId: DISCORD_CLIENT_ID, largeImage: 'logo', largeText: 'CLS Simulator' });
+ipcMain.on('discord:set', (_e, a) => presence.set(a));
 
 const dir = path.join(app.getPath('userData'), 'saves');
 const audDir = path.join(dir, 'audio');
@@ -31,7 +38,9 @@ function createWindow() {
 Menu.setApplicationMenu(null);
 app.whenReady().then(() => {
   createWindow();
+  presence.start(); // conexión asíncrona: no demora el arranque
   // downloads in background, notifies, and installs when the app closes
   if (app.isPackaged) autoUpdater.checkForUpdatesAndNotify().catch(() => {});
 });
 app.on('window-all-closed', () => app.quit());
+app.on('before-quit', () => presence.stop());

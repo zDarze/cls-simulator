@@ -8,3 +8,6 @@ contextBridge.exposeInMainWorld('clsFS', {
   audPut: (id, bytes, type) => ipcRenderer.invoke('aud:put', id, bytes, type),
   audDel: id => ipcRenderer.invoke('aud:del', id),
 });
+
+// Discord Rich Presence: el juego avisa qué está haciendo el usuario
+contextBridge.exposeInMainWorld('clsDiscord', { set: activity => ipcRenderer.send('discord:set', activity) });

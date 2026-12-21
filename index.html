@@ -4064,6 +4064,28 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     const m = name === 'tview' ? (arg && arg.T && C.Tourn.isCup(arg.T) ? 'copa' : 'liga') : name === 'lview' ? 'libre' : MUSIC[name];
     if (m !== undefined) C.Snd.music(m);
     if (name !== 'match') C.Snd.ambient(false);
+    C.presence(name, arg);
+  };
+  /* Discord Rich Presence (solo en la app de escritorio): details = qué hace, state = el detalle */
+  const PRES = { intro: ['En el menú principal'], menu: ['En el menú principal'], config: ['Configurando el juego', '', 'config'], clubs: ['Editando clubes'], club: ['Editando clubes'],
+    amistoso: ['Preparando un amistoso'], gira: ['Organizando una gira'], tmenu: ['En el menú de torneos', '', 'torneo'], tcreate: ['Creando un torneo', '', 'torneo'],
+    lmenu: ['En el campeonato libre', '', 'libre'], lcreate: ['Armando un campeonato libre', '', 'libre'], intl: ['En las copas internacionales', '', 'torneo'], 'intl-season': ['En las copas internacionales', '', 'torneo'],
+    'intl-q': ['En las copas internacionales', '', 'torneo'], 'intl-rank': ['En las copas internacionales', '', 'torneo'] };
+  const SMALL = { partido: 'Partido', torneo: 'Torneo', libre: 'Campeonato libre', config: 'Configuración' };
+  C.presence = function (name, arg) {
+    if (!window.clsDiscord) return;
+    try {
+      const T = arg && (arg.T || (arg.tn && arg.tn.T)), tn = T && T.name, sys = (arg && arg.sys) || (T && C.Tourn.sysOf(T));
+      let p = PRES[name] ? PRES[name].slice() : ['En el menú principal'], start;
+      if (name === 'club') p[1] = (C.club(arg) || {}).name;
+      else if (name === 'tview' || name === 'multi' || name === 'intl-t') p = ['Compitiendo en un torneo', sys ? `${tn} · ${sys.name}` : tn, sys ? 'libre' : 'torneo'];
+      else if (name === 'lview') p = ['Compitiendo en un campeonato libre', `${sys.name} · Temporada ${sys.season}`, 'libre'];
+      else if (name === 'match') {
+        const m = C.mc && C.mc.m, mode = tn || (arg.gira ? 'Gira' : 'Amistoso');
+        p = ['Jugando un partido', m ? `${m.T.h.club.name} vs ${m.T.a.club.name} · ${mode}` : mode, 'partido']; start = Date.now();
+      }
+      window.clsDiscord.set({ details: p[0], state: p[1] || '', smallImage: p[2], smallText: SMALL[p[2]], start });
+    } catch (e) { console.warn('Discord presence', e); }
   };
   /* si una acción falla, se avisa: un botón nunca queda mudo */
   C.oops = e => { console.error(e); C.toast('⚠️ Algo falló: ' + (e && e.message || e), 7000); };
