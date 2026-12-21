@@ -1,5 +1,7 @@
 name: Release
 
+# Al subir un tag v*: compila Windows y Android y publica los dos en una sola Release, con las notas del registro de cambios del juego.
+# Si cualquiera de los dos falla, no se publica nada.
 on:
   push:
     tags: ['v*']
@@ -7,8 +9,10 @@ on:
 permissions:
   contents: write
 
+concurrency: release-${{ github.ref }}
+
 jobs:
-  release:
+  windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,7 +24,76 @@ jobs:
 
       - run: npm ci
 
-      # Compila el instalador NSIS y publica la Release con latest.yml para el auto-updater
-      - run: npx electron-builder --win --publish always
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Corta aquí si el tag, package.json y el registro de cambios no tienen el mismo número. electron-builder copia las notas a latest.yml
+      - shell: bash
+        run: node scripts/notas.js "$GITHUB_REF_NAME" > build/release-notes.md
+
+      # Instalador NSIS y latest.yml (para el auto-updater), sin publicar: electron-builder subía en paralelo y a veces creaba dos Releases
+      - run: npx electron-builder --win --publish never
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          if-no-files-found: error
+          path: |
+            dist/CLS-Simulator-Setup-*.exe
+            dist/CLS-Simulator-Setup-*.exe.blockmap
+            dist/latest.yml
+            build/release-notes.md
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - run: npm ci --ignore-scripts
+
+      - run: npm run android:sync
+
+      # La clave de firma vive en los secretos del repositorio. Sin ella la versión sale solo para Windows, con un aviso
+      - env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          CLS_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          CLS_KEYSTORE: ${{ runner.temp }}/cls.jks
+        run: |
+          if [ -z "$KEYSTORE" ]; then echo "::warning::Falta el secreto ANDROID_KEYSTORE: esta versión sale sin APK"; exit 0; fi
+          echo "$KEYSTORE" | base64 -d > "$CLS_KEYSTORE"
+          (cd android && ./gradlew assembleRelease)
+          mkdir -p dist && cp android/app/build/outputs/apk/release/app-release.apk "dist/CLS-Simulator-${GITHUB_REF_NAME#v}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          if-no-files-found: ignore
+          path: dist/*.apk
+
+  publicar:
+    needs: [windows, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          shopt -s nullglob
+          files=(dist/*.exe dist/*.blockmap dist/latest.yml dist/*.apk *.apk)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${files[@]}" --clobber
+          else
+            gh release create "$TAG" "${files[@]}" --verify-tag --title "${TAG#v}" --notes-file build/release-notes.md
+          fi

@@ -4,6 +4,9 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('clsFS', {
   readDB: () => ipcRenderer.invoke('db:read'),
   writeDB: json => ipcRenderer.invoke('db:write', json),
+  backups: () => ipcRenderer.invoke('bak:list'),
+  readBackup: name => ipcRenderer.invoke('bak:read', name),
+  backup: (name, json) => ipcRenderer.invoke('bak:put', name, json),
   audGet: id => ipcRenderer.invoke('aud:get', id),
   audPut: (id, bytes, type) => ipcRenderer.invoke('aud:put', id, bytes, type),
   audDel: id => ipcRenderer.invoke('aud:del', id),

@@ -1,0 +1,108 @@
+name: Pruebas
+
+# Compila Windows y Android y abre el juego en un emulador. No publica nada: la APK queda como archivo de la ejecución.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - run: npm ci
+
+      # El número de versión es el mismo en package.json y en el registro de cambios del juego
+      - shell: bash
+        run: node scripts/notas.js > build/release-notes.md
+
+      # Guardado, copias de seguridad e importación en la app de PC real
+      - run: npx electron scripts/test-saves.js
+
+      - run: npx electron-builder --win --publish never
+
+      # El auto-updater baja el archivo que nombra latest.yml: tiene que existir con ese mismo nombre
+      - shell: bash
+        run: |
+          cat dist/latest.yml
+          exe=$(sed -n 's/^path: //p' dist/latest.yml)
+          grep -q '^releaseNotes:' dist/latest.yml
+          test -f "dist/$exe" && test -f "dist/$exe.blockmap"
+          test "$exe" = "CLS-Simulator-Setup-$(node -p "require('./package.json').version").exe"
+
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - run: npm ci --ignore-scripts
+
+      - run: npm run android:sync
+
+      # nueva.apk es el mismo juego con un número mayor: la prueba de actualización lo ofrece para instalar
+      - run: |
+          ./gradlew assembleDebug -PnextCode=990000
+          mkdir -p app/src/androidTest/assets && cp app/build/outputs/apk/debug/app-debug.apk app/src/androidTest/assets/nueva.apk
+          ./gradlew assembleDebug assembleDebugAndroidTest
+        working-directory: android
+
+      # La APK definitiva compila y queda firmada, con una clave descartable
+      - run: |
+          export CLS_KEYSTORE=$RUNNER_TEMP/prueba.jks CLS_KEYSTORE_PASSWORD=descartable
+          keytool -genkeypair -keystore $CLS_KEYSTORE -storepass $CLS_KEYSTORE_PASSWORD -alias cls -keyalg RSA -keysize 2048 -validity 2 -dname CN=prueba
+          ./gradlew assembleRelease
+          $(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk
+        working-directory: android
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cls-simulator-prueba
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Habilitar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          working-directory: android
+          script: ./gradlew connectedDebugAndroidTest
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultados
+          path: |
+            android/app/build/reports/androidTests
+            android/app/build/outputs/androidTest-results
+            android/app/build/outputs/connected_android_test_additional_output
