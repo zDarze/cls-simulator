@@ -39,8 +39,23 @@ Menu.setApplicationMenu(null);
 app.whenReady().then(() => {
   createWindow();
   presence.start(); // conexión asíncrona: no demora el arranque
-  // downloads in background, notifies, and installs when the app closes
-  if (app.isPackaged) autoUpdater.checkForUpdatesAndNotify().catch(() => {});
+  // descarga en segundo plano y avisa al juego, que muestra el botón para actualizar
+  if (app.isPackaged) autoUpdater.checkForUpdates().catch(() => {});
+});
+
+// Actualización con un botón: el juego lo muestra cuando hay versión nueva y, al tocarlo, se instala sola y el juego vuelve a abrir
+let upd = { state: 'none' }, installAsked = false;
+const sendUpd = patch => { upd = Object.assign({}, upd, patch); BrowserWindow.getAllWindows().forEach(w => w.webContents.send('upd:state', upd)); };
+const install = () => setImmediate(() => autoUpdater.quitAndInstall(true, true)); // silenciosa, y vuelve a abrir el juego
+autoUpdater.on('update-available', i => sendUpd({ state: 'downloading', version: i.version, percent: 0 }));
+autoUpdater.on('download-progress', p => sendUpd({ state: 'downloading', percent: Math.round(p.percent) }));
+autoUpdater.on('update-downloaded', i => { sendUpd({ state: 'ready', version: i.version, percent: 100 }); if (installAsked) install(); });
+autoUpdater.on('error', e => sendUpd({ state: upd.state === 'ready' ? 'ready' : 'error', error: String(e && e.message || e) }));
+ipcMain.handle('upd:get', () => upd);
+ipcMain.handle('upd:install', () => {
+  installAsked = true;
+  if (upd.state === 'ready') install();
+  else if (upd.state === 'error') { sendUpd({ state: 'downloading', percent: 0 }); autoUpdater.checkForUpdates().catch(() => {}); }
 });
 app.on('window-all-closed', () => app.quit());
 app.on('before-quit', () => presence.stop());

@@ -11,3 +11,10 @@ contextBridge.exposeInMainWorld('clsFS', {
 
 // Discord Rich Presence: el juego avisa qué está haciendo el usuario
 contextBridge.exposeInMainWorld('clsDiscord', { set: activity => ipcRenderer.send('discord:set', activity) });
+
+// Actualizaciones: estado ({ state: none | downloading | ready | error, version, percent }) e instalar con un botón
+contextBridge.exposeInMainWorld('clsUpd', {
+  get: () => ipcRenderer.invoke('upd:get'),
+  install: () => ipcRenderer.invoke('upd:install'),
+  onState: cb => ipcRenderer.on('upd:state', (_e, s) => cb(s)),
+});
