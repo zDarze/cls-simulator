@@ -13,6 +13,7 @@ import android.provider.MediaStore;
 import android.speech.tts.TextToSpeech;
 import android.util.AtomicFile;
 import android.util.Base64;
+import android.view.WindowManager;
 import androidx.activity.result.ActivityResult;
 import androidx.core.content.FileProvider;
 import com.getcapacitor.JSObject;
@@ -243,6 +244,17 @@ public class ClsPlugin extends Plugin {
     }
 
     /* ---------- Otros ---------- */
+
+    /** Mientras se ve un partido la pantalla no se apaga sola */
+    @PluginMethod
+    public void awake(PluginCall call) {
+        boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+        getActivity().runOnUiThread(() -> {
+            if (on) getActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            else getActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        });
+        call.resolve();
+    }
 
     @PluginMethod
     public void shout(PluginCall call) {

@@ -1,3 +1,315 @@
 /* Capa móvil. Se carga después de los estilos del juego, solo en Android. */
 :root.mob{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 .mob body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+
+/* ---------- Base táctil: todas las estéticas y pantallas ---------- */
+.mob #app{padding:10px 12px 32px}
+.mob :is(button,.btn,select,input:not([type=checkbox],[type=radio],[type=range],[type=color],.dv-hid2)){min-height:44px}
+.mob button.sm{min-height:40px;padding:4px 12px}
+.mob :is(button.ic,button.sm.ic){min-width:44px}
+.mob button:is(:hover,:active){transform:none}
+.mob :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea){font-size:16px}
+.mob :is(input[type=checkbox],input[type=radio]):not(.dv-hid2){width:24px;height:24px;flex:none;vertical-align:middle}
+.mob label:has(>:is(input[type=checkbox],input[type=radio])):is(.row,.it){min-height:44px}
+.mob label:not(.row,.it):has(>:is(input[type=checkbox],input[type=radio]):first-child){position:relative;min-height:44px;padding:12px 0 8px 36px;margin:0}
+.mob label:not(.row,.it)>:is(input[type=checkbox],input[type=radio]):first-child{position:absolute;left:0;top:9px;margin:0}
+.mob input[type=range]{height:36px;min-height:0}
+.mob input[type=color]{width:48px;height:44px}
+.mob .it{min-height:44px}
+.mob :is(.sm-t,.pill){font-size:12.5px}
+.mob :is(.row,.tabs){gap:8px}
+
+/* Ventanas: usan todo el alto y el título con la X queda siempre a la vista */
+.mob .ov{padding:8px 12px;align-items:center;overflow:hidden}
+.mob .md{max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain;padding-top:0}
+.mob .md>h3:first-child{position:sticky;top:0;z-index:5;margin:0 -16px 6px;padding:6px 16px;min-height:52px;background:inherit;background-size:100% 100dvh;border-radius:inherit}
+
+/* ---------- Celular en horizontal (html.mob-s) ---------- */
+/* cabecera de una sola línea: “volver” queda fijo y las acciones se deslizan */
+.mob-s .top{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px 10px;padding:0 12px;gap:8px}
+.mob-s .top>*{flex:none}
+.mob-s .top>.sp{flex:1 0 0}
+.mob-s .top h2{flex:0 1 auto;min-width:150px;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* próximo partido: franja que acompaña al bajar por el fixture y la tabla */
+.m-next{position:sticky;top:0;z-index:12;margin-bottom:10px}
+.mob-s body .m-next>.nx{position:relative;display:flex;flex-direction:row;align-items:center;gap:8px;padding:6px 8px;text-align:left;overflow:visible;width:auto;max-width:none;backdrop-filter:none}
+.mob-s body .m-next .nx-h{display:none}
+.mob-s body .m-next .nx-m{display:flex;flex:1;min-width:0;align-items:center;gap:8px;justify-content:center}
+.mob-s body .m-next .nx-t{display:flex;flex:1 1 0;min-width:0;align-items:center;gap:8px;flex-direction:row}
+.mob-s body .m-next .nx-t:first-child{flex-direction:row-reverse;text-align:right}
+.mob-s body .m-next .nx-t b{min-width:0;font-size:14px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mob-s body .m-next .nx-t .crest{width:32px!important;height:32px!important;font-size:26px!important;flex:none}
+.mob-s body .m-next .nx-c{display:flex;flex:none;align-items:center;gap:8px;width:auto}
+.mob-s body .m-next .nx-c>:is(hr,div.b){display:none}
+.mob-s body .m-next .nx-c>.row{flex:none;margin:0}
+.mob-s body .m-next .nx-c select{width:118px;min-width:0}
+.mob-s body .m-next .nx-c>button{width:auto!important;white-space:nowrap}
+.mob-s body .m-next .m-more{display:none;position:absolute;right:8px;top:calc(100% + 4px);width:min(340px,80vw);flex-direction:column;gap:8px;padding:10px;border:1px solid var(--ln);border-radius:10px;background:var(--m-sf,color-mix(in srgb,var(--bg1) 92%,#fff));box-shadow:0 14px 40px #000a}
+.mob-s body .m-next .open .m-more{display:flex}
+.mob-s body .m-next .m-more button{width:100%!important;min-height:44px;margin:0}
+
+/* lista de secciones + una sección a la vez (configuración, editor de club, crear torneo) */
+.m-md{display:grid;grid-template-columns:clamp(150px,24%,230px) minmax(0,1fr);gap:12px;align-items:start}
+.m-md>nav{position:sticky;top:8px;max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:4px;scrollbar-width:none}
+.m-md>nav button{flex:none;justify-content:flex-start;text-align:left;min-height:44px;padding:6px 10px;font-size:14px;line-height:1.15;background:transparent;border-color:transparent;text-transform:none}
+.m-md>nav button.on{background:var(--pn2);border-color:var(--ac);font-weight:700}
+.m-md .m-off{display:none!important}
+.m-md>.m-pane{min-width:0}
+.m-md>.m-pane>:is(h2,h3):first-of-type{margin-top:0!important}
+.m-md>.m-pane>.grid.g2{grid-template-columns:minmax(0,1fr)}
+
+/* clubes: la lista de categorías queda fija a la izquierda */
+.mob-s .clubs-g{grid-template-columns:clamp(180px,27%,250px) minmax(0,1fr)}
+.mob-s .clubs-g>.card:first-child{position:sticky;top:8px;max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain;padding:8px}
+.mob-s .clubs-g .g3{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}
+.mob-s .clubs-g .g3>.card{padding:10px}
+
+/* barra lateral de secciones de las estéticas web */
+.m-rail{position:fixed;z-index:15;left:env(safe-area-inset-left,0px);top:0;bottom:0;width:72px;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.m-rail a{flex:1 0 45px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;line-height:1.1;cursor:pointer}
+.mob-s:has(.m-rail) body{padding-left:72px}
+.mob-s:has(.m-rail) .w-bot{display:none}
+.mob-s body.web:has(.m-rail) #app{padding-bottom:0}
+
+/* ---------- Temas clásicos ---------- */
+.mob-s .tv3{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.mob-s .tv3>.card{padding:8px}
+.mob-s .tv3>.card:nth-child(2){grid-column:auto;order:0}
+.mob-s .tv3>:nth-child(3){order:-1;grid-column:1/-1}
+.mob-s .tv3>:nth-child(3):empty{display:none}
+
+/* menú en una sola pantalla: identidad a la izquierda, accesos a la derecha */
+.mob-s .menu.m3{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(4,minmax(52px,1fr));gap:8px;width:100%;height:calc(100dvh - 20px);margin:0;padding:46px 0 0}
+.mob-s .m3 .logo{grid-row:1/4;font-size:clamp(48px,9vw,84px);margin:0;align-self:start}
+.mob-s .m3 .logo small{font-size:12px;letter-spacing:.14em}
+.mob-s .menu.m3 .bt{min-height:0;padding:4px 10px 4px 8px;gap:10px;grid-template-columns:42px minmax(0,1fr)}
+.mob-s .menu.m3 .bt .i{width:42px;height:42px;font-size:22px}.mob-s .m3 .bt .i-png{width:32px;height:32px}
+.mob-s .m3 .bt .t{font-size:clamp(13px,1.9vw,17px)}
+.mob-s .menu.m3 .bt.amistoso{grid-column:2/4}
+.mob-s .m3 .credit{grid-column:1;grid-row:4;margin:0;font-size:12px;align-self:end;max-width:calc(100% - 4px)}
+.mob-s .m3 .credit small{display:none}
+.mob-s body:has(.m3) :is(.menu-tag,.ducks){display:none}
+.mob-s .top>:first-child{order:-3}.mob-s .top>h2{order:-2}.mob-s .top>.pri{order:-1}
+.mob-s body:has(.m3) .upd-btn{right:64px;bottom:10px}.mob-s body:has(.m3) .lock{bottom:10px}
+.mob-s .tv3{grid-template-columns:minmax(0,.72fr) minmax(0,1fr)}
+.mob-s .tv3 .tbl :is(th,td){padding-left:3px;padding-right:3px}
+
+/* ---------- Estéticas web en el celular ---------- */
+.m-bar{display:flex;align-items:center;gap:12px;margin-bottom:10px;min-width:0}
+.m-2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;align-items:start;margin-bottom:14px}
+.m-2>*{margin:0!important;min-width:0}
+/* cajón de competencias, al lado de la barra */
+.mob-s .mob-d,.mob-s :is(.pm-aside,.en-as,.cl-as).show{display:flex;flex-direction:column;position:fixed;z-index:16;left:calc(72px + env(safe-area-inset-left,0px));top:0;bottom:0;width:min(320px,45vw);margin:0;padding:12px;overflow-y:auto;overscroll-behavior:contain;border-radius:0;box-shadow:0 0 0 100vmax #0009}
+.mob-s :is(.pm-aside,.en-as,.cl-as) :is(li>a,summary){min-height:44px;display:flex;align-items:center}
+.mob-s :is(.pm-aside,.en-as,.cl-as) summary{gap:8px}
+.mob-s body.web .top h2{margin:0}
+
+/* Promiedos web: césped, tabla y fixture a la par, como la página en una compu */
+.th-pm .m-rail{background:var(--pmp);border-right:1px solid var(--pml);color:#ffffffc4}
+.th-pm .m-rail a.on{color:var(--pmg);background:var(--k3);box-shadow:inset 3px 0 0 var(--pmg);font-weight:700}
+.mob-s .pm-head .pm-w{height:50px}
+.mob-s .pm-w{padding-left:12px;padding-right:12px}
+.mob-s .pm-body{padding-top:8px;padding-bottom:20px}
+.mob-s .pm-seo{display:none}
+.mob-s .pm-day{margin-bottom:10px}
+.mob-s .pm-title{margin:0;flex:0 1 auto;min-width:0;justify-content:flex-start}
+.mob-s .pm-title h1{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mob-s .pm-sec{flex:1;margin:0;min-width:390px}
+.mob-s .pm-tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}
+.mob-s .pm-tools button{flex:none}
+.mob-s .pm-2{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px}
+.mob-s .pm-2.e{grid-template-columns:minmax(0,1fr)}
+.mob-s .pm-tb :is(td,th){height:32px}
+.mob-s .pm-tb td.l b{font-size:13px}
+.mob-s .pm-tb .l{width:32%}
+.mob-s .pm-fb .pm-r{grid-template-columns:50px minmax(0,1fr);font-size:12.5px}
+.mob-s .pm-fb .pm-v{min-height:44px;gap:4px;grid-template-columns:minmax(0,1fr) auto minmax(38px,auto) auto minmax(0,1fr)}
+.mob-s .pm-p{padding:8px}
+.mob .pm-r :is(small,em){font-size:12px}
+.mob :is(.pm-ley,.pm-time small){font-size:12px}
+.mob .pm-nav button{min-width:48px}
+
+/* Sofascore web: cabecera azul de una línea, tarjetas blancas en dos columnas */
+.th-ss .m-rail{background:var(--s1);box-shadow:1px 0 0 var(--ln);color:var(--mut)}
+.th-ss .m-rail a.on{color:var(--at);font-weight:600}
+.th-ss .m-rail a svg{box-sizing:content-box;padding:3px 13px;border-radius:99px}
+.th-ss .m-rail a.on svg{background:color-mix(in srgb,var(--ac) 16%,transparent)}
+.mob-s :is(.sc-strip,.sc-sub,.sc-seo,.en-bc){display:none}
+.mob-s .sc-hd{padding:0}
+.mob-s .sc-hd>.sc-w:first-child{padding-top:3px;padding-bottom:3px;min-height:50px}
+.mob-s .sc-w{padding-left:12px;padding-right:12px}
+.mob-s .sc-main{padding-top:10px}
+.mob-s .sc-home{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px}
+.mob-s .sc-rt{grid-column:1/-1}
+.mob-s .sc-lt{flex-direction:column-reverse;align-items:stretch;margin:0;padding:8px 8px 0;gap:4px}
+.mob-s .sc-dt{align-self:stretch}.mob-s .sc-dt span{flex:1}
+.mob-s .sc-tabs button{flex:1;padding-left:6px;padding-right:6px}
+.mob-s .sc-th{grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;padding:8px 12px;margin-bottom:10px}
+.mob-s .sc-ti{width:40px;height:40px;grid-row:auto}.mob-s .sc-ti :is(img,span){width:38px!important;height:38px!important;font-size:32px!important}
+.mob-s .sc-tn{display:flex;align-items:center;gap:10px;min-width:0}.mob-s .sc-tn h1{font-size:19px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mob-s .sc-tn>div{display:flex;align-items:center;gap:8px;margin:0;flex:none}
+.mob-s .sc-fv{grid-column:auto;margin:0}
+.mob-s .sc-tv:not(.ko),.mob-s .sc-tv:not(.ko):not(:has(.sc-d)){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:10px;align-items:start}
+.mob-s .sc-tv:not(.ko)>.sc-a{display:flex;flex-direction:column;gap:10px;min-width:0}
+.mob-s .sc-tv:not(.ko)>.sc-d{grid-column:1/-1}
+.mob-s .sc-nx:empty{display:none}
+.mob .sc-m{min-height:48px}
+.mob :is(.sc-st,.en-st,.cl-st){min-width:44px;min-height:44px}
+
+/* ElNine web: negro y lima, tipografía espaciada; tablas y partidos juntos */
+.th-en .m-rail{background:var(--s1);border-right:1px solid var(--ln);color:var(--mut)}
+.th-en .m-rail a{font-weight:600}
+.th-en .m-rail a.on{background:var(--ac);color:var(--on)}
+.mob-s .en-hd>div{height:50px;padding:0 12px}
+.mob-s .en-bd{padding:0 12px}
+.mob-s .en-main{padding-top:10px}
+.mob-s .en-bar{margin-bottom:10px}
+.mob-s .en-m:nth-child(n){min-height:50px}
+.mob-s .m-bar .en-ti{margin:0;flex:0 1 auto;min-width:0;justify-content:flex-start}
+.mob-s .m-bar .en-ti h1{font-size:22px;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mob-s .m-bar .en-tabs{margin:0 0 0 auto;flex:none}
+.mob-s .m-2 .en-2{display:flex;flex-direction:column;gap:14px}
+.mob-s .m-2 .en-2>*{width:100%;margin:0}
+.mob .en-f{min-height:52px}
+
+/* Cancha Llena web: sobria, tabla ancha y fixture angosto con abreviaturas */
+.th-cl .m-rail{background:#141414;border-right:1px solid var(--ln);color:#bdbdbd}
+.th-cl .m-rail a.on{color:#fff;box-shadow:inset 0 0 0 100vmax #ffffff12,inset 3px 0 0 var(--at);font-weight:700}
+.th-cl .m-rail a.on svg{color:var(--at)}
+.mob-s .cl-hd>div{height:50px;padding:0 12px}
+.mob-s .cl-bd{padding:10px 12px 20px}
+.mob-s .cl-hm{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+.mob-s .cl-hm .cl-ce{max-width:none}
+.mob-s .cl-hm .cl-rl{display:flex;flex-direction:column;gap:14px}
+.mob-s .cl-hm .cl-rl .cl-tb :is(td,th){padding-left:2px;padding-right:2px}
+.mob-s .cl-h h1{font-size:20px}
+.mob-s .m-bar .cl-bc{margin:0;flex:none}
+.mob-s .m-bar .cl-ti{margin:0;min-width:0}.mob-s .m-bar .cl-ti h1{font-size:20px}
+.mob-s .cl-sg{margin-top:0}
+.mob-s .m-2 .cl-fx h2,.mob-s .m-2 .cl-tb h2{margin-top:0;font-size:16px}
+.mob-s .m-2:has(.cl-fx){grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.mob :is(.cl-m,.cl-f){min-height:48px}
+.mob-s body.web .m-next{--m-sf:var(--s1)}.mob-s body.th-pm .m-next{--m-sf:var(--pmp)}
+.mob-s .pm-fb .pm-tm{white-space:normal;line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mob-s .pm-2{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.mob-s body:is(.th-pm,.th-en,.th-cl) .row:has(>[data-a=tv-zoom]){margin:0 0 -40px!important;position:relative;z-index:1}
+.mob-s body:is(.th-pm,.th-en,.th-cl) [data-a=tv-zoom]{background:none;border-color:transparent}
+.mob-s .pm-tb .pm-tt,.mob-s .en-tb h3,.mob-s .cl-tb h2{min-height:40px;display:flex;align-items:center;margin:0!important}
+.mob-s .en-tb h3{justify-content:flex-start;padding-left:12px}
+.mob-s .sc-tabs.wide{gap:0}.mob-s .sc-tabs.wide button{font-size:13px;padding-left:2px;padding-right:2px}
+.mob .pm-tb i:is(.u-V,.u-E,.u-D){font-size:12px}
+.mob .en-tb th{font-size:12px;letter-spacing:0}
+.mob .cl-tb th{font-size:12px}
+.mob .tbl th{font-size:12px}
+.mob-s .cl-hm .cl-rl>*{width:100%}
+
+/* temas clásicos: cada menú con los materiales de su tema */
+.mob-s body:not(.web) .m-next>.nx{background:color-mix(in srgb,var(--bg2) 45%,var(--bg1))}
+.mob-s body.th-cll .m-next>.nx{background:#0d0d0d}.mob-s body.th-wfsold .m-next>.nx{background:#34495a}.mob-s body.th-promi .m-next>.nx{background:#0c2a1d}
+.mob-s body:is(.th-wfs,.th-prom) .m-next>.nx{background:var(--wpn)}
+.mob-s body.th-wfs .menu.m3 .bt{border-radius:0;background:var(--wpn);border-color:#ffffff29;border-left:4px solid var(--ac)}
+.mob-s body.th-wfsold .menu.m3 .bt{border-radius:0;background:#34495a;border:0;border-bottom:3px solid #f26a21}
+.mob-s body.th-prom .menu.m3 .bt{border-radius:10px;background:var(--wpn);border-color:#ffffff2e}
+.mob-s body.th-promi .menu.m3 .bt{border-radius:2px;background:#123325;border-color:var(--ac)}
+.mob-s body.th-cll .menu.m3 .bt{border-radius:4px;background:#0d0d0d;border-color:#444}
+.mob-s body.th-retro .menu.m3 .bt{border-radius:0;background:#000;border:2px solid var(--ac);color:var(--ac)}
+.mob-s body.th-retro .menu.m3 .bt .t::before{content:"> "}
+.mob-s body:is(.th-wfs,.th-wfsold,.th-prom,.th-promi,.th-cll,.th-retro) .menu.m3 .bt::before{display:none}
+.mob-s body.pal-light:not(.th-wfsold) .menu.m3 .bt{color:var(--tx)}
+.mob :is(.w-more,.cl-ir){min-height:44px;display:flex;align-items:center;justify-content:center}
+.mob .cl-ir{justify-content:flex-start}
+.mob :is(.sc-ib,.sc-sq,.cl-sq,.cl-mn,.en-ib,.pm-burger,.cl-ib){min-width:44px}
+.mob :is(.sc-logo,.pm-logo,.cl-logo,.en-logo,.cl-am,.cl-bc a,.cl-lg header a,.en-lgb summary a){min-height:44px;display:inline-flex;align-items:center}
+.mob :is(.cl-pro button,.cl-pro small){font-size:12px}
+.mob-s .tv3>.card:first-child>div>div{max-height:none!important}
+
+/* exportar: opciones a la izquierda y la imagen siempre a la vista */
+.mob-s .exp-w{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px}
+.mob-s .exp-r{order:0;top:52px;padding:0;background:none}
+.mob-s .exp-pv{max-height:calc(100dvh - 140px);min-height:0;padding:6px}
+.mob-s .xi .exp-pv canvas{max-height:calc(100dvh - 156px)}
+.mob .exp-h{min-width:44px}
+.mob .exp-w small{font-size:12px}
+
+/* ---------- Partido ---------- */
+.mob-s:has(.mscreen) :is(header,footer):not(.mscreen *){display:none}
+.mob-s .mscreen{position:fixed;z-index:14;top:0;bottom:0;left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px);display:flex;flex-direction:column;gap:6px;padding:6px 8px}
+.mob-s .mscreen .mtop{flex:none;padding:4px 12px 6px;margin:0}
+.mob-s .mscreen .mtop-row{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px}
+.mob-s .mscreen .mteam,.mob-s .mscreen .mteam.r{display:flex;align-items:center;gap:10px;flex-direction:row;text-align:left;min-width:0}
+.mob-s .mscreen .mteam.r{justify-content:flex-end;text-align:right}
+.mob-s .mscreen .mteam>div{min-width:0}
+.mob-s .mscreen .mteam b{display:block;font-size:17px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mob-s .mscreen .mteam .sm-t{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mob-s .mscreen .mteam .crest{width:38px!important;height:38px!important;font-size:30px!important;flex:none}
+.mob-s .mscreen .mtop-row>.c{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:12px}
+.mob-s .mscreen .minute{font-size:18px;min-width:38px}
+.mob-s .mscreen .score{font-size:34px;white-space:nowrap}
+.mob-s .mscreen :is(#magg,#mpen){grid-column:1/-1;margin:0!important;font-size:12px}
+.mob-s .mscreen :is(#magg,#mpen):empty,.mob-s #mpbar:empty,.mob-s #msusp:empty,.mob-s #mctl:empty{display:none}
+.mob-s .mscreen .pg{margin-top:4px!important;height:5px}
+.mob-s .m-body{flex:1;min-height:0;display:flex;flex-direction:column}
+.mob-s #mpbar{flex:none;margin:0 0 6px!important}
+.mob-s .mscreen .mgrid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:stretch}
+.mob-s .mscreen .mgrid>.card{grid-column:auto;order:0;min-height:0;padding:6px;display:flex;flex-direction:column;overflow:hidden}
+.mob-s .mscreen .mgrid>.mmid{overflow-y:auto;overscroll-behavior:contain;display:block}
+.mob-s .mscreen .mcol .feed{flex:1;max-height:none;min-height:0;overscroll-behavior:contain;padding-right:0}
+.mob-s .mscreen .mmid .feed{max-height:none;overflow:visible}
+.mob-s .mscreen .mh{font-size:12px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mob-s .mscreen .ev{font-size:13px;padding:6px;gap:6px}
+.mob-s .mscreen .strow{padding:4px 0}
+.mob-s .mscreen .strow b{font-size:15px}.mob-s .mscreen .strow span{font-size:12px;letter-spacing:0}
+.mob-s body.web .mscreen .strow{padding:4px 0 10px}
+.m-info{display:none;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.mscreen:is([data-tab=lu],[data-tab=info]) .mgrid{display:none!important}
+.mscreen:is([data-tab=lu],[data-tab=info]) .m-info{display:block}
+.mob-s .meta{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+/* controles: todo al alcance de los pulgares */
+.mob-s .m-foot{flex:none;display:flex;align-items:center;gap:8px;min-width:0}
+.mob-s .m-foot button{min-height:46px}
+.m-tabs{display:flex;gap:4px;flex:none}
+.m-tabs button{flex-direction:column;gap:0;padding:2px 8px!important;font-size:16px;line-height:1.1;text-transform:none!important}
+.m-tabs button span{font-size:12px}
+.m-tabs button.on{background:var(--ac);color:var(--on)}
+.mob-s #mctl{flex:1;margin:0!important;display:flex;flex-wrap:nowrap;justify-content:flex-end;gap:6px;min-width:0}
+.mob-s #mctl .sp{display:none}
+.mob-s #mctl .spd{flex:0 1 auto;min-width:0}
+.mob-s #mctl .spd>button{max-width:100%;white-space:nowrap;overflow:hidden}
+.mob-s #mctl .spd-menu{top:auto;bottom:calc(100% + 6px);left:auto;right:0;max-height:calc(100dvh - 80px);overflow:auto;background:color-mix(in srgb,var(--bg2) 45%,var(--bg1))}
+.mob-s body.web #mctl .spd-menu{background:var(--s1)}
+.mob-s #mctl :is([data-a=mc-filt],[data-a=mc-snd]){flex:none;width:46px;padding:0;font-size:0}
+.mob-s #mctl [data-a=mc-filt]::before{content:"🔍";font-size:18px}
+.mob-s #mctl [data-a=mc-snd]::before{content:"🔊";font-size:18px}
+.mob-s .mscreen .sbtn{position:static!important;flex:none;min-width:46px;font-weight:800}
+.mob-s #mcam{position:static!important;flex:none;min-width:52px}
+.mob-s #msusp{flex:1;min-width:0}
+.mob-s .m-foot>:is(#msusp,#mpre) .row{margin:0!important;flex-wrap:nowrap!important;overflow-x:auto;justify-content:flex-end!important}
+.mob-s .m-foot>:is(#msusp,#mpre) .row button{flex:none}
+.mob-s .m-foot>:is(#msusp,#mpre)>.mut{display:none}
+.mob-s .m-foot:has(#msusp>.card){flex-wrap:wrap}
+.mob-s .m-foot #msusp>.card{margin:0!important;max-height:50dvh;overflow:auto}
+.mob-s .m-foot>#mpre{flex:1;min-width:0;margin:0!important;padding:0;border:0;background:none;box-shadow:none;flex-direction:row;justify-content:flex-end}
+/* antes de empezar: la previa se recorre y “Simular” queda siempre visible */
+.m-pre :is(.mgrid,.m-foot){display:none!important}
+.mob-s .m-pre #mpre{flex:1;min-height:0;margin:0!important;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-content:start;gap:8px 12px;padding:0 10px 10px}
+.mob-s .m-pre #mpre>*{grid-column:1/-1;min-width:0}
+.mob-s .m-pre #mpre>:is(b:first-child,b+.row,b+.row+button){grid-column:auto;margin:0}
+.mob-s .m-pre #mpre>b:first-child{text-align:left;align-self:center}
+.mob-s .m-pre #mpre>[data-a=mc-start]{font-size:17px!important;padding:8px 28px!important;margin:8px 0}
+.mob-s .m-pre #mpre>.meta{order:-1;margin:8px 0 0;justify-content:center}
+.m-pz button{flex:1;min-height:52px}
+.mob-s #mrates{display:none;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.mscreen[data-tab=rt] .mgrid{display:none!important}
+.mob-s .mscreen[data-tab=rt] #mrates{display:block}
+.mob .mini-pitch{max-height:none;aspect-ratio:1/1}
+.mob .mini-pitch .tok{width:76px}
+.mob .mini-pitch .tok .nm{font-size:12px;max-width:76px}
+.mob .mini-pitch .tok .ch{width:30px;height:30px;font-size:12px}
+.mob .gbtn{min-width:40px}
+.mob-s body .mscreen{padding-top:6px}
+.mob-s #mctl .spd>button{font-size:0;gap:4px;justify-content:flex-start}
+.mob-s #mctl .spd>button b{font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.mob-s #mctl .spd>button::before{content:"⏱";font-size:16px}
+.mob-s .m-pre #mpre>.row{flex-wrap:nowrap!important}
+.mob-s .m-pre #mpre select{width:190px}
