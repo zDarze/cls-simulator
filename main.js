@@ -6,7 +6,7 @@ const { createPresence } = require('./presence');
 
 // Discord Rich Presence: Application ID de la app "CLS Simulator" en https://discord.com/developers/applications
 // (el nombre que muestra Discord es el de esa app). Vacío = integración desactivada.
-const DISCORD_CLIENT_ID = '';
+const DISCORD_CLIENT_ID = '1584445838598475826';
 const presence = createPresence({ clientId: DISCORD_CLIENT_ID, largeImage: 'logo', largeText: 'CLS Simulator' });
 ipcMain.on('discord:set', (_e, a) => presence.set(a));
 

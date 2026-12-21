@@ -9,7 +9,7 @@ La app de escritorio le avisa a Discord qué está haciendo el usuario (menú, p
    ```js
    const DISCORD_CLIENT_ID = '123456789012345678';
    ```
-   Mientras quede vacío, la integración está desactivada.
+   Ya está configurado: `1584445838598475826`. Si queda vacío, la integración se desactiva.
 3. En **Rich Presence → Art Assets**, subí estas imágenes (mínimo 512×512) con estos nombres exactos:
 
    | Nombre (key) | Para qué se usa |
