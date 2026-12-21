@@ -11,6 +11,8 @@ import android.graphics.Bitmap;
 import android.provider.MediaStore;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.inputmethod.InputMethodManager;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.Lifecycle;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -138,6 +140,38 @@ public class GameTest {
             assertTrue(run(s, "return clsFS.readBackup('../db')").startsWith("ERR"));
             shot("partida-recuperada");
         }
+    }
+
+    /** Pantalla completa, también al volver a la app, y los tres tamaños de interfaz */
+    @Test
+    public void fullScreenAndSizes() throws Exception {
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            waitFor(s, READY);
+            barsHidden(s);
+            s.moveToState(Lifecycle.State.CREATED);
+            s.moveToState(Lifecycle.State.RESUMED);
+            barsHidden(s);
+            int normal = Integer.parseInt(eval(s, "String(innerWidth)"));
+            for (String[] k : new String[][] { { "chico", "0.85" }, { "grande", "1.15" }, { "normal", "1" } }) {
+                eval(s, "CLS.go('config');[...document.querySelectorAll('[data-a=mob-size]')].find(b=>b.dataset.k==='" + k[0] + "').click()");
+                String want = String.valueOf(Math.round(normal / Double.parseDouble(k[1])));
+                waitFor(s, "Math.abs(innerWidth-" + want + ")<3&&Math.abs(document.documentElement.clientWidth-" + want + ")<3?'" + k[0] + "':''");
+                Thread.sleep(300);
+                assertEquals("true", eval(s, "document.documentElement.scrollWidth<=innerWidth+1&&document.documentElement.classList.contains('mob-s')"));
+                shot("tamano-" + k[0]);
+            }
+        }
+    }
+
+    private static void barsHidden(ActivityScenario<MainActivity> s) throws Exception {
+        boolean[] seen = new boolean[1];
+        for (int i = 0; i < 20; i++) {
+            Thread.sleep(500);
+            s.onActivity(a -> seen[0] = ViewCompat.getRootWindowInsets(a.getWindow().getDecorView()).isVisible(WindowInsetsCompat.Type.statusBars())
+                || ViewCompat.getRootWindowInsets(a.getWindow().getDecorView()).isVisible(WindowInsetsCompat.Type.navigationBars()));
+            if (!seen[0]) return;
+        }
+        throw new AssertionError("las barras del teléfono siguen a la vista");
     }
 
     private static final String CHECK = "const f0=window.fetch;window.fetch=async()=>({ok:true,json:async()=>({tag_name:'v99.0.0',body:'- Cambio uno\\n- Cambio dos'," +

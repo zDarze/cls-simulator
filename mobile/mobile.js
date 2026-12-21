@@ -19,6 +19,14 @@
   };
   addEventListener('clsback', C.goBack);
 
+  /* ---------- Tamaño de la interfaz ---------- */
+  // cambia el ancho con el que se dibuja la página: letras, botones y distribución se adaptan juntos, como en un teléfono de otro tamaño
+  const SIZES = { chico: ['Chico', 0.85], normal: ['Normal', 1], grande: ['Grande', 1.15] }, vp = document.querySelector('meta[name=viewport]'), vp0 = vp.content;
+  const resize = () => { const k = (SIZES[C.db.set.uiSize] || SIZES.normal)[1], w = Math.round(outerWidth / k), t = k === 1 ? vp0 : `width=${w},initial-scale=${k},minimum-scale=${k},maximum-scale=${k},viewport-fit=cover`; if (vp.content !== t) vp.content = t; };
+  addEventListener('resize', resize);
+  C.cfgCards.unshift(s => `<div class="card"><h3>🔍 Tamaño de la interfaz</h3><p class="mut sm-t">Cambia el tamaño de los textos, los botones y las pantallas de todo el juego.</p><div class="seg" role="group" aria-label="Tamaño de la interfaz">${Object.entries(SIZES).map(([k, v]) => { const on = k === (SIZES[s.uiSize] ? s.uiSize : 'normal'); return `<button class="${on ? 'on' : ''}" aria-pressed="${on}" data-a="mob-size" data-k="${k}">${v[0]}</button>`; }).join('')}</div></div>`);
+  A['mob-size'] = b => { C.db.set.uiSize = b.dataset.k; C.save(); resize(); C.go('config'); };
+
   /* ---------- Pantallas en horizontal ---------- */
   // el juego dibuja la pantalla y esto reacomoda sus piezas antes de que se vea: no duplica ni quita controles
   const $ = C.$, root = document.documentElement, app = $('#app'), small = matchMedia('(max-height:620px)');
@@ -102,6 +110,7 @@
   addEventListener('click', e => { const d = drawer(); if (d && !d.contains(e.target) && !e.target.closest('[data-a=pm-menu]')) { e.preventDefault(); e.stopPropagation(); A['pm-menu'](); } }, true);
 
   let last; const decorate = () => {
+    resize();
     root.classList.toggle('mob-upd', C.scr === 'menu' || C.scr === 'config');
     root.classList.toggle('mob-s', small.matches); if (last !== C.scr) { delete sel[C.scr]; last = C.scr; } if (native) native('awake', { on: C.web.isFull(C.scr) }); if (!small.matches) return;
     rail(); next(); if (C.scr === 'tview' && C.skin()) SKIN[C.db.aesth](); if (DECOR[C.scr]) DECOR[C.scr]();

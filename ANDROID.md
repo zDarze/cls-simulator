@@ -56,6 +56,12 @@ Igual en Windows (`main.js`) y Android (`ClsPlugin.java`): `saves/db.json`, `sav
 - `C.FMT` es el número de formato. Subirlo solo cuando una versión anterior ya no podría leer los datos: esa versión se niega a abrirlos en vez de dañarlos. Los datos de versiones anteriores se completan en `fixDB`.
 - `npx electron scripts/test-saves.js` prueba todo esto en la app de PC; `GameTest.damagedSave`, en Android.
 
+## Pantalla completa, tamaño y modo juego
+
+- `MainActivity.onWindowFocusChanged` oculta las barras del teléfono; aparecen al deslizar desde el borde.
+- El tamaño de la interfaz (`SIZES` en `mobile.js`) cambia el ancho del viewport, así todo el diseño se adapta.
+- El manifiesto declara la app como juego. El botón de Samsung (Game Booster) depende de su propia lista: si no lo reconoce, el jugador lo agrega en Game Launcher → Mis juegos → ⋮ → Agregar juegos.
+
 ## Diferencias con Windows
 
 - Discord Rich Presence solo existe en Windows: usa una conexión local que la app de Discord para Android no ofrece.

@@ -4254,7 +4254,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     return `<div class="intro" data-a="intro-skip"><img src="assets/ludwig.webp" alt="Ludwig Qüide"><div style="font-size:14px;color:var(--mut);letter-spacing:4px">PRESENTA</div><div class="logo">Simulador de Fútbol<small>CLS</small></div><div style="font-size:20px">Hecho por <b>Ludwig Qüide</b></div><div class="mut blink">Presiona ESPACIO para saltar</div></div>`;
   };
   /* ---------- Menú principal ---------- */
-  C.VER = '1.0.5';
+  C.VER = '1.0.6';
   C.SVG_TROPHY = s => `<svg viewBox="0 0 64 64" width="${s || 30}" height="${s || 30}" fill="#fff"><path d="M18 6h28v4h10v8c0 8-6 14-14 15-2 4-5 7-9 8v6h7v6H24v-6h7v-6c-4-1-7-4-9-8-8-1-14-7-14-15v-8h10V6zm-6 8v4c0 4 3 8 8 9V14h-8zm40 0h-8v13c5-1 8-5 8-9v-4z"/></svg>`;
   /** Botón del menú: ícono PNG y, en modo rendimiento, el emoji de siempre */
   const mBt = (s, png, emo, t, sub) => `<button class="bt" data-a="go" data-s="${s}"><span class="i"><img class="i-png" src="assets/icons/${png}.png" alt="" width="40" height="40"><span class="i-emo">${emo}</span></span><span class="t">${t}<small>${sub}</small></span></button>`;
@@ -9615,6 +9615,15 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   'use strict';
   const A = C.A;
   const VERS = [
+    ['1.0.6', ['📱 ¡El juego llega a los celulares! App para Android con los mismos clubes, torneos, partidos y partidas que en PC',
+      '🎨 Las 11 estéticas rediseñadas para jugar en horizontal con los dedos: menús, tablas, planteles, formaciones y exportaciones',
+      '⚽ Partido en el celular: marcador siempre a la vista, pestañas para incidencias, formaciones y datos, y pausa, que se activa sola si cambias de app',
+      '🔲 En el celular el juego ocupa toda la pantalla: la hora y los botones del teléfono aparecen solo al deslizar el dedo desde el borde',
+      '🔍 Tamaño de la interfaz en el celular: chico, normal o grande, en Configuración',
+      '💻 App de PC optimizada: tipografías y audio incluidos en el juego, sin depender de internet, y guardado más seguro',
+      '💾 Copias de seguridad automáticas en PC y celular, con lista para restaurarlas en Configuración. Si una partida se daña, el juego recupera la última copia',
+      '🔄 “Exportar todo” lleva tus partidas y tus audios en un solo archivo, de PC a celular y de celular a PC',
+      '⬆️ El aviso de versión nueva muestra los cambios antes de actualizar, y ahora también llega al celular']],
     ['1.0.5', ['🎬 Exporta la tabla de una liga en video MP4: muestra cómo cambió fecha a fecha, con los equipos subiendo y bajando de posición y los resultados de cada fecha a la izquierda. Funciona con todas las estéticas y eliges cuántos segundos se ve cada fecha',
       '🖼️ Exporta los resultados de una fecha de cualquier torneo como imagen, con todas las estéticas: botón “Exportar resultados” debajo de los partidos, o pestaña “Resultados” en la ventana de exportar']],
     ['1.0.4', ['🏟️ Doble eliminación: todos los partidos, en la llave de ganadores y en la de perdedores, se juegan en cancha neutral',

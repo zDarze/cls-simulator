@@ -368,7 +368,8 @@
 .mob .pm-lg :is(summary,.pm-more){min-height:44px;display:flex;align-items:center}
 .mob .w-sws{gap:6px}.mob .w-sw{min-width:40px}
 /* los celulares más angostos (640 px) */
-@media(max-width:740px){
+@media(max-width:790px){
+.mob-s .cl-fv{grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr)}.mob-s .cl-fv>b{min-width:0;overflow:hidden}
 .mob-s body .m-next .nx-c select{width:74px;padding:7px 6px}
 .mob-s body .m-next .nx-t b{font-size:12px}
 .mob-s body .m-next .nx-t .crest{width:24px!important;height:24px!important;font-size:20px!important}
@@ -378,6 +379,7 @@
 .mob-s :is(.pm-aside,.en-as,.cl-as).show{left:calc(62px + env(safe-area-inset-left,0px))}
 .mob-s .tv3 .tbl :is(th,td){padding-left:1px;padding-right:1px;font-size:12px}
 .mob-s .pm-sec{min-width:300px}
+.mob-s .en-hd>div{gap:4px}.mob-s .en-hd button{padding-left:9px;padding-right:9px}
 }
 .mob-s .tv3>.card:first-child>div>.row{flex-wrap:nowrap}
 .mob-s .mr-n{font-size:13px;white-space:normal!important;line-height:1.1;overflow-wrap:anywhere}
@@ -391,3 +393,10 @@
 /* Letras de la forma (V E D) y textos chicos de las estéticas web: nunca por debajo de 12 px */
 .mob i:is(.uV,.uE,.uD){font-size:12px!important}
 .mob.mob small{font-size:max(12px,.8em)}
+
+/* tamaño “Grande” en un celular chico: menos de 600 px de ancho */
+@media(max-width:600px){
+.mob-s :is(.m-2,.pm-2),.mob-s .m-2:has(.cl-fx),.mob-s .sc-tv:not(.ko):not(#x){grid-template-columns:minmax(0,1fr)}
+.m-tabs button{padding:2px 5px!important}.mob-s #mctl{gap:4px}.mob-s #mctl>button{padding-left:8px;padding-right:8px}
+.mob-s #mctl .spd{flex:none}.mob-s #mctl .spd>button b{display:none}
+}
