@@ -7,6 +7,8 @@ on:
 permissions:
   contents: write
 
+concurrency: release-${{ github.ref }}
+
 jobs:
   release:
     runs-on: windows-latest
@@ -20,7 +22,18 @@ jobs:
 
       - run: npm ci
 
-      # Compila el instalador NSIS y publica la Release con latest.yml para el auto-updater
-      - run: npx electron-builder --win --publish always
+      # Compila el instalador NSIS y latest.yml (para el auto-updater), sin publicar
+      - run: npx electron-builder --win --publish never
+
+      # Publica en un solo paso. electron-builder subía los archivos en paralelo y a veces creaba dos Releases
+      - shell: bash
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          files=(dist/CLS-Simulator-Setup-*.exe dist/CLS-Simulator-Setup-*.exe.blockmap dist/latest.yml)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${files[@]}" --clobber
+          else
+            gh release create "$TAG" "${files[@]}" --verify-tag --title "${TAG#v}" --notes ""
+          fi

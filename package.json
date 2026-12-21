@@ -7,7 +7,6 @@
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win --publish never",
-    "release": "electron-builder --win --publish always",
     "www": "node scripts/build-www.js",
     "android:sync": "npm run www && cap sync android"
   },
@@ -30,6 +29,7 @@
       "icon": "build/icon.png"
     },
     "nsis": {
+      "artifactName": "CLS-Simulator-Setup-${version}.${ext}",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true
     },

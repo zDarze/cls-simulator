@@ -1,13 +1,39 @@
-name: Android
+name: Pruebas
 
-# Compila la APK de prueba y abre el juego en un emulador. No publica nada: la APK queda como archivo de la ejecución.
+# Compila Windows y Android y abre el juego en un emulador. No publica nada: la APK queda como archivo de la ejecución.
 on:
   pull_request:
 
 permissions:
   contents: read
 
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx electron-builder --win --publish never
+
+      # El auto-updater baja el archivo que nombra latest.yml: tiene que existir con ese mismo nombre
+      - shell: bash
+        run: |
+          cat dist/latest.yml
+          exe=$(sed -n 's/^path: //p' dist/latest.yml)
+          test -f "dist/$exe" && test -f "dist/$exe.blockmap"
+          test "$exe" = "CLS-Simulator-Setup-$(node -p "require('./package.json').version").exe"
+
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 40
