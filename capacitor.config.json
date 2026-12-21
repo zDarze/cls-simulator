@@ -1,0 +1,12 @@
+{
+  "appId": "com.cls.simulator",
+  "appName": "CLS Simulator",
+  "webDir": "www",
+  "backgroundColor": "#000000",
+  "zoomEnabled": false,
+  "android": { "minWebViewVersion": 111 },
+  "server": { "errorPath": "actualizar-webview.html" },
+  "plugins": {
+    "SystemBars": { "hidden": true, "initialViewportFitValueHint": "cover" }
+  }
+}

@@ -2,7 +2,7 @@
 <title>Simulador de Fútbol CLS</title>
 <meta name="claude:search" content="Simulador de partidos de fútbol por texto con clubes y plantillas editables, torneos en 10 formatos, campeonatos libres con ascensos y descensos, tienda de temas y música. Interfaz en español, estilo oscuro con un cohete rojo. Se parece a un juego de gestión como PES o Football Manager.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Roboto+Condensed:wght@400;700&family=Montserrat:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=Bebas+Neue&family=Barlow+Condensed:ital,wght@0,700;1,800&family=Golos+Text:wght@400;500;600;700&family=Lilita+One&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="assets/fonts/fonts.css" media="print" onload="this.media='all'">
 <style>:root{--bg1:#08050a;--bg2:#4a0d1f;--ac:#e53946;--ac2:#ff8a5c;--on:#fff;--tx:#f3eef0;--mut:#b9a9ae;--pn:rgba(255,255,255,.07);--pn2:rgba(255,255,255,.12);--ln:rgba(255,255,255,.16);--ok:#2ecc71;--bad:#ff5a5f}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--bg1);color:var(--tx);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:15px}
@@ -8304,11 +8304,11 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   C.songGet = id => FS ? FS.audGet(id).then(r => r ? new Blob([r.data], { type: r.type }) : tx('readonly', s => s.get(id))) : tx('readonly', s => s.get(id));
   C.songDel = id => FS ? FS.audDel(id).then(() => tx('readwrite', s => s.delete(id)).catch(() => { })) : tx('readwrite', s => s.delete(id));
   const putA = async (id, b) => FS ? FS.audPut(id, new Uint8Array(await b.arrayBuffer()), b.type) : tx('readwrite', s => s.put(b, id));
-  const loadLame = () => window.lamejs ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  const loadLame = () => window.lamejs ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'assets/lib/lame.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
   const MAXA = 5, GMAX = 4, DUCK = 0.5, FIN = 1.6, FOUT = 1.6, GOUT = 0.7, ICON = { goal: '⚽', crowd: '📣' }, KN = { goal: 'Audio de gol', crowd: 'Audio de hinchada' };
   const newCtx = () => new (window.AudioContext || window.webkitAudioContext)();
   const decode = async blob => { const ctx = newCtx(); try { return await ctx.decodeAudioData(await blob.arrayBuffer()); } finally { if (ctx.close) ctx.close(); } };
-  /** Fragmento [a, b] en mono a 32 kHz: MP3 de 64 kbps, o WAV si el codificador no carga (sin internet). Así el peso es el que corresponde a esa duración */
+  /** Fragmento [a, b] en mono a 32 kHz: MP3 de 64 kbps, o WAV si el codificador no carga. Así el peso es el que corresponde a esa duración */
   const encode = async (buf, a, b) => {
     const SR = 32000, sr = buf.sampleRate, i0 = Math.max(0, Math.floor(a * sr)), n = Math.max(1, Math.min(buf.length, Math.ceil(b * sr)) - i0), k = buf.numberOfChannels;
     const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(n / sr * SR)), SR), mono = off.createBuffer(1, n, sr), d = mono.getChannelData(0);

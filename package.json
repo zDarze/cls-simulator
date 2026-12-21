@@ -7,7 +7,9 @@
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win --publish never",
-    "release": "electron-builder --win --publish always"
+    "release": "electron-builder --win --publish always",
+    "www": "node scripts/build-www.js",
+    "android:sync": "npm run www && cap sync android"
   },
   "build": {
     "appId": "com.cls.simulator",
@@ -42,6 +44,9 @@
     "electron-updater": "^6.8.11"
   },
   "devDependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0"
   }

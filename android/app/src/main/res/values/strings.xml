@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">CLS Simulator</string>
+    <string name="title_activity_main">CLS Simulator</string>
+    <string name="package_name">com.cls.simulator</string>
+    <string name="custom_url_scheme">com.cls.simulator</string>
+</resources>

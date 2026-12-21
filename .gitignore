@@ -5,3 +5,4 @@ dist/
 *.tmp
 Thumbs.db
 desktop.ini
+www/
