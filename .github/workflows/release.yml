@@ -20,7 +20,19 @@ jobs:
 
       - run: npm ci
 
-      # Compila el instalador NSIS y publica la Release con latest.yml para el auto-updater
+      # electron-builder sube los archivos en paralelo y, si la Release no existe, la crea dos veces
+      - run: gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "${GITHUB_REF_NAME#v}" --notes ""
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Compila el instalador NSIS y sube los archivos al borrador, con latest.yml para el auto-updater
       - run: npx electron-builder --win --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Se publica recién cuando están todos los archivos
+      - run: gh release edit "$GITHUB_REF_NAME" --draft=false
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
