@@ -1,10 +1,10 @@
 //! CLS Simulator para Windows. Abre la ventana, le entrega el juego al navegador del sistema (WebView2) y atiende lo que pide: archivos, Discord y actualizaciones.
 #![windows_subsystem = "windows"]
-mod discord; mod recursos; mod version;
+mod discord; mod guardar; mod recursos; mod version;
 use datos::Datos;
 use serde_json::Value;
 use std::{borrow::Cow, path::PathBuf, sync::{Arc, Mutex}, time::{Duration, Instant}};
-use tao::{dpi::LogicalSize, event::{Event, WindowEvent}, event_loop::{ControlFlow, EventLoopBuilder}, platform::windows::IconExtWindows, window::{Icon, WindowBuilder}};
+use tao::{dpi::LogicalSize, event::{Event, WindowEvent}, event_loop::{ControlFlow, EventLoopBuilder}, platform::windows::{IconExtWindows, WindowExtWindows}, window::{Icon, WindowBuilder}};
 use version::{Aviso, Version};
 use wry::{http::{Request, Response}, WebContext, WebViewBuilder, WebViewBuilderExtWindows};
 
@@ -42,10 +42,11 @@ fn main() {
     let bucle = EventLoopBuilder::<Suceso>::with_user_event().build(); let (a, b) = (bucle.create_proxy(), bucle.create_proxy());
     let version = Version::nueva(casa.join("actualizacion"), move |x| { let _ = a.send_event(Suceso::Version(x)); }); let c = Arc::new(Casa { datos, discord: Mutex::new(discord::Discord::nuevo(std::env::var_os("CLS_SIN_DISCORD").is_none())), version });
     let ventana = WindowBuilder::new().with_title("Simulador de Fútbol CLS").with_inner_size(LogicalSize::new(1280.0, 800.0)).with_maximized(true).with_visible(false).with_background_color((0, 0, 0, 255)).with_window_icon(Icon::from_resource(1, None).ok()).build(&bucle).expect("ventana");
-    let mut ctx = WebContext::new(Some(casa.join("webview"))); let cc = c.clone(); let titulo = b.clone();
+    let mut ctx = WebContext::new(Some(casa.join("webview"))); let cc = c.clone(); let titulo = b.clone(); let hwnd = ventana.hwnd() as _;
     let web = WebViewBuilder::new_with_web_context(&mut ctx).with_background_color((0, 0, 0, 255)).with_initialization_script(include_str!("puente.js"))
         .with_asynchronous_custom_protocol("cls".into(), move |_, r, listo| if r.uri().path().starts_with("/_/") { let c = cc.clone(); std::thread::spawn(move || listo.respond(pedido(&c, &r).unwrap_or_else(|e| responde(500, "text/plain; charset=utf-8", e.to_string().into_bytes())))); } else { listo.respond(archivo(&r)) })
         .with_ipc_handler(move |r| if r.body() == "listo" { let _ = b.send_event(Suceso::Guardado); }).with_on_page_load_handler(move |e, _| if matches!(e, wry::PageLoadEvent::Finished) { let _ = titulo.send_event(Suceso::Lista); })
+        .with_download_started_handler(move |_, p| match guardar::pregunta(hwnd, p) { Some(x) => { *p = x; true } None => false })
         .with_navigation_handler(|u| u.starts_with("http://cls.localhost/") || u.starts_with("blob:")).with_hotkeys_zoom(false).with_browser_accelerator_keys(false).with_default_context_menus(false)
         .with_additional_browser_args("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required").with_url("cls://localhost/").build(&ventana);
     let web = match web { Ok(w) => w, Err(e) => return avisa(&format!("Falta un componente de Windows que el juego necesita: Microsoft Edge WebView2.\nInstálalo desde https://go.microsoft.com/fwlink/p/?LinkId=2124703 y vuelve a abrir el juego.\n\n{e}")) };

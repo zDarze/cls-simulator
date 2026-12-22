@@ -18,14 +18,14 @@ const so=Array.prototype.sort;Array.prototype.sort=function(f){const n=this.leng
 window.__err=[];addEventListener('error',e=>__err.push(e.message));addEventListener('unhandledrejection',e=>__err.push(String(e.reason&&e.reason.stack||e.reason)));HTMLMediaElement.prototype.play=async()=>{};window.print=()=>{};window.confirm=()=>true;HTMLInputElement.prototype.click=function(){if(this.type!=='file')HTMLElement.prototype.click.call(this)};HTMLAnchorElement.prototype.click=function(){};
 const st=setTimeout,ts=new Set;window.__calla=()=>{for(const t of ts)clearTimeout(t);ts.clear()};window.setTimeout=(f,ms,...a)=>{const t=st(f,ms,...a);ts.add(t);return t};window.requestAnimationFrame=f=>st(()=>f(0),1);performance.now=()=>0})()</script>`;
 const pag = { '/viejo.html': viejo(), '/nuevo.html': nuevo() }, sv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); if (u === '/db') return r.end(DB); if (pag[u]) { r.setHeader('content-type', 'text/html; charset=utf-8'); return r.end(pag[u].replace('<title>', () => FIJO + '<title>')); } const f = path.join(raiz, u); if (!u.startsWith('/assets/') || u.includes('..') || !fs.existsSync(f)) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', u.endsWith('.js') ? 'text/javascript' : u.endsWith('.css') ? 'text/css' : 'application/octet-stream'); r.end(fs.readFileSync(f)); }).listen(0);
-const port = 9900 + PARTE, dir = carpeta(), nav = spawn(NAV, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`, '--no-first-run', '--mute-audio', '--window-size=1280,800', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', 'about:blank'], { stdio: 'ignore' });
+const port = 9900 + PARTE + Math.floor(Math.random() * 80) * 10, dir = carpeta(), nav = spawn(NAV, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`, '--no-first-run', '--mute-audio', '--window-size=1280,800', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', 'about:blank'], { stdio: 'ignore' });
 const pestana = async u => {
   let t; for (let i = 0; !t && i < 200; i++) try { t = await (await fetch(`http://127.0.0.1:${port}/json/new?http://127.0.0.1:${sv.address().port}${u}`, { method: 'PUT' })).json(); } catch { await espera(100); }
   const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r); let id = 0; const w = new Map(); ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id) { w.get(m.id)(m.result); w.delete(m.id); } }; const manda = (method, params) => new Promise(r => { w.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
   const js = async c => { const r = await manda('Runtime.evaluate', { expression: `(async()=>{${c}\n})()`, awaitPromise: true, returnByValue: true }); if (!r) return { corte: 1 }; if (r.exceptionDetails) return { error: r.exceptionDetails.exception?.description || r.exceptionDetails.text }; return r.result.value; };
   for (let i = 0; i < 300 && await js(`return location.pathname==='${u}'&&document.readyState==='complete'`) !== true; i++) await espera(100);
   await js(`while(!(window.CLS&&CLS.scr))await new Promise(r=>setTimeout(r,20)); if(window.clsMotor){await clsMotor.listo;clsMotor.listo_=true} const C=CLS;C.save=()=>{};window.__db=await(await fetch('/db')).text();
-    window.__limpia=h=>h.replace(/<div id="rt-box">[^]*?<\\/div>/,'rt').replace(/1\\.0\\.[78]/g,'V').replace(/(Calculando espacio usado…|Espacio usado por el simulador[^<]*)/g,'espacio').replace(/blob:[^"')]+/g,'blob').replace(/data:image[^"')]{80,}/g,x=>'img'+x.length);
+    window.__limpia=h=>h.replace(/<div id="rt-box">[^]*?<\\/div>/,'rt').replace(/1\\.0\\.[78]/g,'V').replace(/(Calculando espacio usado…|Espacio usado por el simulador[^<]*)/g,'espacio').replace(/<div class="tt">Imagen guardada<\\/div>/,"").replace(/blob:[^"')]+/g,'blob').replace(/data:image[^"')]{80,}/g,x=>'img'+x.length);
     window.__pone=(ae,p)=>{__calla();document.querySelector('#modals').innerHTML='';document.querySelector('#toast').innerHTML='';C.hold=null;__s(9);C.setDB(JSON.parse(__db));C.db.aesth=ae;C.applyTheme();const s=C.db.systems[0],T=C.db.tourns;C.go(...PANT[p](C,s,T))};
     window.PANT={menu:()=>['menu'],config:()=>['config'],clubs:()=>['clubs'],club:C=>['club',C.db.clubs[0].id],amistoso:()=>['amistoso'],gira:()=>['gira'],tmenu:()=>['tmenu'],tcreate:()=>['tcreate'],lmenu:()=>['lmenu'],lcreate:()=>['lcreate'],intl:()=>['intl'],intro:()=>['intro'],lview:(C,s)=>['lview',{sys:s}],'lview-antes':(C,s)=>['lview',{sys:s,past:s.season-1}],'tview-suelto':(C,s,T)=>['tview',{T:T.find(t=>t.name==='Suelto')}],'tview-terminado':(C,s,T)=>['tview',{T:T.find(t=>t.name==='Terminado')}],
       'tview-liga':(C,s,T)=>['tview',{T:C.Tourn.sysTourn(s,s.comps[0].id)}],'tview-copa':(C,s,T)=>['tview',{T:C.Tourn.sysTourn(s,s.comps[2].id)}],'intl-rank':(C,s)=>['intl-rank',{y:s.id}],'intl-season':(C,s)=>['intl-season',s.id],'intl-q':(C,s)=>['intl-q',{y:s.id}]};
@@ -50,6 +50,30 @@ try {
       if (!cam.length) { propia = a.scr; if (a.error) throw new Error(a.error); } if (cam.length < PROFUNDO && a.scr === propia) for (const [i, q] of a.l || []) if ((!BOTON || BOTON[cam.length] === undefined || q.startsWith(BOTON[cam.length])) && (visto[q] = (visto[q] || 0) + 1) < 2) cola.push([...cam, [i, q]]);
     }
     console.log(`  ${p}: ${m} caminos (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
+  }
+  // temporada internacional entera desde los botones: clasificados, bombos, ruleta, las seis copas jugadas, ranking, exportar e importar
+  if (PARTE === 0 && (!process.env.PANTALLA || process.env.PANTALLA === 'internacional')) {
+    let pasos = 0; const paso = async (q, c) => { const [a, b] = await los2(`const C=CLS;document.querySelector("#toast").innerHTML="";try{${c}}catch(x){__err.push(x.message)}await new Promise(r=>setTimeout(r,45));const f=__foto();${HUELLA}f.db=h;return f`); pasos++; mira('internacional → ' + q, a, b); return a; };
+    const boton = (k, x = '') => `{const e=document.querySelector('[data-a="${k}"]${x}');if(!e)__err.push('no está el botón ${k}');else e.click()}`, espera_ = ms => `await new Promise(r=>setTimeout(r,${ms}));`;
+    await paso('clasificados', `__calla();document.querySelector('#modals').innerHTML='';__s(5);C.setDB(null);C.LEAGUES.forEach(l=>C.importLeague(l.id));C.db.aesth=C.AESTH[0].id;C.applyTheme();C.intlOk=true;
+      const by={};C.db.clubs.forEach(c=>(by[c.catId]=by[c.catId]||[]).push(c.id));const L=[];for(let i=0;L.length<84;i++){const n=L.length;for(const k in by)if(by[k][i]&&L.length<84)L.push(by[k][i]);if(n===L.length)throw new Error('faltan clubes: '+n)}
+      const q={},du={};L.forEach((id,i)=>{q[id]=i<32?'dione':i<64?'fenix':'intan'});L.slice(0,3).forEach(id=>du[id]=1);C.db.intl={seasons:[{id:'s2024',year:2024,q,du,cups:{},links:[]}]};C.go('intl')`);
+    await paso('entrar', boton('intl-season')); await paso('clasificados', "C.go('intl-q',{y:'s2024'})");
+    for (const c of ['dione', 'fenix', 'intan', 'dualits', 'fuego', 'agua']) {
+      await paso(c, `C.go('intl-t',{y:'s2024',t:'${c}',step:'hi'})`); await paso(c + ' ligas', boton('it-step', '[data-v=""]'));
+      if (c === 'agua') { await paso(c + ' sedes', boton('it-venue')); await paso(c + ' sede', boton('vn-pick')); }
+      if (c === 'fuego' || c === 'agua') await paso(c + ' final', boton('it-final'));
+      else {
+        await paso(c + ' bombos', boton('it-step', '[data-v="pots"]')); await paso(c + ' repartir', boton('pt-auto')); await paso(c + ' sorteo', boton('it-draw'));
+        if (c === 'dione' || c === 'fenix') { await paso(c + ' ruleta', boton('gd-spin') + espera_(2100)); await paso(c + ' sortear todo', boton('gd-all')); await paso(c + ' fixture', boton('gd-ok')); }
+        else { await paso(c + ' rivales', boton('sw-next')); await paso(c + ' sortear todo', boton('sw-all')); await paso(c + ' fixture', boton('sw-ok')); }
+      }
+      await paso(c + ' jugada', `const T=C.arg.T,Tn=C.Tourn;let g=0;while(!T.done&&g++<2000){const nm=Tn.nextMatch(T);if(!nm)break;if(T.intl.t!=='agua'&&!T.venue&&C.askVenue)T.venue=null;Tn.playInstant(T,nm.st,nm.M)}if(!T.done)__err.push('sin terminar');C.go('intl-t',C.arg)`);
+      const { l } = (await los2("return {l:[...new Set([...document.querySelectorAll('[data-a=\"it-tab\"]')].map(e=>e.dataset.v))]}"))[0]; for (const v of l) await paso(c + ' pestaña ' + v, boton('it-tab', `[data-v="${v}"]`));
+    }
+    await paso('ranking', "C.go('intl-rank',{y:'s2024'})"); await paso('temporada terminada', "C.go('intl-season','s2024')"); await paso('lista', "C.go('intl')");
+    await paso('exportar e importar', `let txt;const o=C.download,p=C.pickFile;C.download=(n,x)=>{txt=typeof x==='string'?x:JSON.stringify(x)};${boton('intl-exp')}C.pickFile=(e,f)=>f(txt);C.db.intl.seasons=[];C.db.tourns=[];${boton('intl-imp')}C.download=o;C.pickFile=p`);
+    await paso('ver importada', "C.go('intl-season',C.db.intl.seasons[0].id)"); await paso('ranking importada', "C.go('intl-rank',{y:C.db.intl.seasons[0].id})"); await paso('estadísticas', "C.go('intl')" + ';' + boton('intl-stats')); await paso('sumar estadísticas', boton('is-go')); console.log(`  internacional: ${pasos} pasos`);
   }
 } finally { nav.kill(); sv.close(); await espera(700); try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch { } }
 console.log(mal ? `✗ ${mal} diferencias en ${n}` : `✓ ${n} comparaciones iguales`, igualFalla ? `(${igualFalla} avisos de error que también da la 1.0.7)` : ''); process.exit(mal ? 1 : 0);

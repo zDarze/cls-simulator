@@ -12,7 +12,8 @@ extern "system" { fn PeekNamedPipe(h: *mut std::ffi::c_void, b: *mut u8, n: u32,
 pub struct Discord { tx: Option<Sender<Value>>, hilo: Option<JoinHandle<()>> }
 struct Tubo { f: File, buf: Vec<u8>, listo: bool }
 impl Tubo {
-    fn abre() -> Option<Tubo> { let f = (0..10).find_map(|i| OpenOptions::new().read(true).write(true).open(format!(r"\\?\pipe\discord-ipc-{i}")).ok())?; let mut t = Tubo { f, buf: vec![], listo: false }; t.manda(0, &json!({ "v": 1, "client_id": APP })).ok()?; Some(t) }
+    /// CLS_DISCORD: otra conexión, para las pruebas
+    fn abre() -> Option<Tubo> { let base = std::env::var("CLS_DISCORD").unwrap_or(r"\\?\pipe\discord-ipc-".into()); let f = (0..10).find_map(|i| OpenOptions::new().read(true).write(true).open(format!("{base}{i}")).ok())?; let mut t = Tubo { f, buf: vec![], listo: false }; t.manda(0, &json!({ "v": 1, "client_id": APP })).ok()?; Some(t) }
     fn manda(&mut self, op: u32, x: &Value) -> io::Result<()> { let c = x.to_string(); let mut b = [op.to_le_bytes(), (c.len() as u32).to_le_bytes()].concat(); b.extend(c.as_bytes()); self.f.write_all(&b) }
     /// Atiende lo que haya llegado, sin esperar
     fn atiende(&mut self) -> io::Result<()> {
