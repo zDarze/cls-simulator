@@ -1,6 +1,6 @@
 //! Registro de partidos: últimos enfrentamientos, forma reciente y rachas anímicas.
 use crate::{base::*, valor::*};
-use crate::{arr, g, k, obj, s};
+use crate::{arr, g, obj, s};
 
 fn pone(o: &V, k: &V, v: V, max: usize) { let l = o.crea(k, || arr![]); l.ante(v); if l.len() > max { l.corta(max, usize::MAX); } }
 #[allow(clippy::too_many_arguments)]

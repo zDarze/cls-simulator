@@ -1966,27 +1966,16 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     let t = p.ovr >= 90 ? 35 : p.ovr >= 80 ? 34 : p.ovr >= 70 ? 33 : p.ovr >= 60 ? 32 : p.ovr >= 45 ? 31 : 30;
     if (p.pos === 'ARQ') t += 2; return t;
   };
-  C.isVet = p => p.nat !== 'XX' && p.age > C.oldAge(p);
 
   /** Reemplaza a los veteranos por jóvenes; los que tenían estadísticas se pueden guardar como ídolos */
-  C.refreshSquadVets = function (c, R) {
-    R = R || C.rnd; const rep = []; const vets = c.players.filter(p => C.isVet(p) && C.hasStats(p)).map(p => ({ p, st: C.pStats(p) }));
-    c.players.forEach((p, i) => {
-      if (!C.isVet(p)) return; const n = C.newPlayer({ name: C.nameFor(p.nat, R), age: R.int(17, 21), nat: p.nat, pos: p.pos, ovr: C.clamp(p.ovr - R.int(2, 8), 20, 99) });
-      c.players[i] = n; const si = c.starters.indexOf(p.id); if (si >= 0) c.starters[si] = n.id; if (c.captain === p.id) c.captain = null; rep.push(`${p.name} → ${n.name}`);
-    });
-    if (!c.captain || !c.starters.includes(c.captain)) { const cand = c.players.filter(p => c.starters.includes(p.id)).sort((a, b) => (b.ovr + b.age * 0.5) - (a.ovr + a.age * 0.5))[0]; if (cand) c.captain = cand.id; }
+  C.refreshSquadVets = function (c) {
+    const rep = []; const vets = c.players.filter(p => C.isVet(p) && C.hasStats(p)).map(p => ({ p, st: C.pStats(p) }));
+    C.E('vetSwap', c).forEach(([p, n]) => rep.push(`${p.name} → ${n.name}`));
     if (vets.length) C.askVetIdols(c, vets);
     return rep;
   };
-  /** Suma un año a un jugador: hasta los 27 crece hacia su potencial y de veterano pierde media. Devuelve el cambio de media */
-  C.agePlayer = function (p, R) {
-    const o = p.ovr; p.age = Math.min(45, p.age + 1); if (p.age < 28 && p.nat !== 'XX') p.ovr = C.clamp(p.ovr + C.growth(p), 1, 99);
-    const t = C.oldAge(p); if (p.age > t) p.ovr = C.clamp(p.ovr - Math.min(5, 1 + Math.floor((p.age - t - 1) / 2) + ((R || C.rnd).chance(0.4) ? 1 : 0)), 1, 99);
-    return p.ovr - o;
-  };
-  C.ageClub = function (c, R) {
-    const rep = []; c.players.forEach(p => { const o = p.ovr; if (C.agePlayer(p, R)) rep.push(`${p.name} ${o}→${p.ovr}`); });
+  C.ageClub = function (c) {
+    const rep = []; c.players.forEach(p => { const o = p.ovr; if (C.agePlayer(p)) rep.push(`${p.name} ${o}→${p.ovr}`); });
     if (c.coach) c.coach.age = Math.min(90, (c.coach.age || 45) + 1);
     C.askAgedStats(c); return rep;
   };
@@ -4212,14 +4201,9 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   const trI = c => c.trophyImg ? `<img src="${c.trophyImg}" width="22" height="22" alt="" style="vertical-align:middle">` : (c.trophy || '🏆');
 
   /* ---------- Planteles propios del sistema ---------- */
-  const youth = (p, drop) => C.newPlayer({ name: C.nameFor(p.nat), age: C.rnd.int(17, 21), nat: p.nat, pos: p.pos, ovr: C.clamp(p.ovr - drop, 20, 99) });
 
 
   /* ---------- Retiros ---------- */
-  /** Veteranos que quieren dejar el fútbol */
-  Tn.retireList = s => clubIds(s).flatMap(id => ensureSq(s, id).players.filter(p => p.nat !== 'XX' && p.age > C.oldAge(p) - 1 && (p.ovr < 72 || p.age >= C.oldAge(p) + 3)).map(p => ({ id, p })));
-  /** Retira a un jugador y pone en su lugar a un juvenil de la cantera (o uno nuevo). Sus estadísticas quedan en el historial del sistema */
-  Tn.retire = (s, cid, p) => { const y = C.academyPick(s, cid, p) || youth(p, C.rnd.int(-2, 6)); Tn.mk.swapIn(ensureSq(s, cid), p, y); news(s, `${p.name} (${p.age}) se retira de ${cn(cid)}. Llega el juvenil ${y.name} (${y.age}, ${y.ovr}).`, '👴', { p, cid }); };
   A['lv-ret'] = () => {
     const s = SYS(); const ids = clubIds(s); let div = (Tn.divs(s)[0] || {}).id; const seen = id => Tn.inDiv(s, div, id);
     const ov = C.modal('', 'w', () => { if (C.scr === 'lview') C.go('lview', C.arg); }); const d = () => { const all = Tn.retireList(s), L = all.filter(x => seen(x.id));
@@ -4239,10 +4223,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   };
 
   /* ---------- Promociones a mano ---------- */
-  /** Falta que el usuario elija los clubes de alguna promoción marcada como “a mano” */
-  Tn.promWait = s => !s.promo && (s.promPick ? promBad(s) : s.links.some(l => l.type === 'prom' && l.man));
-  /** Algún cruce elegido antes de tiempo ya no sirve: uno de los clubes ascendió o descendió directo */
-  const promBad = s => { if (!Tn.sysReady(s)) return false; const { Z } = Tn.direct(s); return s.links.some((l, li) => l.type === 'prom' && s.promPick[li] && Z.prom(l).length < s.promPick[li].length); };
+  C.enMotor(Tn, 'promWait');
   /** Tarjeta con los cruces de cada promoción según las tablas de este momento */
   const promCard = s => {
     const L = s.links.filter(l => l.type === 'prom'); if (!L.length || s.promo || !Tn.sysStarted(s)) return ''; const end = Tn.sysReady(s), { Z } = Tn.direct(s);
@@ -4510,64 +4491,22 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   'use strict';
   const A = C.A, I = C.I, esc = C.esc, $ = C.$, Tn = C.Tourn, cn = C.clubName; const R = C.rnd;
   const crest = (id, s) => C.crest(C.club(id), s || 22);
-  const rint = (a, b) => R.int(a, b), pick = a => R.pick(a);
-  const money = v => { const a = Math.abs(v), s = v < 0 ? '-' : ''; return a >= 1e9 ? s + '$' + (a / 1e9).toFixed(2).replace('.', ',') + ' MM' : a >= 1e6 ? s + '$' + (a / 1e6).toFixed(a >= 1e8 ? 0 : 1).replace('.', ',') + ' M' : a >= 1e3 ? s + '$' + Math.round(a / 1e3) + ' K' : s + '$' + Math.round(a); };
-  C.money = money;
-  const hash = s => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h); };
-  const natName = nat => C.nameFor(nat, R), sqOf = Tn.sqOf, clubIds = Tn.clubIds, news = Tn.news;
+  /* las cuentas están en el motor (rust/motor/src: economia, mercado y carrera): acá quedan las ventanas */
+  const E = C.E, sqOf = Tn.sqOf, clubIds = Tn.clubIds, news = Tn.news;
+  C.enMotor(C, 'money', 'potOf', 'pBase', 'pValue', 'pSal', 'ctrOf', 'ecoOf', 'agePlayer', 'isVet');
+  C.enMotor(Tn, 'baseOf', 'sizeMap', 'ecoSeed', 'calibrate', 'income', 'spend', 'ecoPre', 'ecoPost', 'sponsorOffers', 'sponsorSign', 'autoSponsors', 'autoFree', 'acadCost', 'invest', 'hireScout', 'academyBoost', 'careerData', 'careers', 'retireList', 'retire', 'closeStaff');
+  const money = C.money, ctrOf = C.ctrOf, acadOf = c => E('acadOf', c), TIERN = l => E('tierN', l), potEst = (y, a) => E('potEst', y, a), fillAcad = (c, a) => E('fillAcad', c, a), wageRef = m => E('wageRef', m), size0 = s => E('size0', s), genPres = size => E('genPres', size);
+  const bestScout = a => Math.max(0, ...(a.scouts || []).map(s => s.lv));
 
-  /* ================= POTENCIAL ================= */
-  const TIERS = [[1, 50, 0], [51, 70, .30], [71, 75, .25], [76, 80, .15], [81, 85, .07], [86, 90, .025], [91, 95, .001], [95, 99, .0001]];
-  TIERS[0][2] = 1 - TIERS.slice(1).reduce((a, t) => a + t[2], 0);
-  C.rollPot = lvl => {
-    const w = TIERS.map((t, i) => { let x = t[2]; if (lvl) { x *= Math.exp((lvl - 8) * 0.17 * (i - 3)); if (lvl >= 9 && i === 0) x = 0; if (lvl >= 14 && i === 1) x = 0; } return x; });
-    const tot = w.reduce((a, b) => a + b, 0); let r = Math.random() * tot, k = 0; for (; k < w.length - 1; k++) { if (r < w[k]) break; r -= w[k]; }
-    return rint(TIERS[k][0], TIERS[k][1]);
-  };
-  C.potOf = p => { if (p.pot == null) { if (p.age >= 27) p.pot = p.ovr; else { const base = C.rollPot(0); p.pot = Math.max(p.ovr, Math.min(base, p.ovr + (p.age <= 19 ? 18 : p.age <= 22 ? 12 : 6))); } } return p.pot; };
-  /** Cuánto crece un jugador en un año. Hasta los 21 se multiplica por la velocidad de desarrollo de juveniles (Configuración; por defecto ×2) */
-  const growth = p => { const pot = C.potOf(p); if (p.ovr >= pot) return 0; let g = p.age <= 19 ? rint(3, 7) : p.age <= 21 ? rint(2, 4) : p.age <= 23 ? rint(1, 2) : rint(0, 1); if (p.age <= 21) g = Math.round(g * C.youthK()); if (p.ovr >= 85) g = Math.round(g / 2); return Math.max(0, Math.min(g, pot - p.ovr)); };
-  C.youthK = () => C.clamp(+((C.db.set || {}).youthK) || 2, 0.5, 4);
-  C.growth = growth;
   document.addEventListener('click', e => { const t = e.target; if (t && t.matches && t.matches('input[data-f="ovr"][data-pid]')) { const c = C.club(C.arg), p = c && c.players.find(x => x.id === t.dataset.pid); if (p) C.toast(`🌟 Potencial de ${p.name}: ${C.potOf(p)}`, 2500); } }, true);
-
-  /* ================= VALOR, SUELDO, LESIONES ================= */
-  /* el sueldo anual es una fracción del precio de su categoría: así sueldos, fichajes e ingresos se mueven en la misma escala en clubes chicos y grandes */
-  C.pSal = p => { const f = p.age <= 20 ? 0.5 : p.age <= 22 ? 0.75 : p.age <= 30 ? 1 : p.age <= 33 ? 0.85 : 0.55; return Math.max(1e4, Math.round(C.pBase(p.ovr) * 0.055 * f / 1e3) * 1e3); };
-  const ctrOf = C.ctrOf = p => { if (p.ctr == null) p.ctr = 1 + hash(p.id) % 4; return p.ctr; };
 
   /* ================= SISTEMA / CLUB ================= */
   C.ecoSys = club => club && (C.db.systems || []).find(s => s.eco && s.comps.some(c => (c.teams || []).includes(club.id) || (Tn.sysTourn(s, c.id) || { teams: [] }).teams.includes(club.id)));
 
-  const PRES_HOW = ['Ganó las elecciones con el 62% de los votos', 'Ganó por un estrecho margen (51%)', 'Lista única, sin oposición', 'Asumió tras la renuncia del anterior', 'Ganó en segunda vuelta de socios', 'Ganó con campaña de obras y estadio nuevo'];
-  /** Presidente al azar. Los problemas políticos (Configuración; por defecto 20%) marcan cuántos salen malos o corruptos; un club grande elige entre mejores candidatos, sobre todo después de una crisis */
-  const genPres = (size, crisis) => { const bad = C.clamp((C.db.set || {}).polit == null ? 20 : +C.db.set.polit, 0, 100) / 100 * (size > 0.7 ? 0.7 : 1) * (crisis ? 0.5 : 1), q = R.chance(bad) ? (R.chance(0.35) ? 1 : 2) : R.wpick([[3, 52], [4, 32], [5, 16]]); return { name: natName(pick(['AR', 'AR', 'UY', 'BR', 'ES'])), age: rint(42, 76), years: rint(0, 3), how: pick(PRES_HOW), q }; };
   C.QPRES = { 1: 'Corrupto', 2: 'Malas decisiones', 3: 'Normal', 4: 'Buen presidente', 5: 'Potencia al club' };
-  C.ecoOf = c => { if (!c.eco) c.eco = { cash: Math.round(wageRef(C.clubMedia(c)) * rint(50, 110) / 100), debt: 0, last: null, hist: [], sponsors: [], status: 'ok', warn: 0, ban: false, yr: { sales: 0, buys: 0, acad: 0 } }; const e = c.eco; if (!e.pres) e.pres = genPres(); if (!e.yr) e.yr = { sales: 0, buys: 0, acad: 0 }; if (!(e.rep > 0)) e.rep = C.clubMedia(c) || 50; return e; };
 
-  const BR = 'Adidas,Nike,Puma,Umbro,Kappa,Macron,Joma,Hummel,Lotto,Diadora,Under Armour,New Balance,Reebok,Topper,Penalty,Kelme,Mizuno,Errea,Uhlsport,Fila,Emirates,Qatar Airways,Etihad,Rakuten,Samsung,Sony,LG,Huawei,Xiaomi,Oppo,Coca-Cola,Pepsi,Heineken,Budweiser,Carlsberg,Guinness,Quilmes,Brahma,Red Bull,Monster,Gatorade,Visa,Mastercard,PayPal,Santander,BBVA,HSBC,Banco Nación,Itaú,Bradesco,Allianz,AXA,Zurich,Chevrolet,Toyota,Ford,Fiat,Volkswagen,Renault,Peugeot,Yamaha,Honda,Hyundai,Kia,Mercedes,BMW,Audi,Shell,YPF,Petrobras,Repsol,Total,Movistar,Claro,Personal,Telefónica,Vodafone,Orange,Telecom,Betsson,Bet365,1xBet,Codere,Bwin,Unibet,McDonalds,Burger King,KFC,Pizza Hut,Dominos,Subway,Starbucks,Amazon,Google,Microsoft,Meta,Spotify,Netflix,Mercado Libre,Globant,Fly Bondi,Aerolíneas,LATAM,Ryanair,Iberia'.split(',');
-  const BRT = b => 0.5 + (hash(b) % 21) / 10; // 0.5 .. 2.5
 
   /* ================= CANTERA ================= */
-  const TIERN = l => l <= 3 ? 'Mala' : l <= 6 ? 'Básica' : l <= 8 ? 'Normal' : l <= 10 ? 'Buena' : l <= 13 ? 'Excelente' : 'Élite';
-  const acadOf = c => { if (!c.acad) c.acad = { name: 'Cantera de ' + c.name, lv: 5, youth: [], scouts: [] }; return c.acad; };
-  const bestScout = a => Math.max(0, ...(a.scouts || []).map(s => s.lv));
-  const potEst = (y, a) => { const e = [12, 9, 7, 5, 3, 1][bestScout(a)]; return C.clamp(y.pot + (hash(y.id) % (2 * e + 1)) - e, 1, 99); };
-  /** Las joyas muy por encima del nivel del club son raras: cuanto mejor la cantera, menos */
-  const reach = (pot, m, lv) => pot > m + 12 && R.chance(0.88 - lv * 0.035) ? Math.max(1, m + rint(1, 12)) : pot;
-  const genYouth = (c, a, n) => {
-    const nats = c.players.map(p => p.nat).filter(x => x !== 'XX'), m = C.clubMedia(c), out = [];
-    for (let i = 0; i < n; i++) { const nat = nats.length ? pick(nats) : 'AR'; let age = pick([15, 16, 16, 17, 17, 17, 18, 18, 19]); const pos = pick(['ARQ', 'DEF', 'DEF', 'DEF', 'MED', 'MED', 'MED', 'MED', 'DEL', 'DEL', 'DEL']); let pot = reach(C.rollPot(a.lv), m, a.lv);
-      let ovr = Math.round(pot * (0.48 + 0.06 * (age - 15)) + a.lv * 0.8 + rint(-4, 4)); ovr = C.clamp(Math.min(ovr, pot), 15, 80); pot = Math.max(pot, ovr);
-      // en un club grande (grandeza 7 o más) algunos ya llegan listos: 10% con grandeza 7 y hasta 25% con 10
-      if (c.big >= 7 && R.chance(0.1 + 0.05 * (c.big - 7))) { age = Math.max(age, 17); ovr = rint(70, 77); pot = C.clamp(Math.max(pot, ovr + rint(4, 14)), 1, 95); }
-      out.push(C.newPlayer({ name: natName(nat), age, nat, pos, ovr, pot, ctr: 3 })); }
-    return out;
-  };
-  const targetN = (a) => C.clamp(Math.round(6 + (a.lv - 1) * 8 / 14 + rint(-1, 1)), 6, 14);
-  const fillAcad = (c, a, extra) => { const want = targetN(a); const k = Math.max(0, want - a.youth.length) + (extra || 0); a.youth = a.youth.concat(genYouth(c, a, Math.min(k, 14 - a.youth.length))); };
-  const toFirst = (c, y, s) => { const p = C.deep(y); delete p.acad; p.ctr = 3; [c.players, s && s.sq && s.sq[c.id] && s.sq[c.id].players].forEach(L => { if (L) L.push(C.deep(p)); }); const a = acadOf(c); a.youth = a.youth.filter(x => x.id !== y.id); };
-  C.academyPick = (s, cid, old) => { if (!s.eco) return null; s.useAcad = s.useAcad || {}; if (s.useAcad[cid] === false) return null; const c = C.club(cid), a = c && c.acad; if (!a || !a.youth.length) return null; const cand = a.youth.filter(y => y.pos === old.pos).sort((x, y) => y.ovr - x.ovr)[0] || a.youth.slice().sort((x, y) => y.ovr - x.ovr)[0]; if (!cand) return null; a.youth = a.youth.filter(x => x.id !== cand.id); const p = C.deep(cand); p.ctr = 3; return p; };
   A['ac-open'] = () => { const c = C.club(C.arg); C.academyModal(c, C.ecoSys(c)); };
   C.academyModal = (c, s, after) => {
     const a = acadOf(c); if (!a.youth.length) fillAcad(c, a);
@@ -4588,10 +4527,10 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     A['ac-boost'] = () => { const n = Tn.academyBoost(s, c.id); C.save(); C.toast(n ? `⬆️ ${n} juvenil${n > 1 ? 'es suben' : ' sube'} al primer equipo` : 'Ningún juvenil mejora al plantel todavía'); d(); };
     I['ac-name'] = e => { a.name = e.value; C.save(); }; I['ac-lv'] = e => { a.lv = +e.value; C.save(); d(); };
     I['sc-name'] = e => { a.scouts[+e.dataset.i].name = e.value; C.save(); }; I['sc-lv'] = e => { a.scouts[+e.dataset.i].lv = +e.value; C.save(); d(); };
-    A['sc-add'] = () => { a.scouts.push({ name: natName('AR'), lv: 2 }); C.save(); d(); }; A['sc-del'] = e => { a.scouts.splice(+e.dataset.i, 1); C.save(); d(); };
-    A['ac-search'] = () => { const k = 1 + Math.floor(a.scouts.reduce((t, o) => t + o.lv, 0) / 3) + rint(0, 1); const n0 = a.youth.length; a.youth = a.youth.concat(genYouth(c, a, Math.min(k, 14 - n0))); C.save(); C.toast(`Se encontraron ${a.youth.length - n0} juvenil(es)`); d(); };
+    A['sc-add'] = () => { a.scouts.push({ name: C.nameFor('AR'), lv: 2 }); C.save(); d(); }; A['sc-del'] = e => { a.scouts.splice(+e.dataset.i, 1); C.save(); d(); };
+    A['ac-search'] = () => { const n = E('scoutYouth', c, a); C.save(); C.toast(`Se encontraron ${n} juvenil(es)`); d(); };
     A['ac-new'] = () => C.confirm('¿Reemplazar a todos los juveniles por una nueva tanda?', () => { a.youth = []; fillAcad(c, a); C.save(); d(); }, 'Renovar');
-    A['ac-up'] = e => { const y = a.youth.find(x => x.id === e.dataset.id); if (!y) return; toFirst(c, y, s); C.save(); C.toast(y.name + ' subió al primer equipo'); d(); };
+    A['ac-up'] = e => { const y = a.youth.find(x => x.id === e.dataset.id); if (!y) return; E('toFirst', c, y, s); C.save(); C.toast(y.name + ' subió al primer equipo'); d(); };
   };
 
   /* ================= FINANZAS DEL CLUB ================= */
@@ -4607,7 +4546,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
         ${L ? `<div class="grid g2" style="margin-top:8px"><div class="mini"><div class="b sm-t">Ingresos</div>${Object.entries(L.i).map(([k, v]) => `<div class="row"><span style="flex:1">${esc(k)}</span><b>${money(v)}</b></div>`).join('')}</div><div class="mini"><div class="b sm-t">Gastos</div>${Object.entries(L.x).map(([k, v]) => `<div class="row"><span style="flex:1">${esc(k)}</span><b>${money(v)}</b></div>`).join('')}</div></div>` : ''}
         <div class="row" style="margin-top:8px;gap:6px"><label class="sm-t mut">Ajustar caja<input type="number" value="${Math.round(e.cash / 1e3)}" data-c="eco-cash" style="width:110px"> miles</label></div>`;
       else if (tab === 'pl') { const P = c.players.slice().sort((a, b) => b.ovr - a.ovr); body = `<div style="max-height:56vh;overflow:auto"><table class="tbl eco-t"><tr><th class="l">Jugador</th><th>Edad</th><th>Media</th><th>Pot.</th><th>Valor</th><th>Sueldo/año</th><th>Contr.</th><th>Estado</th></tr>${P.map(p => `<tr><td class="l">${C.flag(p.nat)} ${esc(p.name)}</td><td>${p.age}</td><td>${p.ovr}</td><td>${C.potOf(p)}</td><td>${money(C.pValue(p))}</td><td>${money(C.pSal(p))}</td><td>${ctrOf(p)}</td><td>${p.inj > 0 ? `<span class="inj">✚ ${p.inj} part.</span>` : 'Sano'}</td></tr>`).join('')}</table></div><div class="mut sm-t">Valor según media, edad, potencial, contrato y lesiones.</div>`; }
-      else if (tab === 'sp') body = `<p class="mut sm-t">Máximo 3 sponsors. Cubren hasta un tercio de los ingresos de un club.</p>${spons(c).map((x, i) => `<div class="row" style="gap:6px;margin:4px 0"><b style="flex:1">${esc(x.brand)}</b><span>${money(x.amt)}/año</span><span class="pill">${x.yrs} año(s)</span><button class="sm dng" data-a="spn-del" data-i="${i}">✕</button></div>`).join('') || '<div class="mut">Sin sponsors.</div>'}${spons(c).length < 3 ? `<div class="row" style="margin-top:8px;gap:6px"><select id="spn-b">${BR.map(b => `<option>${esc(b)}</option>`).join('')}</select><input id="spn-a" type="number" value="${Math.round(wageRef(e.rep) * 0.12 / 1e3)}" style="width:90px"> miles/año<input id="spn-y" type="number" value="2" min="1" max="5" style="width:50px"><button class="sm pri" data-a="spn-add">+ Agregar</button></div>` : ''}`;
+      else if (tab === 'sp') body = `<p class="mut sm-t">Máximo 3 sponsors. Cubren hasta un tercio de los ingresos de un club.</p>${spons(c).map((x, i) => `<div class="row" style="gap:6px;margin:4px 0"><b style="flex:1">${esc(x.brand)}</b><span>${money(x.amt)}/año</span><span class="pill">${x.yrs} año(s)</span><button class="sm dng" data-a="spn-del" data-i="${i}">✕</button></div>`).join('') || '<div class="mut">Sin sponsors.</div>'}${spons(c).length < 3 ? `<div class="row" style="margin-top:8px;gap:6px"><select id="spn-b">${E('brands').map(b => `<option>${esc(b)}</option>`).join('')}</select><input id="spn-a" type="number" value="${Math.round(wageRef(e.rep) * 0.12 / 1e3)}" style="width:90px"> miles/año<input id="spn-y" type="number" value="2" min="1" max="5" style="width:50px"><button class="sm pri" data-a="spn-add">+ Agregar</button></div>` : ''}`;
       else body = `<div class="card"><div class="row"><b style="font-size:18px;flex:1">${esc(e.pres.name)}</b><span class="pill">${'★'.repeat(e.pres.q)}${'☆'.repeat(5 - e.pres.q)} ${C.QPRES[e.pres.q]}</span></div><div class="mut">${e.pres.age} años · ${e.pres.years} años de mandato</div><div>${esc(e.pres.how)}</div></div>
         <div class="row" style="gap:6px;margin-top:8px"><input data-c="pr-name" value="${esc(e.pres.name)}" style="flex:1"><label class="sm-t mut">Edad<input type="number" value="${e.pres.age}" data-c="pr-age" style="width:60px"></label><label class="sm-t mut">Mandato<input type="number" value="${e.pres.years}" data-c="pr-yrs" style="width:60px"></label><select data-c="pr-q">${[1, 2, 3, 4, 5].map(k => `<option value="${k}" ${e.pres.q === k ? 'selected' : ''}>${k} · ${C.QPRES[k]}</option>`).join('')}</select></div><div class="mut sm-t">Presidentes de 1 o 2 estrellas hacen peores fichajes y sponsors, y el club pierde plata.</div>`;
       $('.md', ov).innerHTML = `<h3>💰 Finanzas · ${esc(c.name)}${C.xBtn}</h3><div class="tabs">${tabs.map(t => `<button class="${tab === t[0] ? 'on' : ''}" data-a="eco-tab" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>${body}`; };
@@ -4622,23 +4561,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   A['inj-clear'] = e => { const c = C.club(C.arg), p = c.players.find(x => x.id === e.dataset.pid); if (p) { p.inj = 0; const s = C.ecoSys(c); if (s && s.sq && s.sq[c.id]) { const q = s.sq[c.id].players.find(x => x.id === p.id); if (q) q.inj = 0; } C.save(); e.remove(); } };
 
 
-  /* ================= tamaño y jerarquía de los clubes ================= */
-  /** Jerarquía de un club en el sistema: la media a la que tiende. Se mueve despacio, así que un éxito sostenido le cambia la historia */
-  Tn.baseOf = (s, id) => { s.base = s.base || {}; if (s.base[id] == null) s.base[id] = Tn.sysMedia(s, id); return s.base[id]; };
-  /** Tamaño de cada club (0 a 1) según jerarquía, socios y, si se editó, su Grandeza */
-  Tn.sizeMap = (s, base = id => Tn.baseOf(s, id)) => {
-    const ids = clubIds(s), pct = f => { const v = ids.map(f), o = {}; ids.forEach((id, i) => { o[id] = ids.length < 2 ? 0.5 : (v.filter(x => x < v[i]).length + (v.filter(x => x === v[i]).length - 1) / 2) / (ids.length - 1); }); return o; };
-    const h = pct(base), m = pct(id => C.club(id).members || 0), out = {}; ids.forEach(id => { const b = C.club(id).big, z = h[id] * 0.65 + m[id] * 0.35; out[id] = b ? z * 0.5 + (b - 1) / 9 * 0.5 : z; }); return out;
-  };
-
   /* ================= armado inicial: canteras y presidentes ================= */
-  /* antes de empezar, el tamaño sale de los planteles del editor: todavía no hay jerarquía guardada en el sistema */
-  const size0 = s => Object.keys(s.base || {}).length ? Tn.sizeMap(s) : Tn.sizeMap(s, id => C.clubMedia(C.club(id))), acadLv = sz => C.clamp(Math.round(2 + sz * 10 + R.f(-1.6, 1.6)), 1, 15);
-  /** Da cantera y presidente a los clubes que no tienen, al azar pero según su tamaño. start = la temporada está por empezar: la caja se calcula con el plantel definitivo */
-  Tn.ecoSeed = (s, start) => { const size = size0(s); clubIds(s).forEach(id => {
-    const c = C.club(id); if (!c.acad) c.acad = { name: 'Cantera de ' + c.name, lv: acadLv(size[id]), youth: [], scouts: [] };
-    if (!c.eco) { C.ecoOf(c); c.eco.pres = genPres(size[id]); c.eco.fresh = true; } else if (start && c.eco.fresh) { const pres = c.eco.pres, spon = c.eco.sponsors; delete c.eco; C.ecoOf(c); c.eco.pres = pres; c.eco.sponsors = spon; }
-  }); };
   const PRESQ = { 1: 'Corrupto', 2: 'Toma malas decisiones', 3: 'Normal', 4: 'Bueno', 5: 'Potencia al club' }, SZ = v => v > 0.72 ? 'Club grande' : v > 0.35 ? 'Club mediano' : 'Club chico';
   /** Sección del editor del sistema para ajustar canteras y presidentes antes de la primera temporada */
   C.ecoSetup = s => {
@@ -4654,17 +4577,9 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   I['ecs-lv'] = e => { C.club(e.dataset.id).acad.lv = +e.value; e.closest('.ecs-a').querySelector('output').textContent = e.value + ' · ' + TIERN(+e.value); C.save(); };
   I['ecs-pn'] = e => { const p = C.club(e.dataset.id).eco.pres; p.name = e.value.trim() || p.name; e.value = p.name; C.save(); }; I['ecs-pq'] = e => { C.club(e.dataset.id).eco.pres.q = +e.value; C.save(); };
   A['ecs-pr'] = e => { const s = C.arg.sys, id = e.dataset.id; C.club(id).eco.pres = genPres(size0(s)[id]); ecsGo(); };
-  A['ecs-roll'] = () => C.confirm('¿Repartir de nuevo las canteras y los presidentes de todos los clubes del sistema? Se pierde lo que hayas ajustado.', () => { const s = C.arg.sys, size = size0(s); clubIds(s).forEach(id => { const c = C.club(id); c.acad.lv = acadLv(size[id]); c.eco.pres = genPres(size[id]); }); ecsGo(); }, 'Repartir');
+  A['ecs-roll'] = () => C.confirm('¿Repartir de nuevo las canteras y los presidentes de todos los clubes del sistema? Se pierde lo que hayas ajustado.', () => { E('ecoReseed', C.arg.sys); ecsGo(); }, 'Repartir');
 
   /* ================= premios recomendados ================= */
-  const nice = v => v >= 10 ? Math.round(v) : v >= 1 ? Math.round(v * 2) / 2 : Math.max(0.1, Math.round(v * 10) / 10);
-  /** Premios sugeridos por competición, en millones. Se miden contra lo que cuesta una figura para los mejores clubes del torneo: ganar una liga importante paga buena parte de un fichaje caro.
-      Devuelve { torneo: { v: { champ, p2, p3, base, asc, clas }, m: media de los mejores clubes } } */
-  Tn.calibrate = s => Object.fromEntries(s.comps.map(c => {
-    const feed = id => [...new Set(s.links.filter(l => l.type === 'clas' && l.to === id).flatMap(l => (s.comps.find(x => x.id === l.from) || { teams: [] }).teams))], T = Tn.sysTourn(s, c.id), ids = (T ? T.teams : c.mode === 'links' ? feed(c.id) : c.teams).filter(id => C.club(id)); if (!ids.length) return [c.id, null];
-    const L = ids.map(id => Tn.sysMedia(s, id)).sort((a, b) => b - a), m = C.avg(L.slice(0, Math.max(1, Math.ceil(L.length / 4)))), star = C.pBase(Math.min(99, m + 3)) / 1e6, k = star * (0.7 + (c.imp || 5) * 0.06) * (Tn.isCup(c) ? 0.6 : 1);
-    return [c.id, { m, v: Object.fromEntries(Object.entries({ champ: 0.5, p2: 0.3, p3: 0.2, base: 0.08, asc: 0.3, clas: 0.12 }).map(([x, w]) => [x, nice(k * w)])) }];
-  }));
   /** Media del mejor jugador que se paga con esa plata (en millones) */
   const buys = v => { let o = 1; while (o < 99 && C.pBase(o + 1) <= v * 1e6) o++; return o; };
   A['pz-cal'] = () => {
@@ -4676,167 +4591,14 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     A['pz-auto'] = () => { s.comps.forEach(c => { delete c.prize; }); C.go('lcreate', C.arg); C.save(); d(); };
   };
 
-  /* ================= cuentas del año ================= */
-  /** Masa salarial normal de un plantel de esa media. Todos los ingresos se miden contra esto, así cada club gana y gasta según su nivel */
-  const wageRef = m => C.pBase(C.clamp(m, 1, 99)) * 0.055 * 19.5;
-  const wages = q => q.players.reduce((t, p) => t + C.pSal(p), 0), median = a => { const b = a.slice().sort((x, y) => x - y); return b[b.length >> 1] || 1; };
-  const PRES_K = { 1: 0.85, 2: 0.94, 3: 1, 4: 1.04, 5: 1.08 };
-  /** Ingreso anual esperado de un club en un año normal */
-  Tn.income = (s, id) => { const e = C.ecoOf(C.club(id)); return e.last && e.last.inc ? Math.max(e.last.inc - (e.last.i['Venta de jugadores'] || 0), wageRef(e.rep) * 0.9) : wageRef(e.rep) * 1.2; };
-  /** Lo que un club puede gastar sin descuidar los sueldos */
-  Tn.spend = (s, id) => { if (!s.eco) return Tn.budget(s, id); const e = C.ecoOf(C.club(id)); return e.ban ? 0 : Math.max(0, e.cash - wages(sqOf(s, id)) * (e.pres.q <= 2 ? 0.1 : 0.3)); };
-  /** Vende al jugador que más alivia las cuentas: primero dentro del sistema y, si nadie puede, al exterior */
-  const sellOne = (s, id, why, rate) => {
-    const q = sqOf(s, id), gk = q.players.filter(p => p.pos === 'ARQ').length, L = q.players.filter(p => !(p.gem > s.season) && !p.loan && (p.pos !== 'ARQ' || gk > 1)).sort((a, b) => C.pValue(b) - C.pValue(a)), p = L[Math.min(L.length - 1, R.chance(0.6) ? 0 : 1)]; if (!p) return 0;
-    const v = Math.round(C.pValue(p, q) * (rate || 1)), to = clubIds(s).filter(z => z !== id && Tn.spend(s, z) >= v && C.clubMedia(sqOf(s, z)) <= p.ovr + 6).sort((a, b) => Tn.spend(s, b) - Tn.spend(s, a))[0];
-    if (to) Tn.mk.transfer(s, id, to, p.id, v, false, why); else Tn.mk.abroad(s, id, p, Math.round(v * 0.85), why); return v;
-  };
-  Tn.ecoPre = s => {
-    const ids = clubIds(s), size = Tn.sizeMap(s), main = {}, all = {}, ups = new Map(Tn.direct(s).D.filter(x => x.l.type === 'asc').map(x => [x.l, x.r])), cups = new Map(s.comps.flatMap(c => { const k = Tn.clasAll(s, c.id); return k.links.map((l, i) => [l, k.lists[i]]); })); s.ptsAdj = {}; s.bank = [];
-    s.comps.forEach((c, ci) => { const T = Tn.sysTourn(s, c.id); if (!T || !T.rank) return; const x = { c, ci, T, n: T.teams.length, league: c.mode !== 'links' && !Tn.isCup(T) }; T.teams.forEach(id => { (all[id] = all[id] || []).push(x); if (!main[id] || (x.league && !main[id].league)) main[id] = x; }); });
-    const ref = new Map(); ids.forEach(id => { const x = main[id]; if (x && !ref.has(x)) { const L = x.T.teams.map(C.club).filter(Boolean); ref.set(x, { base: C.avg(L.map(c => wageRef(C.ecoOf(c).rep))) * 1.2, mem: median(L.map(c => c.members || 1)), cap: median(L.map(c => c.stadium.cap || 1)) }); } });
-    ids.forEach(id => {
-      const cl = C.club(id), info = main[id]; if (!cl || !info) return; const e = C.ecoOf(cl), q = sqOf(s, id), D = ref.get(info), base = wageRef(e.rep) * 1.2, pos = info.T.rank.indexOf(id) + 1, merit = info.n > 1 ? 1 - (pos - 1) / (info.n - 1) : 0.5, pk = PRES_K[e.pres.q], a = acadOf(cl), sz = size[id];
-      const fans = C.clamp(Math.pow((cl.members || 1) / D.mem, 0.25), 0.85, 1.2), seats = C.clamp(Math.pow((cl.stadium.cap || 1) / D.cap, 0.2), 0.85, 1.15), sp = spons(cl).reduce((t, o) => t + o.amt, 0), i = {}, x = {}, put = (o, k, v) => { o[k] = Math.round(v); };
-      put(i, 'Entradas', base * 0.23 * (0.8 + 0.4 * merit) * seats); put(i, 'Abonos y cuota de socios', base * 0.1 * fans); put(i, 'Derechos televisivos', (base * 0.6 + D.base * 0.4) * 0.28 * (0.8 + 0.4 * merit));
-      put(i, 'Patrocinios', sp * Math.min(1, pk)); put(i, 'Acuerdos comerciales', Math.max(0, base * 0.3 - sp) * 0.75 * pk); put(i, 'Publicidad', base * 0.05 * pk); put(i, 'Venta de camisetas', base * 0.06 * (0.7 + 0.6 * merit) * fans);
-      let prize = 0; (all[id] || []).forEach(z => { const r = z.T.rank.indexOf(id) + 1, pz = z.c.prize || {}, w = D.base * (z.league ? 1 : 0.5), M = (k, d) => pz[k] != null ? pz[k] * 1e6 : w * d;
-        prize += r === 1 ? M('champ', 0.1) : r === 2 ? M('p2', 0.06) : r === 3 ? M('p3', 0.04) : (pz.base != null ? pz.base * 1e6 : w * 0.02) * (1 - r / z.n);
-        s.links.forEach(l => { if (l.type === 'asc' && l.to === z.c.id && ups.get(l).includes(id)) prize += M('asc', 0.08); if (l.type === 'clas' && l.from === z.c.id && cups.get(l).includes(id)) prize += M('clas', 0.05); }); });
-      put(i, 'Premios deportivos', prize); put(i, 'Venta de jugadores', e.yr.sales || 0);
-      const inc0 = Object.values(i).reduce((t, v) => t + v, 0) - i['Venta de jugadores'], sal = wages(q);
-      put(x, 'Sueldos de jugadores', sal); put(x, 'Cuerpo técnico', base * (0.012 + 0.005 * ((cl.coach && cl.coach.exp) || 3))); put(x, 'Estadio', base * 0.025 * seats); put(x, 'Instalaciones', base * 0.02); put(x, 'Viajes y logística', base * 0.01); put(x, 'Formación de juveniles', base * (0.004 + a.lv * 0.0013) + a.scouts.reduce((t, o) => t + o.lv * 2e4, 0)); put(x, 'Fichajes', e.yr.buys || 0); put(x, 'Inversión en cantera', e.yr.acad || 0); put(x, 'Gastos médicos', sal * 0.012 + q.players.filter(p => p.inj > 0).length * 2e4); put(x, 'Impuestos', inc0 * 0.03);
-      if (e.pres.q === 2 && R.chance(0.65)) put(x, 'Malas decisiones del presidente', inc0 * R.f(0.05, 0.13)); if (e.pres.q === 1) { put(x, 'Desvío de fondos', inc0 * R.f(0.12, 0.28)); if (R.chance(0.3)) { e.scandal = s.season; e.rep = Math.max(1, e.rep - 2); if (e.sponsors.length) e.sponsors.pop(); news(s, `🕵️ Escándalo en ${cn(id)}: investigan a ${e.pres.name} por desvío de fondos. El club pierde un sponsor.`, '🏛️'); } }
-      // los socios y dueños de un club grande ponen plata antes; en uno chico la ayuda es simbólica
-      const own = (v, o, ks) => Object.entries(o).reduce((t, [k, n]) => t + (ks.includes(k) ? 0 : n), 0) * v; let flow = own(1, i, ['Venta de jugadores']) - own(1, x, ['Fichajes', 'Inversión en cantera']);
-      if (e.cash + flow < 0) { const ap = Math.min(-(e.cash + flow) * (0.25 + 0.45 * sz), inc0 * (0.04 + 0.2 * sz)) * ({ 1: 0.15, 2: 0.5 }[e.pres.q] || 1); if (ap > 0) { put(i, 'Aportes de socios y dueños', ap); flow += i['Aportes de socios y dueños']; } }
-      const over = e.cash + flow - inc0 * 0.75; if (over > 0) { put(x, 'Obras e infraestructura', over * 0.4); flow -= x['Obras e infraestructura']; } // la plata no se queda quieta
-      e.cash += flow; const tot = o => Object.values(o).reduce((t, v) => t + v, 0);
-      // un dirigente responsable ajusta antes de endeudarse
-      let g = 0; while (g++ < 3 && q.players.length > 15 && (e.cash < 0 || sal > inc0 * 1.02) && (e.pres.q >= 3 || R.chance(0.2))) { const v = sellOne(s, id, e.cash < 0 ? 'para equilibrar sus cuentas' : 'para bajar la masa salarial'); if (!v || (e.cash >= 0 && wages(q) <= inc0 * 0.98)) break; }
-      e.debt = Math.max(0, -e.cash); i['Venta de jugadores'] = e.yr.sales || 0; e.last = { s: s.season, inc: tot(i), exp: tot(x), bal: tot(i) - tot(x), i, x }; (e.hist = e.hist || []).push({ s: s.season, inc: tot(i), exp: tot(x), bal: tot(i) - tot(x), cash: e.cash }); if (e.hist.length > 60) e.hist.shift(); e.yr = { sales: 0, buys: 0, acad: 0 };
-      e.rep += (Tn.sysMedia(s, id) + (merit - 0.5) * 4 - e.rep) * (sz > 0.7 ? 0.14 : 0.22); // la marca de un grande tarda más en caer
-      const ratio = e.debt / Math.max(1, inc0); e.status = 'ok'; e.ban = false; e.msg = '';
-      if (ratio > 0.2) { e.status = 'warn'; e.msg = 'Advertencia financiera de la federación.'; news(s, `⚠️ ${cn(id)} recibió una advertencia financiera de la federación.`, '💸'); }
-      if (ratio > 0.4) { e.ban = true; e.msg += ' Restricción para fichar.'; news(s, `⛔ ${cn(id)} no puede fichar por su situación económica.`, '💸'); }
-      if (ratio > 0.55 && q.players.length > 15) { if (sellOne(s, id, 'de urgencia', 0.75)) { e.msg += ' Venta obligada de figuras.'; e.debt = Math.max(0, -e.cash); } }
-      if (ratio > 0.8) { e.msg += ' Impagos salariales: los jugadores caros piden irse.'; news(s, `😠 ${cn(id)} acumula impagos salariales.`, '💸'); }
-      if (ratio > 1) { const pts = rint(3, 9); s.ptsAdj[id] = pts; e.msg += ` Pérdida de ${pts} puntos.`; news(s, `📉 La federación le resta ${pts} puntos a ${cn(id)} la próxima temporada.`, '💸'); }
-      if (ratio > 1.4 && info.league && pos < info.n && sz < 0.85) { info.T.rank = info.T.rank.filter(z => z !== id).concat(id); (info.T.adm = info.T.adm || []).push(id); e.status = 'adm'; e.msg += ' Descenso administrativo.'; news(s, `⬇️ Descenso administrativo para ${cn(id)}.`, '💸'); }
-      if (ratio > 1.9) { s.bank.push(id); e.status = 'bank'; }
-    });
-  };
-  Tn.ecoPost = s => {
-    const ids = clubIds(s), size = Tn.sizeMap(s), auto = s.autoNow === s.season - 1;
-    ids.forEach(id => { const cl = C.club(id), e = C.ecoOf(cl); const q = sqOf(s, id); q.players.forEach(p => { if (p.ctr != null) p.ctr--; ctrOf(p); });
-      e.sponsors = (e.sponsors || []).filter(o => { o.yrs--; if (o.yrs > 0) return true; const good = e.last && e.last.bal >= 0; if (good && R.chance(0.7)) { o.yrs = rint(1, 3); o.amt = Math.round(o.amt * (0.95 + Math.random() * 0.2)); news(s, `🤝 ${o.brand} renueva con ${cn(id)}.`, '🤝'); return true; } news(s, `🤝 ${o.brand} deja de patrocinar a ${cn(id)}.`, '🤝'); return false; });
-      const a = acadOf(cl); a.youth.forEach(y => { y.age++; y.ovr = C.clamp(y.ovr + growth(y), 1, 99); }); a.youth = a.youth.filter(y => y.age <= 20); fillAcad(cl, a);
-      if (s.autoAcad) { Tn.invest(s, id); Tn.hireScout(s, id); Tn.academyBoost(s, id); }
-      // elecciones cada 4 años, o antes si la crisis se lleva puesto al presidente: en un club grande la presión llega antes
-      e.pres.years++; const crisis = e.pres.q <= 2 && (e.status !== 'ok' || e.scandal === s.season - 1) && R.chance(0.3 + 0.45 * size[id]);
-      if (crisis || (e.pres.years >= 4 && R.chance(e.pres.q >= 4 ? 0.25 : 0.5))) { const was = e.pres; e.pres = genPres(size[id], crisis); e.pres.years = 0; if (crisis) e.pres.how = 'Asumió tras la caída de ' + was.name; news(s, crisis ? `🏛️ Cae ${was.name} en ${cn(id)}. Asume ${e.pres.name} (${C.QPRES[e.pres.q]}).` : `🏛️ ${cn(id)} elige nuevo presidente: ${e.pres.name} (${C.QPRES[e.pres.q]}).`, '🏛️'); } });
-    // jugadores sin contrato -> libres
-    s.free = s.free || []; ids.forEach(id => { const q = sqOf(s, id); q.players.filter(p => p.ctr <= 0).forEach(p => { if (p.gem > s.season || R.chance(0.7) || q.starters.includes(p.id)) { p.ctr = rint(2, 4); if (Tn.renewed) try { Tn.renewed(s, id, p, q); } catch (e) { console.error(e); } return; } q.players = q.players.filter(x => x.id !== p.id); delete p.ctr; s.free.push(Object.assign(p, { from: id, fs: s.season })); }); });
-    s.free = s.free.filter(p => p.fs == null || s.season - p.fs < 3).sort((a, b) => b.ovr - a.ovr).slice(0, 120);
-    // préstamos
-    ids.forEach(id => { const q = sqOf(s, id); q.players.filter(p => p.loan).forEach(p => { const L = p.loan; q.players = q.players.filter(x => x.id !== p.id); q.starters = q.starters.filter(z => z !== p.id); const buy = L.opt && R.chance(0.4); const tgt = sqOf(s, buy ? id : L.from); delete p.loan; tgt.players.push(p); if (buy) { const be = C.ecoOf(C.club(id)), se = C.ecoOf(C.club(L.from)); be.cash -= L.opt; se.cash += L.opt; news(s, `🔁 ${cn(id)} compra a ${p.name} tras el préstamo (${money(L.opt)}).`, '🔁'); } else news(s, `🔁 ${p.name} vuelve a ${cn(L.from)} tras su préstamo.`, '🔁'); }); });
-    if (s.autoFree || auto) Tn.autoFree(s);
-    // clubes con plantel corto: fichan libres y, si no alcanza, suben juveniles
-    ids.forEach(id => { const q = sqOf(s, id), e = C.ecoOf(C.club(id)), m = C.clubMedia(q); let g = 0; while (q.players.length < 18 && g++ < 12) { const k = e.ban ? -1 : s.free.findIndex(p => p.ovr <= m + 4); if (k >= 0) { const f = s.free.splice(k, 1)[0]; delete f.from; delete f.fs; f.ctr = rint(1, 3); q.players.push(f); } else q.players.push(homegrown(s, id, pick(['DEF', 'MED', 'DEL']), m)); } Tn.mk.fix(q); });
-    s.useAcad = {}; s.sp = null; s.mkt2 = null; s.autoNow = null;
-    if (s.sync) Tn.syncOut(s);
-  };
-
-  /* ================= carrera de los jugadores ================= */
-  /** Juvenil del club a la altura de su plantel, con margen para crecer */
-  const homegrown = (s, id, pos, m) => { const nats = sqOf(s, id).players.map(p => p.nat).filter(n => n !== 'XX'), nat = nats.length ? pick(nats) : 'AR', ovr = C.clamp(Math.round(m - rint(4, 11)), 15, 88), sz = (Tn.sizeMap(s)[id] || 0.5); return C.newPlayer({ name: natName(nat), age: rint(17, 20), nat, pos, ovr, pot: C.clamp(ovr + rint(5, 12 + Math.round(sz * 4)), ovr, 94), ctr: 3 }); };
-  /** Sistemas de la 0.9.4: la media que guardaban aparte pasa a los planteles, que desde ahora son la única fuente */
-  Tn.powerToSquads = s => { if (s.power && s.dynamic) Object.entries(s.power).forEach(([id, v]) => shift(s, id, v)); delete s.power; };
-  const shift = (s, id, v) => { if (!C.club(id)) return; const q = sqOf(s, id), d = Math.round(v) - C.clubMedia(q); if (d) q.players.forEach(p => { p.ovr = C.clamp(p.ovr + d, 1, 99); if (p.pot != null && p.pot < p.ovr) p.pot = p.ovr; }); };
-  /** Lo que pasó en la temporada, leído antes de cerrarla: rendimiento de cada jugador, resultados de cada club y medias fijadas a mano */
-  Tn.careerData = s => {
-    const Ts = s.comps.map(c => Tn.sysTourn(s, c.id)).filter(Boolean), stats = Tn.mergeStats(Ts.map(T => ({ name: T.name, stats: T.stats }))), P = {}, mean = {}, dyn = {}, pow = {}, champ = {};
-    Object.entries(stats).forEach(([, t]) => { if (t.rn < 5) return; const k = t.pos, m = mean[k] = mean[k] || [0, 0]; m[0] += t.rt / t.rn; m[1]++; t.pids.forEach(pid => { P[pid] = { rt: t.rt / t.rn, pj: t.pj, pos: k }; }); });
-    Ts.forEach(T => { const w = Tn.isCup(T) ? 0.5 : 1; Object.entries(T.dyn || {}).forEach(([id, v]) => { dyn[id] = (dyn[id] || 0) + v * w; }); Object.assign(pow, T.power || {}); if (T.champion && !Tn.isCup(T)) champ[T.champion] = T.comp; });
-    return { P, mean: Object.fromEntries(Object.entries(mean).map(([k, v]) => [k, v[0] / v[1]])), dyn, pow, champ };
-  };
-  /** Un año en la vida de los planteles: los jóvenes crecen, los veteranos bajan, y con estadísticas dinámicas cada uno sube o baja según su temporada y la de su club */
-  Tn.careers = (s, Y) => {
-    const ids = clubIds(s), size = Tn.sizeMap(s), k = s.dynamic ? Tn.dynK() / 0.4 : 0, kk = Math.min(1.6, k), cyc = s.cyc = s.cyc || {}, moves = []; s.mh = s.mh || {}; Object.entries(Y.pow).forEach(([id, v]) => shift(s, id, v));
-    // el nivel general del sistema se mantiene con los años: unos suben porque otros bajan
-    const world = C.avg(ids.map(id => C.avg(sqOf(s, id).players.map(p => p.ovr)) - Tn.baseOf(s, id))), drift = C.clamp(world * 0.6, -1.5, 1.5);
-    ids.forEach(id => {
-      const q = sqOf(s, id), m = C.avg(q.players.map(p => p.ovr)), b = Tn.baseOf(s, id), gap = b - m, hot = q.players.some(p => p.gem > s.season); let tired = 0; cyc[id] = C.clamp(0.5 * (cyc[id] || 0) + R.norm() * 0.75, -2.2, 2.2);
-      if (k && Y.champ[id]) { const won = s.history.slice(-4).filter(h => (h.res[Y.champ[id]] || {}).cid === id).length; if (won >= 3 && R.chance(0.5)) { tired = -R.f(1.2, 2.8); cyc[id] = -1; news(s, `🌒 Fin de ciclo en ${cn(id)}: tras ${won} títulos en 4 temporadas, el plantel pierde el hambre.`, '🌒'); } }
-      const team = C.clamp((Y.dyn[id] || 0) * 0.3 + (cyc[id] + tired) * kk + gap * (gap > 0 ? 0.1 + 0.12 * size[id] : hot ? 0 : 0.2) - drift, -3.5, 3.5);
-      q.players.forEach(p => {
-        const o = p.ovr, y = Y.P[p.id], old = C.oldAge(p); p.age = Math.min(45, p.age + 1); let grew = 0;
-        if (p.nat !== 'XX') { if (p.age < 28) { grew = growth(p); p.ovr += grew; } if (p.age > old) p.ovr -= Math.min(5, 1 + Math.floor((p.age - old - 1) / 2) + (R.chance(0.4) ? 1 : 0)); }
-        let raw = team + (y && k ? C.clamp((y.rt - Y.mean[y.pos]) / 0.3, -1.8, 1.8) * Math.min(1, y.pj / 20) * 0.75 * kk : 0) + (k ? R.norm() * 0.4 : 0);
-        if (raw > 0) { if (p.ovr >= 88) raw *= 0.5; if (p.age >= old) raw *= 0.4; if (grew) raw *= 0.4; } else if (p.gem > s.season) raw *= 0.3;
-        const st = Math.floor(raw) + (R.chance(raw - Math.floor(raw)) ? 1 : 0); p.ovr = C.clamp(p.ovr + C.clamp(st, -4, 4), 1, 99); if (C.potOf(p) < p.ovr) p.pot = p.ovr; if (p.ovr !== o) moves.push({ id, n: p.name, nat: p.nat, pos: p.pos, o, v: p.ovr });
-      });
-      // nadie juega para siempre
-      q.players.slice().forEach(p => { if (p.nat === 'XX' || (p.age <= C.oldAge(p) + 4 && !(p.age > C.oldAge(p) + 1 && p.ovr < m - 14))) return; const y = C.academyPick(s, id, p) || homegrown(s, id, p.pos, m); Tn.mk.swapIn(q, p, y); news(s, `${p.name} (${p.age}) se retira de ${cn(id)}. Llega el juvenil ${y.name} (${y.age}, ${y.ovr}).`, '👴', { p, cid: id }); });
-      const a = (C.club(id) || {}).acad; if (a && a.lv > 5 + size[id] * 8 && R.chance(0.3)) a.lv--; // una cantera de élite hay que sostenerla
-      Tn.mk.fix(q); const nm = C.avg(q.players.map(p => p.ovr)); s.base[id] = b + (nm - b) * (hot ? 0.12 : 0.05); (s.mh[id] = s.mh[id] || []).push(Math.round(nm * 10) / 10); if (s.mh[id].length > 80) s.mh[id].shift();
-    });
-    const mean0 = C.avg(ids.map(id => s.base[id])); s.mean0 = s.mean0 || mean0; ids.forEach(id => { s.base[id] -= (mean0 - s.mean0) * 0.5; });
-    moves.sort((a, b) => (b.v - b.o) - (a.v - a.o)); const lite = x => Object.assign(x, { c: cn(x.id) }); s.evol = { season: s.season - 1, up: moves.slice(0, 5).filter(x => x.v > x.o).map(lite), down: moves.slice(-5).reverse().filter(x => x.v < x.o).map(lite) };
-    if ((s.season - 1) % 4 === 0) golden(s, size);
-  };
-  /* Cada 4 temporadas un club chico saca una camada única. No se anuncia en ningún lado: el usuario la tiene que descubrir. */
-  const golden = (s, size) => {
-    s.gems = s.gems || []; const L = clubIds(s).filter(id => size[id] < 0.5 && !s.gems.includes(id)); if (!L.length) return; const id = pick(L), q = sqOf(s, id), m = C.clubMedia(q), nats = q.players.map(p => p.nat).filter(n => n !== 'XX'); s.gems.push(id);
-    ['DEF', 'DEF', 'MED', 'MED', 'DEL', 'DEL', R.chance(0.5) ? 'ARQ' : 'MED'].forEach(pos => { const w = q.players.filter(p => p.pos === pos && !p.gem).sort((a, b) => a.ovr - b.ovr)[0], nat = nats.length ? pick(nats) : 'AR', y = C.newPlayer({ name: natName(nat), age: rint(17, 19), nat, pos, ovr: C.clamp(m + rint(-2, 5), 30, 84), pot: rint(84, 94), ctr: 6, gem: s.season + rint(4, 6) }); if (w) Tn.mk.swapIn(q, w, y); else q.players.push(y); });
-    Tn.mk.fix(q);
-  };
-
   /* ================= gestión a cargo del simulador ================= */
-  Tn.sponsorOffers = s => { if (s.sp && s.sp.season === s.season) return s.sp.offers; const o = []; clubIds(s).forEach(id => { const cl = C.club(id), e = C.ecoOf(cl), free = 3 - spons(cl).length, k = Math.max(1, Math.min(free, R.chance(0.6) ? 2 : 1)), used = new Set(spons(cl).map(x => x.brand)); for (let i = 0; i < k; i++) { const b = pick(BR.filter(x => !used.has(x))); used.add(b); o.push({ id, brand: b, amt: Math.round(wageRef(e.rep) * 0.08 * BRT(b) / 1e3) * 1e3, yrs: rint(1, 3), st: '' }); } }); s.sp = { season: s.season, offers: o }; return o; };
-  Tn.sponsorSign = (s, o) => { const cl = C.club(o.id), e = C.ecoOf(cl); if (spons(cl).length >= 3) { o.st = 'r'; return false; } e.sponsors.push({ brand: o.brand, amt: o.amt, yrs: o.yrs }); o.st = 'a'; news(s, `🏷️ ${o.brand} firma con ${cn(o.id)} (${money(o.amt)}/año, ${o.yrs} año/s).`, '🏷️'); return true; };
-  /** Cada club decide sus marcas: los buenos dirigentes firman lo mejor, los malos dejan pasar contratos */
-  Tn.autoSponsors = s => { let n = 0; Tn.sponsorOffers(s).slice().sort((a, b) => b.amt - a.amt).forEach(o => { if (o.st) return; const q = C.ecoOf(C.club(o.id)).pres.q; if (R.chance(q <= 2 ? 0.6 : 0.92)) n += Tn.sponsorSign(s, o) ? 1 : 0; else o.st = 'r'; }); return n; };
-  /** Reparte a los libres: van al club que más los necesita, que está a su nivel y que puede pagarles */
-  Tn.autoFree = s => {
-    const ids = clubIds(s), size = Tn.sizeMap(s); let n = 0; s.free = s.free || []; const left = [];
-    s.free.slice().sort((a, b) => b.ovr - a.ovr).forEach(p => {
-      const L = ids.filter(id => { const q = sqOf(s, id), e = C.ecoOf(C.club(id)), m = C.clubMedia(q); return !e.ban && q.players.length < 25 && p.ovr >= m - 5 && p.ovr <= m + 9 && wages(q) + C.pSal(p) < Tn.income(s, id) * 0.95; });
-      if (!L.length) { left.push(p); return; } const id = R.wpick(L.map(z => { const q = sqOf(s, z), same = q.players.filter(x => x.pos === p.pos).length; return [z, (0.4 + size[z]) * Math.max(0.2, 9 - same) * (z === p.from ? 0.2 : 1) * (q.players.length < 20 ? 2 : 1)]; }));
-      delete p.from; delete p.fs; p.ctr = rint(1, 3); const q = sqOf(s, id); q.players.push(p); Tn.mk.fix(q); n++; news(s, `🆓 ${cn(id)} ficha al libre ${p.name} (${p.ovr}).`, '🆓');
-    }); s.free = left; return n;
-  };
-  /** Costo de subir la cantera un nivel */
-  Tn.acadCost = lv => Math.round(0.45e6 * Math.pow(1.27, lv) / 1e4) * 1e4;
-  /** El club invierte en su cantera solo si le sobra: nunca compromete más de una parte chica de su caja ni el pago de sueldos. Devuelve lo gastado */
-  Tn.invest = (s, id, force) => {
-    const c = C.club(id), e = C.ecoOf(c), a = acadOf(c), cost = Tn.acadCost(a.lv); if (a.lv >= 15) return 0; const cap = e.cash * (e.pres.q >= 4 ? 0.2 : e.pres.q === 3 ? 0.14 : 0.07);
-    if (force ? e.cash < cost : e.ban || cost > cap || e.cash - cost < wages(sqOf(s, id)) * 0.2) return 0; e.cash -= cost; e.yr.acad = (e.yr.acad || 0) + cost; a.lv++; news(s, `🧒 ${cn(id)} invierte ${money(cost)} en su cantera: ahora es ${TIERN(a.lv).toLowerCase()} (nivel ${a.lv}).`, '🧒'); return cost;
-  };
-  Tn.scoutCost = lv => lv * lv * 1.2e5;
-  /** Contrata un ojeador acorde a la caja; con los 3 lugares ocupados reemplaza al peor si consigue uno mejor */
-  Tn.hireScout = (s, id, force) => {
-    const c = C.club(id), e = C.ecoOf(c), a = acadOf(c); let lv = 5; while (lv > 0 && Tn.scoutCost(lv) > e.cash * (force ? 1 : 0.04)) lv--; if (!lv || (e.ban && !force)) return 0; const w = a.scouts.length >= 3 ? a.scouts.slice().sort((x, y) => x.lv - y.lv)[0] : null; if (w && w.lv >= lv) return 0;
-    if (w) a.scouts.splice(a.scouts.indexOf(w), 1); const o = { name: natName(pick(['AR', 'UY', 'ES', 'IT', 'BR'])), lv }; a.scouts.push(o); const cost = Tn.scoutCost(lv); e.cash -= cost; e.yr.acad = (e.yr.acad || 0) + cost; news(s, `🔭 ${cn(id)} contrata al ojeador ${o.name} (${'★'.repeat(lv)}).`, '🧒'); return cost;
-  };
-  /** Sube a los juveniles que ya están para el primer equipo o que prometen más que el peor suplente de su puesto. El que sale queda libre */
-  Tn.academyBoost = (s, id) => {
-    const c = C.club(id), a = c.acad, q = sqOf(s, id); if (!a || !a.youth.length) return 0; const m = C.clubMedia(q); let n = 0;
-    a.youth.filter(y => y.age >= 17).sort((x, y) => (y.ovr * 2 + y.pot) - (x.ovr * 2 + x.pot)).forEach(y => {
-      if (n >= 3) return; const w = q.players.filter(p => p.pos === y.pos && !q.starters.includes(p.id) && !p.gem && !p.loan).sort((x, z) => x.ovr - z.ovr)[0], low = w ? w.ovr : m - 8; if (!(y.ovr >= low + 1 || (y.pot >= low + 5 && y.ovr >= low - 13))) return;
-      const p = C.deep(y); p.ctr = 3; a.youth = a.youth.filter(x => x.id !== y.id); n++;
-      if (q.players.length >= 22 && w) { Tn.mk.swapIn(q, w, p); if (w.ovr >= 45 && s.eco) (s.free = s.free || []).push(Object.assign(w, { from: id, fs: s.season })); } else q.players.push(p); news(s, `⬆️ ${cn(id)} sube de su cantera a ${p.name} (${p.pos}, ${p.age} años, ${p.ovr}).`, '🧒');
-    }); if (n) Tn.mk.fix(q); return n;
-  };
   /** Elegir el destino de los clubes en bancarrota */
   C.askBankrupt = function (s, auto) {
     const bk = (s.bank || []).filter(id => C.club(id)); s.bank = []; if (!bk.length) return;
-    if (auto) { bk.forEach(id => { const c = C.club(id), x = C.ecoOf(c), big = (Tn.sizeMap(s)[id] || 0) > 0.6; x.debt = 0; x.status = 'ok'; x.ban = false; x.pres = genPres(1, true); x.pres.years = 0; x.cash = wageRef(x.rep) * (big ? 0.4 : 0.15); news(s, big ? `🏢 ${c.name} quiebra y lo compra un grupo inversor: arranca de nuevo con las deudas saldadas.` : `❤️ Colecta de hinchas: ${c.name} se salva de la quiebra.`, '🏚️'); }); return; }
+    if (auto) { bk.forEach(id => E('bankrupt', s, id, 0)); return; }
     const ov = C.modal(`<h3>🏚️ Quiebra${C.xBtn}</h3><p class="mut sm-t">Estos clubes están en bancarrota. Elige su destino.</p>${bk.map(id => `<div class="card" style="margin:6px 0"><div class="row">${crest(id, 28)}<b style="flex:1">${esc(cn(id))}</b><span class="pill">Deuda ${money(C.ecoOf(C.club(id)).debt)}</span></div><div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="sm" data-a="bk-1" data-id="${id}">1 · Colecta de hinchas</button><button class="sm" data-a="bk-2" data-id="${id}">2 · Se vuelve SAD</button><button class="sm dng" data-a="bk-3" data-id="${id}">3 · Desafiliación</button></div></div>`).join('')}`);
     const done = e => { e.closest('.card').remove(); C.save(); if (!ov.querySelector('.card')) { C.close(ov); C.go('lview', C.arg); } };
-    A['bk-1'] = e => { const c = C.club(e.dataset.id), x = C.ecoOf(c); x.cash = wageRef(x.rep) * 0.1; x.debt = 0; x.ban = false; x.status = 'ok'; news(s, `❤️ Colecta de hinchas: ${c.name} se salva de la quiebra.`, '🏚️'); done(e); };
-    A['bk-2'] = e => { const c = C.club(e.dataset.id), x = C.ecoOf(c); x.cash = wageRef(x.rep) * 0.4; x.debt = 0; x.ban = false; x.status = 'ok'; x.pres = genPres(); x.pres.q = pick([3, 4, 5]); x.pres.years = 0; x.sponsors = []; news(s, `🏢 ${c.name} es vendido a una empresa y se convierte en SAD.`, '🏚️'); done(e); };
-    A['bk-3'] = e => { const c = C.club(e.dataset.id); s.comps.forEach(k => { k.teams = (k.teams || []).filter(z => z !== c.id); }); news(s, `🚫 ${c.name} es desafiliado de la liga.`, '🏚️'); done(e); };
+    [1, 2, 3].forEach(n => { A['bk-' + n] = e => { E('bankrupt', s, e.dataset.id, n); done(e); }; });
   };
 
   /* ================= Economía y fichajes (modal del sistema) ================= */
@@ -4868,16 +4630,12 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     A['ca-all'] = e => { const k = e.dataset.k, L = here(), r = L.map(id => CA[k](id)).filter(Boolean), sum = r.reduce((t, v) => t + v, 0), no = L.length - r.length; C.save(); C.toast(k === 'up' ? (sum ? `⬆️ ${sum} juveniles subieron en ${r.length} clubes` : 'Ningún juvenil mejora a su plantel todavía') : r.length ? `${k === 'inv' ? '💰' : '🔭'} ${r.length} club(es) gastaron ${money(sum)}${no ? ` · ${no} prefirieron guardar la plata` : ''}` : 'Ningún club quiso gastar: no les sobra caja', 4500); d(); };
     A['ca-see'] = e => C.academyModal(C.club(e.dataset.id), s, () => { if (document.body.contains(ov)) d(); });
     I['mx-b'] = e => { sel.b = e.value; d(); }; I['mx-s'] = e => { sel.s = e.value; sel.p = null; d(); }; I['mx-p'] = e => { sel.p = e.value; d(); }; I['mx-t'] = e => { sel.type = e.value; d(); };
-    const move = (p, from, to) => { const fq = sqOf(s, from), tq = sqOf(s, to); fq.players = fq.players.filter(x => x.id !== p.id); fq.starters = fq.starters.filter(z => z !== p.id); if (fq.captain === p.id) fq.captain = null; tq.players.push(p); const bench = fq.players.filter(x => !fq.starters.includes(x.id)).sort((a, b) => b.ovr - a.ovr); while (fq.starters.length < 11 && bench.length) fq.starters.push(bench.shift().id); };
     A['mx-go'] = () => {
-      const bs = sel.b, ss = sel.s; if (bs === ss) { C.toast('Elige dos clubes distintos'); return; } const sq = sqOf(s, ss), pl = sq.players.find(p => p.id === sel.p); if (!pl) return; const be = C.ecoOf(C.club(bs)), se = C.ecoOf(C.club(ss)); const price = (+$('#mx-pr', ov).value || 0) * 1e3;
-      if (be.ban) { C.toast('🚫 ' + cn(bs) + ' tiene restricción para fichar'); return; }
-      if (sel.type === 'buy') { const pay = be.pres.q <= 2 ? Math.round(price * 1.3) : price; be.cash -= pay; be.yr.buys += pay; se.cash += pay; se.yr.sales += pay; move(pl, ss, bs); news(s, `💸 ${cn(bs)} ficha a ${pl.name} (${pl.ovr}) de ${cn(ss)} por ${money(pay)}.`, '💸'); }
-      else if (sel.type === 'swap') { const sw = sqOf(s, bs).players.find(p => p.id === ($('#mx-sw', ov) || {}).value); if (!sw) return; move(pl, ss, bs); move(sw, bs, ss); news(s, `🔁 Intercambio: ${pl.name} (${cn(ss)}) ⇄ ${sw.name} (${cn(bs)}).`, '🔁'); }
-      else { pl.loan = { from: ss, opt: sel.type === 'loanopt' ? price : 0 }; move(pl, ss, bs); news(s, `📤 ${cn(bs)} toma a préstamo a ${pl.name} de ${cn(ss)}${sel.type === 'loanopt' ? ` con opción de compra (${money(price)})` : ''}.`, '📤'); }
+      const bs = sel.b, ss = sel.s; if (bs === ss) { C.toast('Elige dos clubes distintos'); return; } if (!sqOf(s, ss).players.some(p => p.id === sel.p)) return;
+      const r = E('deal', s, sel.type, bs, ss, sel.p, (+$('#mx-pr', ov).value || 0) * 1e3, ($('#mx-sw', ov) || {}).value); if (r === false) C.toast('🚫 ' + cn(bs) + ' tiene restricción para fichar'); if (!r) return;
       C.save(); C.toast('Fichaje realizado'); sel.p = null; d();
     };
-    A['fr-go'] = e => { const i = +e.dataset.i, p = s.free[i]; if (!p) return; const to = $('#fr-' + i, ov).value; if (C.ecoOf(C.club(to)).ban) { C.toast('🚫 Ese club tiene restricción para fichar'); return; } s.free.splice(i, 1); delete p.from; p.ctr = rint(2, 4); sqOf(s, to).players.push(p); news(s, `🆓 ${cn(to)} ficha al libre ${p.name} (${p.ovr}).`, '🆓'); C.save(); d(); };
+    A['fr-go'] = e => { const i = +e.dataset.i, p = s.free[i]; if (!p) return; const to = $('#fr-' + i, ov).value; if (C.ecoOf(C.club(to)).ban) { C.toast('🚫 Ese club tiene restricción para fichar'); return; } E('signFree', s, i, to); C.save(); d(); };
     const accept = o => Tn.sponsorSign(s, o);
     A['sp-a'] = e => { accept(s.sp.offers[+e.dataset.i]); C.save(); d(); }; A['sp-r'] = e => { s.sp.offers[+e.dataset.i].st = 'r'; C.save(); d(); };
     A['sp-all'] = () => { s.sp.offers.forEach(o => { if (!o.st && inDiv(o.id)) accept(o); }); C.save(); d(); }; A['sp-none'] = () => { s.sp.offers.forEach(o => { if (!o.st && inDiv(o.id)) o.st = 'r'; }); C.save(); d(); };
@@ -4926,80 +4684,17 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
 /* Transfermarket: ofertas del simulador, ofertas propias, pases internacionales e historial */
 (function (C) {
   'use strict';
-  const A = C.A, I = C.I, esc = C.esc, $ = C.$, Tn = C.Tourn, cn = C.clubName, R = C.rnd, M = 1e6;
+  const A = C.A, I = C.I, esc = C.esc, $ = C.$, Tn = C.Tourn, cn = C.clubName, E = C.E, M = 1e6;
   const crest = (id, s) => C.crest(C.club(id), s || 22), sqOf = Tn.sqOf, ids = Tn.clubIds;
   const inM = v => Math.round(v / M * 10) / 10;
 
-  /* ---------- Precio de un jugador ---------- */
-  // media desde, media hasta, precio desde, precio hasta (millones)
-  const PRICE = [[1, 20, 0.05, 0.95], [21, 40, 1, 5], [41, 60, 6, 10], [61, 75, 11, 25], [76, 80, 26, 50], [81, 85, 51, 75], [86, 90, 76, 130], [91, 95, 131, 180], [96, 99, 212, 228]];
-  C.pBase = ovr => { const t = PRICE.find(x => ovr <= x[1]) || PRICE[8]; return M * (t[2] + (t[3] - t[2]) * C.clamp((ovr - t[0]) / (t[1] - t[0]), 0, 1)); };
-  /** Valor de mercado: precio de su categoría ajustado por edad, potencial, contrato, lesión e importancia en el plantel (q, opcional) */
-  C.pValue = function (p, q) {
-    const up = Math.max(0, C.potOf(p) - p.ovr); let v = C.pBase(p.ovr);
-    if (p.nat !== 'XX') v *= p.age <= 21 ? 1 + Math.min(0.35, up / 60) : p.age <= 27 ? 1 + Math.min(0.2, up / 100) : p.age <= 30 ? 0.95 : p.age <= 32 ? 0.75 : p.age <= 34 ? 0.5 : 0.3;
-    if (p.ctr != null) v *= p.ctr <= 0 ? 0.6 : p.ctr === 1 ? 0.9 : 1;
-    if (p.inj > 0) v *= Math.max(0.75, 1 - 0.03 * p.inj);
-    if (q) v *= q.captain === p.id ? 1.1 : (q.starters || []).includes(p.id) ? 1.05 : 0.92;
-    return Math.max(2e4, v >= M ? Math.round(v / 1e5) * 1e5 : Math.round(v / 1e4) * 1e4);
-  };
-
-  /* ---------- Plata de los clubes ---------- */
-  /* con economía: la caja del club. Sin economía: un presupuesto por temporada según nivel y grandeza */
-  const purse = s => { if (!s.bud || s.bud.season !== s.season) s.bud = { season: s.season, b: {} }; return s.bud.b; };
-  Tn.budget = (s, id) => {
-    const c = C.club(id); if (s.eco) { const e = C.ecoOf(c); return e.ban ? 0 : Math.max(0, e.cash); }
-    const b = purse(s); if (b[id] == null) { const q = (s.sq || {})[id] || c; b[id] = Math.round(C.pBase(C.clubMedia(q)) * (0.6 + C.bigOf(id) * 0.15) * (0.8 + (C.hash(id + s.season) % 50) / 100) / 1e5) * 1e5; } return b[id];
-  };
-  const pay = (s, id, v) => { if (s.eco) { const e = C.ecoOf(C.club(id)); e.cash -= v; if (v > 0) e.yr.buys += v; else e.yr.sales -= v; e.debt = Math.max(0, -e.cash); } else { Tn.budget(s, id); purse(s)[id] -= v; } };
+  /* precios, presupuestos, pases y ofertas del simulador: rust/motor/src/mercado.rs */
+  C.enMotor(Tn, 'budget', 'mktGen', 'mktConfirm');
+  /** El simulador responde las ofertas. only (opcional) = función que elige cuáles */
+  Tn.mktAuto = (s, only) => E('mktAuto', s, only ? s.mkt.offers.filter(only).map(o => o.id) : null);
+  const price = o => E('offerPrice', o);
   /** 'g' puede comprarlo, 'y' lo compra por poco, 'r' no le alcanza */
   const afford = (s, id, v) => { const b = Tn.budget(s, id); return b >= v * 1.2 ? 'g' : b >= v && b > 0 ? 'y' : 'r'; };
-
-  /* ---------- Movimientos de plantel ---------- */
-  const youth = (p, drop) => C.newPlayer({ name: C.nameFor(p.nat), age: R.int(17, 21), nat: p.nat, pos: p.pos, ovr: C.clamp(p.ovr - drop, 20, 99) });
-  /** Deja el plantel con 11 titulares válidos y capitán */
-  const fixSq = q => {
-    if (q.players.length && !q.players.some(p => p.pos === 'ARQ')) q.players.push(youth({ nat: q.players[0].nat, pos: 'ARQ', ovr: C.clubMedia(q) }, R.int(3, 9))); // se quedó sin arqueros: sube uno de la cantera
-    q.starters = q.starters.filter(id => q.players.some(p => p.id === id)); const rest = () => q.players.filter(p => !q.starters.includes(p.id)).sort((a, b) => b.ovr - a.ovr);
-    if (!q.players.some(p => p.pos === 'ARQ' && q.starters.includes(p.id))) { const g = rest().find(p => p.pos === 'ARQ'); if (g) { if (q.starters.length >= 11) q.starters.pop(); q.starters.unshift(g.id); } }
-    while (q.starters.length < 11) { const L = rest(), p = L.find(x => x.pos !== 'ARQ') || L[0]; if (!p) break; q.starters.push(p.id); }
-    if (!q.starters.includes(q.captain)) { const c = q.players.filter(p => q.starters.includes(p.id)).sort((a, b) => b.ovr - a.ovr)[0]; q.captain = c ? c.id : null; }
-  };
-  const leave = (q, p) => { const i = q.players.indexOf(p), lone = q.players.filter(x => x.pos === p.pos).length <= (p.pos === 'ARQ' ? 1 : 3); if (q.players.length <= 18 || lone) { const y = youth(p, R.int(6, 12)); q.players[i] = y; const k = q.starters.indexOf(p.id); if (k >= 0) q.starters[k] = y.id; } else q.players.splice(i, 1); fixSq(q); };
-  const join = (q, p) => { q.players.push(p); const w = q.players.filter(x => x !== p && x.pos === p.pos && q.starters.includes(x.id)).sort((a, b) => a.ovr - b.ovr)[0]; if (w && p.ovr > w.ovr) q.starters[q.starters.indexOf(w.id)] = p.id; fixSq(q); };
-  const book = (s, o) => { (s.xfers = s.xfers || []).unshift(Object.assign({ season: s.season, year: s.year || null }, o)); if (s.xfers.length > 1500) s.xfers.length = 1500; };
-  const info = p => ({ name: p.name, pos: p.pos, age: p.age, ovr: p.ovr, nat: p.nat });
-
-  /** Pase entre clubes del sistema. Devuelve false si ya no se puede hacer */
-  const transfer = (s, from, to, pid, v, loan, why) => {
-    const a = sqOf(s, from), p = a.players.find(x => x.id === pid); if (!p || from === to || Tn.budget(s, to) < v) return false;
-    leave(a, p); if (loan) p.loan = { from, opt: 0 }; join(sqOf(s, to), p); pay(s, to, v); pay(s, from, -v);
-    book(s, Object.assign(info(p), { kind: 'L', from: cn(from), to: cn(to), v, loan: !!loan }));
-    Tn.news(s, loan ? `${cn(to)} tomó a préstamo a ${p.name} (${p.pos}, ${p.ovr}) de ${cn(from)}; vuelve al terminar la próxima temporada.` : `${cn(to)} fichó a ${p.name} (${p.pos}, ${p.ovr}) desde ${cn(from)} por ${C.money(v)}.${why ? ` ${cn(from)} vende ${why}.` : ''}`, '💱'); return true;
-  };
-  /** Venta al exterior: el jugador deja el sistema */
-  const abroad = (s, from, p, v, why, name) => { leave(sqOf(s, from), p); pay(s, from, -v); delete p.loan; book(s, Object.assign(info(p), { kind: 'S', from: cn(from), to: name || 'Liga extranjera', v })); Tn.news(s, `${cn(from)} vende a ${p.name} (${p.pos}, ${p.ovr}) a ${name || 'una liga extranjera'} por ${C.money(v)}${why ? ' ' + why : ''}.`, '🛫'); };
-  /** Pone a nw en el lugar de oldP, también como titular y capitán */
-  const swapIn = (q, oldP, nw) => { const i = q.players.findIndex(x => x.id === oldP.id); if (i >= 0) q.players[i] = nw; const k = q.starters.indexOf(oldP.id); if (k >= 0) q.starters[k] = nw.id; if (q.captain === oldP.id) q.captain = null; fixSq(q); };
-  Tn.mk = { transfer, abroad, swapIn, fix: fixSq };
-
-  /* ---------- Ofertas del simulador ---------- */
-  const price = o => Math.round((o.v != null ? o.v : (o.fee || 0) * M) * (o.loan ? 0.15 : 1));
-  const genOffers = s => {
-    if (s.mkt && s.mkt.season === s.season && (s.mkt.done || s.mkt.offers.every(o => o.v != null))) return; const L = ids(s), offers = [], n = s.market ? Math.max(3, Math.round(L.length * 0.7)) : 0, left = {}, size = Tn.sizeMap(s); let g = 0;
-    while (offers.length < n && g++ < 600 && L.length > 1) {
-      const buyer = R.wpick(L.map(id => [id, 0.25 + size[id]])), seller = R.wpick(L.map(id => [id, 1.2 - size[id] * 0.6])); if (buyer === seller) continue;
-      const q = sqOf(s, seller), mb = C.clubMedia(sqOf(s, buyer)), loan = R.chance(0.25); if (left[buyer] == null) left[buyer] = Tn.spend(s, buyer);
-      const pool = q.players.filter(p => p.id !== q.captain && p.age <= 33 && !(loan && q.starters.includes(p.id)) && (p.ovr >= mb - 3 || (p.age <= 22 && p.ovr >= mb - 11 && C.potOf(p) >= mb + 3)) && !(p.gem > s.season) && !p.loan && !offers.some(o => o.pid === p.id) && C.pValue(p, q) * (loan ? 0.15 : 1) <= left[buyer]); if (!pool.length) continue;
-      const p = R.wpick(pool.map(x => [x, Math.max(1, x.ovr - 40) * (x.age <= 22 ? 1.6 : 1)])), o = Object.assign(info(p), { id: C.uid(), buyer, seller, pid: p.id, v: C.pValue(p, q), st: 'p', loan }); left[buyer] -= price(o); offers.push(o);
-    }
-    s.mkt = { season: s.season, offers, done: !s.market }; C.save();
-  };
-  Tn.mktGen = genOffers;
-  /** El simulador responde como lo haría cada vendedor: suelta al que sobra o al que le salva las cuentas y se resiste a perder figuras */
-  Tn.mktAuto = (s, only) => s.mkt.offers.forEach(o => { if (only && (o.st !== 'p' || !only(o))) return; const q = sqOf(s, o.seller), rk = q.players.slice().sort((a, b) => b.ovr - a.ovr).findIndex(p => p.id === o.pid), poor = s.eco && C.ecoOf(C.club(o.seller)).cash < 0; o.st = R.chance(poor ? 0.95 : rk < 2 ? 0.4 : rk < 6 ? 0.6 : 0.8) ? 'a' : 'r'; });
-  /** Concreta las aceptadas; las que quedaron sin responder se toman como rechazadas */
-  Tn.mktConfirm = s => { let n = 0; s.mkt.offers.forEach(o => { if (o.st === 'a') { if (transfer(s, o.seller, o.buyer, o.pid, price(o), o.loan)) n++; else o.st = 'x'; } else o.st = 'r'; }); s.mkt.done = true; return n; };
 
   /* ---------- Piezas de interfaz ---------- */
   const opts = (L, cur) => L.map(([v, t]) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(t)}</option>`).join('');
@@ -5067,15 +4762,14 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     A['mk-ok'] = () => { const n = Tn.mktConfirm(s); done(`Ofertas resueltas: ${n} pase(s)`); };
     I['mk-div'] = e => { u.div = e.value; u.club = u.pid = u.v = null; d(); }; I['mk-club'] = e => { u.club = e.value; u.pid = u.v = null; d(); }; A['mk-pl'] = e => { u.pid = e.dataset.id; u.v = null; d(); };
     I['mk-v'] = e => { u.v = Math.max(0, +e.value || 0) * M; d(); };
-    A['mk-buy'] = e => { const x = cur(), to = e.dataset.id, from = u.club; if (!x) return; C.confirm(`¿${cn(to)} compra a ${x.p.name} (${cn(from)}) por ${C.money(x.v)}?`, () => { if (transfer(s, from, to, x.p.id, x.v)) done(`💱 ${x.p.name} pasa a ${cn(to)}`); else C.toast('El pase no se pudo hacer'); }, 'Comprar'); };
+    A['mk-buy'] = e => { const x = cur(), to = e.dataset.id, from = u.club; if (!x) return; C.confirm(`¿${cn(to)} compra a ${x.p.name} (${cn(from)}) por ${C.money(x.v)}?`, () => { if (E('transfer', s, from, to, x.p.id, x.v)) done(`💱 ${x.p.name} pasa a ${cn(to)}`); else C.toast('El pase no se pudo hacer'); }, 'Comprar'); };
     I['mk-f'] = e => { const k = e.dataset.k, f = u.f; f[k] = ['age', 'ovr', 'pot'].includes(k) ? C.clamp(Math.round(+e.value) || 1, k === 'age' ? 15 : 1, k === 'age' ? 45 : 99) : e.value; if (['age', 'ovr', 'pot', 'nat'].includes(k)) { f.v = null; d(); } };
     I['mk-fv'] = e => { u.f.v = Math.max(0, +e.value || 0) * M; d(); }; A['mk-rnd'] = () => { u.f.name = C.nameFor(u.f.nat); d(); };
     A['mk-fbuy'] = e => {
       const f = u.f, to = e.dataset.id, v = fVal(); if (!f.name.trim()) { C.toast('Ponle un nombre al jugador'); return; }
       C.confirm(`¿${cn(to)} compra a ${f.name} por ${C.money(v)}?`, () => {
-        if (Tn.budget(s, to) < v) { C.toast('No le alcanza'); return; }
-        const p = C.newPlayer({ name: f.name.trim(), age: f.age, nat: f.nat, pos: f.pos, ovr: f.ovr, pot: Math.max(f.pot, f.ovr), ctr: 3 }), from = f.from.trim() || 'Liga extranjera';
-        join(sqOf(s, to), p); pay(s, to, v); book(s, Object.assign(info(p), { kind: 'B', from, to: cn(to), v })); Tn.news(s, `${cn(to)} ficha del exterior a ${p.name} (${p.pos}, ${p.ovr}), que llega de ${from} por ${C.money(v)}.`, '🛬'); f.name = ''; f.v = null; done(`🛬 ${p.name} llega a ${cn(to)}`);
+        const p = E('buyAbroad', s, to, f, v); if (!p) { C.toast('No le alcanza'); return; }
+        f.name = ''; f.v = null; done(`🛬 ${p.name} llega a ${cn(to)}`);
       }, 'Fichar');
     };
     I['mk-dst'] = e => { u.dst = e.value; }; A['mk-unassoc'] = () => { u.dstId = null; d(); };
@@ -5083,13 +4777,12 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     A['mk-sell'] = () => {
       const x = cur(), from = u.club, dst = u.dstId, name = dst ? cn(dst) : u.dst.trim() || 'Liga extranjera'; if (!x) return;
       C.confirm(`¿Vender a ${x.p.name} a ${name} por ${C.money(x.v)}?`, () => {
-        abroad(s, from, x.p, x.v, '', name);
-        if (dst) { const c = C.club(dst); if (!c.players.some(p => p.id === x.p.id)) { c.players.push(C.deep(x.p)); C.ensureLineup(c); } C.db.systems.forEach(o => { if (o.sq && o.sq[dst] && !o.sq[dst].players.some(p => p.id === x.p.id)) join(o.sq[dst], C.deep(x.p)); }); }
+        E('sellAbroad', s, from, x.p.id, x.v, dst, name);
         done(`🛫 ${x.p.name} se va a ${name}`);
       }, 'Vender');
     };
   };
-  A['lv-mkt'] = () => { const s = C.arg.sys; genOffers(s); open(s, s.mkt.done ? 'new' : 'off'); };
+  A['lv-mkt'] = () => { const s = C.arg.sys; Tn.mktGen(s); open(s, s.mkt.done ? 'new' : 'off'); };
   A['mk-hist'] = () => open(C.arg.sys, 'hist', true);
 })(globalThis.CLS);
 
@@ -6862,21 +6555,6 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   /* ===== importancia de la competición y refuerzos por grandeza ===== */
   I['cx-imp'] = el => { const s = C.arg.sys, c = s && s.comps.find(x => x.id === el.dataset.id); if (c) { c.imp = +el.value; C.save(); } };
 
-  /* ===== cierre de temporada: técnicos, préstamos y refuerzos ===== */
-  Tn.closeStaff = function (sys) {
-      const sq = sys.sq || {};
-      if (!sys.eco) Object.keys(sq).forEach(id => { const q = sq[id]; (q.players || []).filter(p => p.loan).forEach(p => { const L = p.loan; q.players = q.players.filter(x => x.id !== p.id); q.starters = (q.starters || []).filter(z => z !== p.id); delete p.loan; const t = sq[L.from]; if (t) t.players.push(p); }); });
-      const news = t => Tn.news(sys, t, '👔');
-      if (sys.coachAuto) { sys.coaches = sys.coaches || {};
-        sys.comps.forEach(cp => { const T = Tn.sysTourn(sys, cp.id); if (!T || !T.done) return; const rk = Tn.ranking(T), n = rk.length; if (n < 4) return; const byMed = rk.slice().sort((a, b) => Tn.baseMedia(b) - Tn.baseMedia(a));
-          rk.forEach((id, pos) => { const cl = C.club(id); if (!cl) return; const co = sys.coaches[id] || (sys.coaches[id] = Object.assign({}, cl.coach || C.genCoach(C.clubMedia(cl), [{ id: 'rio' }]))); const exp = byMed.indexOf(id), d = (exp - pos) / n;
-            if (pos === 0 && C.rnd.chance(0.7) || d >= 0.3 && C.rnd.chance(0.55)) { if ((co.exp || 3) < 5) { co.exp = (co.exp || 3) + 1; news(`${co.name} (${cn(id)}) sube a ${co.exp}★ por su campaña.`); } }
-            else if (d <= -0.3 && C.rnd.chance(0.6) || pos >= n - 2 && C.rnd.chance(0.35)) { if ((co.exp || 3) > 1) { co.exp = (co.exp || 3) - 1; news(`${co.name} (${cn(id)}) baja a ${co.exp}★ tras una mala campaña.`); }
-              if ((co.exp || 3) <= 2 && C.rnd.chance(0.5 + (d < -0.4 ? 0.3 : 0))) { const nw = C.genCoach(C.clubMedia(cl), [{ id: C.rnd.pick(C.COACH_STYLES()) }]); news(`${cn(id)} despide a ${co.name} y contrata a ${nw.name} (${nw.exp}★).`); sys.coaches[id] = nw; } } }); }); }
-      if (!sys.dynamic && !sys.eco) Object.keys(sq).forEach(id => { const B = C.bigOf(id), q = sq[id]; if (!q.players || !q.players.length) return; // con dinamismo o economía, de esto se ocupa Tn.careers
-        if (B >= 6 && C.rnd.chance((B - 5) / 6)) { const w = q.players.filter(p => (q.starters || []).includes(p.id)).sort((a, b) => a.ovr - b.ovr).slice(0, 2); w.forEach(p => { p.ovr = C.clamp(p.ovr + C.rnd.int(1, 1 + Math.ceil((B - 5) / 2)), 1, 99); }); if (w.length) Tn.news(sys, `${cn(id)} se refuerza para la próxima temporada.`, '🧲'); }
-        else if (B <= 2 && C.rnd.chance(0.25)) { const p = q.players[C.rnd.int(0, q.players.length - 1)]; p.ovr = C.clamp(p.ovr - 1, 1, 99); } });
-  };
   A['lv-coach'] = () => { const s = C.arg.sys; const ov = C.modal('', 'w'); const d = () => { const ids = [...new Set(s.comps.flatMap(c => (Tn.sysTourn(s, c.id) || { teams: c.teams || [] }).teams))].filter(id => C.club(id));
     $('.md', ov).innerHTML = `<h3>👔 Técnicos${C.xBtn}</h3><label class="it"><input type="checkbox" data-c="coach-auto" ${s.coachAuto ? 'checked' : ''}> Cambiar técnicos automáticamente (suben o bajan de estrellas según sus campañas y pueden ser despedidos)</label>
       <table class="tbl"><tr><th class="l">Club</th><th class="l">Técnico</th><th>Estrellas</th></tr>${ids.map(id => { const co = (s.coaches && s.coaches[id]) || C.club(id).coach; return `<tr><td class="l">${C.crest(C.club(id), 18)} ${esc(cn(id))}</td><td class="l">${co ? esc(co.name) : '—'}</td><td>${co ? '★'.repeat(co.exp || 3) : ''}</td></tr>`; }).join('')}</table>`; }; d(); I['coach-auto'] = e => { s.coachAuto = e.checked; C.save(); }; };
@@ -7075,63 +6753,9 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   const finalists = (s, t) => { const d = tour(s, 'dione').champion; if (t === 'fuego') return [d, tour(s, 'fenix').champion]; const D = tour(s, 'dualits'); return [d, D.champion === d ? D.runner : D.champion]; };
 
   /* ================= Sorteos ================= */
-  /** ¿Se puede completar el sorteo de grupos? gs: grupos con ligas ya puestas; pots: ligas que faltan por bombo; k: bombo en curso */
-  function canFinish(gs, pots, k, bud) {
-    if (k >= pots.length) return true; const P = pots[k]; if (!P.length) return canFinish(gs, pots, k + 1, bud); if (--bud.n < 0) return false;
-    let bi = -1, bo = null; P.forEach((e, i) => { const o = gs.filter(g => g.length === k && !g.includes(e)); if (!bo || o.length < bo.length) { bi = i; bo = o; } });
-    const e = P[bi], rest = P.filter((_, i) => i !== bi), nx = pots.slice(); nx[k] = rest;
-    for (const g of bo) { g.push(e); if (canFinish(gs, nx, k, bud)) { g.pop(); return true; } g.pop(); } return false;
-  }
-  /** Primer grupo (A, B, C…) donde entra el club sin repetir liga ni dejar trabado el resto del sorteo */
-  function groupFor(s, d, cid, k) {
-    const ent = id => entOf(s, id), e = ent(cid), free = d.groups.map((g, i) => i).filter(i => d.groups[i].length === k);
-    const ok = free.filter(i => !d.groups[i].some(x => ent(x) === e)); if (d.relax) return ok.length ? ok[0] : free[0];
-    for (const i of ok) { const gs = d.groups.map(g => g.map(ent)); gs[i].push(e); const pots = d.pots.map((p, j) => j < k ? [] : p.filter(x => x !== cid && !d.groups.some(g => g.includes(x))).map(ent)); if (canFinish(gs, pots, k, { n: 6000 })) return i; }
-    return ok.length ? ok[0] : free[0];
-  }
-  /** Grafo donde cada club de V tiene 2 rivales permitidos (dentro de un bombo o entre dos) */
-  function twoEach(V, ok) {
-    const need = new Map(V.map(v => [v, 2])), E = []; let bud = 5000; const has = (a, b) => E.some(e => (e[0] === a && e[1] === b) || (e[0] === b && e[1] === a));
-    const go = () => {
-      if (--bud < 0) return false; let v = null, vo = null; for (const x of V) { const n = need.get(x); if (!n) continue; const o = V.filter(y => y !== x && need.get(y) && ok(x, y) && !has(x, y)); if (o.length < n) return false; if (!vo || o.length < vo.length) { v = x; vo = o; } }
-      if (!v) return true; for (const y of R.shuffle(vo)) { E.push([v, y]); need.set(v, need.get(v) - 1); need.set(y, need.get(y) - 1); if (go()) return true; E.pop(); need.set(v, need.get(v) + 1); need.set(y, need.get(y) + 1); } return false;
-    };
-    if (!go()) return null;
-    const left = E.slice(), out = []; // se recorren los ciclos para que cada club tenga 1 de local y 1 de visitante
-    while (left.length) { let [a, b] = left.pop(); const st = a; out.push([a, b]); while (b !== st) { const i = left.findIndex(e => e.includes(b)), e = left.splice(i, 1)[0], c = e[0] === b ? e[1] : e[0]; out.push([b, c]); b = c; } }
-    return out;
-  }
-  /** Reparte los partidos en 8 fechas donde juegan todos */
-  function inRounds(pairs, teams) {
-    let left = R.shuffle(pairs); const rounds = [];
-    while (left.length) {
-      const free = new Set(teams), ms = []; let bud = 3000; const adj = new Map(teams.map(t => [t, []])); left.forEach(p => { adj.get(p[0]).push(p); adj.get(p[1]).push(p); });
-      const go = () => { if (!free.size) return true; if (--bud < 0) return false; let bo = null; for (const x of free) { const o = adj.get(x).filter(p => free.has(p[0]) && free.has(p[1])); if (!bo || o.length < bo.length) { bo = o; if (o.length < 2) break; } }
-        for (const p of bo) { free.delete(p[0]); free.delete(p[1]); ms.push(p); if (go()) return true; ms.pop(); free.add(p[0]); free.add(p[1]); } return false; };
-      if (!go()) return null; rounds.push(ms); left = left.filter(p => !ms.includes(p));
-    }
-    return rounds;
-  }
-  /** Fase de liga: 8 partidos por club, 2 contra cada bombo (1 de local y 1 de visitante), sin rivales de la misma liga */
-  function swissDraw(s, pots, relax) {
-    const ok = (a, b) => entOf(s, a) !== entOf(s, b);
-    for (let at = 0; at < 80; at++) {
-      const pairs = [];
-      for (let i = 0; i < 4; i++) for (let j = i; j < 4; j++) {
-        const V = i === j ? pots[i] : pots[i].concat(pots[j]), side = i === j ? () => true : (a, b) => pots[i].includes(a) !== pots[i].includes(b);
-        const E = twoEach(V, (a, b) => side(a, b) && ok(a, b)) || (relax ? twoEach(V, side) : null); if (!E) return { err: i === j ? `en el bombo ${i + 1}` : `entre los bombos ${i + 1} y ${j + 1}` }; pairs.push(...E);
-      }
-      const rounds = inRounds(pairs, pots.flat()); if (rounds) return { rounds: R.shuffle(rounds) };
-    }
-    return { err: 'al repartir las 8 fechas' };
-  }
-  /** Bombos por media; en las copas de fase de liga mueve lo mínimo necesario para que el sorteo sea posible */
-  function autoPots(s, t, P) {
-    const z = P.length / 4, cut = L => [0, 1, 2, 3].map(i => L.slice(i * z, i * z + z)), by = f => { const v = new Map(P.map(id => [id, media(id) + f()])); return cut(P.slice().sort((a, b) => v.get(b) - v.get(a))); };
-    const base = by(() => 0); if (CUPS[t].kind === 'groups' || swissDraw(s, base).rounds) return base;
-    for (let i = 0; i < 240; i++) { const p = by(() => (Math.random() - 0.5) * (2 + i / 8)); if (swissDraw(s, p).rounds) return p; } return base;
-  }
-  C.intlDraw = { canFinish, swissDraw, groupFor, autoPots }; // expuesto para pruebas
+  /* las reglas de los sorteos están en el motor (rust/motor/src/internacional.rs) */
+  const groupFor = (s, d, cid, k) => C.E('intlGroup', s, d, cid, k), swissDraw = (s, pots, relax) => C.E('intlSwiss', s, pots, !!relax), autoPots = (s, t, P) => C.E('intlPots', s, CUPS[t].kind === 'groups', P);
+  C.intlDraw = { swissDraw, groupFor, autoPots }; // expuesto para pruebas
 
   /** Crea el torneo de la copa con el motor común */
   function build(s, t, cfg) {
@@ -7402,23 +7026,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   /* ================= Simular la temporada ================= */
   /** Generador que juega la temporada partido a partido. Respeta el calendario; lo que no esté en él se juega en orden lógico: todas las competiciones avanzan a la par y las que dependen de otras arrancan cuando tienen clasificados.
       Devuelve null si llegó al final, o { need, comp, T } si hace falta una decisión del usuario */
-  Tn.seasonRun = function* (s) {
-    const play = (T, nm) => { if (C.blocked && C.blocked(T, [nm.M])) return false; Tn.playInstant(T, nm.st, nm.M); return true; }, ready = T => { if (T.draw && !T.draw.done) T.draw.done = true; };
-    const promos = function* () { if (!s.promo) { if (Tn.promWait(s)) return { need: 'prom' }; s.promo = Tn.mkPromo(s); } for (let g = 0, T; g < 200 && (T = Tn.promoPending(s)[0]); g++) while (!T.done) { const nm = Tn.nextMatch(T); if (!nm) return null; if (!play(T, nm)) return { need: 'club', T }; yield T; } return null; };
-    const waiting = () => s.comps.find(c => ((s.pend || {})[c.id] || {}).wait), hasProm = s.links.some(l => l.type === 'prom' || l.type === 'redu');
-    for (; (s.cal || [])[s.calI || 0]; s.calI = (s.calI || 0) + 1) {
-      const e = s.cal[s.calI || 0]; if (e.cid === '__promo') { if (!Tn.sysReady(s)) break; const r = yield* promos(); if (r) return r; continue; }
-      const T = Tn.sysTourn(s, e.cid); if (!T) { const w = waiting(); if (w) return { need: 'pick', comp: w }; continue; } ready(T);
-      for (;;) { const { nm } = Tn.calState(s, e); if (!nm) break; if (!play(T, nm)) return { need: 'club', T }; yield T; }
-    }
-    for (let g = 0; g < 20000; g++) {
-      const live = s.comps.map(c => Tn.sysTourn(s, c.id)).filter(T => T && !T.done && Tn.nextMatch(T));
-      if (!live.length) { const w = waiting(); if (w) return { need: 'pick', comp: w }; const pk = s.comps.map(c => Tn.sysTourn(s, c.id)).find(T => T && !T.done && (T.stages[T.si] || {}).pick); if (pk) return { need: 'po', T: pk }; if (Tn.sysActivate(s)) continue; break; }
-      const T = live.sort((a, b) => Tn.progress(a) - Tn.progress(b))[0]; ready(T); const nm = Tn.nextMatch(T), st = nm.st;
-      for (;;) { const M = Tn.roundMatches(st, nm.ri).find(x => Tn.canPlay(T, st, x)); if (!M) break; if (!play(T, { st, M })) return { need: 'club', T }; yield T; if (T.done || T.stages[T.si] !== st) break; }
-    }
-    if (hasProm && Tn.sysReady(s) && s.manualProm !== false) return yield* promos(); if (Tn.sysReady(s) && Tn.promWait(s)) return { need: 'prom' }; return null;
-  };
+  Tn.seasonRun = function* (s) { for (const e = {}; ;) { const r = C.E('seasonStep', s, e); if (!r || r.need) return r; yield r.T; } };
   const compRows = s => s.comps.map(c => { const T = Tn.sysTourn(s, c.id), p = T ? Tn.progress(T) : 0; let who = ''; if (T && T.done) who = `${C.trophyIcon(Tn.trophyOf(T), 18)} ${C.champInline(T, 20)}`; else if (T) { const st = T.stages[T.si]; who = st.type === 'league' || st.type === 'swiss' ? (() => { const r = Tn.table(st)[0]; return r && r.pj ? `<span class="mut">Puntero</span> ${crest(r.id, 20)} <span class="nowrap">${esc(cn(r.id))}</span>` : ''; })() : `<span class="mut">${esc(st.type === 'ko' ? st.rounds[st.rounds.length - 1].name : st.name)}</span>`; } else who = '<span class="mut">Espera clasificados</span>';
     return `<div class="ssn-r ${T && T.done ? 'ok' : ''}"><b class="nowrap">${esc(c.name)}</b><div class="ssn-b"><i style="transform:scaleX(${p.toFixed(3)})"></i></div><div class="ssn-w">${who}</div></div>`; }).join('');
   A['lv-season'] = async () => {
@@ -7440,11 +7048,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
 
   /* ================= Gestión automática del fin de temporada ================= */
   /** Resuelve todo lo pendiente: ofertas, retiros, canteras, marcas y libres. Devuelve lo que hizo */
-  Tn.autoSeason = s => {
-    const out = {}; s.autoNow = s.season; if (s.market) { Tn.mktGen(s); if (!s.mkt.done) { Tn.mktAuto(s, () => true); out.mkt = Tn.mktConfirm(s); } }
-    if (s.retire && s.retDone !== s.season) { const L = Tn.retireList(s); L.forEach(x => Tn.retire(s, x.id, x.p)); out.ret = L.length; s.retDone = s.season; }
-    if (s.eco) { const ids = Tn.clubIds(s); out.spon = Tn.autoSponsors(s); out.inv = ids.filter(id => Tn.invest(s, id)).length; out.sc = ids.filter(id => Tn.hireScout(s, id)).length; out.up = ids.reduce((t, id) => t + Tn.academyBoost(s, id), 0); out.free = Tn.autoFree(s); } return out;
-  };
+  C.enMotor(Tn, 'autoSeason');
   A['lv-auto'] = () => {
     const s = SYS(), r = Tn.autoSeason(s); C.save(); C.go('lview', C.arg); const L = [['mkt', '💱', 'pase concretado', 'pases concretados'], ['ret', '👴', 'veterano retirado', 'veteranos retirados'], ['spon', '🏷️', 'contrato con marcas', 'contratos con marcas'], ['inv', '🧒', 'club invirtió en su cantera', 'clubes invirtieron en su cantera'], ['sc', '🔭', 'ojeador contratado', 'ojeadores contratados'], ['up', '⬆️', 'juvenil al primer equipo', 'juveniles al primer equipo'], ['free', '🆓', 'libre con club nuevo', 'libres con club nuevo']].filter(x => r[x[0]] != null);
     C.modal(`<h3>🤖 El simulador se ocupó de todo${C.xBtn}</h3>${L.length ? `<div class="auto-l">${L.map(x => `<div><span>${x[1]}</span><b>${r[x[0]]}</b><span>${r[x[0]] === 1 ? x[2] : x[3]}</span></div>`).join('')}</div><p class="mut sm-t">El detalle está en Noticias. Los contratos que venzan al cerrar esta temporada también quedan a su cargo.</p>` : '<p>No había nada pendiente. Los contratos que venzan al cerrar esta temporada quedan a su cargo.</p>'}<div class="row" style="margin-top:12px"><span class="sp"></span><button class="pri" data-a="close">Listo</button></div>`);

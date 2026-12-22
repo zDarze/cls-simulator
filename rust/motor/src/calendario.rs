@@ -2,7 +2,7 @@
 //! Tramo = { cid, ph, from, to }. ph = clave de la fase; from / to = n.º de fecha o clave de ronda (0 = la primera / la última).
 //! En los mata-mata la clave es la cantidad de cruces de la ronda (1 = final) y PRE es la fase previa, así el tramo sigue valiendo si cambia la cantidad de clubes
 use crate::{avance::*, sistema::*, torneo::*, valor::*};
-use crate::{arr, g, k, obj, s};
+use crate::{arr, g, obj, s};
 use std::collections::HashSet;
 
 const PRE: usize = 999;

@@ -34,7 +34,7 @@ fn arma(y: &V, c: &V, te: &[V], extra: &V) -> V {
 }
 fn espera(y: &V, c: &V, te: &[V], previa: bool) { let p = obj! { wait: true, cand: te.to_vec() }; if previa { s!(p.pre = true); } g!(y.pend).set(&g!(c.id), p); }
 pub fn arranca(y: &V) {
-    s!(y.pend = obj! {}); s!(y.promo = Nul); s!(y.promPick = Nul); if g!(y.eco).t() { js("ecoSeed", &[y.clone(), true.into()]); } js("powerToSquads", &[y.clone()]);
+    s!(y.pend = obj! {}); s!(y.promo = Nul); s!(y.promPick = Nul); if g!(y.eco).t() { crate::economia::siembra(y, true); } crate::carrera::medias_a_planteles(y);
     for c in g!(y.comps).lista() { if g!(c.mode) == "links" { continue; } let te = g!(c.teams).lista(); if te.len() < 2 { continue; } if pregunta_previa(&c, &te) { espera(y, &c, &te, true); } else { arma(y, &c, &te, &U); } } activa(y); guarda();
 }
 /// Competiciones que dependen de otras: arrancan cuando sus clasificados están definidos

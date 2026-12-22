@@ -1,5 +1,6 @@
 //! Funciones que el motor ofrece a la interfaz.
-use crate::{avance::*, base::*, calendario::*, partido::*, sistema::*, tablas::*, torneo::*, valor::*};
+use crate::{avance::*, base::*, calendario::*, carrera::*, economia::*, mercado::*, partido::*, sistema::*, tablas::*, torneo::*, valor::*};
+use crate::{internacional as intl, temporada as temp};
 use crate::{arr, g, obj};
 use std::collections::HashMap;
 
@@ -45,4 +46,19 @@ pub static TABLA: &[(&str, Fun)] = &[
     ("z_prom", |a| { let mut z = Reparto::de(&a[0], &a[1]); let i = g!((a[0]).links).pos(&a[2]).unwrap_or(usize::MAX); let r = z.promocion(&a[2], i, None); for (x, y) in &r { a[1].push(x); a[1].push(y); } cruces_v(&r) }), ("z_up", |a| Reparto::de(&a[0], &a[1]).arriba(&a[2]).into()), ("z_low", |a| Reparto::de(&a[0], &a[1]).abajo(&a[2]).into()),
     // calendario
     ("brKeys", |a| claves_v(&claves_llave(a[0].i(), &op(a, 1).txt()))), ("compSize", |a| cuantos_clubes(&a[0], &a[1]).into()), ("calPhases", |a| fases(&a[0], &a[1]).iter().map(Fase::v).collect::<Vec<V>>().into()), ("calFix", |a| { completa_tramo(&a[0], &a[1]); a[1].clone() }), ("calSpan", |a| tramo(&a[0], &a[1]).map_or(Nul, |z| z.v())), ("calLabel", |a| texto(&a[0], &a[1]).into()), ("calState", |a| situacion(&a[0], &a[1])), ("calGaps", |a| sin_cubrir(&a[0], &a[1]).into()), ("calNew", |a| tramo_nuevo(&a[0], &a[1])), ("calSeek", |a| { reubica(&a[0]); U }),
+    // economía de los clubes
+    ("money", |a| plata(a[0].n()).into()), ("potOf", |a| potencial(&a[0]).into()), ("pBase", |a| precio_base(a[0].n()).into()), ("pValue", |a| valor(&a[0], &op(a, 1)).into()), ("pSal", |a| sueldo(&a[0]).into()), ("ctrOf", |a| contrato(&a[0]).into()), ("wageRef", |a| masa(a[0].n()).into()),
+    ("ecoOf", |a| cuentas(&a[0])), ("acadOf", |a| cantera(&a[0])), ("tierN", |a| nivel_cantera(a[0].n()).into()), ("potEst", |a| estimado(&a[0], &a[1]).into()), ("fillAcad", |a| { llena_cantera(&a[0], &a[1]); U }), ("scoutYouth", |a| busca_juveniles(&a[0], &a[1]).into()), ("toFirst", |a| { al_primero(&a[0], &a[1], &op(a, 2)); U }),
+    ("genPres", |a| presidente(op(a, 0).n(), op(a, 1).t())), ("brands", |_| MARCAS.split(',').map(V::from).collect::<Vec<V>>().into()), ("baseOf", |a| jerarquia(&a[0], &a[1]).into()), ("sizeMap", |a| tamanos_v(&tamanos(&a[0], false), &a[0])), ("size0", |a| tamanos_v(&tamano_inicial(&a[0]), &a[0])),
+    ("ecoSeed", |a| { siembra(&a[0], op(a, 1).t()); U }), ("ecoReseed", |a| { reparte(&a[0]); U }), ("calibrate", |a| calibra(&a[0])), ("income", |a| ingreso(&a[1]).into()), ("spend", |a| gastable(&a[0], &a[1]).into()), ("ecoPre", |a| { cuentas_anio(&a[0]); U }), ("ecoPost", |a| { cuentas_despues(&a[0]); U }),
+    ("sponsorOffers", |a| ofertas_marcas(&a[0])), ("sponsorSign", |a| firma_marca(&a[0], &a[1]).into()), ("autoSponsors", |a| marcas_solas(&a[0]).into()), ("autoFree", |a| reparte_libres(&a[0]).into()), ("acadCost", |a| costo_cantera(a[0].n()).into()), ("invest", |a| invierte(&a[0], &a[1], op(a, 2).t()).into()), ("hireScout", |a| contrata_ojeador(&a[0], &a[1], op(a, 2).t()).into()), ("academyBoost", |a| refuerza(&a[0], &a[1]).into()),
+    ("bankrupt", |a| { quiebra(&a[0], &a[1], a[2].n()); U }), ("deal", |a| ficha_mano(&a[0], &a[1], &a[2], &a[3], &a[4], a[5].n(), &op(a, 6))), ("signFree", |a| { ficha_libre(&a[0], a[1].i(), &a[2]); U }),
+    // mercado de pases
+    ("budget", |a| presupuesto(&a[0], &a[1]).into()), ("transfer", |a| pase(&a[0], &a[1], &a[2], &a[3], a[4].n(), op(a, 5).t(), &op(a, 6).o("").txt()).into()), ("buyAbroad", |a| compra_exterior(&a[0], &a[1], &a[2], a[3].n())), ("sellAbroad", |a| { vende_exterior(&a[0], &a[1], &a[2], a[3].n(), &a[4], &a[5]); U }),
+    ("offerPrice", |a| precio(&a[0]).into()), ("mktGen", |a| { arma_ofertas(&a[0]); U }), ("mktAuto", |a| { responde(&a[0], &op(a, 1)); U }), ("mktConfirm", |a| confirma(&a[0]).into()),
+    // carrera de los jugadores
+    ("careerData", |a| datos(&a[0])), ("careers", |a| { carreras(&a[0], &a[1]); U }), ("retireList", |a| quieren_retirarse(&a[0]).into()), ("retire", |a| { retira(&a[0], &a[1], &a[2]); U }), ("closeStaff", |a| { cierre_tecnicos(&a[0]); U }), ("agePlayer", |a| cumple(&a[0]).into()), ("isVet", |a| veterano(&a[0]).into()), ("vetSwap", |a| renueva_veteranos(&a[0])),
+    // temporada completa y sorteos internacionales
+    ("promWait", |a| temp::espera_promo(&a[0]).into()), ("seasonStep", |a| temp::paso(&a[0], &a[1])), ("autoSeason", |a| temp::gestiona(&a[0])),
+    ("intlGroup", |a| intl::grupo_para(&a[0], &a[1], &a[2], a[3].i() as usize)), ("intlSwiss", |a| intl::sorteo_liga(&a[0], &a[1], op(a, 2).t())), ("intlPots", |a| intl::bombos_auto(&a[0], a[1].t(), &a[2])),
 ];

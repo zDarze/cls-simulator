@@ -174,7 +174,7 @@ pub fn num_txt(n: f64) -> String {
 /// Decimales fijos; los medios exactos van hacia arriba
 pub fn fijo(x: f64, d: usize) -> String {
     let p = 10f64.powi(d as i32); let y = x.abs() * p;
-    if y.fract() == 0.5 && y / p == x.abs() { let r = (y.floor() + 1.0) / p; return format!("{}{:.*}", if x < 0.0 { "-" } else { "" }, d, r); }
+    if y.fract() == 0.5 && (x.abs() * 2f64.powi(d as i32 + 1)).fract() == 0.0 { let r = (y.floor() + 1.0) / p; return format!("{}{:.*}", if x < 0.0 { "-" } else { "" }, d, r); }
     format!("{x:.d$}")
 }
 /// Ordena por el signo de `f(a, b)`. Hasta 63 elementos compara en el mismo orden que el motor anterior, porque hay criterios que usan azar.

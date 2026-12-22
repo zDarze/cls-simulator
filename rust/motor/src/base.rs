@@ -92,7 +92,7 @@ pub fn edad_vet(p: &V) -> f64 { let nat = g!(p.nat); if nat == "XX" { return 999
 
 fn alien(r: Azar) -> String {
     let t = g!((raiz()).NOMB); if r.si(0.6) { return r.uno(&g!(t.ALIENS).lista()).txt(); } let syl = g!(t.SYL).ids();
-    let mut w = || { let mut o = String::new(); let n = r.int(2.0, 3.0) as usize; for _ in 0..n { o += r.uno(&syl).txt(); } if r.si(0.3) { let k = r.int(1.0, o.len() as f64 - 1.0) as usize; let c = if r.si(0.5) { "'" } else { "-" }; o.insert_str(k, c); } let f = o[..1].to_uppercase(); f + &o[1..] };
+    let w = || { let mut o = String::new(); let n = r.int(2.0, 3.0) as usize; for _ in 0..n { o += r.uno(&syl).txt(); } if r.si(0.3) { let k = r.int(1.0, o.len() as f64 - 1.0) as usize; let c = if r.si(0.5) { "'" } else { "-" }; o.insert_str(k, c); } let f = o[..1].to_uppercase(); f + &o[1..] };
     let a = w(); let b = w(); format!("{a} {b}")
 }
 fn otro(l: &V, x: S, r: Azar) -> Option<S> { let n = l.len(); for _ in 0..6 { let y = l.get(r.n(n)).s(); if y != x && !y.txt().contains(' ') { return Some(y); } } None }
