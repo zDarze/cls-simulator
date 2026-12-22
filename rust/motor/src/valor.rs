@@ -1,22 +1,13 @@
 //! Valores del juego. La forma de los guardados es libre (la definió la interfaz a lo largo de los años),
 //! así que el motor trabaja con valores de forma abierta en lugar de estructuras fijas: ningún campo desconocido se pierde.
-//!
-//! Hay dos almacenes con la misma interfaz:
-//! - `pagina`: los objetos viven en la página y el motor los lee y modifica en el lugar (WebAssembly).
-//! - sin la opción: los objetos viven en Rust (pruebas y simulaciones en bloque).
+//! Los objetos viven en la página y el motor los lee y modifica en el lugar.
 
 use std::cell::UnsafeCell;
 
-#[cfg(not(feature = "pagina"))]
-mod nativo;
-#[cfg(not(feature = "pagina"))]
-pub use nativo::*;
-#[cfg(feature = "pagina")]
 mod pagina;
-#[cfg(feature = "pagina")]
 pub use pagina::*;
 
-/// Estado global de un solo hilo. En nativo cada hilo tiene el suyo (ver `global!`).
+/// Estado global de un solo hilo (la página no tiene otro).
 pub struct Unico<T>(UnsafeCell<T>);
 unsafe impl<T> Sync for Unico<T> {}
 impl<T> Unico<T> {
@@ -40,10 +31,7 @@ pub use V::{Nul, U};
 #[macro_export]
 macro_rules! k {
     ($s:expr) => {{
-        #[cfg(target_arch = "wasm32")]
-        { static C: $crate::valor::Unico<u32> = $crate::valor::Unico::new(u32::MAX); let c = C.get(); if *c == u32::MAX { *c = $crate::valor::S::fijo($s).0; } $crate::valor::S(*c) }
-        #[cfg(not(target_arch = "wasm32"))]
-        { thread_local!(static C: std::cell::Cell<u32> = const { std::cell::Cell::new(u32::MAX) }); C.with(|c| { if c.get() == u32::MAX { c.set($crate::valor::S::fijo($s).0); } $crate::valor::S(c.get()) }) }
+        static C: $crate::valor::Unico<u32> = $crate::valor::Unico::new(u32::MAX); let c = C.get(); if *c == u32::MAX { *c = $crate::valor::S::fijo($s).0; } $crate::valor::S(*c)
     }};
 }
 /// Lee un camino: `g!(t.cfg.format)`, `g!(st.M[id].r)`.
@@ -155,22 +143,20 @@ impl V {
     pub fn ante(&self, x: impl Into<V>) { self.mete(0, x.into()) }
     pub fn saca(&self, i: usize) -> V { let v = self.get(i); self.corta(i, 1); v }
     pub fn ult(&self) -> V { let n = self.len(); if n == 0 { U } else { self.get(n - 1) } }
-    /// Asigna todos los campos de `o`
-    pub fn asigna(&self, o: &V) -> &V { if let V::O(_) = o { for (k, v) in o.pares() { self.set(k, v); } } self }
-    pub fn vals(&self) -> Vec<V> { self.pares().into_iter().map(|x| x.1).collect() }
     /// Lista de textos (ids)
     pub fn ids(&self) -> Vec<S> { if !matches!(self, V::O(_)) { return vec![]; } self.lista().iter().map(|x| x.s()).collect() }
     /// Primero que cumple
     pub fn halla(&self, f: impl Fn(&V) -> bool) -> V { if !matches!(self, V::O(_)) { return U; } self.lista().into_iter().find(|x| f(x)).unwrap_or(U) }
     pub fn filtra(&self, f: impl Fn(&V) -> bool) -> Vec<V> { self.lista().into_iter().filter(|x| f(x)).collect() }
-    /// Copia independiente (como pasar por JSON)
-    pub fn copia(&self) -> V {
-        match self { V::N(n) if !n.is_finite() => Nul, V::O(_) if self.es_arr() => V::arr(self.lista().iter().map(|x| if x.es_u() { Nul } else { x.copia() }).collect()),
-            V::O(_) => { let o = V::obj(); for (k, v) in self.pares() { if !v.es_u() { o.set(k, v.copia()); } } o } o => o.clone() }
-    }
+    /// Campo de un valor que puede faltar
+    pub fn sub(&self, k: impl Clave) -> V { if self.nada() { U } else { self.get(k) } }
+    /// Largo de una lista que puede faltar
+    pub fn cant(&self) -> usize { if self.t() { self.len() } else { 0 } }
 }
 
 /* ---------- Números y orden, con las mismas reglas que la versión anterior ---------- */
+/// Primer criterio de orden que no empata
+#[inline] pub fn criterio(l: &[f64]) -> f64 { l.iter().copied().find(|x| *x != 0.0 && !x.is_nan()).unwrap_or(0.0) }
 /// Redondeo al entero más cercano; los medios van hacia arriba
 #[inline] pub fn red(x: f64) -> f64 { let f = x.floor(); if x - f >= 0.5 { f + 1.0 } else { f } }
 #[inline] pub fn entre(x: f64, a: f64, b: f64) -> f64 { mx(a, mn(b, x)) }

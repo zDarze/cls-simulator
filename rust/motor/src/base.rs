@@ -3,14 +3,8 @@ use crate::valor::*;
 use crate::azar::*;
 use crate::{g, k, obj, s};
 
-#[cfg(target_arch = "wasm32")]
 static RAIZ: Unico<V> = Unico::new(U);
-#[cfg(target_arch = "wasm32")]
 fn raiz_m() -> &'static mut V { RAIZ.get() }
-#[cfg(not(target_arch = "wasm32"))]
-thread_local!(static RAIZ: &'static Unico<V> = Box::leak(Box::new(Unico::new(U))));
-#[cfg(not(target_arch = "wasm32"))]
-fn raiz_m() -> &'static mut V { RAIZ.with(|r| r.get()) }
 
 /// Objeto con todo el juego: `db` es la partida y el resto son tablas fijas
 pub fn raiz() -> &'static V { raiz_m() }
@@ -23,21 +17,23 @@ pub fn torneos() -> V { g!((raiz()).db.tourns) }
 pub fn guarda() { pagina("save", &[]); }
 
 /// Club por id; también los de temporadas importadas
-#[cfg(feature = "pagina")]
 pub fn club(id: &V) -> V { pagina("club", &[id.clone()]) }
-#[cfg(not(feature = "pagina"))]
-pub fn club(id: &V) -> V {
-    use std::{cell::RefCell, collections::HashMap};
-    thread_local!(static IX: RefCell<(V, usize, HashMap<S, V>)> = RefCell::new((U, 0, HashMap::new())));
-    let V::S(id) = id else { return U }; let l = g!((raiz()).db.clubs);
-    let v = IX.with(|x| { let x = &mut *x.borrow_mut(); if x.0 != l || x.1 != l.len() { x.2 = l.lista().into_iter().rev().map(|c| (c.get(k!("id")).s(), c)).collect(); x.1 = l.len(); x.0 = l; } x.2.get(id).cloned() });
-    v.unwrap_or_else(|| { let i = g!((raiz()).db.intl); if i.nada() { return U; } for s in g!(i.seasons).lista() { if g!(s.ext).t() { let c = g!(s.ext.clubs).get(*id); if c.t() { return c; } } } U })
-}
 pub fn club_s(id: S) -> V { club(&V::S(id)) }
 /// Nombre del club (como lo muestra la interfaz)
 pub fn nom(id: &V) -> S { let c = club(id); if c.t() { g!(c.name).s() } else { S::de("(club eliminado)") } }
 
-pub fn medias(l: &V) -> Vec<f64> { l.lista().iter().map(|p| g!(p.ovr).n()).collect() }
+pub fn medias(l: &V) -> Vec<f64> { l.columnas([(k!("ovr"), None)]).iter().map(|p| p[0].n()).collect() }
+/// Media de un club por id (0 si ya no existe)
+pub fn media_id(id: &V) -> f64 { let c = club(id); if c.t() { media(&c) } else { 0.0 } }
+/// Los mismos clubes, de mayor a menor media
+pub fn por_media(l: &[V]) -> Vec<V> { let m: Vec<(V, f64)> = l.iter().map(|x| (x.clone(), media_id(x))).collect(); ordenada(&m, |a, b| b.1 - a.1).into_iter().map(|x| x.0).collect() }
+/// Categoría de un club (nada si el club ya no existe)
+pub fn cat_de(id: &V) -> V { club(id).sub(k!("catId")) }
+pub fn por_id(l: &V, id: &V) -> V { l.busca(k!("id"), id) }
+/// Funciones de la interfaz que el motor necesita (avisos y monedas)
+pub fn js(n: &str, a: &[V]) -> V { let mut l = vec![n.into()]; l.extend_from_slice(a); pagina("js", &l) }
+/// Ejecuta un paso que no debe cortar al resto: si falla se anota y se sigue
+pub fn intenta(n: &str, a: &[V]) -> V { let mut l = vec![n.into()]; l.extend_from_slice(a); pagina("intenta", &l) }
 /// Media de un plantel
 pub fn media(c: &V) -> f64 { let p = g!(c.players); if p.t() && p.len() > 0 { red(prom(&medias(&p))) } else { 0.0 } }
 /// Grandeza de un club, de 1 a 10

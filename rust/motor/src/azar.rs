@@ -3,14 +3,8 @@ use crate::valor::*;
 
 #[derive(Clone, Copy)]
 enum Fuente { Xs(u64, u64), Mb(u32) }
-#[cfg(target_arch = "wasm32")]
 static G: Unico<Fuente> = Unico::new(Fuente::Mb(1));
-#[cfg(target_arch = "wasm32")]
 #[inline] fn fuente() -> &'static Unico<Fuente> { &G }
-#[cfg(not(target_arch = "wasm32"))]
-thread_local!(static G: &'static Unico<Fuente> = Box::leak(Box::new(Unico::new(Fuente::Mb(1)))));
-#[cfg(not(target_arch = "wasm32"))]
-#[inline] fn fuente() -> &'static Unico<Fuente> { G.with(|g| *g) }
 
 /// El azar general del juego (uno solo: así el orden de los sorteos queda definido)
 #[derive(Clone, Copy)]

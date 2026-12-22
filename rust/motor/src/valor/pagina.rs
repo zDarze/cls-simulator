@@ -16,6 +16,8 @@ extern "C" {
     fn arr(p: *const Cruda, n: u32) -> u32; fn obj() -> u32; fn suelta(h: u32); fn dup(h: u32) -> u32; fn igual(a: u32, b: u32) -> u32; fn es_arr(h: u32) -> u32;
     fn txt(p: *const u8, n: u32, fijo: u32) -> u32; fn txt_n(a: u32) -> u32; fn txt_c(a: u32, p: *mut u8);
     fn alfa(a: u32, b: u32) -> f64; fn pide(a: u32, p: *const Cruda, n: u32) -> u32; fn hora() -> f64;
+    fn valores(h: u32) -> u32; fn columnas(h: u32, p: *const u32, n: u32) -> u32; fn filas(p: *mut Cruda);
+    fn asigna(h: u32, o: u32); fn copia(h: u32) -> u32; fn busca(h: u32, a: u32, t: u32, x: f64) -> u32;
 }
 static NUM: Unico<f64> = Unico::new(0.0);
 static TX: Unico<Vec<Option<&'static str>>> = Unico::new(Vec::new());
@@ -58,6 +60,21 @@ impl V {
     pub fn lista(&self) -> Vec<V> { let h = self.h("recorrer"); let n = self.len(); let mut b = Vec::<Cruda>::with_capacity(n); unsafe { lista(h, b.as_mut_ptr()); b.set_len(n); } b.into_iter().map(de_cruda).collect() }
     pub fn claves(&self) -> Vec<S> { let h = self.h("claves"); unsafe { let n = nk(h) as usize; let mut b = Vec::<u32>::with_capacity(n); claves(b.as_mut_ptr()); b.set_len(n); b.into_iter().map(S).collect() } }
     pub fn pares(&self) -> Vec<(S, V)> { self.claves().into_iter().map(|k| (k, self.get(k))).collect() }
+    pub fn vals(&self) -> Vec<V> { V::O(Ref(unsafe { valores(self.h("valores")) })).lista() }
+    /// Lee de una vez los mismos campos de todos los valores del objeto o la lista: `columnas([(k!("h"), None), (k!("r"), Some(k!("hg")))])`
+    pub fn columnas<const N: usize>(&self, q: [(S, Option<S>); N]) -> Vec<[V; N]> {
+        let h = self.h("columnas"); let c: Vec<u32> = q.iter().flat_map(|(a, b)| [a.0, b.map_or(u32::MAX, |x| x.0)]).collect();
+        let mut b: Vec<Cruda>; unsafe { let n = columnas(h, c.as_ptr(), N as u32) as usize * N; b = Vec::with_capacity(n); filas(b.as_mut_ptr()); b.set_len(n); }
+        b.chunks_exact(N).map(|r| std::array::from_fn(|i| de_cruda(r[i]))).collect()
+    }
+    /// Asigna todos los campos de `o`
+    pub fn asigna(&self, o: &V) -> &V { if let V::O(r) = o { unsafe { asigna(self.h("asignar"), r.0) } } self }
+    /// Copia de un solo nivel
+    pub fn clona(&self) -> V { let o = V::obj(); o.asigna(self); o }
+    /// Copia independiente (como pasar por JSON)
+    pub fn copia(&self) -> V { match self { V::N(n) if !n.is_finite() => V::Nul, V::O(r) => V::O(Ref(unsafe { copia(r.0) })), o => o.clone() } }
+    /// Primer elemento de la lista con ese valor en el campo `k`
+    pub fn busca(&self, k: S, v: &V) -> V { let (t, x) = sale(v); entra(unsafe { busca(self.h("buscar"), k.0, t, x) }) }
     pub fn mete(&self, i: usize, v: V) { let (t, x) = sale(&v); unsafe { mete(self.h("agregar"), i as u32, t, x) } }
     pub fn corta(&self, i: usize, n: usize) { if let V::O(r) = self { unsafe { corta(r.0, i as u32, n.min(0x7fff_ffff) as u32) } } }
 }

@@ -7,9 +7,5 @@ description = "Motor de CLS Simulator: partidos, competiciones, temporadas, econ
 [lib]
 crate-type = ["rlib", "cdylib"]
 
-[features]
-# Los datos viven en la página (WebAssembly dentro de la interfaz). Sin esta opción viven en Rust.
-pagina = []
-
 [dependencies]
 libm = "0.2"
