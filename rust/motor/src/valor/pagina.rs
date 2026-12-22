@@ -17,13 +17,16 @@ extern "C" {
     fn txt(p: *const u8, n: u32, fijo: u32) -> u32; fn txt_n(a: u32) -> u32; fn txt_c(a: u32, p: *mut u8);
     fn alfa(a: u32, b: u32) -> f64; fn pide(a: u32, p: *const Cruda, n: u32) -> u32; fn hora() -> f64;
     fn valores(h: u32) -> u32; fn columnas(h: u32, p: *const u32, n: u32) -> u32; fn filas(p: *mut Cruda);
-    fn asigna(h: u32, o: u32); fn copia(h: u32) -> u32; fn busca(h: u32, a: u32, t: u32, x: f64) -> u32;
+    fn pot(x: f64, y: f64) -> f64; fn asigna(h: u32, o: u32); fn copia(h: u32) -> u32; fn busca(h: u32, a: u32, t: u32, x: f64) -> u32;
 }
 static NUM: Unico<f64> = Unico::new(0.0);
 static TX: Unico<Vec<Option<&'static str>>> = Unico::new(Vec::new());
 #[no_mangle] pub extern "C" fn p_num() -> *const f64 { NUM.get() }
 /// La página vació los textos de paso: se sueltan también acá
 #[no_mangle] pub extern "C" fn olvida(i: u32) { if let Some(x) = TX.get().get_mut(i as usize) { if let Some(t) = x.take() { unsafe { drop(Box::from_raw(t as *const str as *mut str)); } } } }
+
+/// Math.pow de la página: es el mismo cálculo de siempre y mucho más rápido que hacerlo acá
+#[inline] pub fn pow(x: f64, y: f64) -> f64 { unsafe { pot(x, y) } }
 
 impl S {
     pub fn de(x: &str) -> S { S(unsafe { txt(x.as_ptr(), x.len() as u32, 0) }) }

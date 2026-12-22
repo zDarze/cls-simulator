@@ -4,7 +4,7 @@ El juego es uno solo: `index.html`. Android usa ese mismo archivo más una capa 
 
 | Carpeta o archivo | Para qué sirve |
 |---|---|
-| `mobile/bridge.js` | Da al juego en Android lo que `preload.js` le da en Windows: guardado, audios y exportar archivos |
+| `mobile/bridge.js` | Da al juego en Android lo que `rust/app/src/puente.js` le da en Windows: guardado, audios y exportar archivos |
 | `mobile/mobile.js` y `mobile/mobile.css` | Comportamiento y diseño propios del celular. En Windows no se cargan |
 | `scripts/build-www.js` | Arma `www/`: `index.html` más la capa móvil. No editar `www/` a mano |
 | `android/` | Proyecto Android. `ClsPlugin.java` es la parte nativa del puente |
@@ -13,7 +13,7 @@ La versión sale de `package.json`: `1.2.3` da el código interno `10203`.
 
 ## Compilar
 
-Hace falta Node 24, JDK 21 y el SDK de Android 37 (`ANDROID_HOME`).
+Hace falta Node 24, JDK 21, el SDK de Android 37 (`ANDROID_HOME`) y Rust con el destino `wasm32-unknown-unknown`: el motor es el mismo de Windows.
 
 ```sh
 npm ci
@@ -34,7 +34,7 @@ La APK de prueba se llama “CLS (prueba)” y se instala al lado de la definiti
 
 ## Publicar una versión (Windows y Android)
 
-1. Cambiar el número en `package.json` y en `C.VER`, y agregar su entrada al principio de `VERS` (`index.html`).
+1. Cambiar el número en `package.json`, en los tres `Cargo.toml` de `rust/` y en `C.VER`, y agregar su entrada al principio de `VERS` (`index.html`).
 2. Fusionar en `main` y subir el tag `v` con ese número.
 
 `release.yml` compila los dos, comprueba que los números coincidan (`scripts/notas.js`), saca las notas del registro de cambios y publica todo en una sola Release. Si algo falla, no se publica nada.
@@ -43,18 +43,18 @@ La APK definitiva se firma con una clave que está en los secretos `ANDROID_KEYS
 
 En el juego, el aviso muestra la versión instalada, la nueva y los cambios:
 
-- **Windows**: `electron-updater` descarga en segundo plano; al aceptar, instala y vuelve a abrir el juego.
+- **Windows**: `rust/app/src/version.rs` descarga en segundo plano; al aceptar, instala y vuelve a abrir el juego.
 - **Android**: `clsUpd` (`mobile/bridge.js`) consulta la última Release estable. Al aceptar, descarga la APK, comprueba su SHA-256 y que sea este juego en una versión más nueva, y abre el instalador de Android, que siempre pide confirmar. La app de prueba no busca actualizaciones.
 
 ## Partidas y copias de seguridad
 
-Igual en Windows (`main.js`) y Android (`ClsPlugin.java`): `saves/db.json`, `saves/audio/` y `saves/backups/`.
+Igual en Windows (`rust/datos`) y Android (`ClsPlugin.java`): `saves/db.json`, `saves/audio/` y `saves/backups/`.
 
 - Se guarda una copia por día, una al abrir otra versión del juego y una antes de importar, restaurar o borrar. Quedan las 4 últimas de cada tipo, en Configuración → Copias de seguridad. Las copias no incluyen los audios.
 - Si `db.json` está dañado, el juego lo aparta en `backups/…-rota.json` y abre la copia más nueva que sirva. Si no se puede leer ni apartar, no guarda nada encima.
 - “Exportar todo” crea un solo archivo con partidas y audios. Sirve para pasar de Windows a Android y al revés.
 - `C.FMT` es el número de formato. Subirlo solo cuando una versión anterior ya no podría leer los datos: esa versión se niega a abrirlos en vez de dañarlos. Los datos de versiones anteriores se completan en `fixDB`.
-- `npx electron scripts/test-saves.js` prueba todo esto en la app de PC; `GameTest.damagedSave`, en Android.
+- `node tests/guardado.mjs` prueba todo esto en la app de PC; `GameTest.damagedSave`, en Android.
 
 ## Pantalla completa, tamaño y modo juego
 

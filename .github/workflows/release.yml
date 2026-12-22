@@ -28,8 +28,9 @@ jobs:
       - shell: bash
         run: node scripts/notas.js "$GITHUB_REF_NAME" > build/release-notes.md
 
-      # Instalador NSIS y latest.yml (para el auto-updater), sin publicar: electron-builder subía en paralelo y a veces creaba dos Releases
-      - run: npx electron-builder --win --publish never
+      # Motor, aplicación, instalador NSIS y latest.yml (para el auto-updater), sin publicar: electron-builder subía en paralelo y a veces creaba dos Releases
+      - run: rustup target add wasm32-unknown-unknown
+      - run: npm run dist
 
       - uses: actions/upload-artifact@v4
         with:
@@ -58,6 +59,7 @@ jobs:
 
       - run: npm ci --ignore-scripts
 
+      - run: rustup target add wasm32-unknown-unknown
       - run: npm run android:sync
 
       # La clave de firma vive en los secretos del repositorio. Sin ella la versión sale solo para Windows, con un aviso

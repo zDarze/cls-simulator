@@ -1,0 +1,18 @@
+[package]
+name = "cls-simulator"
+version = "1.0.8"
+edition = "2021"
+description = "CLS Simulator para Windows: ventana, archivos, Discord y actualizaciones"
+
+[[bin]]
+name = "cls-simulator"
+path = "src/main.rs"
+
+[dependencies]
+datos = { path = "../datos" }
+tao = { version = "0.38", default-features = false, features = ["rwh_06"] }
+wry = { version = "0.58", default-features = false }
+serde_json = "1"
+ureq = { version = "3", default-features = false, features = ["native-tls", "platform-verifier"] }
+sha2 = "0.10"
+base64 = "0.22"

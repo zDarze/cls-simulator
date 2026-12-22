@@ -163,7 +163,7 @@ impl V {
 #[inline] pub fn mx(a: f64, b: f64) -> f64 { if a.is_nan() || b.is_nan() { f64::NAN } else { a.max(b) } }
 #[inline] pub fn mn(a: f64, b: f64) -> f64 { if a.is_nan() || b.is_nan() { f64::NAN } else { a.min(b) } }
 #[inline] pub fn prom(a: &[f64]) -> f64 { if a.is_empty() { 0.0 } else { a.iter().sum::<f64>() / a.len() as f64 } }
-pub use libm::{cos, exp, log, pow, sqrt};
+pub use libm::{cos, exp, log, sqrt};
 
 /// Texto de un número, igual que en la interfaz
 pub fn num_txt(n: f64) -> String {

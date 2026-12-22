@@ -1,0 +1,53 @@
+// Compara la interfaz de la 1.0.7 con la nueva, en un navegador real: cada pantalla, cada estética y cada botón, con la misma partida, la misma hora y la misma suerte.
+// Uso: node tests/pantallas.mjs [parte] [partes]      CLS_NAVEGADOR: ruta de Edge o Chrome      CLS_PARTIDA: usa esa partida en lugar de una armada para la prueba
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { spawn } from 'node:child_process'; import { raiz, viejo, nuevo, abre as motor } from './entorno.mjs'; import { carpeta, espera } from './app.mjs';
+const PARTE = +process.argv[2] || 0, PARTES = +process.argv[3] || 1, NAV = process.env.CLS_NAVEGADOR || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+// partida de prueba: tres ligas reales, un campeonato libre con dos temporadas jugadas y otra a medias, y torneos sueltos
+const partida = async () => {
+  const { C, semilla } = await motor(nuevo(), { motor: true }), Tn = C.Tourn; C.save = C.toast = () => { }; C.setDB(null); semilla(3); for (const l of ['arg', 'esp', 'bra']) C.importLeague(l); const ids = C.db.clubs.map(c => c.id);
+  const s = Tn.sysNew('Liga de prueba'); s.eco = true; s.market = true; const a = Tn.sysComp(s, { name: 'Primera', teams: ids.slice(0, 8), cfg: { format: 'liga' } }), b = Tn.sysComp(s, { name: 'Segunda', teams: ids.slice(8, 16), cfg: { format: 'liga' } }); Tn.sysComp(s, { name: 'Copa', teams: ids.slice(0, 16), cfg: { format: 'copa' } });
+  C.db.systems = [s]; Tn.ecoSeed(s); for (let y = 0; y < 3; y++) { Tn.sysStart(s); let n = 0; for (const g = Tn.seasonRun(s); y < 2 || n < 40; n++) if (g.next().done) break; if (y < 2) { Tn.autoSeason(s); Tn.sysClose(s); } }
+  const suelto = (n, d) => { const T = Tn.create({ format: 'copagrupos', name: n, teams: ids.slice(20, 36), groups: 4, advFirst: 2, koLegs: 1, finalLegs: 1, season: 2024 }); C.db.tourns.push(T); for (let i = 0; i < d; i++) { const x = Tn.nextMatch(T); if (!x) break; Tn.playInstant(T, x.st, x.M); } }; suelto('Suelto', 9); suelto('Terminado', 999);
+  C.db.coins = 5000; C.db.owned = C.AESTH.map(x => 'aes:' + x.id); return JSON.stringify(C.db);
+};
+const DB = process.env.CLS_PARTIDA ? fs.readFileSync(process.env.CLS_PARTIDA, 'utf8') : await partida();
+/* reloj y suerte fijos; el motor nuevo tira de la misma secuencia */
+const FIJO = `<script>(()=>{let s=1;const r=()=>{if(window.clsMotor&&clsMotor.listo_)return clsMotor.sorteo();s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};Math.random=r;window.__s=x=>{s=x;if(window.clsMotor&&clsMotor.listo_)clsMotor.semilla(x)};const D=Date,T=1.8e12;window.Date=class extends D{constructor(...a){a.length?super(...a):super(T)}static now(){return T}};
+window.__err=[];addEventListener('error',e=>__err.push(e.message));addEventListener('unhandledrejection',e=>__err.push(String(e.reason&&e.reason.stack||e.reason)));HTMLMediaElement.prototype.play=async()=>{};window.print=()=>{};window.confirm=()=>true;HTMLInputElement.prototype.click=function(){if(this.type!=='file')HTMLElement.prototype.click.call(this)};HTMLAnchorElement.prototype.click=function(){};
+const st=setTimeout,ts=new Set;window.__calla=()=>{for(const t of ts)clearTimeout(t);ts.clear()};window.setTimeout=(f,ms,...a)=>{const t=st(f,ms,...a);ts.add(t);return t};window.requestAnimationFrame=f=>st(()=>f(0),1);performance.now=()=>0})()</script>`;
+const pag = { '/viejo.html': viejo(), '/nuevo.html': nuevo() }, sv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); if (u === '/db') return r.end(DB); if (pag[u]) { r.setHeader('content-type', 'text/html; charset=utf-8'); return r.end(pag[u].replace('<title>', () => FIJO + '<title>')); } const f = path.join(raiz, u); if (!u.startsWith('/assets/') || u.includes('..') || !fs.existsSync(f)) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', u.endsWith('.js') ? 'text/javascript' : u.endsWith('.css') ? 'text/css' : 'application/octet-stream'); r.end(fs.readFileSync(f)); }).listen(0);
+const port = 9900 + PARTE, dir = carpeta(), nav = spawn(NAV, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`, '--no-first-run', '--mute-audio', '--window-size=1280,800', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', 'about:blank'], { stdio: 'ignore' });
+const pestana = async u => {
+  let t; for (let i = 0; !t && i < 200; i++) try { t = await (await fetch(`http://127.0.0.1:${port}/json/new?http://127.0.0.1:${sv.address().port}${u}`, { method: 'PUT' })).json(); } catch { await espera(100); }
+  const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r); let id = 0; const w = new Map(); ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id) { w.get(m.id)(m.result); w.delete(m.id); } }; const manda = (method, params) => new Promise(r => { w.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
+  const js = async c => { const r = await manda('Runtime.evaluate', { expression: `(async()=>{${c}\n})()`, awaitPromise: true, returnByValue: true }); if (!r) return { corte: 1 }; if (r.exceptionDetails) return { error: r.exceptionDetails.exception?.description || r.exceptionDetails.text }; return r.result.value; };
+  for (let i = 0; i < 300 && await js(`return location.pathname==='${u}'&&document.readyState==='complete'`) !== true; i++) await espera(100);
+  await js(`while(!(window.CLS&&CLS.scr))await new Promise(r=>setTimeout(r,20)); if(window.clsMotor){await clsMotor.listo;clsMotor.listo_=true} const C=CLS;C.save=()=>{};window.__db=await(await fetch('/db')).text();
+    window.__limpia=h=>h.replace(/1\\.0\\.[78]/g,'V').replace(/(Calculando espacio usado…|Espacio usado por el simulador[^<]*)/g,'espacio').replace(/blob:[^"')]+/g,'blob').replace(/data:image[^"')]{80,}/g,x=>'img'+x.length);
+    window.__pone=(ae,p)=>{__calla();document.querySelector('#modals').innerHTML='';document.querySelector('#toast').innerHTML='';C.hold=null;__s(9);C.setDB(JSON.parse(__db));C.db.aesth=ae;C.applyTheme();const s=C.db.systems[0],T=C.db.tourns;C.go(...PANT[p](C,s,T))};
+    window.PANT={menu:()=>['menu'],config:()=>['config'],clubs:()=>['clubs'],club:C=>['club',C.db.clubs[0].id],amistoso:()=>['amistoso'],gira:()=>['gira'],tmenu:()=>['tmenu'],tcreate:()=>['tcreate'],lmenu:()=>['lmenu'],lcreate:()=>['lcreate'],intl:()=>['intl'],intro:()=>['intro'],lview:(C,s)=>['lview',{sys:s}],'lview-antes':(C,s)=>['lview',{sys:s,past:s.season-1}],'tview-suelto':(C,s,T)=>['tview',{T:T.find(t=>t.name==='Suelto')}],'tview-terminado':(C,s,T)=>['tview',{T:T.find(t=>t.name==='Terminado')}],
+      'tview-liga':(C,s,T)=>['tview',{T:C.Tourn.sysTourn(s,s.comps[0].id)}],'tview-copa':(C,s,T)=>['tview',{T:C.Tourn.sysTourn(s,s.comps[2].id)}],'intl-rank':(C,s)=>['intl-rank',{y:s.id}],'intl-season':(C,s)=>['intl-season',s.id],'intl-q':(C,s)=>['intl-q',{y:s.id}]};
+    window.__foto=()=>{const e=__err.splice(0);return {h:__limpia(document.querySelector('#app').innerHTML+'§'+document.querySelector('#modals').innerHTML+'§'+document.querySelector('#toast').innerHTML),b:document.body.className,scr:C.scr,e}};`); return js;
+};
+process.on('exit', () => nav.kill());
+const [A, B] = [await pestana('/viejo.html'), await pestana('/nuevo.html')], los2 = c => Promise.all([A(c), B(c)]); let n = 0, mal = 0, igualFalla = 0; const texto = x => x.error || [...new Set(x.e || [])].join(' | ');
+const mira = (q, a, b) => { n++; if (a.h !== undefined && a.h === b.h && a.b === b.b && a.scr === b.scr && a.db === b.db && texto(a) === texto(b)) { if (texto(a)) igualFalla++; return; } if (texto(a) && texto(a).split('\n')[0] === texto(b).split('\n')[0] && a.h === b.h) { igualFalla++; return; } if (mal++ > 25) return; let i = 0; const x = a.h || '', y = b.h || ''; while (i < x.length && x[i] === y[i]) i++; console.log('✗', q, a.scr, b.scr, '\n   1.0.7:', texto(a).slice(0, 300) || x.slice(Math.max(0, i - 80), i + 120), '\n   nueva:', texto(b).slice(0, 300) || y.slice(Math.max(0, i - 80), i + 120), a.db !== b.db ? '\n   la partida quedó distinta' : ''); };
+try {
+  const pant = await A('return Object.keys(PANT)'), aes = await A('return CLS.AESTH.map(a=>a.id)'); console.log(pant.length, 'pantallas,', aes.length, 'estéticas'); let k = 0;
+  const poner = (ae, p) => `try{__pone('${ae}','${p}')}catch(e){__err.push(e.message)}await new Promise(r=>setTimeout(r,15));`, HUELLA = `let h=0;const t=JSON.stringify(CLS.db,(k,v)=>k==='app'?0:v);for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;`;
+  for (const ae of aes) for (const p of pant) if (k++ % PARTES === PARTE) mira(`${p} con ${ae}`, ...await los2(poner(ae, p) + 'return __foto()'));
+  console.log('pantallas:', n, 'comparadas'); const t0 = Date.now();
+  // recorre los botones: cada tipo de botón de cada pantalla, y los que aparecen después de tocarlo (pestañas, ventanas), hasta tres niveles
+  const SEL = '#app [data-a],#app [data-c],#modals [data-a],#modals [data-c]', PROFUNDO = 3;
+  const toca = i => `{const e=document.querySelectorAll('${SEL}')[${i}];try{if(e){if(e.dataset.c&&!e.dataset.a){if(e.type==='checkbox'||e.type==='radio')e.checked=!e.checked;else if(e.tagName==='SELECT')e.selectedIndex=e.options.length-1;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}else e.click()}}catch(x){__err.push(x.message)}await new Promise(r=>setTimeout(r,45))}`;
+  const LISTA = `f.l=[...document.querySelectorAll('${SEL}')].map((e,i)=>[i,(e.dataset.a||'c:'+e.dataset.c)+'/'+(e.dataset.t||e.dataset.tab||e.dataset.k||e.dataset.v||e.dataset.s||'').slice(0,12)]).filter(x=>!/^(upd-|intro-skip|dl|cv-|share|exp-(?!all)|x-)/.test(x[1]));`;
+  for (const [pi, p] of pant.entries()) {
+    if (pi % PARTES !== PARTE || (process.env.PANTALLA && process.env.PANTALLA !== p)) continue; const visto = {}, cola = [[]]; let m = 0;
+    while (cola.length) {
+      const cam = cola.shift(), [a, b] = await los2(poner(aes[0], p) + cam.map(x => toca(x[0])).join('') + `const f=__foto();${HUELLA}f.db=h;${LISTA}return f`); if (cam.length) { m++; mira(p + ' → ' + cam.map(x => x[1]).join(' → '), a, b); }
+      if (cam.length < PROFUNDO) for (const [i, q] of a.l || []) if ((visto[q] = (visto[q] || 0) + 1) < 2) cola.push([...cam, [i, q]]);
+    }
+    console.log(`  ${p}: ${m} caminos (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
+  }
+} finally { nav.kill(); sv.close(); await espera(700); try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch { } }
+console.log(mal ? `✗ ${mal} diferencias en ${n}` : `✓ ${n} comparaciones iguales`, igualFalla ? `(${igualFalla} avisos de error que también da la 1.0.7)` : ''); process.exit(mal ? 1 : 0);

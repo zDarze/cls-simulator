@@ -5,7 +5,8 @@ const root = path.join(__dirname, '..'), out = path.join(root, 'www');
 // el reemplazo tiene que encontrar su lugar exacto: si index.html cambia, falla aquí y no en el celular
 const once = (s, a, b) => { if (s.split(a).length !== 2) throw new Error(`build-www: se esperaba una sola vez ${JSON.stringify(a)}`); return s.replace(a, () => b); };
 
-let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+if (!fs.existsSync(path.join(root, 'assets', 'motor.js'))) throw new Error('build-www: falta el motor, corré antes npm run motor');
+let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
 html = once(html, '\nCLS.boot();\n</script>', '\n</script>\n<script src="mobile/mobile.js"></script>\n<script>CLS.boot();</script>');
 html = once(html, '<title>Simulador de Fútbol CLS</title>', '<title>Simulador de Fútbol CLS</title>\n<script src="mobile/bridge.js"></script>');
 const css = html.indexOf('</style>', html.indexOf('</title>')) + '</style>'.length; // después de los estilos del juego

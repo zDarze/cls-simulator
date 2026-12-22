@@ -26,8 +26,11 @@ globalThis.clsMotor = (B64 => {
     del: (o, a) => { delete ob[o][tx[a]]; }, con: (o, a) => tx[a] in ob[o] ? 1 : 0, len: o => ob[o].length, lista: (o, p) => { const l = ob[o]; for (let i = 0; i < l.length; i++, p += 16) escribe(p, l[i]); },
     nk: o => (ks = Object.keys(ob[o])).length, claves: p => { p >>= 2; for (let i = 0; i < ks.length; i++) u32[p + i] = texto(ks[i]); }, mete: (o, i, t, x) => { const l = ob[o], v = arma(t, x); if (i === l.length) l.push(v); else l.splice(i, 0, v); }, corta: (o, i, n) => { ob[o].splice(i, n); },
     arr: (p, n) => { const l = new Array(n); for (let i = 0; i < n; i++, p += 16) l[i] = arma(u32[p >> 2], f64[(p >> 3) + 1]); return obj(l); }, obj: () => obj({}), valores: o => obj(Object.values(ob[o])), suelta, dup: o => { rc[o]++; return o; }, igual: (a, b) => ob[a] === ob[b] ? 1 : 0, es_arr: o => Array.isArray(ob[o]) ? 1 : 0,
-    columnas: (o, p, n) => { p >>= 2; const l = Object.values(ob[o]), q = []; for (let j = 0; j < n; j++) q.push(tx[u32[p + 2 * j]], tx[u32[p + 2 * j + 1]]); fl = []; for (const v of l) for (let j = 0; j < n; j++) { let x = v[q[2 * j]]; if (q[2 * j + 1] !== undefined) x = x === null || x === undefined ? undefined : x[q[2 * j + 1]]; fl.push(x); } return l.length; },
-    asigna: (o, q) => { Object.assign(ob[o], ob[q]); }, copia: o => obj(JSON.parse(JSON.stringify(ob[o]))), busca: (o, a, t, x) => { const v = arma(t, x), c = tx[a]; return pasa(ob[o].find(e => e && e[c] === v)); },
+    columnas: (o, p, n) => {
+      p >>= 2; const v = ob[o], l = Array.isArray(v) ? v : Object.values(v), m = l.length; fl = new Array(m * n);
+      for (let j = 0; j < n; j++) { const a = tx[u32[p + 2 * j]], b = tx[u32[p + 2 * j + 1]]; if (b === undefined) for (let i = 0, k = j; i < m; i++, k += n) fl[k] = l[i][a]; else for (let i = 0, k = j; i < m; i++, k += n) { const x = l[i][a]; fl[k] = x === null || x === undefined ? undefined : x[b]; } } return m;
+    },
+    pot: Math.pow, asigna: (o, q) => { Object.assign(ob[o], ob[q]); }, copia: o => obj(JSON.parse(JSON.stringify(ob[o]))), busca: (o, a, t, x) => { const v = arma(t, x), c = tx[a]; return pasa(ob[o].find(e => e && e[c] === v)); },
     filas: p => { for (let i = 0; i < fl.length; i++, p += 16) escribe(p, fl[i]); fl = []; },
     txt: (p, n, fi) => { const i = texto(lee(p, n)); if (fi) fijo[i] = true; return i; }, txt_n: a => (bytes = enc.encode(tx[a])).length, txt_c: (a, p) => { u8.set(bytes, p); },
     alfa: (a, b) => tx[a].localeCompare(tx[b]), hora: () => Date.now(), pide: (a, p, n) => { const l = []; for (let i = 0; i < n; i++, p += 16) l.push(arma(u32[p >> 2], f64[(p >> 3) + 1])); return pasa(anfitrion[tx[a]](...l)); },
