@@ -1689,7 +1689,7 @@ globalThis.CLS = globalThis.CLS || {};
     kr: { n: 'Coreano', nats: ['KR'] },
     med: { n: 'Griego, turco y persa', nats: S('GR,TR,IR') },
     oce: { n: 'Oceánico', nats: S('AU,NZ') },
-    chu: { n: 'Chuunybiou', nats: ['CHU'] },
+    chu: { n: 'Chuunibyou', nats: ['CHU'] },
     alien: { n: 'Alienígena (exótico)', nats: ['XX'], alien: 1 }
   };
 
@@ -2019,7 +2019,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   C.CUSTOM_NATS = {
     EOE: ['Eschára Oeste', '🍖'], EES: ['Eschára Este', '🥩'], HXH: ['Haxball Hale', '🧣'], LCH: ['Leche', '🥛'], ORI: ['Oriente', '🏹'],
     SUD: ['Sudamérica', '🦜'], MUR: ['Muridia', '🐁'], KUK: ['Kukelme', '📺'], REA: ['Real', '🦆'], ZME: ['Zmeya', '🐍'],
-    PRR: ['Porro', '🚬'], PAT: ['Patagonia', '♦️'], WNG: ['Wingers', '🪽'], KRM: ['Krmenia', '✡️'], CHU: ['Chuunybiou', '🌂']
+    PRR: ['Porro', '🚬'], PAT: ['Patagonia', '♦️'], WNG: ['Wingers', '🪽'], KRM: ['Krmenia', '✡️'], CHU: ['Chuunibyou', '🌂']
   };
   Object.entries(C.CUSTOM_NATS).forEach(([k, v]) => { C.COUNTRIES[k] = v[0]; });
   Object.assign(C.COUNTRIES, { RU: 'Rusia', UA: 'Ucrania', BY: 'Bielorrusia', BG: 'Bulgaria', CZ: 'Chequia', SK: 'Eslovaquia' });
@@ -2068,7 +2068,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   const EMO = { '👽': 'XX', '🍖': 'EOE', '🥩': 'EES', '🧣': 'HXH', '🥛': 'LCH', '🏹': 'ORI', '🦜': 'SUD', '🐭': 'MUR', '🐁': 'MUR', '📺': 'KUK', '🦆': 'REA', '🐍': 'ZME', '🚬': 'PRR', '♦': 'PAT', '🪽': 'WNG', '✡': 'KRM', '🌂': 'CHU', '☂': 'CHU' };
   const emoCode = t => { t = t.replace(/\uFE0F/g, '').trim(); if (EMO[t]) return EMO[t]; for (const k of Object.keys(C.COUNTRIES)) { if (C.flag(k).replace(/\uFE0F/g, '') === t) return k; } return null; };
   C.parseSquad = function (txt) {
-    const byName = {}; Object.entries(C.COUNTRIES).forEach(([k, v]) => { byName[v.toLowerCase()] = k; });
+    const byName = { chuunybiou: 'CHU' /* nombre hasta la 1.0.6, en planteles ya escritos */ }; Object.entries(C.COUNTRIES).forEach(([k, v]) => { byName[v.toLowerCase()] = k; });
     const out = [], errs = [];
     txt.split(/\r?\n/).forEach((raw, i) => {
       const l = raw.replace(/^\s*[*\-•]\s*/, '').trim(); if (!l) return;
@@ -9621,7 +9621,8 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   'use strict';
   const A = C.A;
   const VERS = [
-    ['1.0.7', ['↕️ Ordena los torneos de un sistema: arrástralos con el botón “Ordenar torneos”, en el sistema o en su editor. Ese orden se guarda y es el que se ve en la barra de la izquierda de las estéticas web']],
+    ['1.0.7', ['↕️ Ordena los torneos de un sistema: arrástralos con el botón “Ordenar torneos”, en el sistema o en su editor. Ese orden se guarda y es el que se ve en la barra de la izquierda de las estéticas web',
+      '🌂 La nacionalidad Chuunibyou ahora tiene el nombre bien escrito']],
     ['1.0.6', ['📱 ¡El juego llega a los celulares! App para Android con los mismos clubes, torneos, partidos y partidas que en PC',
       '🎨 Las 11 estéticas rediseñadas para jugar en horizontal con los dedos: menús, tablas, planteles, formaciones y exportaciones',
       '⚽ Partido en el celular: marcador siempre a la vista, pestañas para incidencias, formaciones y datos, y pausa, que se activa sola si cambias de app',
@@ -9718,7 +9719,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
       '🎭 El menú de estéticas muestra una miniatura de cada página',
       '🔇 El botón de música ya no te saca de la pantalla en la que estás, y la app pregunta antes de abandonar un partido en juego']],
     ['0.9.5', ['⏩ “Simular temporada” en el campeonato libre: juega todos los torneos de una vez, en el orden del calendario o, si no hay, todos a la par',
-      '👤 Banco de nombres nuevo: miles de combinaciones por país, con segundos nombres, doble apellido y apodos. Y una nacionalidad más: Chuunybiou 🌂',
+      '👤 Banco de nombres nuevo: miles de combinaciones por país, con segundos nombres, doble apellido y apodos. Y una nacionalidad más: Chuunibyou 🌂',
       '⭐ Puntuaciones rehechas: defensores, mediocampistas y delanteros suman por todo lo que hacen, y el MVP ya no es casi siempre el arquero',
       '📈 Las medias se mueven jugador por jugador según su temporada, la del club, su edad y el momento del equipo. Hay ciclos que se agotan y clubes que se levantan',
       '💰 Economía nueva: ingresos, sueldos y fichajes van en la misma escala. Un club bien manejado ya no se endeuda solo, y uno con un presidente corrupto lo paga',
