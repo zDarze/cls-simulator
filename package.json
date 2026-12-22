@@ -1,7 +1,7 @@
 {
   "name": "cls-simulator",
   "productName": "CLS Simulator",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "CLS Simulator - aplicación de escritorio",
   "main": "main.js",
   "scripts": {
