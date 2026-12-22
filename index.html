@@ -1689,7 +1689,7 @@ globalThis.CLS = globalThis.CLS || {};
     kr: { n: 'Coreano', nats: ['KR'] },
     med: { n: 'Griego, turco y persa', nats: S('GR,TR,IR') },
     oce: { n: 'Oceánico', nats: S('AU,NZ') },
-    chu: { n: 'Chuunybiou', nats: ['CHU'] },
+    chu: { n: 'Chuunibyou', nats: ['CHU'] },
     alien: { n: 'Alienígena (exótico)', nats: ['XX'], alien: 1 }
   };
 
@@ -2019,7 +2019,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   C.CUSTOM_NATS = {
     EOE: ['Eschára Oeste', '🍖'], EES: ['Eschára Este', '🥩'], HXH: ['Haxball Hale', '🧣'], LCH: ['Leche', '🥛'], ORI: ['Oriente', '🏹'],
     SUD: ['Sudamérica', '🦜'], MUR: ['Muridia', '🐁'], KUK: ['Kukelme', '📺'], REA: ['Real', '🦆'], ZME: ['Zmeya', '🐍'],
-    PRR: ['Porro', '🚬'], PAT: ['Patagonia', '♦️'], WNG: ['Wingers', '🪽'], KRM: ['Krmenia', '✡️'], CHU: ['Chuunybiou', '🌂']
+    PRR: ['Porro', '🚬'], PAT: ['Patagonia', '♦️'], WNG: ['Wingers', '🪽'], KRM: ['Krmenia', '✡️'], CHU: ['Chuunibyou', '🌂']
   };
   Object.entries(C.CUSTOM_NATS).forEach(([k, v]) => { C.COUNTRIES[k] = v[0]; });
   Object.assign(C.COUNTRIES, { RU: 'Rusia', UA: 'Ucrania', BY: 'Bielorrusia', BG: 'Bulgaria', CZ: 'Chequia', SK: 'Eslovaquia' });
@@ -2068,7 +2068,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   const EMO = { '👽': 'XX', '🍖': 'EOE', '🥩': 'EES', '🧣': 'HXH', '🥛': 'LCH', '🏹': 'ORI', '🦜': 'SUD', '🐭': 'MUR', '🐁': 'MUR', '📺': 'KUK', '🦆': 'REA', '🐍': 'ZME', '🚬': 'PRR', '♦': 'PAT', '🪽': 'WNG', '✡': 'KRM', '🌂': 'CHU', '☂': 'CHU' };
   const emoCode = t => { t = t.replace(/\uFE0F/g, '').trim(); if (EMO[t]) return EMO[t]; for (const k of Object.keys(C.COUNTRIES)) { if (C.flag(k).replace(/\uFE0F/g, '') === t) return k; } return null; };
   C.parseSquad = function (txt) {
-    const byName = {}; Object.entries(C.COUNTRIES).forEach(([k, v]) => { byName[v.toLowerCase()] = k; });
+    const byName = { chuunybiou: 'CHU' /* nombre hasta la 1.0.6, en planteles ya escritos */ }; Object.entries(C.COUNTRIES).forEach(([k, v]) => { byName[v.toLowerCase()] = k; });
     const out = [], errs = [];
     txt.split(/\r?\n/).forEach((raw, i) => {
       const l = raw.replace(/^\s*[*\-•]\s*/, '').trim(); if (!l) return;
@@ -4254,7 +4254,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     return `<div class="intro" data-a="intro-skip"><img src="assets/ludwig.webp" alt="Ludwig Qüide"><div style="font-size:14px;color:var(--mut);letter-spacing:4px">PRESENTA</div><div class="logo">Simulador de Fútbol<small>CLS</small></div><div style="font-size:20px">Hecho por <b>Ludwig Qüide</b></div><div class="mut blink">Presiona ESPACIO para saltar</div></div>`;
   };
   /* ---------- Menú principal ---------- */
-  C.VER = '1.0.6';
+  C.VER = '1.0.7';
   C.SVG_TROPHY = s => `<svg viewBox="0 0 64 64" width="${s || 30}" height="${s || 30}" fill="#fff"><path d="M18 6h28v4h10v8c0 8-6 14-14 15-2 4-5 7-9 8v6h7v6H24v-6h7v-6c-4-1-7-4-9-8-8-1-14-7-14-15v-8h10V6zm-6 8v4c0 4 3 8 8 9V14h-8zm40 0h-8v13c5-1 8-5 8-9v-4z"/></svg>`;
   /** Botón del menú: ícono PNG y, en modo rendimiento, el emoji de siempre */
   const mBt = (s, png, emo, t, sub) => `<button class="bt" data-a="go" data-s="${s}"><span class="i"><img class="i-png" src="assets/icons/${png}.png" alt="" width="40" height="40"><span class="i-emo">${emo}</span></span><span class="t">${t}<small>${sub}</small></span></button>`;
@@ -5483,7 +5483,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
       <div class="b sm-t" style="margin-top:10px">Datos</div>
       ${chk('sx', 'archive', s.archive, 'Archivar las temporadas viejas: de los partidos de hace más de 3 temporadas se guarda solo el resultado (tablas y estadísticas quedan completas)')}
       <div class="mut sm-t">Los cambios de plantel de mercado y retiros quedan dentro de este sistema y no tocan los planteles de “Clubes y categorías”, salvo que actives la sincronización.</div></div>
-    <h3>Competiciones</h3><div class="grid comps-g">${s.comps.map(c => compCard(s, c)).join('')}</div>
+    <div class="row"><h3>Competiciones</h3>${s.comps.length > 1 ? '<button class="sm" data-a="lc-order">↕️ Ordenar torneos</button>' : ''}</div><div class="grid comps-g">${s.comps.map(c => compCard(s, c)).join('')}</div>
     <button class="sm" data-a="lc-add" style="margin-top:8px">+ Competición</button>
     ${linksHTML(s)}
     ${syncCard(s)}`;
@@ -5516,6 +5516,12 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     const card = C.$(`[data-a="lc-dup"][data-id="${n.id}"]`); if (card) { const d = card.closest('details'); if (d) { d.open = true; d.classList.add('new'); d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
   };
   A['lc-del'] = el => { const s = SYS(); s.comps = s.comps.filter(c => c.id !== el.dataset.id); s.links = s.links.filter(l => l.from !== el.dataset.id && l.to !== el.dataset.id); s.cal = (s.cal || []).filter(e => e.cid !== el.dataset.id); C.save(); C.go('lcreate', C.arg); };
+  /** Orden de los torneos del sistema: el de la barra lateral, el editor y las tablas de la temporada */
+  A['lc-order'] = () => {
+    const s = SYS(), ov = C.modal(`<h3>↕️ Ordenar torneos${C.xBtn}</h3><p class="mut sm-t">Arrastra cada torneo desde los puntos, o usa las flechas del teclado. Así van a salir en la barra de la izquierda. Se guarda solo.</p>
+      <div class="exp"><ul class="exp-cols">${s.comps.map(c => `<li data-k="${c.id}"><button class="exp-h" aria-label="Mover ${esc(c.name)}: arrastra o usa las flechas" title="Arrastra para ordenar">${C.GRIP}</button><span class="fv-t">${C.compBadge(c, 24)}<span>${esc(c.name)}</span></span></li>`).join('')}</ul></div>`, '', () => C.go(C.scr, C.arg));
+    C.sortable(C.$('.exp-cols', ov), ord => { s.comps = ord.map(id => s.comps.find(c => c.id === id)); C.save(); });
+  };
   A['lc-teams'] = el => { const c = SYS().comps.find(x => x.id === el.dataset.id); C.pickClubs({ title: 'Clubes de ' + c.name, multi: true, pre: c.teams, open: true, used: [].concat(...SYS().comps.filter(x => x !== c).map(x => x.teams)), onDone: ids => { c.teams = ids; C.save(); C.go('lcreate', C.arg); } }); };
   A['lk-add'] = el => {
     const s = SYS(), type = el.dataset.t; if (s.comps.length < 2) { C.toast('Necesitas al menos 2 competiciones'); return; } const clas = type === 'clas', prev = s.links.filter(l => (l.type === 'clas') === clas).pop(), cup = s.comps.find(c => c.mode === 'links') || s.comps.find(c => Tn.isCup(c)) || s.comps[1];
@@ -6124,7 +6130,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     const G = comps(s), solo = G.filter(g => g.length < 2).flat().filter(hasTag), groups = G.map(g => { const vis = g.filter(hasTag); if (!vis.length) return ''; return g.length > 1 ? `<details class="card cmp grp" ${C.fold(s, 'g:' + g[0].id)}><summary><span class="cmp-n"><b>${g.map(c => esc(c.name)).join(' <i>›</i> ')}</b><small>${g.length} divisiones con ascensos y descensos</small></span>${C.CHEV}</summary><div class="cmp-b"><div class="grid g2 cmp-g">${vis.map(card).join('')}</div><div class="row" style="margin-top:6px"><button class="sm" data-a="ls-edit" data-id="${s.id}">⚙️ Configurar ascensos y descensos</button></div></div></details>` : ''; }).join('') + (solo.length ? `<div class="grid g2 cmp-g" style="margin-bottom:12px">${solo.map(card).join('')}</div>` : '');
     const calE = (s.cal || [])[s.calI || 0], past = s.history.length;
     const hasProm = s.links.some(l => l.type === 'prom' || l.type === 'redu'), end = started && ready, over = end && (!hasProm || s.manualProm === false || (s.promo && !pp.length));
-    return `<div class="top"><button data-a="go" data-s="lmenu">← Sistemas</button><h2>🛡️ ${esc(s.name)} <button class="sm sn-b" data-a="lv-seasons" title="Ver las temporadas pasadas">${Tn.sysLab(s)}${past ? ` <small>+${past} ${past === 1 ? 'anterior' : 'anteriores'}</small>` : ''} ▾</button></h2><span class="sp"></span>${C.coinsHTML()}<button class="sm" data-a="lv-ttl">🏆 Títulos</button><button class="sm" data-a="lv-points">⏳ Tabla histórica</button><button class="sm" data-a="lv-cnt" data-id="${s.id}">↕️ Contador de ascensos y descensos</button><button class="sm" data-a="lv-stats">📈 Estadísticas</button><button class="sm" data-a="lv-coach">👔 Técnicos</button><button class="sm" data-a="mk-hist">🌍 Historial de pases</button><button class="sm" data-a="lv-cal">📅 Calendario</button>${s.sq && Object.keys(s.sq).length ? '<button class="sm" data-a="lv-sq">📥 Planteles</button>' : ''}<button class="sm" data-a="ls-edit" data-id="${s.id}">✏️ Editar</button></div>
+    return `<div class="top"><button data-a="go" data-s="lmenu">← Sistemas</button><h2>🛡️ ${esc(s.name)} <button class="sm sn-b" data-a="lv-seasons" title="Ver las temporadas pasadas">${Tn.sysLab(s)}${past ? ` <small>+${past} ${past === 1 ? 'anterior' : 'anteriores'}</small>` : ''} ▾</button></h2><span class="sp"></span>${C.coinsHTML()}<button class="sm" data-a="lv-ttl">🏆 Títulos</button><button class="sm" data-a="lv-points">⏳ Tabla histórica</button><button class="sm" data-a="lv-cnt" data-id="${s.id}">↕️ Contador de ascensos y descensos</button><button class="sm" data-a="lv-stats">📈 Estadísticas</button><button class="sm" data-a="lv-coach">👔 Técnicos</button><button class="sm" data-a="mk-hist">🌍 Historial de pases</button><button class="sm" data-a="lv-cal">📅 Calendario</button>${s.comps.length > 1 ? '<button class="sm" data-a="lc-order">↕️ Ordenar torneos</button>' : ''}${s.sq && Object.keys(s.sq).length ? '<button class="sm" data-a="lv-sq">📥 Planteles</button>' : ''}<button class="sm" data-a="ls-edit" data-id="${s.id}">✏️ Editar</button></div>
     ${tagsAll.length ? `<div class="row" style="margin-bottom:8px"><span class="mut sm-t">Etiquetas:</span><button class="sm ${!C.tagF ? 'pri' : ''}" data-a="tg-f" data-t="">Todos</button>${tagsAll.map(t => `<button class="sm ${C.tagF === t ? 'pri' : ''}" data-a="tg-f" data-t="${esc(t)}">#${esc(t)}</button>`).join('')}</div>` : ''}
     ${over ? '' : `<button class="ssn-go" data-a="lv-season"><span class="i">⏩</span><span class="t"><b>Simular temporada</b><small>${(s.cal || []).length ? 'Todos los torneos, en el orden del calendario' : 'Todos los torneos a la par, hasta el cierre'}</small></span></button>`}
     ${groups}${movesPanel(s)}${end ? C.endPanel(s) : ''}
@@ -9615,6 +9621,8 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   'use strict';
   const A = C.A;
   const VERS = [
+    ['1.0.7', ['↕️ Ordena los torneos de un sistema: arrástralos con el botón “Ordenar torneos”, en el sistema o en su editor. Ese orden se guarda y es el que se ve en la barra de la izquierda de las estéticas web',
+      '🌂 La nacionalidad Chuunibyou ahora tiene el nombre bien escrito']],
     ['1.0.6', ['📱 ¡El juego llega a los celulares! App para Android con los mismos clubes, torneos, partidos y partidas que en PC',
       '🎨 Las 11 estéticas rediseñadas para jugar en horizontal con los dedos: menús, tablas, planteles, formaciones y exportaciones',
       '⚽ Partido en el celular: marcador siempre a la vista, pestañas para incidencias, formaciones y datos, y pausa, que se activa sola si cambias de app',
@@ -9711,7 +9719,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
       '🎭 El menú de estéticas muestra una miniatura de cada página',
       '🔇 El botón de música ya no te saca de la pantalla en la que estás, y la app pregunta antes de abandonar un partido en juego']],
     ['0.9.5', ['⏩ “Simular temporada” en el campeonato libre: juega todos los torneos de una vez, en el orden del calendario o, si no hay, todos a la par',
-      '👤 Banco de nombres nuevo: miles de combinaciones por país, con segundos nombres, doble apellido y apodos. Y una nacionalidad más: Chuunybiou 🌂',
+      '👤 Banco de nombres nuevo: miles de combinaciones por país, con segundos nombres, doble apellido y apodos. Y una nacionalidad más: Chuunibyou 🌂',
       '⭐ Puntuaciones rehechas: defensores, mediocampistas y delanteros suman por todo lo que hacen, y el MVP ya no es casi siempre el arquero',
       '📈 Las medias se mueven jugador por jugador según su temporada, la del club, su edad y el momento del equipo. Hay ciclos que se agotan y clubes que se levantan',
       '💰 Economía nueva: ingresos, sueldos y fichajes van en la misma escala. Un club bien manejado ya no se endeuda solo, y uno con un presidente corrupto lo paga',
