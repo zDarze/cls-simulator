@@ -1,0 +1,26 @@
+// Abre un index.html completo dentro de Node, con una página simulada, para probar la lógica sin ventana.
+import vm from 'node:vm'; import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { webcrypto } from 'node:crypto'; import { fileURLToPath } from 'node:url';
+export const raiz = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+export const viejo = () => { const p = path.join(raiz, 'rust', 'target', 'index-1.0.7.html'); if (!fs.existsSync(p)) { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, execFileSync('git', ['show', '2ce1402:index.html'], { cwd: raiz, maxBuffer: 1e8 })); } return fs.readFileSync(p, 'utf8'); };
+export const nuevo = () => fs.readFileSync(path.join(raiz, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
+export const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+/* un elemento que acepta cualquier cosa */
+const nodo = () => { const d = { style: {}, dataset: {}, classList: { add() { }, remove() { }, toggle() { }, contains: () => false }, children: [], innerHTML: '', textContent: '', value: '', checked: false };
+  const p = new Proxy(function () { }, { get: (_, k) => k in d ? d[k] : k === Symbol.toPrimitive ? () => '' : k === Symbol.iterator ? function* () { } : k === 'then' ? undefined : k === 'length' ? 0 : k === 'querySelector' || k === 'closest' || k === 'parentNode' || k === 'parentElement' || k === 'firstChild' ? (k.startsWith('query') || k === 'closest' ? () => nodo() : null) : k === 'querySelectorAll' ? () => [] : k === 'getContext' ? () => nodo() : (() => undefined), set: (_, k, v) => { d[k] = v; return true; }, apply: () => undefined, has: (_, k) => k in d }); return p; };
+export async function abre(html, { motor, semilla = 1, hora = 1.8e12 } = {}) {
+  const el = {}, decl = html.match(/<script type="text\/plain" id="cls-decl">([\s\S]*?)<\/script>/)[1];
+  const doc = { getElementById: id => id === 'cls-decl' ? { textContent: decl } : (el[id] ||= nodo()), querySelector: () => null, querySelectorAll: () => [], createElement: () => nodo(), createElementNS: () => nodo(), addEventListener() { }, body: nodo(), documentElement: nodo(), head: nodo(), visibilityState: 'visible', hidden: false, fonts: { ready: Promise.resolve(), load: async () => [] } };
+  const almacen = {}, w = { console, document: doc, addEventListener() { }, removeEventListener() { }, localStorage: { getItem: k => almacen[k] ?? null, setItem: (k, v) => { almacen[k] = v; }, removeItem: k => { delete almacen[k]; } }, setTimeout: () => 0, clearTimeout() { }, setInterval: () => 0, clearInterval() { }, requestAnimationFrame: () => 0, cancelAnimationFrame() { }, matchMedia: () => ({ matches: false, addEventListener() { } }), navigator: { userAgent: 'node' }, location: { href: 'http://localhost/', hash: '' }, innerWidth: 1280, innerHeight: 800, devicePixelRatio: 1, performance, TextEncoder, TextDecoder, atob, btoa, WebAssembly, crypto: webcrypto, Image: function () { return nodo(); }, Audio: function () { return nodo(); }, Blob, URL, Path2D: class { }, FinalizationRegistry, structuredClone, Intl, MutationObserver: class { observe() { } disconnect() { } }, ResizeObserver: class { observe() { } disconnect() { } }, IntersectionObserver: class { observe() { } disconnect() { } } };
+  w.window = w.self = w; const c = vm.createContext(w); w.__r = mulberry(semilla); vm.runInContext(`Date.now = () => ${hora}; Math.random = () => __r();`, c);
+  if (motor) vm.runInContext(fs.readFileSync(path.join(raiz, 'assets', 'motor.js'), 'utf8'), c, { filename: 'motor.js' });
+  for (const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) vm.runInContext(m[1].replace('\nCLS.boot();\n', '\n'), c, { filename: motor ? 'nuevo.js' : 'viejo.js', lineOffset: html.slice(0, m.index).split('\n').length - 1 });
+  const C = w.CLS; if (motor) { await w.clsMotor.listo; if (C.abreMotor) await C.abreMotor(); w.clsMotor.semilla(semilla); w.__r = () => w.clsMotor.sorteo(); }
+  return { w, C, semilla: s => { if (motor) w.clsMotor.semilla(s); else w.__r = mulberry(s); }, eval: s => vm.runInContext(s, c) };
+}
+/** Primera diferencia entre dos valores, o null. Los decimales se comparan con una tolerancia mínima */
+export function dif(a, b, p = '') {
+  if (typeof a === 'number' && typeof b === 'number') return a === b || (a !== a && b !== b) || Math.abs(a - b) <= 1e-7 * Math.max(1, Math.abs(a)) ? null : `${p}: ${a} ≠ ${b}`;
+  if (typeof a !== 'object' || typeof b !== 'object' || !a || !b) return a === b ? null : `${p}: ${JSON.stringify(a)?.slice(0, 160)} ≠ ${JSON.stringify(b)?.slice(0, 160)}`;
+  if (Array.isArray(a) !== Array.isArray(b)) return p + ': lista ≠ objeto'; const ka = Object.keys(a).filter(k => a[k] !== undefined), kb = Object.keys(b).filter(k => b[k] !== undefined);
+  for (const k of ka) { if (b[k] === undefined) return `${p}.${k}: falta en el nuevo (${JSON.stringify(a[k])?.slice(0, 120)})`; const d = dif(a[k], b[k], `${p}.${k}`); if (d) return d; } for (const k of kb) if (a[k] === undefined) return `${p}.${k}: sobra en el nuevo (${JSON.stringify(b[k])?.slice(0, 120)})`; return null;
+}

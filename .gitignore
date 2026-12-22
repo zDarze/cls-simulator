@@ -10,3 +10,5 @@ build/release-notes.md
 android/app/src/androidTest/assets/
 *.jks
 *.keystore
+rust/target/
+assets/motor.js

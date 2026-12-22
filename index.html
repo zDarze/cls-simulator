@@ -1407,6 +1407,7 @@ variables que correspondan y evitar mostrar una declaración si faltan datos nec
 50. "Hoy comienza una etapa diferente de mi vida con la tranquilidad de haberlo dado todo."
 </script>
 
+<script src="assets/motor.js"></script>
 <script>
 /* Simulador de Fútbol CLS — núcleo: utilidades, RNG, base de datos local */
 globalThis.CLS = globalThis.CLS || {};
@@ -1602,37 +1603,9 @@ globalThis.CLS = globalThis.CLS || {};
     nublado: { n: 'Nublado', i: '☁️' }, lluvioso: { n: 'Lluvioso', i: '🌧️' }, nevado: { n: 'Nevado', i: '❄️' }
   };
   C.ENVS = { seco: '🏜️ Seco', templado: '🌳 Templado', tropical: '🌴 Tropical', continental: '🏙️ Continental', polar: '🧊 Polar' };
-  /** Pesos del clima según el entorno del estadio */
-  C.WEATHER_W = {
-    base: { soleado: 28, despejado: 28, nublado: 20, ventoso: 12, lluvioso: 9, nevado: 3 },
-    tropical: { soleado: 40, despejado: 15, nublado: 15, ventoso: 10, lluvioso: 20, nevado: 0 },
-    seco: { soleado: 40, despejado: 38, nublado: 12, ventoso: 9, lluvioso: 1, nevado: 0 },
-    templado: { soleado: 28, despejado: 30, nublado: 18, ventoso: 18, lluvioso: 6, nevado: 0 },
-    continental: { soleado: 19, despejado: 19, nublado: 21, ventoso: 20, lluvioso: 20, nevado: 1 },
-    polar: { soleado: 0, despejado: 6, nublado: 55, ventoso: 25, lluvioso: 4, nevado: 10 }
-  };
-  C.rollWeather = (env, R) => (R || C.rnd).wpick(Object.entries(C.WEATHER_W[env] || C.WEATHER_W.base));
 
   /* ---------- Club: cálculos ---------- */
   C.clubMedia = c => c.players && c.players.length ? Math.round(C.avg(c.players.map(p => p.ovr))) : 0;
-  /** Lleva el plantel a una media con un reparto natural: titulares algo por encima, suplentes por debajo, manteniendo el orden */
-  C.forceMedia = function (c, target) {
-    target = C.clamp(Math.round(target), 1, 99); const P = c.players; if (!P.length) return; const n = P.length;
-    const st = c.starters || [], isSt = p => st.includes(p.id), alien = Math.random() < 0.01;
-    const sd = target >= 85 ? 3 : target >= 60 ? 4 : 5, span = Math.max(7, Math.round(sd * 2.6));
-    const gauss = () => { let s = 0; for (let i = 0; i < 4; i++) s += Math.random(); return (s - 2) / 0.58; };
-    const raw = P.map(p => (isSt(p) ? 2.2 : -3.2) + gauss() * sd * 0.8), idx = P.map((p, i) => i);
-    [true, false].forEach(g => { const ii = idx.filter(i => isSt(P[i]) === g), vals = ii.map(i => raw[i]).sort((a, b) => b - a); ii.slice().sort((a, b) => P[b].ovr - P[a].ovr).forEach((i, k) => { raw[i] = vals[k]; }); });
-    P.forEach((p, i) => { p.ovr = C.clamp(Math.round(target + C.clamp(raw[i], -span, span)), 1, 99); });
-    const best = () => P.reduce((a, p) => p.ovr > a.ovr ? p : a, P[0]);
-    if (alien && target >= 55) { const top = best(); top.ovr = C.clamp(Math.max(top.ovr, Math.round(target + 16 + Math.random() * 8)), 1, 99); }
-    for (let k = 0; k < 60; k++) {
-      const d = target - C.avg(P.map(p => p.ovr)); if (Math.abs(d) < 0.4) break; const step = d > 0 ? 1 : -1, top = alien ? best() : null;
-      const pool = P.filter(p => p !== top && p.ovr + step >= 1 && p.ovr + step <= 99); const cnt = Math.max(1, Math.round(Math.abs(d) * n / 2));
-      for (let j = 0; j < cnt; j++) { const p = pool[Math.floor(Math.random() * pool.length)]; if (p) p.ovr = C.clamp(p.ovr + step, 1, 99); }
-    }
-    P.forEach(p => { if (p.pot != null && p.pot < p.ovr) p.pot = p.ovr; });
-  };
   C.h2hKey = (a, b) => a < b ? a + '|' + b : b + '|' + a;
   /** Devuelve [pg, e, pp] desde la perspectiva de a, para 'o' (oficiales) o 'f' (amistosos) */
   C.h2hGet = (a, b, kind) => {
@@ -1695,27 +1668,7 @@ globalThis.CLS = globalThis.CLS || {};
 
 
   /* ---------- Generación de plantel ---------- */
-  // Distribución: 11 titulares (4-3-3) + 7 suplentes
-  const LAYOUT = ['ARQ', 'DEF', 'DEF', 'DEF', 'DEF', 'MED', 'MED', 'MED', 'DEL', 'DEL', 'DEL', 'ARQ', 'DEF', 'DEF', 'MED', 'MED', 'DEL', 'DEL'];
   C.newPlayer = (o) => Object.assign({ id: C.uid(), name: 'Jugador', age: 25, nat: 'AR', pos: 'MED', ovr: 50 }, o);
-  /** styles: array de {id, nats:[códigos]|null}; mix = probabilidad de nombre de otro estilo */
-  C.genSquad = function (media, styles, R, keepList) {
-    R = R || C.rnd; const used = new Set(); const out = [];
-    LAYOUT.forEach((pos, i) => {
-      const st = R.pick(styles), nat = R.pick((st.nats && st.nats.length) ? st.nats : C.NAME_STYLES[st.id].nats); let name, tries = 0;
-      do { name = C.nameFor(nat, R); } while (used.has(name) && ++tries < 8);
-      used.add(name); const bench = i >= 11;
-      let ovr = Math.round(media + R.norm() * 5 - (bench ? 4 : 0) + (pos === 'ARQ' ? -1 : 0));
-      const age = C.clamp(Math.round(26 + R.norm() * 4.5 + (bench && R.chance(0.5) ? -3 : 0)), 17, 39);
-      out.push(C.newPlayer({ name, age, nat, pos, ovr: C.clamp(ovr, 1, 99) }));
-    });
-    return out;
-  };
-  C.genCoach = function (media, styles, R) {
-    R = R || C.rnd; const st = R.pick(styles), nat = R.pick((st.nats && st.nats.length) ? st.nats : C.NAME_STYLES[st.id].nats);
-    const exp = C.clamp(Math.round(1 + (media - 55) / 9 + R.norm() * 0.9), 1, 5);
-    return { name: C.nameFor(nat, R), age: R.int(36, 68), nat, exp, prof: R.pick(['ofensivo', 'equilibrado', 'equilibrado', 'defensivo']) };
-  };
   /** Estéticas de las que puede salir un técnico al azar */
   C.COACH_STYLES = () => Object.keys(C.NAME_STYLES).filter(x => x !== 'alien' && x !== 'chu');
   C.newStadium = name => ({ name: name ? 'Estadio ' + name : 'Estadio', loc: '', cap: 20000, quality: 3, mystique: 4, env: 'templado' });
@@ -1728,27 +1681,6 @@ globalThis.CLS = globalThis.CLS || {};
     if (!c.stadium) c.stadium = C.newStadium(c.name);
     return c;
   };
-  C.ensureLineup = function (c) {
-    const ids = new Set(c.players.map(p => p.id));
-    if (!c.starters || c.starters.length !== 11 || c.starters.some(i => !ids.has(i))) {
-      const xi = C.pickXI(c.players, c.formation, c.captain, null);
-      c.starters = xi.map(p => p.id);
-    }
-    if (!c.captain || !ids.has(c.captain)) c.captain = c.starters[0 + Math.min(c.starters.length - 1, 4)] || null;
-  };
-  /** Elige el mejor 11 para una formación. err: R opcional para errores del DT */
-  C.pickXI = function (players, form, captainId, errR, errP) {
-    const slots = C.slotsOf(form); const used = new Set(); const xi = [];
-    const score = (p, pos) => p.ovr + (p.id === captainId ? 3 : 0) - (p.pos === pos ? 0 : p.pos === 'ARQ' || pos === 'ARQ' ? 70 : 12);
-    slots.forEach(pos => {
-      const pool = players.filter(p => !used.has(p.id)).sort((a, b) => score(b, pos) - score(a, pos));
-      let pick = pool[0];
-      if (errR && errP && pool.length > 1 && errR.chance(errP)) { const alt = pool.filter(p => p.pos === pos); if (alt.length > 1) pick = alt[Math.min(alt.length - 1, errR.int(1, 2))]; }
-      if (pick) { used.add(pick.id); xi.push(pick); }
-    });
-    return xi;
-  };
-
   /* ---------- Colores ---------- */
   const COL = { r: '#d62828', w: '#ffffff', b: '#0a4fb3', lb: '#6cb4ee', y: '#ffd400', k: '#111111', g: '#1b8a3a', o: '#ff7a00', n: '#7a1230', p: '#6a2c91', gd: '#d4af37', db: '#0b1f4d', br: '#7b4a22' };
   /* ---------- Plantillas de ligas ---------- */
@@ -2167,7 +2099,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   const HISPANIC = new Set(S('AR,UY,PY,CO,MX,ES')); HISPANIC.forEach(k => { const b = C.NAMES[k], add = (a, x) => [...new Set(a.concat(x))]; b.f = add(b.f, HISP); if (k !== 'ES') b.l = add(b.l, HAPE); });
   /* países sin banco propio: de cuáles toman los nombres */
   const ALIAS = { CL: 'AR,UY', PE: 'PY,CO', EC: 'CO', VE: 'CO', BO: 'PY', CR: 'MX', HN: 'MX,CO', AU: 'GB', NZ: 'GB,IE', CHU: 'JP' };
-  const bankOf = (nat, R) => C.NAMES[nat] || C.NAMES[R.pick(S(ALIAS[nat] || 'AR,UY'))];
+  
   const NICKS = {
     es: S('Toro,Pulga,Tanque,Pelado,Flaco,Ruso,Turco,Mago,Loco,Chino,Pitu,Gato,Lobo,Pipa,Apache,Fideo,Burrito,Cebolla,Muñeco,Patón,Titán,Cholo,Cabezón,Tigre,Pájaro,Conejo,Zurdo,Trapito,Pocho,Chiqui,Nene,Príncipe,Rayo,Búfalo,Cóndor,Pulpo,Memo,Colo,Topo,Laucha,Oso,Vasco,Tano,Gringo,Maestro,Torito,Cabra,Halcón,Matador,Cañón'),
     pt: NICK_BR.concat(S('Juninho,Betinho,Zeca,Tonhão,Dedé,Naldo,Cacá,Lelê,Tutu,Marquinhos,Rafinha,Pedrinho,Dudu,Gui,Léo,Paulinho,Neto,Pelezinho,Canhoto,Guerreiro')),
@@ -2183,21 +2115,9 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   S('AR,UY,PY,CO,MX,ES,CL,PE,EC,VE,BO,CR,HN').forEach(k => { LANG[k] = 'es'; });
   /* peso de cada formato según la costumbre del idioma: [nombre+apellido, 1 nombre+2 apellidos, 2 nombres+1 apellido, 2 y 2, apodo] */
   const FORMAT = { es: [58, 14, 15, 5, 8], pt: [50, 15, 17, 6, 12], as: [80, 4, 5, 1, 10], chu: [30, 4, 5, 1, 60], xx: [70, 7, 13, 2, 8] };
-  const SYL = S('za,xo,ri,kul,vae,thor,nyx,qu,zel,mor,ul,iss,ra,ohm,ky,phu,zhe,dra,bl,ek,tun,ax,uu,vrr,oz,ael,ith,gn,pl,zy'), FAMILY_FIRST = new Set(['CN', 'KR']), MAXLEN = 28;
-  const alien = R => {
-    if (R.chance(0.6)) return R.pick(ALIENS);
-    const w = () => { let s = ''; const n = R.int(2, 3); for (let i = 0; i < n; i++) s += R.pick(SYL); if (R.chance(0.3)) { const k = R.int(1, s.length - 1); s = s.slice(0, k) + (R.chance(0.5) ? "'" : '-') + s.slice(k); } return s[0].toUpperCase() + s.slice(1); };
-    return w() + ' ' + w();
-  };
-  const other = (L, x, R) => { for (let i = 0; i < 6; i++) { const y = R.pick(L); if (y !== x && !y.includes(' ')) return y; } return ''; };
-  /** Nombre completo al azar para una nacionalidad, en cualquiera de los formatos posibles */
-  C.nameFor = function (nat, R) {
-    R = R || C.rnd; if (nat === 'XX') return alien(R);
-    const b = bankOf(nat, R), lang = LANG[nat] || 'xx', kind = R.wpick((FORMAT[lang] || FORMAT.xx).map((w, i) => [i, w])), f = R.pick(b.f), l = R.pick(b.l), simple = FAMILY_FIRST.has(nat) ? l + ' ' + f : f + ' ' + l;
-    const two = (kind === 2 || kind === 3) && !f.includes(' ') && other(b.f, f, R), last = (kind === 1 || kind === 3) && !l.includes(' ') && other(b.l, l, R), fn = two ? f + ' ' + two : f;
-    const ln = last ? l + (lang === 'es' || lang === 'pt' ? ' ' : '-') + last : l, nick = kind === 4 ? ' “' + R.pick(NICKS[lang] || NICKS.xx) + '”' : '';
-    const out = FAMILY_FIRST.has(nat) ? ln + nick + ' ' + fn : fn + nick + ' ' + ln; return out.length > MAXLEN && !nick ? simple : out;
-  };
+  const SYL = S('za,xo,ri,kul,vae,thor,nyx,qu,zel,mor,ul,iss,ra,ohm,ky,phu,zhe,dra,bl,ek,tun,ax,uu,vrr,oz,ael,ith,gn,pl,zy'), FAMILY_FIRST = new Set(['CN', 'KR']);
+  /* listas que usa el motor para armar los nombres */
+  C.NOMB = { ALIENS, SYL, ALIAS, NICKS, LANG, FORMAT, FAM: [...FAMILY_FIRST] };
   /** Nombre de una estética: elige una nacionalidad de esa estética y arma el nombre con su banco */
   C.genName = (style, R) => C.nameFor((R || C.rnd).pick(C.NAME_STYLES[style].nats), R);
   let FIRST = null; const PART = /^(de|del|la|las|los|da|do|dos|das|di|van|von|den|der|el|le|ten)$/i;
@@ -2209,721 +2129,30 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   };
 })(globalThis.CLS);
 
-/* Motor de partido: simulación minuto a minuto */
+/* Enlace con el motor en Rust (rust/motor): partidos, planteles y rachas. C.E(función, ...datos) llama al motor, que trabaja sobre estos mismos objetos */
 (function (C) {
   'use strict';
-  const WA = { DEL: 1, MED: .45, DEF: .1, ARQ: 0 }, WM = { MED: 1, DEF: .2, DEL: .25, ARQ: 0 }, WD = { DEF: 1, MED: .45, DEL: .08, ARQ: 0 };
-  const GPOW = 3.4, GSTAR = 3, GDEF = 0.62, GMED = 2.9, goalMix = () => { const g = (C.db && C.db.set || {}).gdist; return Math.pow(2, ((Number.isFinite(g) ? g : 50) - 50) / 25); }; // 0 → ×0,25 · 50 → ×1 · 100 → ×4
-  const GW = { DEL: 6, MED: 2.2, DEF: .7, ARQ: .01 }, AW = { MED: 3.5, DEL: 3, DEF: 1.4, ARQ: .02 };
-  const ERRP = { 1: .35, 2: .22, 3: .12, 4: .06, 5: .01 };
-  const TXT = (R, a) => a[Math.floor(R.r() * a.length)];
-  const sd = s => s === 'h' ? 'a' : 'h';
-
-  /* ---------- Asistente del DT: formación, actitud y alineación ---------- */
-  const PROF = {
-    ofensivo: { f: ['4-3-3', '4-2-4', '3-4-3', '4-4-2'], a: ['presion', 'posesion', 'superp', 'directo'] },
-    equilibrado: { f: ['4-4-2', '4-2-3-1', '4-3-3', '3-5-2'], a: ['posesion', 'superp', 'zonal', 'contra'] },
-    defensivo: { f: ['5-3-2', '4-5-1', '4-2-3-1', '3-5-2'], a: ['bajo', 'repliegue', 'zonal', 'offside', 'contra'] }
-  };
-  C.autoSetup = function (club, R) {
-    R = R || C.rnd; const co = club.coach || { exp: 3, prof: 'equilibrado' }; const pr = PROF[co.prof] || PROF.equilibrado;
-    const ep = ERRP[co.exp] || .12;
-    let form = R.pick(pr.f), att = R.pick(pr.a), err = false;
-    if (R.chance(ep * 0.8)) { form = R.pick(Object.keys(C.FORMS)); att = R.pick(Object.keys(C.ATT)); err = true; }
-    const xi = C.pickXI(club.players, form, club.captain, R, ep * 0.7);
-    const ids = new Set(xi.map(p => p.id));
-    let rest = club.players.filter(p => !ids.has(p.id)).sort((a, b) => b.ovr - a.ovr);
-    const gk = rest.find(p => p.pos === 'ARQ'); let bench = rest.slice(0, 9);
-    if (gk && !bench.includes(gk)) bench[8] = gk;
-    return { form, att, xi: xi.map(p => p.id), bench: bench.map(p => p.id), err };
-  };
-  /** Formación, actitud, once y capitán que el DT considera óptimos. Compara los dibujos de su perfil con los jugadores que tiene; con poca experiencia lee peor el plantel y se equivoca más */
-  C.coachPlan = function (club, R) {
-    R = R || C.rnd; const co = club.coach || { exp: 3, prof: 'equilibrado' }, pr = PROF[co.prof] || PROF.equilibrado, ep = ERRP[co.exp] || .12, P = club.players;
-    const fit = f => { const sl = C.slotsOf(f), xi = C.pickXI(P, f, null); return C.avg(xi.map((p, i) => C.posOvr(p, sl[i]))); };
-    const form = pr.f.map((f, i) => [f, fit(f) - i * 0.25 + R.norm() * ep * 7]).sort((a, b) => b[1] - a[1])[0][0];
-    const xi = C.pickXI(P, form, null, R, ep * 0.6), ln = pos => C.avg(xi.filter(p => p.pos === pos).map(p => p.ovr)) || 0, all = C.avg(xi.map(p => p.ovr)), age = C.avg(xi.map(p => p.age)), D = ln('DEF') - all, M = ln('MED') - all, F = ln('DEL') - all;
-    const taste = { presion: (27 - age) * 0.6 + M * 0.5, posesion: M + 0.6, superp: D * 0.4 + F * 0.5 + 0.3, directo: F - M * 0.5, contra: F * 0.7 - M * 0.5 + 0.2, zonal: D * 0.7 + 0.4, repliegue: D * 0.5 - F * 0.4, bajo: D * 0.6 - F * 0.6 - 0.2, offside: D * 0.5 + (27 - age) * 0.2 - 0.5 };
-    const att = pr.a.map(a => [a, (taste[a] || 0) + R.norm() * ep * 6]).sort((a, b) => b[1] - a[1])[0][0];
-    const cap = xi.find(p => p.id === club.captain) || xi.slice().sort((a, b) => (b.ovr + b.age * 0.5) - (a.ovr + a.age * 0.5))[0];
-    return { form, att, xi: xi.map(p => p.id), captain: cap ? cap.id : null, co };
-  };
-  /** Setup de un lado a partir del club (usa defaults del usuario si no hay cambios automáticos) */
-  C.sideSetup = function (club, R) {
-    if (club.autoSubs !== false) { const s = C.autoSetup(club, R); s.clubId = club.id; s.auto = true; return s; }
-    C.ensureLineup(club);
-    const ids = new Set(club.starters);
-    const bench = club.players.filter(p => !ids.has(p.id)).sort((a, b) => b.ovr - a.ovr).slice(0, 9).map(p => p.id);
-    return { clubId: club.id, form: club.formation, att: club.attitude, xi: club.starters.slice(), bench, auto: false };
-  };
-
-  /* ---------- Aforo ---------- */
-  C.attendance = function (H, A, v, ctx, R) {
-    R = R || C.rnd; const st = v.st, cap = st.cap, cl = ctx.classic || 0;
-    const mult = 1 + 0.12 * cl + (ctx.decider ? 0.25 : 0) + (ctx.final ? 0.2 : 0), noise = 0.85 + R.r() * 0.3;
-    let fh, fa;
-    if (v.kind === 'neutral') {
-      let dh = H.members * 0.30 * mult * noise, da = A.members * 0.30 * mult * noise; const t = dh + da;
-      if (t > cap) { dh *= cap / t; da *= cap / t; } fh = dh; fa = da;
-    } else {
-      const host = v.kind === 'home' ? H : A, guest = v.kind === 'home' ? A : H;
-      const bonus = 1 + (st.mystique - 4) * 0.03;
-      const gf = Math.min(guest.members * 0.05 * mult * noise, cap * 0.12), hf = Math.min(host.members * 0.34 * mult * noise * bonus, cap - gf);
-      if (v.kind === 'home') { fh = hf; fa = gf; } else { fa = hf; fh = gf; }
-    }
-    fh = Math.round(fh / 10) * 10; fa = Math.round(fa / 10) * 10;
-    return { h: fh, a: fa, tot: fh + fa, cap, sold: fh + fa >= cap * 0.99 };
-  };
-  C.rollRef = R => (R || C.rnd).pick(C.REFS).id;
-  /** Prepara un setup completo editable para un partido */
-  C.prepareSetup = function (hc, ac, o) {
-    o = o || {}; const R = C.R();
-    const kind = o.kind || 'home';
-    const st = o.st || (kind === 'away' ? ac.stadium : hc.stadium);
-    const venue = { kind, st };
-    const cl = o.classic != null ? o.classic : C.rivalry(hc.id, ac.id);
-    const ctx = Object.assign({ classic: cl }, o.ctx || {});
-    const weather = o.weather || C.rollWeather(st.env, R);
-    const S = {
-      h: C.sideSetup(hc, R), a: C.sideSetup(ac, R), venue, ctx, ref: o.ref || C.rollRef(R), weather,
-      sunTeam: R.chance(0.5) ? 'h' : 'a', real: C.db.set.realism, susp: !!o.susp, rare: C.db.dev.rare || 1
-    };
-    S.att = C.attendance(hc, ac, venue, ctx, R);
-    S.mom = o.noMom ? null : { h: C.streak(hc.id).pct, a: C.streak(ac.id).pct };
-    return S;
-  };
-
-  /* ---------- Partido ---------- */
-  C.CAL = { e: 0.72, g: 0.72 };
-  /* cuánto sube la fuerza de un equipo por cada punto de probabilidad de victoria, según el nivel de azar (medido simulando) */
-  C.MOM_K = real => 0.0094 + 0.0095 * real * real;
+  const M = globalThis.clsMotor, E = C.E = M.llama, H = M.anfitrion;
+  C.abreMotor = async () => { await M.listo; E('raiz', C); };
+  H.save = () => C.save(); H.club = id => C.club(id);
+  /** Funciones que resuelve el motor con el mismo nombre y los mismos datos */
+  C.enMotor = (o, ...ns) => ns.forEach(n => { o[n] = (...a) => E(n, ...a); });
+  C.enMotor(C, 'forceMedia', 'genSquad', 'genCoach', 'nameFor', 'ensureLineup', 'coachPlan', 'rollWeather', 'rollRef', 'prepareSetup', 'quickSim', 'streak');
+  const suelta = new FinalizationRegistry(h => E('m_suelta', h));
+  /** Partido en vivo: el estado se lee de este objeto, que el motor actualiza después de cada paso */
   C.Match = class Match {
-    constructor(S) {
-      this.S = S; this.R = C.R(S.seed); const R = this.R;
-      this.megaMin = 0; this.real = C.clamp((S.real == null ? 40 : S.real) / 100, 0, 1); this.rare = S.rare == null ? 1 : S.rare; this.susp = !!S.susp;
-      this.ctx = S.ctx || {}; this.venue = S.venue; this.st = S.venue.st; this.att = S.att;
-      this.ref = C.REFS.find(r => r.id === S.ref) || C.REFS[0]; this.weather = S.weather || 'despejado';
-      this.sunTeam = this.weather === 'soleado' ? (S.sunTeam || 'h') : null;
-      this.force = S.force || { h: null, a: null }; this.forceStyle = {};
-      this.favored = this.ref.bias ? (R.chance(0.6) ? 'h' : 'a') : null;
-      this.expo = (2.2 * (1 - this.real) + 0.4 - 0.25 * (1 - Math.abs(this.real - 0.4) * 1.6)) * C.CAL.e;
-      this.T = { h: this.mkTeam('h'), a: this.mkTeam('a') };
-      ['h', 'a'].forEach(s => { if (this.force[s]) this.forceStyle[s] = R.chance(0.5) ? 1.3 + R.r() * 0.3 : 1.05; });
-      const fill = this.att.tot / this.att.cap;
-      if (this.venue.kind === 'neutral') {
-        const d = (this.att.h - this.att.a) / Math.max(1, this.att.tot);
-        this.edge = { h: 0.04 * Math.max(0, d) * 2, a: 0.04 * Math.max(0, -d) * 2 };
-      } else {
-        const hs = this.venue.kind === 'home' ? 'h' : 'a'; const hostFans = hs === 'h' ? this.att.h : this.att.a, guest = hs === 'h' ? this.att.a : this.att.h;
-        const e = 0.02 + this.st.mystique * 0.011 + fill * 0.03 + 0.04 * (hostFans - guest) / this.att.cap;
-        this.edge = { h: 0, a: 0 }; this.edge[hs] = e;
-      }
-      if (S.mom) ['h', 'a'].forEach(s => { this.edge[s] += S.mom[s] * C.MOM_K(this.real); }); // racha anímica
-      const tempoW = { lluvioso: .88, nevado: .8, ventoso: 1, soleado: 1, despejado: 1, nublado: 1 }[this.weather];
-      this.tempoW = tempoW; this.fatW = { soleado: 1.08, lluvioso: 1.06, nevado: 1.12 }[this.weather] || 1;
-      this.needWinner = !!this.ctx.needWinner; this.agg = this.ctx.agg || null; this.golden = !!this.ctx.golden;
-      this.etm = C.clamp(Math.round(+(C.db.set || {}).maxET || 15), 2, 15); this.period = 0; this.PER = [{ n: '1T', s: 1, e: 45 }, { n: '2T', s: 46, e: 90 }, { n: 'ET1', s: 91, e: 90 + this.etm }, { n: 'ET2', s: 91 + this.etm, e: 90 + 2 * this.etm }];
-      this.state = 'ko'; this.m = 0; this.add = null; this.x = 0; this.delay = 0; this.addTotal = [0, 0, 0, 0];
-      this.goals = []; this.cards = []; this.subsLog = []; this.log = []; this.pens = null; this.pk = null; this.et = false;
-      this.sc = { h: 0, a: 0 }; this.done = false; this.suspended = null; this.forceGoal = S.forceGoal || null; this.penTaken = 0;
-      this.recalc();
-    }
-    mkTeam(s) {
-      const R = this.R, cfg = this.S[s]; const club = (cfg.useClub && cfg.club) || C.club(cfg.clubId) || cfg.club; const co = club.coach || { exp: 3, prof: 'equilibrado' };
-      const byId = new Map(club.players.map(p => [p.id, p]));
-      const fn = Math.exp(R.norm() * (0.03 + 0.25 * this.real * this.real));
-      const slots = C.slotsOf(cfg.form);
-      const mk = (p, sl) => ({ id: p.id, name: p.name, age: p.age, nat: p.nat, pos: p.pos, ovr: p.ovr, sl, energy: 100, y: 0, red: false, inj: 0, rt: 6 + R.norm() * 0.25, g: 0, a: 0, sv: 0, dfa: 0, min: 0, played: false, form: 1 + R.norm() * 0.015 * (1 + this.real * 3), cs: 0 });
-      const xi = cfg.xi.map((id, i) => { const p = mk(byId.get(id), slots[i]); p.played = true; return p; });
-      const bench = cfg.bench.map(id => mk(byId.get(id), null));
-      let capId = club.captain && xi.some(p => p.id === club.captain) ? club.captain : null;
-      if (!capId) capId = xi.slice().sort((a, b) => (b.ovr + b.age * 0.5) - (a.ovr + a.age * 0.5))[0].id;
-      return { s, club, form: cfg.form, att: cfg.att, xi, bench, out: [], subs: 0, maxSubs: 5, goals: 0, y: 0, r: 0, auto: cfg.auto !== false && (C.db.set || {}).autoSub !== false && club.autoSubs !== false, co, capId, fn, boost: 1, st: { shots: 0, sot: 0, corners: 0, fouls: 0, off: 0, poss: 0 }, A: 50, M: 50, D: 50, G: 50, m: C.ATT[cfg.att], err: ERRP[co.exp] || .12, lastTac: 0 };
-    }
-    /* ---- fuerza de cada línea ---- */
-    eff(p) {
-      let e = p.ovr; const en = p.energy / 100; e *= 0.76 + 0.24 * Math.pow(en, 0.7);
-      e *= C.posMul(p.pos, p.sl);
-      if (p.inj) e *= 0.82; return e * p.form;
-    }
-    recalc() {
-      ['h', 'a'].forEach(s => {
-        const T = this.T[s]; let sa = 0, sm = 0, sdd = 0, wa = 0, wm = 0, wd = 0, g = 35;
-        T.xi.forEach(p => { const e = this.eff(p); if (p.sl === 'ARQ') { g = e; return; } sa += e * WA[p.sl]; sm += e * WM[p.sl]; sdd += e * WD[p.sl]; wa += WA[p.sl]; wm += WM[p.sl]; wd += WD[p.sl]; });
-        T.m = C.ATT[T.att]; wa = wa || 1; wm = wm || 1; wd = wd || 1;
-        T.A = sa / wa * Math.pow(wa / 4.4, 0.6); T.M = sm / wm * Math.pow(wm / 5.3, 0.6); T.D = sdd / wd * Math.pow(wd / 5.9, 0.6);
-        const hasGK = T.xi.some(p => p.sl === 'ARQ'); T.G = hasGK ? g : 30;
-        // sol en la cara
-        let sun = 1, sung = 1; if (this.sunTeam) { const facing = this.period < 2 ? this.sunTeam : sd(this.sunTeam); if (facing === s) { sun = 0.95; sung = 0.92; } }
-        T.sun = sun; T.G *= sung;
-        // bendición / estilo de victoria
-        let bo = 1; if (this.force[s]) { bo = this.forceStyle[s] || 1; const sc = this.sc, diff = sc[s] - sc[sd(s)] + this.aggd(s), prog = Math.min(1.3, this.mm / 90 || 0);
-          const need = this.force[s] === 'win' ? diff <= 0 : diff >= 0; if (need) bo *= 1 + 0.9 * prog * prog * (Math.abs(diff) + 1) * (this.force[s] === 'win' ? 1 : -0.4); }
-        T.boost = Math.max(0.2, bo);
-        if (this.force[sd(s)] === 'lose') T.boost *= 1; // el rival forzado a perder no se modifica aquí
-        T.S = (1 + this.edge[s]) * T.fn * T.boost;
-      });
-    }
-    get mm() { return this._mm || 0; }
-    set mm(v) { this._mm = v; }
-    P(s, f) { return this.T[s].xi.filter(f); }
-    ev(k, s, txt, o) {
-      const lab = this.curLab || "0'";
-      const e = Object.assign({ k, s, min: lab, m: this.mm, txt, sc: [this.sc.h, this.sc.a] }, o || {}); this.log.push(e); this._evs && this._evs.push(e); return e;
-    }
-    nm(p) { return p.name; }
-    tn(s) { return this.T[s].club.name; }
-    /* ---- selección de jugadores ---- */
-    scorer(s, type) {
-      /* reparto (Configuración › Goles): mix multiplica a mediocampistas y defensores; la potencia hace que los mejores de cada equipo conviertan más */
-      const T = this.T[s], mix = goalMix(), top = Math.max(...T.xi.filter(p => p.sl === 'DEL').map(p => this.eff(p)), 1);
-      return this.R.wpick(T.xi, p => { const e = this.eff(p); let w = (p.sl === 'DEF' ? GDEF : p.sl === 'MED' ? GMED : GW[p.sl]) * (p.sl === 'MED' || p.sl === 'DEF' ? mix : 1) * Math.pow(e / 60, GPOW) * (p.sl === 'DEL' && e >= top ? GSTAR : 1); if (type === 'cabeza' && p.sl === 'DEF') w *= 3; if (type === 'larga' && p.sl === 'DEF') w *= 0.4; return w; });
-    }
-    assister(s, not) { return this.R.wpick(this.T[s].xi.filter(p => p !== not), p => AW[p.sl] * Math.pow(this.eff(p) / 60, 1.6)); }
-    defender(s) { return this.R.wpick(this.T[s].xi.filter(p => p.sl !== 'ARQ'), p => ({ DEF: 5, MED: 2, DEL: .5 })[p.sl] * (this.eff(p) / 60)) || this.T[s].xi[0]; }
-    gk(s) { return this.T[s].xi.find(p => p.sl === 'ARQ') || this.T[s].xi[0]; }
-    /* ---- inicio ---- */
+    constructor(S) { this._h = E('m_nuevo', S, this); suelta.register(this, this._h); }
     /** Avanza un paso. Devuelve {evs, pause, done} */
-    next() {
-      this._evs = []; const out = { evs: this._evs, pause: null, done: false };
-      if (this.done) { out.done = true; return out; }
-      if (this.suspended) return out;
-      if (this.state === 'ko') {
-        this.curLab = "0'"; this.mm = 0;
-        const ten = this.T.h.xi.filter(p => p.id === this.T.h.capId)[0], tn2 = this.T.a.xi.filter(p => p.id === this.T.a.capId)[0];
-        this.ev('ko', null, `¡Comienza el partido! ${this.tn('h')} vs ${this.tn('a')}. Capitanes: ${ten ? ten.name : ''} y ${tn2 ? tn2.name : ''}.`, { ic: '🏁', snd: 'whistle' });
-        ['h', 'a'].forEach(s => { this.T[s].startSl = {}; this.T[s].xi.forEach(p => { this.T[s].startSl[p.id] = p.sl; }); });
-        this.state = 'play'; this.period = 0; this.m = 0; this.add = null;
-        if (this.ctx.onlyPens) { this.ev('info', null, 'Reglas especiales: se define el ganador directamente por tanda de penales.', { ic: '🎯' }); this.startPens(out); }
-        return out;
-      }
-      if (this.state === 'pens') { this.penKick(); out.done = this.done; return out; }
-      if (this.state === 'between') { // pausa entre periodos
-        this.period++; this.m = this.PER[this.period].s - 1; this.add = null; this.x = 0; this.delay = 0; this.state = 'play';
-        if (this.period === 2) { this.et = true; this.T.h.maxSubs = 6; this.T.a.maxSubs = 6; }
-        this.curLab = this.PER[this.period].s + "'"; this.mm = this.PER[this.period].s;
-        this.ev('ko', null, this.period === 1 ? '¡Arranca el segundo tiempo!' : this.period === 2 ? '¡Comienza el alargue! Primer tiempo suplementario.' : '¡Arranca el segundo tiempo del alargue!', { ic: '🏁', snd: 'whistle' });
-        return out;
-      }
-      if (this.goldenEnd) { this.ev('ft', null, `¡Gol de oro! El partido termina ${this.sc.h}-${this.sc.a}.`, { ic: '🥇', snd: 'whistle' }); this.goldenEnd = false; this.finish(out); out.done = this.done; return out; }
-      const P = this.PER[this.period];
-      if (this.add == null && this.m < P.e) { this.m++; this.curLab = this.m + "'"; this.mm = this.m; this.playMinute(); if (this.m === P.e) this.announceAdd(P); }
-      else if (this.add != null && this.x < this.add) { this.x++; this.curLab = P.e + '+' + this.x + "'"; this.mm = P.e + this.x; this.playMinute(); }
-      else { this.endPeriod(out); }
-      if (this.suspended) out.pause = 'susp';
-      out.evs.forEach(e => { if (e.pause && !out.pause) out.pause = e.pause; });
-      out.done = this.done; return out;
-    }
-    announceAdd(P) {
-      const R = this.R; const et = this.period >= 2; const base = et ? 0.4 : (this.period === 0 ? 0.4 : 1.2);
-      let a = Math.round((base + this.delay) * this.ref.stop + (R.r() - 0.5) * 1.1);
-      if (this.favored && this.period === 1) { const f = this.favored, diff = this.sc[f] - this.sc[sd(f)]; if (diff < 0) a += R.int(1, 3); else if (diff > 0) a -= 1; }
-      a = C.clamp(a, 0, 15); this.add = a; this.addTotal[this.period] = a;
-      if (a > 0) this.ev('added', null, `El cuarto árbitro indica ${a} minuto${a > 1 ? 's' : ''} de tiempo añadido.`, { ic: '⏱️', add: a });
-    }
-    endPeriod(out) {
-      const i = this.period; this.curLab = this.PER[i].e + "'"; this.mm = this.PER[i].e;
-      const sc = this.sc;
-      if (i === 0) { this.ev('ht', null, `Final del primer tiempo: ${this.tn('h')} ${sc.h}-${sc.a} ${this.tn('a')}.`, { ic: '⏸️', snd: 'whistle', pause: 'ht' }); this.state = 'between'; out.pause = 'ht'; this.halftimeAuto(); return; }
-      if (i === 1) {
-        const tie = (this.agg ? sc.h + this.agg.h === sc.a + this.agg.a : sc.h === sc.a);
-        if (this.needWinner && tie && this.canET()) { this.ev('ft', null, `Final de los 90 minutos: ${sc.h}-${sc.a}. ${this.agg ? 'La serie sigue igualada' : 'Hay empate'}: se juega el alargue.`, { ic: '⏸️', snd: 'whistle', pause: 'ft' }); this.state = 'between'; out.pause = 'ft'; return; }
-        if (this.needWinner && tie) { this.startPens(out); return; }
-        this.finish(out); return;
-      }
-      if (i === 2) { this.ev('ht', null, `Fin del primer tiempo suplementario: ${sc.h}-${sc.a}.`, { ic: '⏸️', snd: 'whistle', pause: 'ht' }); this.state = 'between'; out.pause = 'ht'; return; }
-      const tie = (this.agg ? sc.h + this.agg.h === sc.a + this.agg.a : sc.h === sc.a);
-      if (tie) { this.startPens(out); return; }
-      this.finish(out);
-    }
-    canET() { return this.ctx.et !== false; }
-    halftimeAuto() { ['h', 'a'].forEach(s => { const T = this.T[s]; if (T.auto && T.subs < T.maxSubs && this.R.chance(0.25)) this.autoSub(s, 'half'); }); }
-    startPens(out) {
-      const R = this.R; this.ev('ft', null, `Terminó el tiempo reglamentario: ${this.sc.h}-${this.sc.a}. ¡Vamos a los penales!`, { ic: '🎯', snd: 'whistle', pause: 'ft' });
-      const mk = s => { const T = this.T[s]; let pool = T.xi.filter(p => !p.red); const gk = pool.filter(p => p.sl === 'ARQ'); pool = pool.filter(p => p.sl !== 'ARQ').sort((a, b) => b.ovr - a.ovr + R.f(-6, 6)); return pool.concat(gk); };
-      this.pk = { h: [], a: [], tk: { h: mk('h'), a: mk('a') }, turn: R.chance(0.5) ? 'h' : 'a', kicks: { h: 0, a: 0 } };
-      this.pk.first = this.pk.turn; this.state = 'pens'; this.pens = [0, 0]; out.pause = 'ft'; this.ev('pens', null, `El sorteo indica que patea primero ${this.tn(this.pk.turn)}.`, { ic: '🎯' });
-    }
-    penKick() {
-      const R = this.R, pk = this.pk, s = pk.turn, o = sd(s); this.curLab = 'Pen.'; 
-      const taker = pk.tk[s][pk.kicks[s] % pk.tk[s].length], keeper = this.gk(o);
-      let p = C.clamp(0.76 + (taker.ovr - keeper.ovr) * 0.002, 0.55, 0.9);
-      const f = this.force; if (f[s]) p = f[s] === 'win' ? 0.97 : 0.15; else if (f[o]) p = f[o] === 'win' ? 0.2 : 0.95;
-      const ok = R.chance(p);
-      pk[s].push(ok); pk.kicks[s]++; if (ok) this.pens[s === 'h' ? 0 : 1]++;
-      const miss = R.wpick([['atajó', 5], ['afuera', 3], ['palo', 2]]);
-      this.ev('kick', s, ok ? `⚽ ${taker.name} (${this.tn(s)}) convierte el penal.` : `❌ ${taker.name} (${this.tn(s)}) ${miss === 'atajó' ? 'falla: ¡lo ataja ' + keeper.name + '!' : miss === 'palo' ? 'estrella el penal en el palo.' : 'la manda afuera.'}`, { ic: ok ? '✅' : '❌', ok, taker: taker.name, pen: [this.pens[0], this.pens[1]], n: pk.kicks[s], snd: ok ? 'cheer' : (miss === 'palo' ? 'post' : 'groan'), pk: { h: pk.h.slice(), a: pk.a.slice() }, dir: R.pick(['izquierda', 'centro', 'derecha']), miss: ok ? null : miss, keeper: keeper.name });
-      if (!ok && miss === 'atajó') keeper.rt += 0.5;
-      pk.turn = o;
-      // ¿definido?
-      const kh = pk.kicks.h, ka = pk.kicks.a, gh = this.pens[0], ga = this.pens[1];
-      let decided = false;
-      if (kh <= 5 && ka <= 5 || (kh <= 5 || ka <= 5)) {
-        const rh = Math.max(0, 5 - kh), ra = Math.max(0, 5 - ka);
-        if (kh <= 5 && ka <= 5) { if (gh > ga + ra || ga > gh + rh) decided = true; }
-      }
-      if (kh === ka && kh > 5 && gh !== ga) decided = true;
-      if (kh === ka && kh === 5 && gh !== ga) decided = true;
-      if (decided) { this.ev('pens', null, `Definición por penales: ${this.tn('h')} ${gh}-${ga} ${this.tn('a')}.`, { ic: '🏆' }); this.finish({ evs: this._evs }); }
-    }
-    finish(out) {
-      this.done = true; this.state = 'end'; this.curLab = "FT"; const sc = this.sc;
-      // fuerza final en caso de bendición
-      const h = sc.h, a = sc.a;
-      this.ev('end', null, `¡Final del partido! ${this.tn('h')} ${h}-${a} ${this.tn('a')}${this.pens ? ` (${this.pens[0]}-${this.pens[1]} en los penales)` : ''}.`, { ic: '🏁', snd: 'whistle', final: true });
-      ['h', 'a'].forEach(s => { const T = this.T[s], o = this.T[sd(s)]; const win = this.winner() === s, loss = this.winner() === sd(s);
-        T.xi.concat(T.out).forEach(p => { if (!p.played) return; const k = Math.min(1, p.min / 70); if (win) p.rt += 0.3 * k; if (loss) p.rt -= 0.15 * k; if (o.goals === 0 && p.min >= 60) { if (p.sl === 'ARQ') { p.rt += 0.45; p.cs = 1; } else if (p.sl === 'DEF') { p.rt += 0.3; p.cs = 1; } else if (p.sl === 'MED') p.rt += 0.12; } this.workRate(s, p, k); }); });
-      if (out) out.done = true;
-    }
-    /** Lo que no sale en el relato: pases, marcas, recorrido. Depende de cómo jugó el equipo, del nivel del jugador frente al rival y de cuánto estuvo en cancha */
-    workRate(s, p, k) {
-      if (p.sl === 'ARQ') { p.rt += 0.35 * k; return; } const T = this.T[s], O = this.T[sd(s)], lv = t => C.avg(t.xi.map(x => x.ovr)) || 60;
-      if (p.min < 20) { p.rt += 0.1 * k; return; } // entró y casi no participó
-      const poss = T.st.poss / Math.max(1, T.st.poss + O.st.poss) - 0.5, sh = (T.st.shots - O.st.shots) / 24, cl = C.clamp;
-      const line = { DEF: cl(0.5 - O.st.sot * 0.06, -0.1, 0.4) - Math.max(0, O.goals - 2) * 0.12, MED: cl(0.3 + poss * 2.2, -0.1, 0.75), DEL: cl(0.22 + sh * 0.9, -0.15, 0.6) }[p.sl] || 0;
-      p.rt += k * (0.33 + line + cl((p.ovr - (lv(T) + lv(O)) / 2) / 22, -0.4, 0.5) + this.R.norm() * 0.32);
-    }
-    winner() {
-      const s = this.sc; if (s.h > s.a) { if (!this.agg || s.h + this.agg.h > s.a + this.agg.a) return 'h'; }
-      if (s.a > s.h) { if (!this.agg || s.a + this.agg.a > s.h + this.agg.h) return 'a'; }
-      if (this.agg) { const th = s.h + this.agg.h, ta = s.a + this.agg.a; if (th > ta) return 'h'; if (ta > th) return 'a'; }
-      if (this.pens) return this.pens[0] > this.pens[1] ? 'h' : 'a';
-      if (s.h === s.a) return null; return s.h > s.a ? 'h' : 'a';
-    }
-    /** Continúa el partido hasta el final ignorando las pausas */
-    runAll() { let g = 0; while (!this.done && g++ < 2000) { if (this.suspended) this.resume(); this.next(); } return this.summary(); }
-    resume() { if (!this.suspended) return; const d = this.suspended; this.suspended = null; this.curLab = this.mm + "'"; this.ev('info', null, `Se reanuda el partido ${d.days} día${d.days > 1 ? 's' : ''} después. Se juegan los minutos restantes.`, { ic: '▶️', snd: 'whistle' }); return this._evs; }
-
-    /* ---------- Un minuto de juego ---------- */
-    playMinute() {
-      const R = this.R, T = this.T; 
-      ['h', 'a'].forEach(s => { const t = T[s]; t.xi.forEach(p => { p.min++; const f = (p.sl === 'ARQ' ? 0.3 : 1) * (p.age > 31 ? 1.12 : 1) * (p.age < 21 ? 0.95 : 1); p.energy = Math.max(5, p.energy - 0.62 * t.m.fat * this.fatW * f); }); });
-      this.recalc();
-      const tempo = 0.36 * this.tempoW * (T.h.m.tempo + T.a.m.tempo) / 2 * (this.period >= 2 ? 0.92 : 1);
-      const ch = Math.pow(T.h.M * T.h.m.ctl * T.h.S, 1.5), ca = Math.pow(T.a.M * T.a.m.ctl * T.a.S, 1.5), sh = ch / (ch + ca);
-      { const mm = this.mm || 0, early = 1 + 2.4 * Math.exp(-mm / 9); this.pm = (this.pm || 0) * 0.72 + R.norm() * 0.05 * early; this.pm = C.clamp(this.pm, -0.3, 0.3);
-        let shp = sh + this.pm; if (mm > 55) { const df = C.clamp(this.sc.a - this.sc.h, -2, 2); shp += 0.025 * df; } shp = C.clamp(shp, 0.12, 0.88);
-        T.h.st.poss += shp; T.a.st.poss += 1 - shp; }
-      this.randomEvents();
-      if (R.chance(tempo)) this.attack(R.chance(sh) ? 'h' : 'a');
-      this.autoManage();
-      this.destiny();
-      if (this.rareCheck()) return;
-    }
-    aggd(s) { const g = this.ctx && this.ctx.agg; return g ? g[s] - g[sd(s)] : 0; }
-    destiny() {
-      const R = this.R; ['h', 'a'].forEach(s => {
-        const f = this.force[s]; if (!f) return; const o = sd(s); const late = (this.period === 1 && this.mm >= 76) || (this.period === 3 && this.mm >= 113) || (this.period === 0 && this.mm >= 40 && f === 'lose' && false);
-        if (!late) return; const diff = this.sc[s] - this.sc[o] + this.aggd(s); if (diff === 0 && this.ctx.agg && R.chance(0.35)) return;
-        const hit = f === 'win' ? diff <= 0 : diff >= 0; if (!hit) return;
-        if (R.chance(0.2 * (Math.abs(diff) + 1))) this.goal(f === 'win' ? s : o, { type: 'jugada', forced: true });
-      });
-    }
-    attack(s) {
-      const R = this.R, A = this.T[s], D = this.T[sd(s)], o = sd(s);
-      const ratio = (A.A * A.m.att * A.S * A.sun) / (D.D * D.m.def * D.S);
-      let q = Math.pow(ratio, this.expo); q = q > 1 ? q * (1 + 0.15 * Math.min(q - 1, 1.5)) : q / (1 + 0.1 * Math.min(1 / q - 1, 1.5));
-      if (q > 2) q = 2 + (q - 2) * 0.45;
-      const counter = A.m.counter && R.chance(0.3);
-      const wq = this.weather === 'lluvioso' || this.weather === 'nevado' ? 0.95 : 1;
-      const pOff = 0.06 + (D.m.off ? 0.09 : 0), pShot = C.clamp(0.52 * Math.sqrt(q) * wq, 0.14, 0.85);
-      const kind = R.wpick([['off', pOff], ['lost', 0.28], ['corner', 0.08], ['foul', 0.11 * D.m.foul], ['shot', pShot]]);
-      if (kind === 'lost') {
-        if (R.chance(0.16)) { const dg = R.chance(0.5); const p = this.defender(o);
-          if (counter) this.ev('chance', s, `Contraataque peligroso de ${this.tn(s)}, pero la defensa llega a cortar.`, { ic: '⚡' });
-          else if (dg && A.m.head > 1.2) this.ev('chance', s, `Centro peligroso de ${this.tn(s)}, ${p.name} despeja de cabeza.`, { ic: '↗️' });
-          else this.ev('chance', s, TXT(R, [`${this.tn(s)} se acerca con peligro pero ${p.name} corta la jugada.`, `Error defensivo de ${this.tn(o)}, pero se salva solo.`, `Gran intento de ${this.tn(s)}: ${p.name} anticipa justo a tiempo.`]), { ic: '👀' });
-        }
-        { const p = this.defender(o); p.dfa++; p.rt += 0.1; } this.lose(s, 0.06);
-        return;
-      }
-      if (kind === 'off') {
-        const p = this.R.wpick(A.xi.filter(p => p.sl === 'DEL' || p.sl === 'MED'), p => p.sl === 'DEL' ? 4 : 1) || A.xi[1]; A.st.off++; p.rt -= 0.05;
-        this.delay += 0.05; this.ev('offside', s, `Fuera de juego de ${p.name} (${this.tn(s)}).${D.m.off ? ' La línea adelantada de ' + this.tn(o) + ' funcionó.' : ''}`, { ic: '🚩' });
-        return;
-      }
-      if (kind === 'corner') { this.corner(s); return; }
-      if (kind === 'foul') { this.foulOnAttack(s); return; }
-      this.shot(s, q, counter);
-    }
-    /** Pérdida de pelota: la paga alguno de los que más la tocan */
-    lose(s, v) { const p = this.R.wpick(this.T[s].xi, x => ({ DEL: 3, MED: 2.5, DEF: 1, ARQ: 0 })[x.sl]); if (p) { p.loss = (p.loss || 0) + 1; p.rt -= v; } }
-    shot(s, q, counter) {
-      const R = this.R, A = this.T[s], o = sd(s), D = this.T[o];
-      const sh = this.scorer(s, 'jugada'); A.st.shots++;
-      const gk = this.gk(o);
-      const sf = Math.pow(this.eff(sh) / 60, 0.9);
-      let pg = C.clamp(0.094 * C.CAL.g * Math.sqrt(q) * sf / Math.pow(D.G / 65, 0.9) * ((C.db.set || {}).g2 && this.period >= 1 ? 1.18 : 1), 0.02, 0.55);
-      const err = R.chance(0.012); // error del arquero
-      if (err) { pg = 1; }
-      if (R.chance(pg)) { this.goal(s, { type: err ? 'errorGK' : undefined, shooter: sh, counter, shotCounted: true }); return; }
-      const wind = this.weather === 'ventoso' ? 1.3 : 1;
-      const r = R.wpick([['save', 0.40], ['wide', 0.30 * wind], ['block', 0.20], ['post', 0.045], ['bar', 0.035], ['line', 0.02]]);
-      const gkn = gk.name, maker = R.chance(0.7) ? this.assister(s, sh) : null; if (maker) maker.rt += 0.12; // pase clave
-      if (r === 'save') { A.st.sot++; gk.sv++; gk.rt += 0.15; sh.rt += 0.12;
-        const spec = R.chance(0.32) || (R.chance(0.15)); this.ev('save', o, spec ? TXT(R, [`¡Atajadón de ${gkn}! Le saca un tremendo remate a ${sh.name}.`, `¡Atajada espectacular de ${gkn} ante el disparo de ${sh.name}!`, `¡Mano a mano! ${sh.name} la tenía pero ${gkn} se la ahoga.`]) : `${sh.name} remata y ${gkn} se queda con la pelota.`, { ic: spec ? '🧤' : '🧤', spec, snd: spec ? 'cheer' : null }); if (spec) { gk.rt += 0.17; this.sound('ohh'); }
-        if (R.chance(0.2)) this.corner(s);
-      } else if (r === 'wide') { const clear = R.chance(0.3); sh.rt -= clear ? 0.15 : 0.03; this.ev('chance', s, clear ? `¡Ocasión clara desperdiciada! ${sh.name} ${TXT(R, ['queda solo frente al arco y la manda afuera.', 'define mal con todo el arco para él.', 'falla un mano a mano increíble.'])}` : TXT(R, [`${sh.name} remata desviado.`, `Remate de ${sh.name} que se va por arriba del travesaño.`, `${sh.name} lo intenta de lejos y la pelota pasa cerca del palo.`]), { ic: '💨' }); }
-      else if (r === 'block') { const d = this.defender(o); d.dfa++; d.rt += 0.15; this.ev('chance', o, `${d.name} se tira y bloquea el remate de ${sh.name}.`, { ic: '🛡️' }); if (R.chance(0.35)) this.corner(s); }
-      else if (r === 'post') { A.st.sot++; sh.rt += 0.15; this.ev('post', s, `¡PALO! ${sh.name} pega en el poste y la pelota se queda sin entrar.`, { ic: '🥅', snd: 'post' }); }
-      else if (r === 'bar') { A.st.sot++; sh.rt += 0.15; this.ev('post', s, `¡TRAVESAÑO! Tremendo remate de ${sh.name} que explota en la parte alta del arco.`, { ic: '🥅', snd: 'post' }); }
-      else { A.st.sot++; const d = this.defender(o); d.dfa += 2; d.rt += 0.35; this.ev('chance', o, `¡Despeje sobre la línea de ${d.name}! Ya cantaban gol de ${sh.name}.`, { ic: '🦸', snd: 'ohh' }); }
-    }
-    corner(s) {
-      const R = this.R, A = this.T[s]; A.st.corners++;
-      const taker = R.wpick(A.xi.filter(p => p.sl !== 'ARQ'), p => (p.sl === 'MED' ? 4 : 1) * p.ovr);
-      const cev = () => this.ev('corner', s, `Córner para ${this.tn(s)}, lo ejecuta ${taker.name}.`, { ic: '🚩' });
-      if (R.chance(0.0001 * this.rare)) { cev(); this.goal(s, { type: 'olimpico', shooter: taker }); return; }
-      if (R.chance(0.075)) { cev(); this.goal(s, { type: 'cabeza', corner: true }); return; }
-      if (R.chance(0.35)) this.ev('corner', s, `Córner para ${this.tn(s)}, lo ejecuta ${taker.name}.`, { ic: '🚩' });
-      else this.ev('corner', s, `Córner para ${this.tn(s)}.`, { ic: '🚩' });
-    }
-    /** Falta durante un ataque: tiro libre, penal o falta común */
-    foulOnAttack(s) {
-      const R = this.R, o = sd(s); const r = R.wpick([['area', 0.052], ['edge', 0.17], ['mid', 0.778]]);
-      if (this.ref.bias && this.favored) { /* sesgo */ }
-      if (r === 'area') {
-        let pAward = 1; if (this.favored) pAward = this.favored === s ? 1.4 : 0.5;
-        if (R.chance(Math.min(0.95, 0.8 * pAward))) { const hand = R.chance(0.3); this.penalty(s, hand ? 'mano' : 'falta'); return; }
-      }
-      const fouler = this.defender(o);
-      if (r === 'edge') { this.foul(o, fouler, { ctx: 'edge', victimSide: s }); this.freeKick(s); return; }
-      this.foul(o, fouler, { victimSide: s });
-    }
-    /* ---------- Goles ---------- */
-    goal(s, o) {
-      o = o || {}; const R = this.R, A = this.T[s], D = this.T[sd(s)];
-      let type = o.type;
-      if (!type) type = R.wpick([['jugada', 58], ['cabeza', 12 * A.m.head], ['rebote', 7], ['larga', 4.5], ['encontra', 2.3], ['chilena', 0.01 * this.rare * 0.0 + 0.012 * this.rare]]);
-      if (this.forceGoal) { type = this.forceGoal; this.forceGoal = null; }
-      if (type !== 'encontra') { if (!o.shotCounted) A.st.shots++; A.st.sot++; }
-      let sh = o.shooter, as = null, og = false, dist = 0, special = null;
-      if (type === 'encontra') { og = true; sh = this.defender(sd(s)); }
-      else if (type === 'penal' || type === 'tirolibre' || type === 'olimpico') { sh = o.shooter || this.scorer(s); }
-      else if (type === 'errorGK') { sh = o.shooter || this.scorer(s); }
-      else if (!sh || type === 'cabeza' || type === 'chilena' || type === 'rebote') { sh = this.scorer(s, type); }
-      const hasAs = !og && !['penal', 'tirolibre', 'olimpico', 'larga'].includes(type) && R.chance(type === 'rebote' ? 0.35 : 0.72);
-      if (hasAs) as = this.assister(s, sh);
-      const dr = { jugada: [5, 17], cabeza: [2, 9], rebote: [1, 6], larga: [20, 34], encontra: [1, 8], penal: [11, 11], tirolibre: [17, 30], chilena: [5, 14], olimpico: [0, 0], errorGK: [8, 22] }[type] || [6, 16];
-      dist = o.dist != null ? o.dist : R.int(dr[0], dr[1]);
-      if (type === 'jugada' && R.chance(0.0001 * this.rare)) { special = 'maradoniano'; dist = R.int(20, 40); }
-      if (type === 'chilena' && R.chance(0.5)) { special = 'zlatan'; dist = R.int(17, 22); }
-      if (type === 'tirolibre' && R.chance(0.0001 * this.rare)) special = 'robertocarlos';
-      if (type === 'tirolibre' && special) dist = R.int(28, 36);
-      const place = { x: R.int(8, 92), y: R.int(10, 88) };
-      if (type === 'penal') { place.x = R.pick([14, 50, 86]); place.y = R.int(15, 75); }
-      if (type === 'olimpico' || type === 'tirolibre' || type === 'larga') place.y = R.int(60, 90);
-      // anulación (no en penales)
-      let ann = null;
-      if (!['penal', 'tirolibre'].includes(type) && !o.forced) {
-        let pa = 0.04 + (D.m.off ? 0.1 : 0) + this.ref.err * 0.2 * (R.chance(0.5) ? 1 : 0);
-        if (this.favored) pa *= this.favored === s ? 0.4 : 2.2;
-        if (R.chance(pa)) ann = D.m.off && R.chance(0.7) ? 'offside' : R.pick(['offside', 'offside', 'falta']);
-      }
-      if (ann) {
-        this.ev('goalAnn', s, ann === 'offside' ? `¡Gol anulado! ${sh.name} (${this.tn(s)}) la mandó adentro pero el asistente levanta la bandera: fuera de juego.` : `¡Gol anulado! El árbitro cobra falta en ataque previa al gol de ${this.tn(s)}.`, { ic: '🚫', snd: 'groan', delay: 0 });
-        this.delay += 0.5; A.st.off += ann === 'offside' ? 1 : 0; return;
-      }
-      // VAR (solo modo suspenso)
-      let vr = null;
-      if (this.susp && type !== 'penal' && !o.forced && R.chance(0.2)) {
-        const annul = R.chance(0.4); vr = { annul, reason: annul ? R.pick(['fuera de juego milimétrico', 'falta en ataque', 'la pelota no entró en su totalidad']) : 'sin infracciones: el gol es válido' };
-        this.delay += 1.4;
-      }
-      const counts = !(vr && vr.annul);
-      const before = { h: this.sc.h, a: this.sc.a }; before[s]++;
-      if (counts) { this.sc[s]++; A.goals++; if (this.golden && this.period >= 2) this.goldenEnd = true; }
-      if (counts) { sh.g += og ? 0 : 1; sh.rt += og ? -1.6 : sh.sl === 'DEF' ? 1.3 : 1.15; if (as) { as.a++; as.rt += 0.75; } if (type === 'errorGK') this.gk(sd(s)).rt -= 1; D.xi.forEach(p => { if (p.sl === 'ARQ') p.rt -= 0.15; }); }
-      const aname = as ? as.name : null;
-      const T = {
-        jugada: [`¡GOOOL de ${sh.name}! Gran jugada colectiva de ${this.tn(s)}.`, `¡GOL! ${sh.name} define con categoría tras una buena combinación.`, `¡GOOOL! ${sh.name} se la manda al fondo de la red.`],
-        cabeza: [`¡GOOOL de cabeza de ${sh.name}! Se elevó más alto que todos.`, `¡GOL! Cabezazo imparable de ${sh.name}.`],
-        rebote: [`¡GOL de ${sh.name}! Aprovechó el rebote y empujó la pelota a la red.`, `¡GOL! Rebote en el área y ${sh.name} la mete.`],
-        larga: [`¡GOLAZO de ${sh.name}! Remate de larga distancia, ${dist} metros, que no pudo detener el arquero.`, `¡GOL! Un misil de ${sh.name} desde afuera del área.`],
-        encontra: [`¡Gol en contra! ${sh.name} (${this.tn(sd(s))}) desvía el balón a su propia red.`],
-        penal: [`¡GOL de penal! ${sh.name} no perdona desde los doce pasos.`],
-        tirolibre: [`¡GOLAZO de tiro libre de ${sh.name}! La pelota se clavó en el ángulo.`],
-        chilena: [`¡GOLAZO de chilena de ${sh.name}! Una acrobacia de otro planeta.`],
-        olimpico: [`¡GOL OLÍMPICO de ${sh.name}! ¡Directo desde el córner!`],
-        errorGK: [`¡GOL! Error grosero del arquero ${this.gk(sd(s)).name} y ${sh.name} no desperdicia el regalo.`]
-      }[type];
-      let txt = TXT(R, T);
-      if (aname) txt += ` Asistencia de ${aname}.`;
-      if (special === 'maradoniano') { const n = R.int(3, 6); special = { k: 'maradoniano', n, rivals: R.shuffle(D.xi.filter(p => p.sl !== 'ARQ')).slice(0, n).map(p => p.name) }; txt = `¡GOL HISTÓRICO! ${sh.name} sale gambeteando rivales desde mitad de cancha. ¡Un gol maradoniano!`; }
-      else if (special === 'zlatan') { special = { k: 'zlatan' }; txt = `¡GOLAZO IMPOSIBLE! ${sh.name} la clava de chilena desde afuera del área. ¡Digno de Zlatan!`; }
-      else if (special === 'robertocarlos') { special = { k: 'robertocarlos' }; txt = `¡TIRO LIBRE APOTEÓSICO! ${sh.name} le pega con la banda externa y la pelota hace una curva imposible. ¡Roberto Carlos estaría orgulloso!`; }
-      const e = this.ev('goal', s, txt, { ic: '⚽', snd: 'goal', scorer: sh.name, sid: sh.id, assist: aname, aid: as ? as.id : null, gtype: type, dist, place, og, special, var: vr, scBefore: [before.h, before.a], annulled: !counts, forced: !!o.forced, sc: [this.sc.h, this.sc.a] });
-      if (counts) {
-        this.goals.push({ m: this.mm, min: this.curLab, s, name: sh.name, pid: sh.id, ast: aname, type, dist, og, pen: type === 'penal' });
-        this.delay += 0.45;
-        if (R.chance(0.004 * this.rare) && this.ctx.decider) this.ev('unexp', null, '¡Avalancha en una tribuna tras el gol! Los hinchas festejan con locura y hay que esperar unos segundos.', { ic: '🌊', snd: 'crowd' });
-      }
-      if (vr) { this.ev('var', s, vr.annul ? `🖥️ VAR: gol anulado por ${vr.reason}.` : `🖥️ VAR: tras revisar la jugada, el gol de ${this.tn(s)} es válido.`, { ic: '🖥️', var: vr, pause: 'var', sc: [this.sc.h, this.sc.a] }); }
-    }
-    /* ---------- Penales y tiros libres ---------- */
-    penalTaker(s) {
-      const R = this.R, T = this.T[s]; const cands = [];
-      const cap = T.xi.find(p => p.id === T.capId && !p.red && p.sl !== 'ARQ'); if (cap) cands.push(cap);
-      const best = T.xi.filter(p => p.sl !== 'ARQ').sort((a, b) => b.rt - a.rt)[0]; if (best) cands.push(best);
-      return R.pick(cands.length ? cands : T.xi);
-    }
-    penalty(s, why) {
-      const R = this.R, A = this.T[s], o = sd(s); const fouler = this.defender(o); this.penTaken++;
-      let taker = this.penalTaker(s); const gk = this.gk(o);
-      const victim = R.wpick(A.xi.filter(p => p.sl !== 'ARQ'), p => ({ DEL: 4, MED: 2, DEF: 0.5 })[p.sl]);
-      if (R.chance(0.34) && victim) taker = victim;
-      const reason = why === 'mano' ? `mano de ${fouler.name} dentro del área` : `falta de ${fouler.name} sobre ${victim.name} dentro del área`;
-      this.ev('pen', s, `¡PENAL para ${this.tn(s)}! ${reason[0].toUpperCase() + reason.slice(1)}.`, { ic: '🚨', snd: 'whistle', reason, pause: 'pen0' });
-      this.delay += 0.7; if (why === 'falta') this.foul(o, fouler, { quiet: true, ctx: 'area', victim, noEvent: true }); else this.cardFor(o, fouler, 'mano');
-      let repeat = null;
-      for (let t = 0; t < 2; t++) {
-        let p = C.clamp(0.76 + (taker.ovr - gk.ovr) * 0.002, 0.55, 0.9);
-        if (this.force[s]) p = this.force[s] === 'win' ? 0.95 : 0.2; else if (this.force[o]) p = this.force[o] === 'win' ? 0.2 : 0.95;
-        let outcome = R.chance(p) ? 'gol' : R.wpick([['atajo', 55], ['afuera', 30], ['palo', 15]]);
-        const dir = R.pick(['izquierda', 'centro', 'derecha']);
-        if (t === 0 && R.chance(0.01)) { repeat = R.pick(['un jugador de ' + this.tn(R.chance(0.5) ? s : o) + ' invadió el área antes de tiempo', `el arquero ${gk.name} se adelantó`, `${taker.name} tocó dos veces la pelota`]); this.ev('pen', s, `El árbitro manda a repetir el penal: ${repeat}.`, { ic: '🔁', repeat: true, penAnim: { taker: taker.name, gk: gk.name, outcome: 'repite', dir, s, repeat } }); this.delay += 0.4; continue; }
-        if (outcome === 'gol') { this.goal(s, { type: 'penal', shooter: taker, dist: 11 }); (this.log.filter(e => e.k === 'goal').pop() || {}).penAnim = { taker: taker.name, gk: gk.name, outcome, dir, s, repeat }; this._evs.forEach(e => { if (e.k === 'goal' && !e.penAnim) e.penAnim = { taker: taker.name, gk: gk.name, outcome, dir, s, repeat }; }); }
-        else { taker.rt -= 1; if (outcome === 'atajo') gk.rt += 0.9, gk.sv++; A.st.shots++; if (outcome !== 'afuera') A.st.sot++;
-          this.ev('penMiss', s, outcome === 'atajo' ? `¡ATAJÓ ${gk.name.toUpperCase()}! ${taker.name} falla el penal.` : outcome === 'palo' ? `¡PALO! ${taker.name} estrella el penal en el poste.` : `¡Increíble! ${taker.name} la manda afuera desde los doce pasos.`, { ic: '❌', snd: outcome === 'palo' ? 'post' : 'groan', penAnim: { taker: taker.name, gk: gk.name, outcome, dir, s, repeat }, pause: 'pen' }); }
-        break;
-      }
-    }
-    freeKick(s) {
-      const R = this.R, A = this.T[s], o = sd(s);
-      const taker = R.wpick(A.xi.filter(p => p.sl !== 'ARQ'), p => Math.pow(this.eff(p) / 60, 2) * (p.sl === 'MED' ? 2 : 1));
-      const gk = this.gk(o);
-      let pg = 0.15 + (taker.ovr - 70) * 0.002;
-      const r = R.chance(pg) ? 'gol' : R.wpick([['nubes', 30], ['barrera', 30], ['atajado', 15], ['palo', 10]]);
-      const anim = { taker: taker.name, gk: gk.name, outcome: r, s };
-      if (r === 'gol') { this.goal(s, { type: 'tirolibre', shooter: taker }); this._evs.forEach(e => { if (e.k === 'goal') { e.fkAnim = anim; e.pause = 'fk'; } }); }
-      else {
-        const t = { nubes: `Tiro libre peligroso de ${taker.name}... ¡se va a las nubes!`, barrera: `Tiro libre de ${taker.name} que se estrella en la barrera.`, atajado: `Tiro libre de ${taker.name} y ${gk.name} se estira para atajarlo.`, palo: `¡PALO! Tiro libre de ${taker.name} que pega en el poste.` }[r];
-        if (r === 'atajado') { gk.sv++; gk.rt += 0.2; } A.st.shots++; if (r === 'atajado' || r === 'palo') A.st.sot++;
-        this.ev('fk', s, t, { ic: '🎯', fkAnim: anim, pause: 'fk', snd: r === 'palo' ? 'post' : null });
-      }
-    }
-    /* ---------- Faltas y tarjetas ---------- */
-    foul(s, fp, o) {
-      // s = lado que comete la falta; fp = jugador que la comete
-      o = o || {}; const R = this.R, T = this.T[s], V = this.T[sd(s)]; T.st.fouls++; this.delay += 0.11;
-      const victim = o.victim || R.wpick(V.xi.filter(p => p.sl !== 'ARQ'), p => ({ DEL: 3, MED: 2, DEF: 1 })[p.sl]);
-      const kind = o.kind || R.wpick([['patada', 66], ['plancha', 8], ['empujon', 8], ['mano', 4], ['simulacion', 3], ['protesta', 1.5], ['rodillazo', 0.6], ['cabezazo', 0.015], ['mordida', 0.01], ['escupitajo', 0.01]]);
-      if (kind === 'simulacion') { this.cardFor(sd(s), victim, 'simulacion', { rival: fp }); return; }
-      if (kind === 'protesta') { this.cardFor(s, fp, 'protesta'); return; }
-      if (kind === 'mano') { this.cardFor(s, fp, 'mano', { quiet: false, victim }); return; }
-      const txt = { patada: `Falta de ${fp.name} (${this.tn(s)}) sobre ${victim.name}: llegó a destiempo.`, plancha: `Plancha de ${fp.name} sobre ${victim.name}. ¡Entrada durísima!`, empujon: `Empujón de ${fp.name} a ${victim.name}.`, rodillazo: `Rodillazo de ${fp.name} a ${victim.name}.`, cabezazo: `¡Cabezazo de ${fp.name} a ${victim.name}!`, mordida: `¡${fp.name} muerde a ${victim.name}! Escándalo.`, escupitajo: `¡${fp.name} escupe a ${victim.name}! Increíble.` }[kind];
-      this.cardFor(s, fp, kind, { txt, victim, noEvent: o.noEvent });
-    }
-    cardFor(s, p, kind, o) {
-      o = o || {}; const R = this.R, T = this.T[s];
-      let py = { patada: 0.17, plancha: 0.45, empujon: 0.28, rodillazo: 0.45, mano: 0.55, simulacion: 0.7, protesta: 0.55, cabezazo: 0.15, mordida: 0.1, escupitajo: 0.1 }[kind] || 0.17;
-      let pr = { patada: 0.002, plancha: 0.02, empujon: 0.004, rodillazo: 0.12, cabezazo: 0.85, mordida: 0.95, escupitajo: 0.95, mano: 0.01 }[kind] || 0;
-      const sev = this.ref.sev * (1 + 0.05 * (this.ctx.classic || 0)) * (this.mm <= 45 ? 0.8 : 1) / (1 + 0.09 * T.y);
-      let bias = 1; if (this.favored) bias = this.favored === s ? 0.55 : 1.5;
-      const cf = C.cardK(); py *= sev * bias * (T.m.foul) * (p.y === 1 ? 0.5 : 1) * cf; pr *= sev * bias * cf;
-      if (kind === 'simulacion' && !R.chance(0.4)) { if (!o.noEvent) { /* simulación no cobrada */ } return; }
-      if (kind === 'protesta' && p.y === 0 && !R.chance(0.5)) return;
-      const baseTxt = o.txt || '';
-      let card = null;
-      if (R.chance(pr)) card = 'R'; else if (R.chance(py)) card = 'Y';
-      if (card === 'Y' && R.chance(this.ref.per * 0.3)) { card = null; if (!o.noEvent) this.ev('foul', s, (baseTxt ? baseTxt + ' ' : '') + `El árbitro lo perdona con una advertencia tras los reclamos.`, { ic: '🗣️' }); return; }
-      const why = { patada: 'una falta dura', plancha: 'una plancha peligrosa', empujon: 'un empujón', rodillazo: 'un rodillazo', mano: 'mano deliberada', simulacion: 'simular una falta', protesta: 'protestar', cabezazo: 'un cabezazo', mordida: 'una mordida', escupitajo: 'un escupitajo' }[kind];
-      if (!card) { if (!o.noEvent && baseTxt) { if (R.chance(0.45)) this.ev('foul', s, baseTxt, { ic: '🟨' === 'x' ? '' : '🦵' }); } else if (kind === 'mano' && !o.noEvent) this.ev('foul', s, `Mano de ${p.name} (${this.tn(s)}). Falta.`, { ic: '✋' }); return; }
-      if (card === 'Y' && p.y === 1) card = 'YY';
-      const vtxt = o.victim && kind !== 'simulacion' && kind !== 'protesta' && kind !== 'mano' ? ` sobre ${o.victim.name}` : '';
-      if (card === 'Y') {
-        p.y = 1; T.y++; p.rt -= 0.3; this.cards.push({ m: this.mm, min: this.curLab, s, name: p.name, kind: 'Y', why }); this.delay += 0.25;
-        this.ev('card', s, `🟨 Tarjeta amarilla para ${p.name} (${this.tn(s)}) por ${why}${vtxt}.`, { ic: '🟨', card: 'Y', pname: p.name });
-      } else {
-        const second = card === 'YY'; p.y = second ? 2 : p.y; this.sendOff(s, p, second ? `Segunda amarilla para ${p.name} (${this.tn(s)}) por ${why}${vtxt}. ¡Se va expulsado!` : `🟥 ¡Roja directa para ${p.name} (${this.tn(s)}) por ${why}${vtxt}!`, second ? 'YY' : 'R', why);
-      }
-    }
-    sendOff(s, p, txt, kind, why) {
-      const R = this.R, T = this.T[s]; p.red = true; p.rt -= 2; T.r++; T.xi = T.xi.filter(x => x !== p); T.out.push(p);
-      this.cards.push({ m: this.mm, min: this.curLab, s, name: p.name, kind, why }); this.delay += 0.8;
-      this.ev('card', s, txt, { ic: kind === 'YY' ? '🟨🟥' : '🟥', card: kind, pname: p.name, snd: 'whistle' });
-      if (p.id === T.capId) this.passCaptain(T);
-      if (R.chance(0.02)) this.ev('argue', s, `${p.name} se niega a abandonar el campo y debe intervenir la seguridad.`, { ic: '😤' });
-      if (this.T[s].xi.length < 7) { this.ev('stop', null, 'El partido se suspende por falta de jugadores.', { ic: '⛔' }); }
-      // reorganización
-      if (T.auto && T.subs < T.maxSubs && R.chance(0.7)) this.autoSub(s, 'expulsion', p);
-      else if (p.sl === 'ARQ' && T.bench.some(b => b.pos === 'ARQ') && T.subs < T.maxSubs) this.autoSub(s, 'expulsion', p);
-    }
-    passCaptain(T) {
-      const nc = T.xi.slice().sort((a, b) => (b.ovr + b.age * 0.5) - (a.ovr + a.age * 0.5))[0]; if (!nc) return; T.capId = nc.id;
-      this.ev('info', T.s, `${nc.name} recibe la cinta de capitán en ${T.club.name}.`, { ic: '🎗️' });
-    }
-    /* ---------- Cambios ---------- */
-    doSub(s, outP, inP, reason, forceSlot) {
-      const T = this.T[s]; const i = T.xi.indexOf(outP); if (i < 0 || !T.bench.includes(inP)) return false;
-      inP.sl = outP.sl; inP.played = true; inP.energy = 100; inP.rt = 6 + this.R.norm() * 0.2;
-      T.xi[i] = inP; T.bench.splice(T.bench.indexOf(inP), 1); outP.gone = true; T.out.push(outP); T.subs++;
-      const rs = { tactico: 'cambio táctico', lesion: 'por lesión', cansancio: 'por cansancio', tiempo: 'para hacer tiempo', expulsion: 'por la expulsión de un compañero (reorganización táctica)', rendimiento: 'inesperado por bajo rendimiento', manual: 'cambio del DT' }[reason] || '';
-      this.subsLog.push({ m: this.mm, min: this.curLab, s, out: outP.name, inn: inP.name, reason });
-      this.ev('sub', s, `🔄 Cambio en ${T.club.name}: sale ${outP.name}, entra ${inP.name} (${rs}).`, { ic: '🔄', reason, outN: outP.name, inN: inP.name });
-      this.delay += this.period === 1 ? 0.3 : 0.2;
-      if (outP.id === T.capId) this.passCaptain(T);
-      this.recalc(); return true;
-    }
-    autoSub(s, reason, redP) {
-      const R = this.R, T = this.T[s]; if (T.subs >= T.maxSubs || !T.bench.length) return;
-      const bad = R.chance(T.err * 0.6);
-      let outP, inP; const xi = T.xi;
-      if (reason === 'expulsion') {
-        if (redP.sl === 'ARQ') { inP = T.bench.find(b => b.pos === 'ARQ'); if (!inP) return; outP = xi.filter(p => p.sl !== 'ARQ').sort((a, b) => a.ovr - b.ovr)[0]; }
-        else {
-          const pr = T.co.prof; const wantPos = redP.sl === 'DEF' || pr === 'defensivo' ? 'DEF' : 'MED';
-          inP = T.bench.filter(b => b.pos === wantPos && b.pos !== 'ARQ').sort((a, b) => b.ovr - a.ovr)[0] || T.bench.filter(b => b.pos !== 'ARQ').sort((a, b) => b.ovr - a.ovr)[0];
-          outP = xi.filter(p => p.sl === 'DEL' || p.sl === 'MED').sort((a, b) => this.eff(a) - this.eff(b))[0]; if (!inP || !outP) return;
-        }
-      } else if (reason === 'cansancio') { outP = xi.filter(p => p.sl !== 'ARQ').sort((a, b) => a.energy - b.energy)[0]; inP = T.bench.filter(b => b.pos === outP.sl && b.pos !== 'ARQ').sort((a, b) => b.ovr - a.ovr)[0] || T.bench.filter(b => b.pos !== 'ARQ').sort((a, b) => b.ovr - a.ovr)[0]; }
-      else if (reason === 'rendimiento') { outP = xi.filter(p => p.sl !== 'ARQ').sort((a, b) => a.rt - b.rt)[0]; inP = T.bench.filter(b => b.pos === outP.sl && b.pos !== 'ARQ')[0] || T.bench.filter(b => b.pos !== 'ARQ')[0]; }
-      else if (reason === 'tactico') {
-        const diff = this.sc[s] - this.sc[sd(s)];
-        if (diff < 0) { outP = xi.filter(p => p.sl === 'DEF' || p.sl === 'MED').sort((a, b) => this.eff(a) - this.eff(b))[0]; inP = T.bench.filter(b => b.pos === 'DEL').sort((a, b) => b.ovr - a.ovr)[0] || T.bench.filter(b => b.pos === 'MED')[0]; }
-        else { outP = xi.filter(p => p.sl === 'DEL' || p.sl === 'MED').sort((a, b) => a.energy - b.energy)[0]; inP = T.bench.filter(b => b.pos === 'DEF' || b.pos === 'MED').sort((a, b) => b.ovr - a.ovr)[0]; }
-      } else { outP = xi.filter(p => p.sl !== 'ARQ')[R.int(0, xi.filter(p => p.sl !== 'ARQ').length - 1)]; inP = T.bench.filter(b => b.pos === outP.sl && b.pos !== 'ARQ')[0] || T.bench.filter(b => b.pos !== 'ARQ')[0]; }
-      if (!outP || !inP) return;
-      if (bad && T.bench.length > 1 && reason !== 'expulsion') { inP = T.bench.filter(b => b.pos !== 'ARQ').sort((a, b) => a.ovr - b.ovr)[0] || inP; }
-      this.doSub(s, outP, inP, reason === 'half' ? 'tactico' : reason);
-    }
-    autoManage() {
-      const R = this.R, m = this.mm;
-      ['h', 'a'].forEach(s => {
-        const T = this.T[s]; if (!T.auto) return; const diff = this.sc[s] - this.sc[sd(s)];
-        if (this.period === 1 && T.subs < T.maxSubs && m >= 55 && m <= 89 && R.chance(0.085)) {
-          const tired = T.xi.some(p => p.sl !== 'ARQ' && p.energy < 52);
-          const w = [['cansancio', tired ? 5 : 0.6], ['tactico', diff < 0 ? 5 : 2.2], ['tiempo', diff > 0 && m >= 80 ? 3 : 0], ['rendimiento', T.xi.some(p => p.rt < 5.3) ? 1.2 : 0.2]];
-          const r = R.wpick(w); if (r === 'tiempo') this.autoSub(s, 'x'), (this.subsLog.length && (this.subsLog[this.subsLog.length - 1].reason = 'tiempo')); else this.autoSub(s, r);
-        }
-        if (this.period >= 2 && T.subs < T.maxSubs && R.chance(0.05)) this.autoSub(s, 'cansancio');
-        // cambios tácticos de actitud
-        if ((m === 60 || m === 75) && this.period === 1 && T.lastTac < m && R.chance(0.5)) {
-          const pr = T.co.prof; T.lastTac = m;
-          if (diff < 0) { const a = pr === 'defensivo' ? 'contra' : R.pick(['presion', 'directo', 'superp']); if (a !== T.att) { T.att = a; this.ev('tactic', s, `${T.club.name} adelanta sus líneas: ahora juega a "${C.ATT[a].n}".`, { ic: '📋' }); } }
-          else if (diff > 0 && m >= 75 && (pr !== 'ofensivo' || R.chance(0.4))) { const a = R.pick(['bajo', 'repliegue', 'zonal']); if (a !== T.att) { T.att = a; this.ev('tactic', s, `${T.club.name} se cierra para defender la ventaja: "${C.ATT[a].n}".`, { ic: '📋' }); } }
-        }
-      });
-    }
-    /* ---------- Eventos aleatorios ---------- */
-    randomEvents() {
-      const R = this.R, ctxm = 1 + 0.06 * (this.ctx.classic || 0), m = this.mm, rare = this.rare;
-      // faltas generales
-      if (R.chance(0.16 * ctxm * (this.weather === 'lluvioso' || this.weather === 'nevado' ? 1.1 : 1) * (this.T.h.m.foul + this.T.a.m.foul) / 2)) {
-        const s = R.chance(0.5) ? 'h' : 'a'; const p = R.wpick(this.T[s].xi, p => ({ DEF: 3, MED: 3, DEL: 1, ARQ: 0.1 })[p.sl] * (p.y === 1 ? 0.65 : 1)); this.foul(s, p, {});
-      }
-      // lesiones
-      ['h', 'a'].forEach(s => { if (R.chance(0.0024 * C.injK() * ctxm * (this.weather === 'lluvioso' || this.weather === 'nevado' ? 1.2 : 1))) this.injury(s); });
-      // eventos inesperados
-      if (R.chance(0.003 * (1 + 0.5 * (this.ctx.classic || 0)))) this.unexpected();
-      // discusiones
-      if (R.chance(0.012 * ctxm)) this.argument();
-      if (R.chance(0.00006 * rare * ctxm) ) this.brawl();
-      if (this.megaMin === 0) this.megaMin = ((this.ctx.classic || 0) > 0 && R.chance(0.0001 * rare)) ? R.int(70, 86) : -1;
-      if (this.megaMin > 0 && !this._mega && m >= this.megaMin) { this._mega = true; this.megaBrawl(); }
-      if (R.chance(0.0004 * rare)) this.rareUnexpected();
-    }
-    injury(s) {
-      const R = this.R, T = this.T[s]; const p = R.pick(T.xi.filter(x => x.sl !== 'ARQ' || R.chance(0.2))); if (!p) return;
-      const kind = R.wpick([['molestia muscular', 35], ['calambre', this.mm > 60 ? 30 : 8], ['golpe fuerte', 25], ['esguince', 12]]);
-      if (kind === 'calambre' && this.mm < 40) return;
-      this.delay += 0.7;
-      if (R.chance(0.18) || (T.subs >= T.maxSubs && R.chance(0.7))) {
-        p.inj = 1; this.ev('injury', s, `${p.name} (${this.tn(s)}) sufre ${kind === 'golpe fuerte' ? 'un golpe fuerte' : kind === 'esguince' ? 'un esguince' : kind === 'calambre' ? 'un calambre' : 'una molestia muscular'}, pero pide seguir jugando pese a estar lesionado.`, { ic: '🩹' }); return;
-      }
-      this.ev('injury', s, `Lesión en ${this.tn(s)}: ${p.name} sufre ${kind === 'golpe fuerte' ? 'un golpe fuerte' : kind === 'esguince' ? 'un esguince' : kind === 'calambre' ? 'un calambre' : 'una molestia muscular'} y no puede continuar.`, { ic: '🚑' });
-      if (T.subs < T.maxSubs && T.bench.length) {
-        let inP = T.bench.filter(b => b.pos === p.sl).sort((a, b) => b.ovr - a.ovr)[0] || T.bench.filter(b => b.pos !== 'ARQ').sort((a, b) => b.ovr - a.ovr)[0];
-        if (p.sl === 'ARQ') inP = T.bench.find(b => b.pos === 'ARQ') || inP;
-        if (inP) this.doSub(s, p, inP, 'lesion');
-      } else { p.red = false; T.xi = T.xi.filter(x => x !== p); T.out.push(p); this.ev('info', s, `${this.tn(s)} se queda con ${T.xi.length} jugadores en cancha: no le quedan cambios.`, { ic: '⚠️' }); if (p.id === T.capId) this.passCaptain(T); }
-    }
-    unexpected() {
-      const R = this.R; const s = R.chance(0.5) ? 'h' : 'a'; const sc = this.sc;
-      const best = this.T[s].xi.slice().sort((a, b) => b.rt - a.rt)[0];
-      const L = [
-        ['Un hincha invade el campo y corre hasta el medio antes de ser sacado por seguridad.', '🏃', 5], ['Un hincha invade el campo y abraza a un jugador antes de que lo retiren.', '🤗', 3], ['Un hincha ingresa a la cancha para sacarse una foto con su ídolo.', '🤳', 3],
-        ['Se arrojan objetos al campo desde la tribuna.', '🥤', 3], ['Estalla una bomba de estruendo en la tribuna.', '💥', 2.5, 'bomb'], ['Se encienden bengalas en las tribunas: espectáculo de humo y color.', '🧨', 3.5],
-        [`Se despliega un trapo en la tribuna de ${this.T[s].club.name} para provocar al rival.`, '🏴', 2.5], ['Pelea entre hinchadas en las tribunas. La policía interviene.', '👊', 1.2], ['La tribuna insulta al árbitro desde hace minutos.', '🗯️', 4],
-        ['La hinchada alienta con todo: el estadio se viene abajo.', '📣', 6, 'crowd'], [`Los hinchas de ${this.T[s].club.name} cantan contra el entrenador.`, '😡', sc[s] < sc[sd(s)] && this.mm > 55 ? 5 : 0.3]
-      ];
-      if (best && best.rt > 7.8 && (this.ctx.final || this.ctx.decider || this.ctx.classic >= 3)) L.push([`Los hinchas corean el nombre de ${best.name}, que está haciendo un partidazo.`, '👏', 6, 'crowd']);
-      const it = R.wpick(L, x => x[2]); this.ev('unexp', null, it[0], { ic: it[1], snd: it[3] || null }); this.delay += 0.4;
-    }
-    rareUnexpected() {
-      const R = this.R; const it = R.pick([['Un perro entra a la cancha y juega con los jugadores hasta que lo atrapan.', '🐕'], ['Un gato invade el campo y se pasea por el área.', '🐈'], ['Se corta la luz de la cancha por unos instantes. Los celulares iluminan el estadio.', '💡']]);
-      this.ev('unexp', null, it[0], { ic: it[1] }); this.delay += 1;
-    }
-    argument() {
-      const R = this.R; const s = R.chance(0.5) ? 'h' : 'a', o = sd(s), T = this.T[s], c = T.club;
-      const a = R.pick(T.xi), b = R.pick(this.T[o].xi), bn = T.bench.length ? R.pick(T.bench) : a, cap = T.xi.find(p => p.id === T.capId) || a;
-      const w = [[`${c.coach ? c.coach.name : 'El técnico'} (DT de ${c.name}) le reclama airadamente al árbitro.`, '🧑‍💼', 3], [`${bn.name}, desde el banco de ${c.name}, discute con el cuarto árbitro.`, '🪑', 2.5], [`${a.name} y ${R.pick(T.xi).name} discuten entre compañeros.`, '😠', 3], [`${a.name} y ${b.name} se empujan y se cruzan insultos. Los separan.`, '🤼', 3], [`${a.name} provoca a la hinchada rival y se arma revuelo.`, '😏', 1.2], [`${cap.name}, capitán de ${c.name}, le reclama al árbitro por una decisión.`, '🎗️', 3.5]];
-      const it = R.wpick(w, x => x[2]); this.ev('argue', s, it[0], { ic: it[1] }); this.delay += 0.3;
-      if (it[1] === '🤼' && R.chance(0.3)) { const k = R.chance(0.5) ? a : b, ks = k === a ? s : o; if (!k.red && k.y < 1) this.cardFor(ks, k, 'protesta'); }
-    }
-    megaBrawl() {
-      const R = this.R; this.delay += 4;
-      this.ev('argue', null, '🥊 ¡INCREÍBLE! En pleno clásico se arma una pelea generalizada: terminan todos a las piñas en el campo.', { ic: '🥊', snd: 'whistle' });
-      ['h', 'a'].forEach(s => {
-        const xs = this.T[s].xi.filter(x => x.sl !== 'ARQ' && !x.red); const n = Math.min(xs.length, R.int(3, 5));
-        R.shuffle(xs.slice()).slice(0, n).forEach(p => { if (p.red) return; const can = this.T[s].xi.length > 8; if (can && R.chance(0.5)) this.sendOff(s, p, `🟥 ¡Roja directa para ${p.name} (${this.tn(s)}) por agresión en la pelea masiva!`, 'R', 'agresión'); else if (can && p.y === 1) this.sendOff(s, p, `Segunda amarilla para ${p.name} (${this.tn(s)}) por la pelea. ¡Se va expulsado!`, 'YY', 'pelea'); else if (p.y !== 1) { p.y = 1; this.T[s].y++; this.cards.push({ m: this.mm, min: this.curLab, s, name: p.name, kind: 'Y', why: 'la pelea' }); this.ev('card', s, `🟨 Tarjeta amarilla para ${p.name} (${this.tn(s)}) por participar de la pelea.`, { ic: '🟨', card: 'Y', pname: p.name }); } });
-        this.T[s].xi.filter(x => x.sl !== 'ARQ' && !x.red && x.y !== 1).slice(0, 2).forEach(p => { p.y = 1; this.T[s].y++; this.cards.push({ m: this.mm, min: this.curLab, s, name: p.name, kind: 'Y', why: 'la pelea' }); this.ev('card', s, `🟨 Tarjeta amarilla para ${p.name} (${this.tn(s)}) por la pelea.`, { ic: '🟨', card: 'Y', pname: p.name }); });
-      });
-    }
-    brawl() {
-      const R = this.R; this.ev('argue', null, '¡Se pelean ambos equipos! Hay empujones, gritos y tarjetas para todos lados.', { ic: '🥊' }); this.delay += 2;
-      ['h', 'a'].forEach(s => { const p = R.pick(this.T[s].xi.filter(x => x.sl !== 'ARQ')); if (p && !p.red) this.cardFor(s, p, 'protesta'); });
-      if (R.chance(0.02 * 50)) { const s = R.chance(0.5) ? 'h' : 'a'; const p = R.pick(this.T[s].xi.filter(x => x.sl !== 'ARQ')); if (p && !p.red) this.sendOff(s, p, `🟥 ¡Roja directa para ${p.name} (${this.tn(s)}) por agresión en la pelea!`, 'R', 'agresión'); }
-    }
-    rareCheck() {
-      const R = this.R; const base = 0.00001 * this.rare;
-      if (this.S.forceStop && !this._stopped) { this._stopped = true; return this.stopMatch(); }
-      if (R.chance(base)) return this.stopMatch(); return false;
-    }
-    stopMatch() {
-      const R = this.R; const w = [['Estalla una bomba de estruendo en una tribuna y el árbitro detiene el partido por seguridad.', 3], ['Se corta la luz del estadio y el partido se frena hasta que vuelva la iluminación.', 3], ['Una tormenta eléctrica obliga a suspender el partido por razones de seguridad.', 2], ['Llega una amenaza de un grupo terrorista y el árbitro detiene el encuentro por seguridad.', 0.6]];
-      if (this.weather === 'lluvioso' || this.weather === 'nublado') w.push(['Una lluvia torrencial inunda la cancha y el árbitro suspende el partido.', 4]);
-      const reason = R.wpick(w), days = R.wpick([[1, 5], [2, 3], [3, 2], [7, 1]]);
-      this.suspended = { reason, days, min: this.curLab };
-      this.ev('stop', null, `⛔ PARTIDO SUSPENDIDO (${this.curLab}): ${reason} El encuentro se reanudará dentro de ${days} día${days > 1 ? 's' : ''}.`, { ic: '⛔', snd: 'whistle', susp: this.suspended, pause: 'susp' }); return true;
-    }
-    sound(n) { /* hook para UI */ }
-    /* ---------- API de cambios manuales ---------- */
-    /** Antes del saque inicial: cambia un titular por un suplente sin gastar cambios */
-    swapBefore(s, outId, inId) {
-      const T = this.T[s], i = T.xi.findIndex(p => p.id === outId), j = T.bench.findIndex(p => p.id === inId); if (this.state !== 'ko' || i < 0 || j < 0) return false;
-      const o = T.xi[i], n = T.bench[j]; n.sl = o.sl; n.played = true; o.sl = null; o.played = false; T.xi[i] = n; T.bench[j] = o;
-      if (T.capId === o.id || T.club.captain === n.id) T.capId = T.xi.some(p => p.id === T.club.captain) ? T.club.captain : T.xi.slice().sort((a, b) => (b.ovr + b.age * 0.5) - (a.ovr + a.age * 0.5))[0].id;
-      this.recalc(); return true;
-    }
-    manualSub(s, outId, inId) {
-      const T = this.T[s]; const o = T.xi.find(p => p.id === outId), i = T.bench.find(p => p.id === inId); if (!o || !i || T.subs >= T.maxSubs) return false;
-      this._evs = []; this.curLab = this.curLab || "0'"; const ok = this.doSub(s, o, i, 'manual'); return ok;
-    }
-    swapSlots(s, i, j) { const T = this.T[s]; if (T.xi[i] && T.xi[j]) { const a = T.xi[i], b = T.xi[j]; const sl = a.sl; a.sl = b.sl; b.sl = sl; T.xi[i] = b; T.xi[j] = a; this.recalc(); return true; } return false; }
-    setAttitude(s, a) { this.T[s].att = a; this.recalc(); }
-    setFormation(s, f) {
-      const T = this.T[s]; if (!C.FORMS[f]) return; const slots = C.slotsOf(f); const n = T.xi.length; const pool = T.xi.slice(); const used = new Set(); const nx = [];
-      slots.slice(0, n).forEach(sl => { let c = pool.filter(p => !used.has(p) && p.pos === sl).sort((a, b) => b.ovr - a.ovr)[0] || pool.filter(p => !used.has(p)).sort((a, b) => b.ovr - a.ovr)[0]; if (c) { used.add(c); c.sl = sl; nx.push(c); } });
-      T.xi = nx; T.form = f; this.recalc();
-    }
-    /* ---------- Resumen ---------- */
-    summary() {
-      const rt = p => C.clamp(Math.round(p.rt * 10) / 10, 1, 10); const all = [];
-      ['h', 'a'].forEach(s => { const T = this.T[s]; T.xi.concat(T.out).forEach(p => { if (p.played) all.push({ pid: p.id, name: p.name, nat: p.nat, pos: p.pos, s, rt: rt(p), g: p.g, a: p.a, sv: p.sv, dfa: p.dfa, min: p.min, cs: p.cs, red: p.red }); }); });
-      const wn = this.winner(), merit = p => p.rt + (p.s === wn ? 0.4 : 0) + p.g * 0.22 + p.a * 0.1 - (p.red ? 3 : 0), mvp = all.slice().sort((a, b) => merit(b) - merit(a))[0];
-      const T = this.T; const poss = (T.h.st.poss / Math.max(1, T.h.st.poss + T.a.st.poss));
-      return {
-        hid: T.h.club.id, aid: T.a.club.id, hn: T.h.club.name, an: T.a.club.name, hg: this.sc.h, ag: this.sc.a, pens: this.pens ? this.pens.slice() : null, et: this.et, w: this.winner(),
-        goals: this.goals.slice(), cards: this.cards.slice(), subs: this.subsLog.slice(), mvp: mvp ? Object.assign({ club: mvp.s === 'h' ? T.h.club.name : T.a.club.name, cid: mvp.s === 'h' ? T.h.club.id : T.a.club.id }, mvp) : null,
-        att: this.att, stad: this.st.name, ref: this.ref.name, weather: this.weather, kind: this.venue.kind,
-        stats: { h: Object.assign({}, T.h.st, { poss: Math.round(poss * 100), y: T.h.y, r: T.h.r }), a: Object.assign({}, T.a.st, { poss: 100 - Math.round(poss * 100), y: T.a.y, r: T.a.r }) },
-        players: all, ctx: this.ctx
-      };
-    }
+    next() { return E('m_next', this._h, this); }
+    resume() { return E('m_resume', this._h, this); }
+    runAll() { return E('m_run', this._h, this); }
+    summary() { return E('m_summary', this._h, this); }
+    swapBefore(s, o, i) { return E('m_before', this._h, this, s, o, i); }
+    manualSub(s, o, i) { return E('m_sub', this._h, this, s, o, i); }
+    swapSlots(s, i, j) { return E('m_slots', this._h, this, s, i, j); }
+    setAttitude(s, a) { E('m_att', this._h, this, s, a); }
+    setFormation(s, f) { E('m_form', this._h, this, s, f); }
   };
-  /** Simula un partido completo al instante */
-  C.quickSim = function (S) { const m = new C.Match(S); const r = m.runAll(); r.match = null; return r; };
 })(globalThis.CLS);
 
 /* Motor de torneos: formatos, llaves, tablas, estadísticas, bendición admin y sistemas libres */
@@ -4240,7 +3469,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
 
   /* ---------- Arranque e intro ---------- */
   C.boot = async function () {
-    await C.loadDB(); C.applyTheme(); C.Snd.setVol();
+    await C.abreMotor(); await C.loadDB(); C.applyTheme(); C.Snd.setVol();
     C.onSaveError = () => C.toast('⚠️ No se pudo guardar (almacenamiento lleno). Exporta tus datos.', 5000);
     C.go(C.skin() || C.loadNote ? 'menu' : 'intro');
     if (C.loadNote) C.modal(`<h3>💾 Tus partidas</h3><p>${C.esc(C.loadNote)}</p><div class="row"><span class="sp"></span><button class="pri" data-a="close">Entendido</button></div>`);
@@ -6636,13 +5865,6 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
 
   /** Racha anímica: desde 4 victorias (o derrotas) seguidas, ±2 a 3 puntos de probabilidad de ganar.
       Un clásico ganado o perdido la activa enseguida y, si ya había racha, suma 1 punto más. */
-  C.streak = id => {
-    const F = C.mlog().form[id] || [], r = F[0] && F[0][0]; if (!r || r === 'E') return { n: 0, r: r || '', cl: false, pct: 0 };
-    let n = 0, cl = false; while (n < F.length && F[n][0] === r) { if (F[n][6]) cl = true; n++; }
-    const long = n >= 4; let p = long ? Math.min(3, 2 + (n - 4) * 0.5) : cl ? 2 : 0; if (long && cl) p += 1;
-    return { n, r, cl, pct: r === 'V' ? p : -p };
-  };
-
   /* ---------- Previa del partido ---------- */
   const box = (r, t) => `<span class="ved ved-${r}" title="${esc(t)}">${r}</span>`;
   const formHTML = c => {
