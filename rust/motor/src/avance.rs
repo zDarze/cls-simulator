@@ -70,7 +70,7 @@ pub fn prepara_partido(t: &V, st: &V, m: &V, o: &V) -> V {
     let ctx = obj! { classic: rivalidad(&hi, &ai), decider: fin || ((g!(st.type) == "league" || g!(st.type) == "groups") && { let id = g!(m.id); definitorios(t).iter().any(|x| g!(x.id) == id) }), final: fin, needWinner: ko && leg != 1.0 };
     if leg == 2.0 { let c = cruce_de(st, m); let p = g!(st.M).get(&g!(c.legs[0])); s!(ctx.agg = obj! { h: g!(p.r.ag), a: g!(p.r.hg) }); }
     let (mut kind, mut est) = ("home", g!(h.stadium)); if g!(m.neutral).t() { kind = "neutral"; est = g!(t.venue); if !est.t() { let mut b: Option<(f64, V)> = None; for id in g!(t.teams).lista() { let c = club(&id); if !c.t() { continue; } let e = g!(c.stadium); let q = g!(e.cap).n(); if b.as_ref().is_none_or(|x| q > x.0) { b = Some((q, e)); } } est = b.unwrap().1; } }
-    let x = partido::prepara(&h, &a, &obj! { kind: kind, st: est, ctx: ctx, susp: o.sub(k!("susp")).t() }); s!(x.h.club = h); s!(x.a.club = a); s!(x.h.useClub = true); s!(x.a.useClub = true); s!(x.force = fuerza(t, st, m)); x
+    let x = partido::prepara(&h, &a, &obj! { kind: kind, st: est, ctx: ctx, susp: o.sub(k!("susp")).t() }); s!(x.h.club = h); s!(x.a.club = a); s!(x.h.useClub = true); s!(x.a.useClub = true); s!(x.force = fuerza(t, st, m)); let kv = k_ajuste(g!((aj()).varK)); if kv != 1.0 { s!(x.sorp = kv); } x
 }
 /// Media con la que arranca la temporada siguiente: la actual más lo acumulado por las estadísticas dinámicas
 pub fn fuerza_siguiente(t: &V, keep: &V, dy: &V) -> V {

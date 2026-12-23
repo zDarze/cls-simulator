@@ -14,7 +14,7 @@ export async function abre(html, { motor, semilla = 1, hora = 1.8e12 } = {}) {
   w.window = w.self = w; const c = vm.createContext(w); w.__r = mulberry(semilla); vm.runInContext(`Date.now = () => ${hora}; Math.random = () => __r();`, c);
   if (motor) vm.runInContext(fs.readFileSync(path.join(raiz, 'assets', 'motor.js'), 'utf8'), c, { filename: 'motor.js' });
   for (const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) vm.runInContext(m[1].replace('\nCLS.boot();\n', '\n'), c, { filename: motor ? 'nuevo.js' : 'viejo.js', lineOffset: html.slice(0, m.index).split('\n').length - 1 });
-  const C = w.CLS; if (motor) { await w.clsMotor.listo; if (C.abreMotor) await C.abreMotor(); w.clsMotor.semilla(semilla); w.__r = () => w.clsMotor.sorteo(); }
+  const C = w.CLS; if (motor) { await w.clsMotor.listo; if (C.abreMotor) await C.abreMotor(); if (C.Tourn) C.Tourn.infra = () => { }; /* las obras de estadios son de la 1.0.9: tests/ajustes.mjs las prueba aparte */ w.clsMotor.semilla(semilla); w.__r = () => w.clsMotor.sorteo(); }
   return { w, C, semilla: s => { if (motor) w.clsMotor.semilla(s); else w.__r = mulberry(s); }, eval: s => vm.runInContext(s, c) };
 }
 /** Primera diferencia entre dos valores, o null. Los decimales se comparan con una tolerancia mínima */

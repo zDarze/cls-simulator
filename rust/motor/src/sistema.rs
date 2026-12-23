@@ -274,7 +274,7 @@ pub fn cierra(y: &V) -> V {
     if g!(y.sync).t() {
         for c in g!(y.comps).lista() { let lk = g!(c.tagLink); if !lk.t() || !g!(lk.catId).t() { continue; } for id in g!(c.teams).lista() { let x = club(&id); if x.t() { s!(x.catId = g!(lk.catId)); if g!(lk.tagId).t() { s!(x.tagId = g!(lk.tagId)); } if g!(lk.tagId2).t() { s!(x.tagId2 = g!(lk.tagId2)); } } } } copia_afuera(y);
     }
-    if eco { paso("ecoPost"); } guarda(); log
+    if eco { paso("ecoPost"); } paso("infra"); guarda(); log
 }
 /// Copia los planteles del sistema a “Clubes y categorías”
 pub fn copia_afuera(y: &V) { let sq = g!(y.sq); if !sq.t() { return; } for (id, q) in sq.pares() { let c = club_s(id); if !c.t() || !q.t() { continue; } s!(c.players = g!(q.players).copia()); s!(c.starters = g!(q.starters).lista()); s!(c.captain = g!(q.captain)); } }
