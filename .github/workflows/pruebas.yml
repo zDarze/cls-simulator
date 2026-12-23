@@ -38,6 +38,13 @@ jobs:
       - run: npm test
       - run: cargo test -p datos -p cls-simulator
         working-directory: rust
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cls-simulator-windows
+          path: |
+            dist/app
+            dist/CLS-Simulator-Setup-*.exe
+
       - run: node tests/guardado.mjs
 
       # El auto-updater baja el archivo que nombra latest.yml: tiene que existir con ese mismo nombre
