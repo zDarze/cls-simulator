@@ -6,6 +6,8 @@ sal=app/build/outputs/pruebas; fotos=/sdcard/Android/media/com.cls.simulator.pru
 adb install -r -t app/build/outputs/apk/debug/app-debug.apk || exit 1
 adb install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk || exit 1
 adb shell mkdir -p $fotos
+# el cartel "Viewing full screen" de Android tapa la app y se queda con el foco: se da por visto
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 adb shell am instrument -w -r -e additionalTestOutputDir $fotos com.cls.simulator.prueba.test/androidx.test.runner.AndroidJUnitRunner | tee $sal/resultado.txt
 adb logcat -d > $sal/logcat.txt
