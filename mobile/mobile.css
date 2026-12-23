@@ -208,6 +208,7 @@
 .mob-s body:not(.web) .m-next>.nx{background:color-mix(in srgb,var(--bg2) 45%,var(--bg1))}
 .mob-s body.th-cll .m-next>.nx{background:#0d0d0d}.mob-s body.th-wfsold .m-next>.nx{background:#34495a}.mob-s body.th-promi .m-next>.nx{background:#0c2a1d}
 .mob-s body:is(.th-wfs,.th-prom) .m-next>.nx{background:var(--wpn)}
+.mob-s body.th-aeri .m-next>.nx{background:var(--sf);border-radius:14px}.mob-s body.th-aeri .m-next{--m-sf:var(--sf)}
 .mob-s body.th-wfs .menu.m3 .bt{border-radius:0;background:var(--wpn);border-color:#ffffff29;border-left:4px solid var(--ac)}
 .mob-s body.th-wfsold .menu.m3 .bt{border-radius:0;background:#34495a;border:0;border-bottom:3px solid #f26a21}
 .mob-s body.th-prom .menu.m3 .bt{border-radius:10px;background:var(--wpn);border-color:#ffffff2e}

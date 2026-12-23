@@ -5,7 +5,7 @@ export const viejo = () => { const p = path.join(raiz, 'rust', 'target', 'index-
 export const nuevo = () => fs.readFileSync(path.join(raiz, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
 export const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 /* un elemento que acepta cualquier cosa */
-const nodo = () => { const d = { style: {}, dataset: {}, classList: { add() { }, remove() { }, toggle() { }, contains: () => false }, children: [], innerHTML: '', textContent: '', value: '', checked: false };
+const nodo = () => { const d = { style: { setProperty() { }, removeProperty() { } }, dataset: {}, classList: { add() { }, remove() { }, toggle() { }, contains: () => false }, children: [], innerHTML: '', textContent: '', value: '', checked: false };
   const p = new Proxy(function () { }, { get: (_, k) => k in d ? d[k] : k === Symbol.toPrimitive ? () => '' : k === Symbol.iterator ? function* () { } : k === 'then' ? undefined : k === 'length' ? 0 : k === 'querySelector' || k === 'closest' || k === 'parentNode' || k === 'parentElement' || k === 'firstChild' ? (k.startsWith('query') || k === 'closest' ? () => nodo() : null) : k === 'querySelectorAll' ? () => [] : k === 'getContext' ? () => nodo() : (() => undefined), set: (_, k, v) => { d[k] = v; return true; }, apply: () => undefined, has: (_, k) => k in d }); return p; };
 export async function abre(html, { motor, semilla = 1, hora = 1.8e12 } = {}) {
   const el = {}, decl = html.match(/<script type="text\/plain" id="cls-decl">([\s\S]*?)<\/script>/)[1];
@@ -22,5 +22,5 @@ export function dif(a, b, p = '') {
   if (typeof a === 'number' && typeof b === 'number') return a === b || (a !== a && b !== b) || Math.abs(a - b) <= 1e-7 * Math.max(1, Math.abs(a)) ? null : `${p}: ${a} ≠ ${b}`;
   if (typeof a !== 'object' || typeof b !== 'object' || !a || !b) return a === b ? null : `${p}: ${JSON.stringify(a)?.slice(0, 160)} ≠ ${JSON.stringify(b)?.slice(0, 160)}`;
   if (Array.isArray(a) !== Array.isArray(b)) return p + ': lista ≠ objeto'; const ka = Object.keys(a).filter(k => a[k] !== undefined), kb = Object.keys(b).filter(k => b[k] !== undefined);
-  for (const k of ka) { if (b[k] === undefined) return `${p}.${k}: falta en el nuevo (${JSON.stringify(a[k])?.slice(0, 120)})`; const d = dif(a[k], b[k], `${p}.${k}`); if (d) return d; } for (const k of kb) if (a[k] === undefined) return `${p}.${k}: sobra en el nuevo (${JSON.stringify(b[k])?.slice(0, 120)})`; return null;
+  for (const k of ka) { if (b[k] === undefined) return `${p}.${k}: falta en el nuevo (${JSON.stringify(a[k])?.slice(0, 120)})`; const d = dif(a[k], b[k], `${p}.${k}`); if (d) return d; } for (const k of kb) if (a[k] === undefined && k !== 'aesth' /* Aeri, desde la 1.0.8 */) return `${p}.${k}: sobra en el nuevo (${JSON.stringify(b[k])?.slice(0, 120)})`; return null;
 }

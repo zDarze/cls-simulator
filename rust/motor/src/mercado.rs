@@ -62,8 +62,14 @@ pub fn vende_exterior(y: &V, de: &V, pid: &V, v: f64, dst: &V, nombre: &V) {
 pub fn precio(o: &V) -> f64 { let v = g!(o.v); red(if v.hay() { v.n() } else { g!(o.fee).no(0.0) * 1e6 } * if g!(o.loan).t() { 0.15 } else { 1.0 }) }
 /// Clubes con este tamaño o menos son chicos; con este o más, grandes (0 a 1)
 const CHICO: f64 = 0.45; const GRANDE: f64 = 0.65;
-/// Las mejores temporadas en clubes chicos: (club, jugador, qué hizo). Cada uno se compara con los de su puesto, mitad por lo propio del puesto y mitad por su nota
-fn figuras(y: &V, tm: &Tamano) -> Vec<(V, V, String)> {
+/// División de cada club (la primera competición que no se arma con clasificados) y su tamaño comparado con los de esa división
+fn divisiones(y: &V, tm: &Tamano) -> HashMap<S, (usize, f64)> {
+    let mut d: HashMap<S, (usize, f64)> = HashMap::new(); for (i, c) in g!(y.comps).lista().iter().enumerate() {
+        if g!(c.mode) == "links" { continue; } let t = torneo_de(y, &g!(c.id)); if !t.t() { continue; } let l: Vec<S> = g!(t.teams).lista().iter().map(|x| x.s()).filter(|x| tm.contains_key(x)).collect(); let z = percentil(&l.iter().map(|x| tm[x]).collect::<Vec<_>>()); for (x, z) in l.into_iter().zip(z) { d.entry(x).or_insert((i, z)); }
+    } d
+}
+/// Las mejores temporadas en clubes chicos: (club, jugador, qué hizo). Cada uno se compara con los de su puesto y su división, mitad por lo propio del puesto y mitad por su nota
+fn figuras(y: &V, dv: &HashMap<S, (usize, f64)>) -> Vec<(V, V, String)> {
     struct T { c: V, pos: Pos, n: [f64; 7] } let mut ix: HashMap<(S, S), usize> = HashMap::new(); let mut l: Vec<(V, T)> = vec![];
     for c in g!(y.comps).lista() { let t = torneo_de(y, &g!(c.id)); if !t.t() { continue; } for (id, x) in g!(t.stats).pares() {
         let club = g!(x.c); let Some(pos) = Pos::de(&g!(x.pos)) else { continue }; let i = *ix.entry((id, club.s())).or_insert_with(|| { l.push((V::S(id), T { c: club, pos, n: [0.0; 7] })); l.len() - 1 });
@@ -71,21 +77,21 @@ fn figuras(y: &V, tm: &Tamano) -> Vec<(V, V, String)> {
     } }
     let mut tope: HashMap<S, f64> = HashMap::new(); for (_, t) in &l { let m = tope.entry(t.c.s()).or_insert(0.0); *m = mx(*m, t.n[0]); } l.retain(|(_, t)| t.n[0] >= mx(8.0, tope[&t.c.s()] * 0.5) && t.n[6] > 0.0);
     let mut out: Vec<(f64, V, V, String)> = vec![];
-    for pos in [Pos::Arq, Pos::Def, Pos::Med, Pos::Del] {
-        let g: Vec<&(V, T)> = l.iter().filter(|x| x.1.pos == pos).collect(); let propio = |[pj, g, a, def, cs, ..]: [f64; 7]| match pos { Pos::Arq => cs, Pos::Def => def + g + a, Pos::Med => a + g * 0.7 + def * 0.3, Pos::Del => g + a * 0.5 } / pj;
+    let mut ds: Vec<usize> = dv.values().map(|x| x.0).collect(); ds.sort(); ds.dedup(); for (d, pos) in ds.into_iter().flat_map(|d| [Pos::Arq, Pos::Def, Pos::Med, Pos::Del].map(|p| (d, p))) {
+        let g: Vec<&(V, T)> = l.iter().filter(|x| x.1.pos == pos && dv.get(&x.1.c.s()).is_some_and(|z| z.0 == d)).collect(); let propio = |[pj, g, a, def, cs, ..]: [f64; 7]| match pos { Pos::Arq => cs, Pos::Def => def + g + a, Pos::Med => a + g * 0.7 + def * 0.3, Pos::Del => g + a * 0.5 } / pj;
         let a = percentil(&g.iter().map(|x| propio(x.1.n)).collect::<Vec<_>>()); let b = percentil(&g.iter().map(|x| x.1.n[5] / x.1.n[6]).collect::<Vec<_>>());
         for (i, (id, t)) in g.into_iter().enumerate() {
-            let z = (a[i] + b[i]) / 2.0; if z < 0.85 || tam(tm, &t.c).is_nan() || tam(tm, &t.c) > CHICO { continue; } let p = por_id(&g!((plantel_de(y, &t.c)).players), id); if !p.t() || g!(p.loan).t() || g!(p.age).n() > 33.0 || g!(p.gem).n() > g!(y.season).n() { continue; }
+            let z = (a[i] + b[i]) / 2.0; if z < 0.85 || dv[&t.c.s()].1 > CHICO { continue; } let p = por_id(&g!((plantel_de(y, &t.c)).players), id); if !p.t() || g!(p.loan).t() || g!(p.age).n() > 33.0 || g!(p.gem).n() > g!(y.season).n() { continue; }
             let v = |n: f64, uno: &str, mas: &str| if n >= 1.0 { format!("{} {}, ", num_txt(n), if n == 1.0 { uno } else { mas }) } else { String::new() }; let n = t.n;
             let txt = format!("{}{}{}{} de nota en {} partidos", if pos == Pos::Arq { v(n[4], "valla invicta", "vallas invictas") } else { String::new() }, v(n[1], "gol", "goles"), v(n[2], "asistencia", "asistencias"), fijo(n[5] / n[6], 1).replace('.', ","), num_txt(n[0])); out.push((z, t.c.clone(), p, txt));
         }
     }
-    ordena(&mut out, |a, b| b.0 - a.0); out.truncate(entre(red(clubes(y).len() as f64 / 7.0), 2.0, 8.0) as usize); out.into_iter().map(|x| (x.1, x.2, x.3)).collect()
+    ordena(&mut out, |a, b| b.0 - a.0); out.truncate(entre(red(clubes(y).len() as f64 / 7.0), 2.0, 10.0) as usize); out.into_iter().map(|x| (x.1, x.2, x.3)).collect()
 }
-/// Hasta cuatro grandes de la misma categoría ofertan por una figura de un club chico; pagan de más porque compiten entre ellos
-fn persigue(y: &V, tm: &Tamano, c: &V, p: &V, txt: &str, of: &V) -> bool {
+/// Hasta cuatro grandes (de su división, o de toda la liga o país) ofertan por una figura de un club chico; pagan de más porque compiten entre ellos
+fn persigue(y: &V, tm: &Tamano, dv: &HashMap<S, (usize, f64)>, c: &V, p: &V, txt: &str, of: &V) -> bool {
     let r = rnd(); let (cat, o) = (cat_de(c), g!(p.ovr).n()); let base = valor(p, &plantel_de(y, c), c);
-    let mut l: Vec<(V, f64)> = clubes(y).into_iter().filter(|b| b != c && tam(tm, b) >= GRANDE && cat_de(b) == cat && media(&plantel_de(y, b)) <= o + 12.0).map(|b| { let t = tam(tm, &b); (b, t) }).collect(); let mut van: Vec<(V, f64)> = vec![]; let n = r.int(2.0, 4.0) as usize;
+    let mut l: Vec<(V, f64)> = clubes(y).into_iter().filter(|b| b != c && (dv.get(&b.s()).is_some_and(|z| z.1 >= GRANDE && z.0 == dv[&c.s()].0) || (tam(tm, b) >= GRANDE && cat_de(b) == cat)) && media(&plantel_de(y, b)) <= o + 12.0).map(|b| { let t = tam(tm, &b); (b, t) }).collect(); let mut van: Vec<(V, f64)> = vec![]; let n = r.int(2.0, 4.0) as usize;
     while van.len() < n && !l.is_empty() { let b = r.de(&l).unwrap(); l.retain(|x| x.0 != b); let v = red(base * r.f(1.05, 1.35) / 1e4) * 1e4; if presupuesto(y, &b) * 0.8 >= v { van.push((b, v)); } } if van.is_empty() { return false; } ordena(&mut van, |a, b| b.1 - a.1);
     let ns: Vec<String> = van.iter().map(|x| nom(&x.0).to_string()).collect(); let (u, resto) = ns.split_last().unwrap(); let quienes = if resto.is_empty() { format!("{u} quiere") } else { format!("{} y {u} quieren", resto.join(", ")) };
     for (b, v) in &van { let f = ficha(p); let id = uid(); f.asigna(&obj! { id: id, buyer: b, seller: c, pid: g!(p.id), v: *v, st: "p", loan: false, fig: txt }); of.push(f); } noticia(y, format!("{quienes} a {} tras su gran temporada en {}: {txt}.", quien(p), nom(c)), "👀", U); true
@@ -93,7 +99,7 @@ fn persigue(y: &V, tm: &Tamano, c: &V, p: &V, txt: &str, of: &V) -> bool {
 pub fn arma_ofertas(y: &V) {
     let te = g!(y.season); let m = g!(y.mkt); if m.t() && g!(m.season) == te && (g!(m.done).t() || g!(m.offers).lista().iter().all(|o| g!(o.v).hay())) { return; } let ids = clubes(y); let hay = g!(y.market).t(); let n = if hay { mx(3.0, red(ids.len() as f64 * 0.7)) as usize } else { 0 };
     let tm = tamanos(y, false); let r = rnd(); let compra: Vec<(usize, f64)> = ids.iter().enumerate().map(|(i, id)| (i, 0.25 + tam(&tm, id))).collect(); let vende: Vec<(usize, f64)> = ids.iter().enumerate().map(|(i, id)| (i, 1.2 - tam(&tm, id) * 0.6)).collect(); let mut queda: HashMap<usize, f64> = HashMap::new(); let of = arr![]; let mut pid: Vec<V> = vec![]; let mut j = 0;
-    if hay && g!(y.figs) != false { for (c, p, txt) in figuras(y, &tm) { if persigue(y, &tm, &c, &p, &txt, &of) { pid.push(g!(p.id)); } } }
+    if hay && g!(y.figs) != false { let dv = divisiones(y, &tm); for (c, p, txt) in figuras(y, &dv) { if persigue(y, &tm, &dv, &c, &p, &txt, &of) { pid.push(g!(p.id)); } } }
     let n = n + of.len();
     while of.len() < n && j < 600 && ids.len() > 1 {
         j += 1; let b = r.de(&compra).unwrap(); let v = r.de(&vende).unwrap(); if b == v { continue; } let q = plantel_de(y, &ids[v]); let mb = media(&plantel_de(y, &ids[b])); let pr = r.si(0.25); let caja = *queda.entry(b).or_insert_with(|| gastable(y, &ids[b])); let (cap, st) = (g!(q.captain), g!(q.starters).lista()); let kp = if pr { 0.15 } else { 1.0 };

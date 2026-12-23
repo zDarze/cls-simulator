@@ -840,6 +840,89 @@ body.th-cl .cl-mn{display:grid}.cl-bd{display:block;padding:16px 16px 40px}.cl-a
 details.cmp.new{animation:cvin .3s var(--ease-out);box-shadow:0 0 0 2px var(--ac)}
 @media(max-width:620px){.po-l li{grid-template-columns:22px minmax(0,1fr);row-gap:2px}.po-l li>.crest{display:none}.po-vs{grid-column:2;font-size:11px;padding-left:4px}.po-l li>select:last-of-type{grid-column:2}.dt-l label{grid-template-columns:auto 22px minmax(0,1fr)}.dt-now{display:none}.pk-r{grid-template-columns:22px minmax(0,1fr) auto}.pk-r>.mut{display:none}}
 @media(prefers-reduced-motion:reduce){.hon-i,.dt-res li,.po-pick,details.cmp.new{animation:none}}
+/* ===== Aeri: degradado de toda la ventana que toma el color de lo que se está viendo, barra lateral y superficies translúcidas =====
+   El fondo es una sola capa fija que se pinta cuando cambia la sección (C.AERI.pinta): no se recalcula al bajar ni al simular. Sin desenfoques */
+body.th-aeri{--mut:rgba(255,255,255,.74);--tx:#fbf9ff;--pn:rgba(8,5,14,.24);--pn2:rgba(255,255,255,.1);--ln:rgba(255,255,255,.1);--on:#17121f;--ok:#4fe08f;--bad:#ff8088;--wpn:rgba(8,5,14,.3);--wpn2:rgba(255,255,255,.12);--wth:color-mix(in srgb,var(--ae1) 30%,#14101b);--sf:color-mix(in srgb,var(--ae1) 26%,#15111c);--ff:Inter,"Segoe UI",system-ui,sans-serif;background:var(--ae0)!important;color:var(--tx);font-family:var(--ff);-webkit-font-smoothing:antialiased}
+body.th-aeri::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(95% 105% at 4% 0%,var(--ae1),transparent 68%),radial-gradient(90% 100% at 100% 22%,var(--ae2),transparent 66%),radial-gradient(120% 90% at 55% 115%,var(--ae3),transparent 70%),var(--ae0)}
+body.th-aeri[data-cup]{--ae0:color-mix(in srgb,var(--bg1) 80%,#000);--ae1:color-mix(in srgb,var(--bg2) 78%,var(--bg1));--ae2:color-mix(in srgb,var(--ac) 34%,var(--bg1));--ae3:color-mix(in srgb,var(--bg2) 55%,var(--bg1));--tx:#fff}
+body.th-aeri[data-cup] .md{background:var(--sf)!important}
+body.th-aeri #bg{display:none}html:has(body.th-aeri){background:#100c16;scrollbar-color:rgba(255,255,255,.28) transparent}
+body.th-aeri #app{max-width:none;padding:0;display:grid;grid-template-columns:236px minmax(0,1fr);align-items:start}body.th-aeri #app:has(>.ae-main.full){grid-template-columns:minmax(0,1fr)}body.th-aeri #app:has(>.intro){display:block}
+/* barra lateral */
+.ae-nav{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:2px;padding:18px 12px 14px;overflow-y:auto;scrollbar-width:none;background:rgba(6,3,11,.2);border-right:1px solid rgba(255,255,255,.06)}
+.ae-logo{display:flex;align-items:center;gap:11px;padding:2px 8px 16px;font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.1;cursor:pointer}.ae-logo img{width:38px;height:38px;border-radius:10px}.ae-logo small{display:block;font-size:12px;font-weight:500;color:var(--mut);letter-spacing:0;margin-top:2px}
+.ae-nav h4{margin:14px 10px 5px;font-size:12px;font-weight:600;color:var(--mut)}
+.ae-a{display:flex;align-items:center;gap:12px;min-height:40px;padding:8px 10px;border-radius:12px;font-size:14.5px;font-weight:500;color:rgba(255,255,255,.86);cursor:pointer;transition:background-color .16s,color .16s}.ae-a svg{flex:none;stroke-width:1.8}.ae-a span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ae-a.on{background:rgba(255,255,255,.17);color:#fff;font-weight:600}.ae-a .crest,.ae-a .t-i{flex:none;width:20px;display:inline-grid;place-items:center}
+.ae-end{margin-top:auto;padding-top:12px}
+/* cabecera y contenido */
+.ae-main{position:relative;min-width:0;min-height:100vh;display:flex;flex-direction:column;padding:16px clamp(16px,2.4vw,36px) 22px}.ae-main.full{padding-top:12px}.ae-cont{flex:1;width:100%;max-width:1480px;margin:0 auto;min-width:0}
+.ae-main.in>.ae-cont{animation:aein .22s ease-out}@keyframes aein{from{opacity:0}}
+.ae-bar{display:flex;align-items:center;gap:10px;margin:0 auto 18px;width:100%;max-width:1480px}
+.ae-ib{width:42px;height:42px;padding:0!important;border-radius:50%!important}.ae-ib svg{stroke-width:1.8}body.th-aeri .ae-ib .i-mute,body.th-aeri.muted .ae-ib .i-sound{display:none}body.th-aeri.muted .ae-ib .i-mute{display:block}
+body.th-aeri .sc-q{flex:0 1 420px;max-width:none;height:42px;padding:0 14px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid transparent;color:var(--tx)}body.th-aeri .sc-q:focus-within{background:rgba(8,5,14,.45);border-color:rgba(255,255,255,.28);color:var(--tx)}#app .ae-bar .sc-q input{flex:1;min-width:0;background:none;border:0;outline:0;padding:0;color:inherit;font-size:14.5px}
+body.th-aeri .sc-qr{left:0;right:auto;top:48px;width:100%;background:var(--sf);color:var(--tx);border:1px solid var(--ln);border-radius:16px;z-index:30}body.th-aeri .sc-qr a{cursor:pointer}body.th-aeri .sc-qr small,body.th-aeri .sc-qr p{color:var(--mut)}
+.ae-cont .coins,.ae-cont>.top[hidden],.ae-cont>h2[hidden]{display:none!important}
+body.th-aeri .it[style*="--ac"]{border-color:rgba(255,255,255,.26)!important}
+/* piezas de todas las pantallas */
+body.th-aeri :is(h1,h2,h3){letter-spacing:-.015em}body.th-aeri .top{margin-bottom:16px}body.th-aeri .top h2{font-size:clamp(22px,2.1vw,30px);font-weight:750}
+body.th-aeri :is(button,.btn){background:rgba(255,255,255,.12);border:1px solid transparent;border-radius:12px;font-weight:600;transition:background-color .16s,color .16s,border-color .16s,opacity .16s}body.th-aeri :is(button,.btn).sm{border-radius:10px}
+body.th-aeri .pri{background:#fff;color:#17121f}body.th-aeri .dng,body.th-aeri button.sm.dng{background:rgba(255,72,92,.24);color:#ffdfe2}body.th-aeri .pri.dng{background:#ff5b69;color:#22060a}
+body.th-aeri :is(input:not([type=range],[type=checkbox],[type=radio],[type=color]),select,textarea){background:rgba(8,5,14,.32);border:1px solid rgba(255,255,255,.13);border-radius:12px;color:var(--tx)}body.th-aeri select option,body.th-aeri select optgroup{background:#1d1826;color:#fff}
+body.th-aeri :is(button,a,select,input,summary,textarea,[tabindex]):focus-visible{outline:2px solid #fff;outline-offset:2px}
+body.th-aeri .card{background:var(--pn);border:1px solid rgba(255,255,255,.07);border-radius:18px;box-shadow:none;backdrop-filter:none}body.th-aeri :is(.mini,.card .card){background:rgba(255,255,255,.06);border-color:transparent;border-radius:14px}
+body.th-aeri .pill{background:rgba(255,255,255,.12);border-color:transparent;font-weight:500}body.th-aeri .meta .pill{background:rgba(255,255,255,.1)}
+body.th-aeri .tabs{gap:8px}body.th-aeri .tabs button{border-radius:12px;background:rgba(255,255,255,.09)}body.th-aeri .tabs button.on,body.th-aeri .seg button.on{background:#fff;color:#17121f}
+body.th-aeri .seg{background:rgba(8,5,14,.26);border-radius:14px}body.th-aeri .seg button{border-radius:11px}body.th-aeri .seg button.on i{background:rgba(23,18,31,.14);color:inherit}
+body.th-aeri .it{border-radius:11px}body.th-aeri .it.sel{background:rgba(255,255,255,.2);color:#fff}
+body.th-aeri .tbl th{font-weight:600;color:var(--mut);border-bottom-color:rgba(255,255,255,.12)}body.th-aeri .tbl td{border-bottom-color:rgba(255,255,255,.06)}body.th-aeri .statscroll{border-color:rgba(255,255,255,.09);border-radius:14px}body.th-aeri .statscroll .tbl th{background:var(--wth)}
+body.th-aeri .ov{background:rgba(6,3,11,.7)}body.th-aeri .md{background:var(--sf);border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:20px;box-shadow:0 24px 70px rgba(0,0,0,.5)}
+body.th-aeri .tt{background:#1b1624;border-color:rgba(255,255,255,.14);border-radius:14px}body.th-aeri .pg{background:rgba(8,5,14,.4)}body.th-aeri .pg i{background:#fff}
+body.th-aeri .coins{background:rgba(255,255,255,.1);border-color:transparent;height:42px;padding:4px 14px 4px 9px;font-variant-numeric:tabular-nums}
+body.th-aeri .ev{background:rgba(255,255,255,.07);border-radius:12px}body.th-aeri .ev.goal{background:rgba(79,224,143,.2)}body.th-aeri .minute{color:var(--ac)}body.th-aeri .score{letter-spacing:-.03em}
+body.th-aeri .bk-box{background:rgba(8,5,14,.3);border-color:rgba(255,255,255,.1);border-radius:12px}body.th-aeri .spd-menu,body.th-aeri .trophies .tip{background:var(--sf);border-color:rgba(255,255,255,.14);border-radius:14px}
+body.th-aeri .team-power{background:rgba(255,255,255,.2)!important;border-color:transparent!important;color:#fff!important}
+body.th-aeri .mscreen{max-width:1480px;margin:0 auto}body.th-aeri .sbtn{left:auto;right:22px;top:18px;z-index:6}body.th-aeri .mtop{padding:20px 24px}
+body.th-aeri .theme{border-width:1px;border-radius:18px;padding:16px}body.th-aeri .theme.on{border-color:#fff}
+body.th-aeri .logo{text-shadow:none}
+/* inicio */
+.ae-hero{position:relative;display:grid;grid-template-columns:minmax(0,1.75fr) minmax(260px,1fr);gap:clamp(18px,2.6vw,40px);padding:clamp(18px,2.4vw,34px);border-radius:26px;background:linear-gradient(100deg,rgba(255,255,255,.12),rgba(255,255,255,.04) 58%,rgba(8,5,14,.2));overflow:hidden}
+.ae-hero.solo{grid-template-columns:minmax(0,1fr)}.ae-ct{display:flex;align-items:center;gap:9px;font-weight:600;font-size:14.5px;color:rgba(255,255,255,.9);min-width:0}.ae-ct span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ae-vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(10px,2vw,30px);margin:clamp(14px,2.2vh,26px) 0}.ae-vs>div{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;min-width:0}.ae-vs b{font-size:clamp(18px,1.9vw,27px);font-weight:750;letter-spacing:-.02em;line-height:1.1;overflow-wrap:anywhere}.ae-vs i{font-style:normal;font-weight:600;font-size:15px;color:var(--mut)}.ae-vs .crest img,.ae-vs .crest svg{filter:drop-shadow(0 10px 18px rgba(0,0,0,.32))}
+.ae-go{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}body.th-aeri .ae-go button{min-height:46px;padding:10px 22px;border-radius:99px;font-size:15px}
+.ae-nx{min-width:0;align-self:center}.ae-nx h3{margin:0 0 8px;font-size:15px;font-weight:650}.ae-nr{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:3px 10px;align-items:center;padding:9px 10px;border-radius:14px;cursor:pointer;transition:background-color .16s}.ae-nr b{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ae-nr small{display:block;font-size:12.5px;font-weight:400;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ae-nr>span:last-child{display:flex;gap:5px}
+.ae-wel h1{font-size:clamp(28px,3.6vw,50px);font-weight:800;letter-spacing:-.035em;line-height:1.04;margin:0 0 12px;max-width:16ch;text-wrap:balance}.ae-wel p{max-width:56ch;margin:0 0 22px;font-size:16px;line-height:1.5;color:rgba(255,255,255,.86)}.ae-wel .ae-go{justify-content:flex-start}
+.ae-cont>h2.ae-h{margin:clamp(20px,3vh,32px) 0 12px;font-size:22px;font-weight:750}
+.ae-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,196px),1fr));gap:16px 18px}.ae-tiles.six{grid-template-columns:repeat(3,minmax(0,1fr))}.ae-tiles.six .ae-t>i{aspect-ratio:16/7}@media(min-width:1620px){.ae-tiles.six{grid-template-columns:repeat(6,minmax(0,1fr))}.ae-tiles.six .ae-t>i{aspect-ratio:16/11}}
+.ae-t{display:block;min-width:0;cursor:pointer;border-radius:18px}.ae-t>i{display:grid;place-items:center;aspect-ratio:16/10;border-radius:18px;margin-bottom:9px;background:radial-gradient(120% 130% at 12% 0%,var(--a),transparent 72%),radial-gradient(110% 120% at 100% 100%,var(--b),transparent 74%),var(--c);font-style:normal;font-size:46px;overflow:hidden}.ae-t>i>*{transition:transform .22s cubic-bezier(.2,.8,.2,1)}.ae-t>i>img{width:88px;height:88px;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
+.ae-t b{display:block;font-size:15px;font-weight:650;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ae-t small{display:block;font-size:13px;color:var(--mut);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ae-t .i-emo,.perf-on .ae-t .i-png{display:none}.perf-on .ae-t .i-emo{display:inline}
+.ae-foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;width:100%;max-width:1480px;margin:30px auto 0;padding-top:16px;border-top:1px solid rgba(255,255,255,.09);font-size:13px;color:var(--mut);line-height:1.45}.ae-foot img{width:38px;height:38px;border-radius:50%;object-fit:cover}.ae-foot b{color:var(--tx)}
+@media(hover:hover){body.th-aeri :is(button,.btn):not(:disabled):hover{background:rgba(255,255,255,.22);transform:none}body.th-aeri .pri:not(:disabled):hover{background:color-mix(in srgb,#fff 82%,var(--ae2))}body.th-aeri .dng:not(:disabled):hover{background:rgba(255,72,92,.4)}body.th-aeri .pri.dng:not(:disabled):hover{background:#ff7a86}body.th-aeri :is(.tabs,.seg) button.on:hover{background:#fff}.ae-a:not(.on):hover,.ae-nr:hover,body.th-aeri .sc-qr a:hover,body.th-aeri .it:not(.sel):hover{background:rgba(255,255,255,.1)}.ae-t:hover>i>*{transform:scale(1.07)}}
+/* configuración */
+.ae-cfg{display:grid;grid-template-columns:248px minmax(0,1fr);border-radius:24px;overflow:clip;background:rgba(12,8,18,.62);border:1px solid rgba(255,255,255,.08);min-height:calc(100vh - 150px);align-items:start}
+.ae-cn{position:sticky;top:0;max-height:100vh;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:2px;padding:18px 12px}.ae-cn h4{margin:14px 10px 5px;font-size:12px;font-weight:600;color:var(--mut)}#app .ae-cn input{width:100%;margin-bottom:2px;min-height:42px}
+body.th-aeri .ae-cn button{justify-content:flex-start;text-align:left;gap:11px;min-height:42px;padding:8px 11px;background:none;border-radius:12px;font-size:14.5px;font-weight:500;line-height:1.2}body.th-aeri .ae-cn button.on{background:rgba(255,255,255,.16);font-weight:600}body.th-aeri .ae-cn button:not(.on):hover{background:rgba(255,255,255,.08)}.ae-cn svg{flex:none;stroke-width:1.8}
+.ae-cp{min-width:0;padding:20px clamp(16px,2.4vw,34px) 34px;border-left:1px solid rgba(255,255,255,.07);min-height:inherit}.ae-cb{display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:14px;color:var(--mut)}.ae-cb b{color:var(--tx)}.ae-cb button{margin-left:auto}
+.ae-cp [hidden]{display:none!important}.ae-cp h2{font-size:21px!important;margin:20px 0 12px!important}.ae-cp .row>h2:first-child,.ae-cp section>h2:first-child{margin-top:0!important}
+.ae-cp .ae-one>.card{max-width:780px;padding:20px 22px;background:rgba(255,255,255,.06)}.ae-cp .ae-one>.card>h3:first-child{font-size:20px;margin:0 0 12px}.ae-cp .ae-one>.card.sum-card{max-width:none}
+.ae-cp .ae-one label{color:var(--tx);font-size:14.5px;margin:12px 0 6px}.ae-cp .mut{line-height:1.5}
+/* casilla = interruptor: el texto a la izquierda y el control a la derecha */
+#app .ae-cp .ae-one label:has(>input[type=checkbox]){position:relative;display:block;margin:0;padding:14px 66px 14px 0;min-height:52px;line-height:1.45;border-top:1px solid rgba(255,255,255,.08)}
+#app .ae-cp .ae-one label>input[type=checkbox]{appearance:none;position:absolute;left:auto;right:0;top:14px;width:46px;height:26px;margin:0;border-radius:99px;background:rgba(255,255,255,.2);cursor:pointer;transition:background-color .16s}#app .ae-cp .ae-one label>input[type=checkbox]::before{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .16s,background-color .16s}#app .ae-cp .ae-one label>input[type=checkbox]:checked{background:#fff}#app .ae-cp .ae-one label>input[type=checkbox]:checked::before{transform:translateX(20px);background:#17121f}
+body.th-aeri input[type=range]{accent-color:#fff}body.th-aeri input[type=checkbox]{accent-color:#fff}
+/* ventana chica o celular en horizontal: la barra lateral queda en íconos */
+@media(max-width:1080px),(max-height:620px){body.th-aeri #app{grid-template-columns:78px minmax(0,1fr)}.ae-nav{padding:10px 6px;gap:3px;align-items:stretch}.ae-logo{justify-content:center;padding:0 0 6px}.ae-logo>span,.ae-nav h4,.ae-rec{display:none}.ae-logo img{width:34px;height:34px}.ae-a{flex-direction:column;justify-content:center;gap:3px;min-height:46px;padding:5px 2px;font-size:12px;text-align:center}.ae-a .lg{display:none}.ae-a .sh{display:inline}.ae-end{padding-top:0}}
+@media(min-width:1081px) and (min-height:621px){.ae-a .sh{display:none}}
+@media(max-height:620px){.ae-main:not(.s-menu,.s-config)>.ae-bar{display:none}.ae-nav{padding:4px 5px;gap:0}.ae-logo{display:none}.ae-a{flex:1 0 42px;min-height:42px}.ae-main{padding:8px 12px 14px}.ae-bar{margin-bottom:10px}.ae-hero{padding:14px 18px;border-radius:20px}.ae-vs{margin:8px 0}.ae-cfg{min-height:calc(100vh - 76px)}.ae-cn{padding:10px 8px}}
+@media(max-width:900px){.ae-hero{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}.ae-cfg{grid-template-columns:190px minmax(0,1fr)}.ae-tiles{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}}
+@media(max-width:640px){body.th-aeri #app{display:block}.ae-nav{position:fixed;left:0;right:0;top:auto;bottom:0;z-index:14;height:auto;flex-direction:row;padding:4px 4px max(4px,env(safe-area-inset-bottom,0px));background:var(--sf);border:0;overflow-x:auto}.ae-logo{display:none}.ae-a{flex:1 0 62px}.ae-end{margin:0}.ae-main{padding:10px 12px 84px}.ae-hero,.ae-cfg{grid-template-columns:minmax(0,1fr)}.ae-cn{position:static;max-height:none}.ae-cp{border-left:0;border-top:1px solid rgba(255,255,255,.07)}}
+.perf-on .ae-main.in>.ae-cont{animation:none}@media(prefers-reduced-motion:reduce){.ae-main.in>.ae-cont{animation:none}.ae-t>i>*{transition:none}}
+/* catálogo de estéticas (se ve en todas) */
+.w-pc{position:relative;transition:border-color .16s,background-color .16s}.w-pc>b{font-size:16px}.w-pc .ae-pv{display:block;aspect-ratio:16/9;border-radius:9px;overflow:hidden;background:rgba(128,128,128,.2);box-shadow:inset 0 0 0 1px rgba(128,128,128,.25)}.w-pc .ae-pv img{display:block;width:100%;height:100%;object-fit:cover;object-position:0 0}.w-pc .w-th{height:auto;aspect-ratio:16/9}
+.w-pc.top{grid-column:span 2;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto 1fr auto;column-gap:18px}.w-pc.top>.ae-pv{grid-row:1/-1;align-self:start}.w-pc.top>b{font-size:22px}.w-pc.top>.row{align-self:end}.w-pc .on-m{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:13.5px}
+.w-pk{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}@media(hover:hover){.w-pc:not(.on):hover,.theme:not(.on):hover{border-color:color-mix(in srgb,var(--tx) 45%,transparent)}}@media(max-width:700px){.w-pc.top{grid-column:auto;display:flex}}
+body.th-aeri .w-pc{border-radius:18px;padding:14px;background:rgba(255,255,255,.06);border-color:transparent}body.th-aeri .w-pc.on{border-color:#fff;box-shadow:0 0 0 1px #fff;background:rgba(255,255,255,.1)}body.th-aeri .w-pc .ae-pv{border-radius:12px}
 </style>
 
 <div id="bg" aria-hidden="true">
@@ -1460,7 +1543,7 @@ globalThis.CLS = globalThis.CLS || {};
   C.FMT = 1;
   C.db = C.defaultDB();
   /** Pone en uso una base de datos completando lo que falte */
-  C.setDB = function (d) { const def = C.defaultDB(); C.db = Object.assign(C.defaultDB(), d || {}); C.db.set = Object.assign(def.set, (d && d.set) || {}); fixDB(C.db, def); if (!C.db.cats.length) C.ensureDefaultCat(); C.db.clubs.forEach(C.fixClub); C.db.v = C.FMT; C.db.app = C.VER; };
+  C.setDB = function (d) { const def = C.defaultDB(); C.db = Object.assign(C.defaultDB(), d || {}); if (!d) C.db.aesth = 'aeri'; /* instalación nueva; las partidas que ya existen conservan su estética */ C.db.set = Object.assign(def.set, (d && d.set) || {}); fixDB(C.db, def); if (!C.db.cats.length) C.ensureDefaultCat(); C.db.clubs.forEach(C.fixClub); C.db.v = C.FMT; C.db.app = C.VER; };
   /* Los datos guardados se comparten entre todas las versiones abiertas desde archivos, así que al cargar se revisa su forma:
      lo que no tenga el tipo esperado se reemplaza por vacío en vez de romper la app */
   const isO = v => !!v && typeof v === 'object' && !Array.isArray(v), need = (o, arr, obj) => { arr.forEach(k => { if (o[k] != null && !Array.isArray(o[k])) delete o[k]; }); obj.forEach(k => { if (o[k] != null && !isO(o[k])) delete o[k]; }); };
@@ -2464,7 +2547,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     if (C.live && C.live.stop) C.live.stop(); C.live = null; C.scr = name; C.arg = arg;
     const it = name === 'intl-t' ? arg : ((arg && (arg.T || (arg.tn && arg.tn.T))) || {}).intl; if (it) document.body.dataset.cup = it.t; else delete document.body.dataset.cup; // estética de la copa
     const res = S[name](arg); const app = $('#app');
-    const html = typeof res === 'string' ? res : res && res.html; if (html != null) { const sk = C.skin(); app.innerHTML = sk && name !== 'intro' ? sk.shell(name, html) : html; if (res.after) res.after(); }
+    const html = typeof res === 'string' ? res : res && res.html; if (html != null) { const sk = C.marco(); app.innerHTML = sk && name !== 'intro' ? sk.shell(name, html) : html; if (res.after) res.after(); }
     let to = 0; if (prev === name) to = y; else if (PARENT[prev] === name) to = scrollMem[name] || 0;
     window.scrollTo(0, to); if (to) [30, 120].forEach(ms => setTimeout(() => window.scrollTo(0, to), ms));
     const m = name === 'tview' ? (arg && arg.T && C.Tourn.isCup(arg.T) ? 'copa' : 'liga') : name === 'lview' ? 'libre' : MUSIC[name];
@@ -2525,7 +2608,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   C.SVG_TROPHY = s => `<svg viewBox="0 0 64 64" width="${s || 30}" height="${s || 30}" fill="#fff"><path d="M18 6h28v4h10v8c0 8-6 14-14 15-2 4-5 7-9 8v6h7v6H24v-6h7v-6c-4-1-7-4-9-8-8-1-14-7-14-15v-8h10V6zm-6 8v4c0 4 3 8 8 9V14h-8zm40 0h-8v13c5-1 8-5 8-9v-4z"/></svg>`;
   /** Botón del menú: ícono PNG y, en modo rendimiento, el emoji de siempre */
   const mBt = (s, png, emo, t, sub) => `<button class="bt" data-a="go" data-s="${s}"><span class="i"><img class="i-png" src="assets/icons/${png}.png" alt="" width="40" height="40"><span class="i-emo">${emo}</span></span><span class="t">${t}<small>${sub}</small></span></button>`;
-  S.menu = () => C.skin() ? C.skin().home() : { html: `
+  S.menu = () => C.marco() ? C.marco().home() : { html: `
     <canvas class="msp" aria-hidden="true"></canvas><div class="menu-ball">⚽</div>
     <div class="corner">${C.coinsHTML()}<button class="ic" data-a="mute" title="Música">${C.db.set.music > 0 ? '🔊' : '🔇'}</button></div>
     <div class="menu m3">
@@ -2565,7 +2648,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
         <p class="mut sm-t">Todo se guarda en ${window.clsFS ? 'este equipo' : 'tu navegador'}. “Exportar todo” crea un solo archivo con tus partidas y tus audios, que sirve igual en Windows y en Android.</p></div>
     </div>
     ${C.shopHTML()}`;
-    return { html, after: C.sumCfg };
+    return { html, after: () => { C.sumCfg(); if (C.db.aesth === 'aeri') C.AERI.cfg(); } };
   };
   I['vol-m'] = el => { C.db.set.music = el.value / 100; $('#v1').textContent = el.value + '%'; C.Snd.setVol(); C.save(); };
   I['vol-a'] = el => { C.db.set.amb = el.value / 100; $('#v2').textContent = el.value + '%'; C.Snd.setVol(); C.save(); };
@@ -4088,6 +4171,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   const A = C.A, esc = C.esc;
   const mk = (id, n, d, bg1, bg2, ac, ac2, on, extra) => Object.assign({ id, n, d, bg1, bg2, ac, ac2, on: on || '#fff' }, extra || {});
   C.AESTH = [
+    { id: 'aeri', n: 'Aeri', d: 'Toda la ventana toma el color de lo que estás viendo: tus clubes, tus torneos o cada sección. Barra lateral, paneles translúcidos e inicio y ajustes rediseñados. Se combina con los estilos de colores', price: 0, cls: 'th-aeri', top: 1 },
     { id: 'promiedos', n: 'Promiedos web', d: 'La app entera como la página de Promiedos: portada de partidos, barra lateral, tabla, fixture y cuadro. Usa sus propios colores', price: 0, cls: 'th-pm', web: 1 },
     { id: 'sofaweb', n: 'Sofascore web', d: 'Tarjetas blancas, cabecera azul, partido destacado, buscador, favoritos y puntuaciones. En claro u oscuro', price: 0, cls: 'web th-ss', web: 1 },
     { id: 'nineweb', n: 'ElNine web', d: 'Negro y lima, letras gruesas, barra de competencias y bloque de goleadores. También en verde cancha', price: 0, cls: 'web th-en', web: 1 },
@@ -4133,29 +4217,33 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   ];
   const ROSE_BLACK = mk('whiterose', 'Black Rose', 'Rojo y negro (¡lo descubriste!)', '#0a0a0a', '#5a0a14', '#e5233a', '#ffffff', '#fff');
   const palOf = () => { const p = C.PALS.find(x => x.id === C.db.pal) || C.PALS[0]; return p.id === 'whiterose' && C.db.roseBlack ? ROSE_BLACK : p; };
+  C.palOf = palOf;
   const migrate = () => {
-    const d = C.db; if (!d.pmSeen) { d.pmSeen = 1; d.aesth = 'wfsold'; d.pal = d.pal || 'default'; d.owned = d.owned || []; if (!d.owned.includes('aes:wfsold')) d.owned.push('aes:wfsold'); } /* la primera vez arranca con WFS (old), que queda como propia */
+    const d = C.db; if (!d.pmSeen) { d.pmSeen = 1; if (d.aesth !== 'aeri') d.aesth = 'wfsold'; d.pal = d.pal || 'default'; d.owned = d.owned || []; if (!d.owned.includes('aes:wfsold')) d.owned.push('aes:wfsold'); } /* la primera vez una partida anterior arranca con WFS (old), que queda como propia */
     if (d.aesth) return; const old = d.theme || 'default', ow = d.owned || [];
     d.aesth = /wfs/.test(old) ? 'wfs' : /retro/.test(old) ? 'retro' : 'clasico'; d.pal = 'default';
     if (ow.some(x => /wfs/.test(x)) && !ow.includes('aes:wfs')) ow.push('aes:wfs'); if (ow.some(x => /retro/.test(x)) && !ow.includes('aes:retro')) ow.push('aes:retro'); d.owned = ow;
   };
   C.applyTheme = function () {
-    migrate(); const a = C.AESTH.find(x => x.id === C.db.aesth) || C.AESTH[0], t = palOf(), L = !!t.light && !a.web, md = C.web.mode(a.id), r = document.documentElement.style, b = document.body;
+    migrate(); const a = C.AESTH.find(x => x.id === C.db.aesth) || C.AESTH[0], t = palOf(), L = !!t.light && !a.web && !a.top, md = C.web.mode(a.id), r = document.documentElement.style, b = document.body;
     const v = { bg1: t.bg1, bg2: t.bg2, ac: t.ac, ac2: t.ac2, on: t.on, tx: L ? '#1d2a22' : '#f3eef0',
       wpn: `color-mix(in srgb, ${t.bg2} 70%, ${t.bg1})`, wpn2: `color-mix(in srgb, ${t.bg2} 45%, #ffffff 8%)`, wth: `color-mix(in srgb, ${t.bg1} 70%, ${t.bg2})`,
       pn: L && 'rgba(255,255,255,.7)', pn2: L && 'rgba(255,255,255,.9)', ln: L && 'rgba(0,0,0,.16)', mut: L && '#5b6b61' };
     for (const k in v) if (v[k]) r.setProperty('--' + k, v[k]); else r.removeProperty('--' + k);
     b.className = [a.cls, md && 'md-' + md, !C.db.set.music && 'muted', 'aes-' + a.id, 'pal-' + t.id, t.ducks && 'ducks-on', L && 'pal-light', C.db.set.perf && 'perf-on', a.web && C.web.color(a.id) && 'cust'].filter(Boolean).join(' ');
-    b.style.background = a.id === 'cll' ? '#000' : a.id === 'retro' ? t.bg1 : a.id === 'prom' ? `linear-gradient(180deg,${t.bg1},${t.bg2})  fixed` : `linear-gradient(180deg,${t.bg1} 0%,${t.bg1} 35%,${t.bg2} 125%) fixed`; C.web.recolor();
+    b.style.background = a.id === 'cll' ? '#000' : a.id === 'retro' ? t.bg1 : a.id === 'prom' ? `linear-gradient(180deg,${t.bg1},${t.bg2})  fixed` : `linear-gradient(180deg,${t.bg1} 0%,${t.bg1} 35%,${t.bg2} 125%) fixed`; C.web.recolor(); C.AERI.pinta();
   };
   const rose = { n: 0 };
+  const own = k => C.db.owned.includes(k) || (C.admin && C.db.dev.unlock);
+  /** Tarjeta de una estética: vista previa, nombre, descripción y botón. extra = controles propios de la que está en uso */
+  C.aesCard = (a, thumb, extra) => {
+    const on = C.db.aesth === a.id, ok = a.price === 0 || own('aes:' + a.id);
+    return `<div class="w-pc ${on ? 'on' : ''} ${a.top ? 'top' : ''}">${thumb || `<span class="ae-pv"><img src="assets/esteticas/${a.id}.webp" alt="" width="480" height="270" loading="lazy"></span>`}<b>${esc(a.n)}</b><span class="mut sm-t">${esc(a.d)}</span><div class="row">${on ? '<span class="on-m">✔ En uso</span>' : ok ? `<button class="sm pri" data-a="ae-use" data-id="${a.id}">Usar</button>` : `<button class="sm pri" data-a="ae-buy" data-id="${a.id}"><img src="assets/coin.webp" width="18" height="18" alt=""> Comprar ${a.price}</button>`}${extra || ''}</div></div>`;
+  };
   /** Tienda de estéticas y estilos (parte de la configuración) */
   C.shopHTML = () => {
-    const d = C.db, own = k => d.owned.includes(k) || (C.admin && d.dev.unlock);
-    return `<h2 id="aes-mas" style="margin-top:18px">🎭 Otras estéticas <span class="mut sm-t">(${C.AES_PRICE} LudwigCoins cada una)</span></h2><div class="grid g3">${C.AESTH.filter(a => !a.web).map(a => {
-      const on = d.aesth === a.id, ok = a.price === 0 || own('aes:' + a.id);
-      return `<div class="theme ${on ? 'on' : ''}" style="background:linear-gradient(135deg,var(--bg1),var(--bg2))"><b>${esc(a.n)}</b><span class="sm-t" style="opacity:.8">${esc(a.d)}</span>${on ? '<span class="pill">✔ En uso</span>' : ok ? `<button class="sm" data-a="ae-use" data-id="${a.id}">Usar</button>` : `<button class="sm pri" data-a="ae-buy" data-id="${a.id}"><img src="assets/coin.webp" width="18" height="18" alt=""> Comprar ${a.price}</button>`}</div>`;
-    }).join('')}</div>
+    const d = C.db;
+    return `<h2 id="aes-mas" style="margin-top:18px">🎭 Otras estéticas <span class="mut sm-t">(${C.AES_PRICE} LudwigCoins cada una)</span></h2><div class="w-pk">${C.AESTH.filter(a => !a.web && !a.top).map(a => C.aesCard(a)).join('')}</div>
     <h2 style="margin-top:18px">🖌️ Estilos <span class="mut sm-t">(paletas de colores · ${C.fmt(C.PAL_PRICE)} LudwigCoins cada una · se combinan con las estéticas de arriba, menos con las páginas web, que traen sus propios colores)</span></h2><div class="grid g3">${C.PALS.map(p0 => {
       const p = p0.id === 'whiterose' && d.roseBlack ? ROSE_BLACK : p0; const on = d.pal === p0.id, ok = p0.free || own('pal:' + p0.id);
       return `<div class="theme ${on ? 'on' : ''}" style="background:linear-gradient(135deg,${p.bg1},${p.bg2});--tx:${p.light ? '#1d2a22' : '#f3eef0'};color:var(--tx)"><b ${p0.id === 'whiterose' ? 'data-a="pal-egg" style="cursor:pointer;user-select:none"' : ''}>${esc(p.n)}</b><span class="sm-t" style="opacity:.8">${esc(p.d)}</span><div class="sw"><i style="background:${p.bg2}"></i><i style="background:${p.ac}"></i><i style="background:${p.ac2}"></i>${(p.dets || []).map(c => `<i style="background:${c}"></i>`).join('')}</div>${on ? '<span class="pill">✔ En uso</span>' : ok ? `<button class="sm" data-a="pal-use" data-id="${p0.id}">Usar</button>` : `<button class="sm pri" data-a="pal-buy" data-id="${p0.id}"><img src="assets/coin.webp" width="18" height="18" alt=""> Comprar ${C.fmt(C.PAL_PRICE)}</button>`}</div>`;
@@ -5989,8 +6077,8 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   /* ================= Elegir estética (configuración) ================= */
   const thumb = id => `<span class="w-th t-${id}" aria-hidden="true"><i class="h"></i><i class="s"></i><span><i></i><i></i><i></i><i></i></span></span>`;
   A['web-more'] = () => $('#aes-mas').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  W.picker = () => `<div class="row" style="margin:6px 0 10px"><h2 style="margin:0">🌐 Estética <span class="mut sm-t">(la app entera como una página de resultados · gratis)</span></h2><span class="sp"></span><button class="sm" data-a="web-more">Otras estéticas y colores ↓</button></div><div class="w-pk">${C.AESTH.filter(a => a.web).map(a => {
-    const on = C.db.aesth === a.id, M = MODES[a.id]; return `<div class="w-pc ${on ? 'on' : ''}">${thumb(a.id)}<b>${esc(a.n)}</b><span class="mut sm-t">${esc(a.d)}</span><div class="row">${on ? '<span class="pill">✔ En uso</span>' : `<button class="sm pri" data-a="ae-use" data-id="${a.id}">Usar</button>`}${on && M ? M.map(m => `<button class="sm ${W.mode(a.id) === m[0] ? 'pri' : ''}" data-a="web-mode" data-v="${m[0]}" aria-pressed="${W.mode(a.id) === m[0]}">${m[1]}</button>`).join('') : ''}</div></div>`; }).join('')}</div>${colorPanel()}`;
+  W.picker = () => `<div class="row" style="margin:6px 0 10px"><h2 style="margin:0">🎨 Estéticas <span class="mut sm-t">(gratis · Aeri y la app entera como una página de resultados)</span></h2><span class="sp"></span><button class="sm" data-a="web-more">Otras estéticas y colores ↓</button></div><div class="w-pk">${C.AESTH.filter(a => a.web || a.top).map(a => {
+    const M = C.db.aesth === a.id && MODES[a.id]; return C.aesCard(a, W.color(a.id) && thumb(a.id), M && M.map(m => `<button class="sm ${W.mode(a.id) === m[0] ? 'pri' : ''}" data-a="web-mode" data-v="${m[0]}" aria-pressed="${W.mode(a.id) === m[0]}">${m[1]}</button>`).join('')); }).join('')}</div>${colorPanel()}`;
 })(globalThis.CLS);
 
 /* Estética “Sofascore web” */
@@ -6218,6 +6306,97 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     <div class="cl-tv ${ko ? 'ko' : ''}"><div class="cl-ce"><div class="cl-sg">${W.tabs([['fix', ko ? 'Llaves' : 'Tablas'], ['cal', 'Fixture'], ['eq', 'Goleadores'], ['camp', 'Campeones']], sec, 'cl-tabs')}<span class="sp"></span>${W.seasons(T)}</div>${W.cal(p)}${(body[sec] || body.fix)()}${sec === 'fix' ? p.fixtures : ''}${W.tools(T)}</div><div class="cl-rl">${p.right}${sec === 'eq' ? '' : W.leaders(T, ['goles', 'asist'], 6)}</div></div>`;
   };
   C.SKINS.cllweb = { shell, home, table, fixture, bracket, tview };
+})(globalThis.CLS);
+
+/* Estética “Aeri”: la predeterminada. Barra lateral, inicio y configuración propios; el resto de las pantallas son las de siempre con sus estilos */
+(function (C) {
+  'use strict';
+  const A = C.A, I = C.I, $ = C.$, $$ = C.$$, esc = C.esc, Tn = C.Tourn, W = C.web, ic = W.ic;
+  const PARENT = { tview: 'tmenu', tcreate: 'tmenu', lview: 'lmenu', lcreate: 'lmenu', club: 'clubs', 'intl-season': 'intl', 'intl-t': 'intl', 'intl-q': 'intl', 'intl-rank': 'intl' };
+
+  /* ================= Fondo ================= */
+  const PAL = { violeta: ['#5a2a9c', '#a8327f', '#24164f'], borgona: ['#8f2050', '#c24a6e', '#3a1030'], azul: ['#2a4fb0', '#6a3fc0', '#141d4c'], oro: ['#a8741a', '#c2571f', '#3c2410'], gris: ['#5b6070', '#75607f', '#23252d'], verde: ['#157a66', '#2f8f5b', '#0c3440'] };
+  const SEC = { menu: 'violeta', amistoso: 'borgona', gira: 'azul', tmenu: 'oro', tcreate: 'oro', lmenu: 'verde', lcreate: 'verde', intl: 'azul', clubs: 'gris', config: 'gris', match: 'borgona', multi: 'verde' };
+  const hsl = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m, l = (M + m) / 2; return [d ? 60 * (M === r ? ((g - b) / d + 6) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4) : 0, d ? d / (1 - Math.abs(2 * l - 1)) : 0, l]; };
+  /** El mismo color, con la luminosidad entre lo y hi: el texto blanco se lee sobre cualquier escudo */
+  const hondo = (c, lo, hi) => { const [h, s, l] = hsl(c); return `hsl(${h.toFixed()} ${(Math.min(s, 0.74) * 100).toFixed()}% ${(C.clamp(l, lo, hi) * 100).toFixed()}%)`; };
+  const claro = c => { const [h, s] = hsl(c); return `hsl(${h.toFixed()} ${(Math.min(s, 0.85) * 100).toFixed()}% 84%)`; };
+  /** Color que predomina en un logo. Se calcula una vez por imagen y, cuando está, se vuelve a pintar el fondo */
+  const vistos = new Map(), logo = src => {
+    if (!src) return null; if (vistos.has(src)) return vistos.get(src); vistos.set(src, null); const im = new Image();
+    im.onload = () => { try {
+      const n = 24, k = document.createElement('canvas'); k.width = k.height = n; const g = k.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, n, n); const d = g.getImageData(0, 0, n, n).data, B = Array.from({ length: 12 }, () => [0, 0, 0, 0]);
+      for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 128) continue; const x = [d[i], d[i + 1], d[i + 2]], [h, s, l] = hsl('#' + x.map(v => v.toString(16).padStart(2, '0')).join('')), w = s * (1 - Math.abs(2 * l - 1)), b = B[Math.min(11, h / 30 | 0)]; b[0] += w; x.forEach((v, j) => { b[j + 1] += v * w; }); }
+      B.sort((a, b) => b[0] - a[0]); const hex = b => '#' + b.slice(1).map(v => Math.round(v / b[0]).toString(16).padStart(2, '0')).join(''); if (B[0][0] > 4) { vistos.set(src, [hex(B[0]), hex(B[1][0] > B[0][0] * 0.25 ? B[1] : B[0])]); pinta(); }
+    } catch (e) { } }; im.src = src; return null;
+  };
+  const varia = t => { let h = 0; for (const c of String(t)) h = h * 31 + c.charCodeAt(0) | 0; const L = Object.values(PAL).filter(p => p !== PAL.gris); return L[Math.abs(h) % L.length]; };
+  const delClub = c => { const L = ((c && c.colors) || []).filter(x => /^#[0-9a-f]{6}$/i.test(x)); L.sort((a, b) => (hsl(b)[1] > 0.25) - (hsl(a)[1] > 0.25)); return L.length ? [L[0], L[1] || L[0], L[2] || L[0]] : PAL.gris; }; // el blanco y el negro van detrás de los colores
+  /** De dónde sale el color: los dos clubes del partido, el club, el logo o el campeón del torneo, el estilo elegido en la tienda o el color de la sección */
+  const colores = () => {
+    const n = C.scr, a = C.arg || {}; if (n === 'match' && C.mc) { const h = delClub(C.mc.m.T.h.club), v = delClub(C.mc.m.T.a.club); return [h[0], v[0] === h[0] ? v[1] : v[0], h[1]]; }
+    if (n === 'club') return delClub(C.club(a)); const p = C.palOf(); if (p.id !== 'default') return [p.bg2, p.ac, p.bg1];
+    if (n === 'tview' && a.T) { const s = Tn.sysOf(a.T), c = s && Tn.sysComp(s, a.T.comp), l = logo((c && c.logo) || (a.T.cfg && a.T.cfg.trophyImg)); return l ? [l[0], l[1], l[0]] : a.T.champion && C.club(a.T.champion) ? delClub(C.club(a.T.champion)) : varia(a.T.key || a.T.name); }
+    if (n === 'lview' && a.sys) { const l = logo((a.sys.comps.find(c => c.logo) || {}).logo); return l ? [l[0], l[1], l[0]] : varia(a.sys.name); }
+    return PAL[SEC[n] || SEC[PARENT[n]] || 'violeta'];
+  };
+  const pinta = () => {
+    if (C.db.aesth !== 'aeri') return; const [a, b, c] = colores(), r = document.documentElement.style, v = { ae0: hondo(a, 0.07, 0.09), ae1: hondo(a, 0.19, 0.34), ae2: hondo(b, 0.17, 0.33), ae3: hondo(c, 0.1, 0.22), ac: claro(b), ac2: claro(a) };
+    for (const k in v) r.setProperty('--' + k, v[k]);
+  };
+
+  /* ================= Marco ================= */
+  const NAV = [['', [['menu', 'Inicio', 'Inicio'], ['amistoso', 'Partido amistoso', 'Amistoso'], ['gira', 'Gira', 'Gira']]], ['Competiciones', [['tmenu', 'Torneos', 'Torneos'], ['lmenu', 'Campeonato libre', 'Ligas'], ['intl', 'Internacional', 'Copas']]], ['Mundo', [['clubs', 'Clubes y categorías', 'Clubes']]]];
+  const link = (n, cur) => W.go(n[0], ic(W.NAVI[n[0]], 21) + `<span class="lg">${n[1]}</span><span class="sh">${n[2]}</span>`, 'ae-a', n[0] === cur);
+  /** Torneos sueltos (la última edición de cada uno) y campeonatos libres, lo más nuevo primero */
+  const mias = n => { const by = {}; C.db.tourns.forEach(t => { if (!t.sys && !t.intl) by[t.key] = t; }); return C.db.systems.slice().reverse().map(s => ({ s, at: `data-a="ls-open" data-id="${s.id}"`, n: s.name })).concat(Object.values(by).reverse().map(T => ({ T, at: `data-a="pm-t" data-id="${T.id}"`, n: T.name }))).slice(0, n); };
+  const icono = (x, z) => { const T = x.T || Tn.sysTourn(x.s, (x.s.comps[0] || {}).id); return T ? W.tIcon(T, z) : `<span style="font-size:${Math.round(z * 0.85)}px">🛡️</span>`; };
+  let ultima; const shell = (name, html) => {
+    const full = W.isFull(name), cur = PARENT[name] || name, nueva = ultima !== name; ultima = name; pinta(); const rec = full ? [] : mias(5);
+    return `${full ? '' : `<nav class="ae-nav" aria-label="Secciones"><a class="ae-logo" data-a="go" data-s="menu" role="button" tabindex="0" aria-label="Inicio"><img src="assets/icons/cls.png" alt="" width="38" height="38"><span>CLS<small>Simulador de Fútbol</small></span></a>
+      ${NAV.map(([t, L]) => (t ? `<h4>${t}</h4>` : '') + L.map(n => link(n, cur)).join('')).join('')}
+      ${rec.length ? `<div class="ae-rec"><h4>Tus campeonatos</h4>${rec.map(x => `<a class="ae-a" ${x.at} role="button" tabindex="0" title="${esc(x.n)}"><span class="t-i">${icono(x, 20)}</span><span>${esc(x.n)}</span></a>`).join('')}</div>` : ''}
+      <div class="ae-end">${link(['config', 'Ajustes y tienda', 'Ajustes'], cur)}</div></nav>`}
+    <main class="ae-main s-${name} ${full ? 'full' : ''} ${nueva ? 'in' : ''}">${full ? '' : `<div class="ae-bar"><div class="sc-q">${ic('search', 19)}<input id="wq-i" data-i="web-q" placeholder="Buscar torneos, ligas y clubes" autocomplete="off" aria-label="Buscar torneos, ligas y clubes"><div id="wq" class="sc-qr"></div></div><span class="sp"></span>${C.coinsHTML()}${W.muteBtn('ae-ib')}</div>`}<div class="ae-cont">${html}</div></main>`;
+  };
+
+  /* ================= Inicio ================= */
+  const MODOS = [['amistoso', 'amistoso', '⚽', 'Partido amistoso', 'Dos clubes, un partido', 'borgona'], ['tmenu', 'torneos', '🏆', 'Torneos', 'Ligas, copas y diez formatos', 'oro'], ['lmenu', 'libre', '🛡️', 'Campeonato libre', 'Temporadas, ascensos y descensos', 'verde'], ['intl', 'intl', '🌍', 'Campeonato Internacional', 'Las copas entre ligas', 'azul'], ['gira', 'gira', '🚌', 'Gira', 'Amistosos de pretemporada', 'violeta'], ['clubs', 'clubs', '👥', 'Clubes y categorías', 'Planteles, escudos y estadios', 'gris']];
+  const arte = p => `style="--a:${p[0]};--b:${p[1]};--c:${p[2]}"`, tile = (at, p, img, t, sub) => `<a class="ae-t" ${at} role="button" tabindex="0"><i ${arte(p)}>${img}</i><b>${t}</b><small>${sub}</small></a>`;
+  const btn = (s, t, pri) => `<button class="${pri ? 'pri' : ''}" data-a="go" data-s="${s}">${t}</button>`;
+  const home = () => {
+    const N = W.next(6), lado = id => `<div>${C.crest(C.club(id), 112)}<b>${esc(C.clubName(id))}</b></div>`, f = N[0], M = mias(6);
+    const hero = f ? `<section class="ae-hero ${N.length > 1 ? '' : 'solo'}"><div><div class="ae-ct">${W.tIcon(f.T, 24)}<span>${esc(f.T.name)} · ${esc(W.roundName(f.st, f.ri))}</span></div><div class="ae-vs">${lado(f.M.h)}<i>vs.</i>${lado(f.M.a)}</div><div class="ae-go"><button class="pri" data-a="pm-m" data-t="${f.T.id}" data-mid="${f.M.id}">${ic('play', 18)}Jugar partido</button><button data-a="pm-t" data-id="${f.T.id}">Ver el torneo</button></div></div>
+        ${N.length > 1 ? `<div class="ae-nx"><h3>También te esperan</h3>${N.slice(1).map(x => `<a class="ae-nr" ${W.at(x.T, x.M)}>${W.tIcon(x.T, 20)}<b>${esc(C.clubName(x.M.h))} – ${esc(C.clubName(x.M.a))}<small>${esc(x.T.name)} · ${esc(W.roundName(x.st, x.ri))}</small></b><span>${C.crest(C.club(x.M.h), 22)}${C.crest(C.club(x.M.a), 22)}</span></a>`).join('')}</div>` : ''}</section>`
+      : `<section class="ae-hero solo ae-wel"><div><h1>${C.db.clubs.length ? 'Que empiece el partido' : 'Tu fútbol empieza acá'}</h1><p>${C.db.clubs.length ? 'No hay partidos pendientes. Arma un torneo, empieza un campeonato con ascensos y descensos o juega un amistoso.' : 'Importa una liga real o crea tus clubes. Después arma torneos, campeonatos con ascensos y descensos, o juega un amistoso.'}</p><div class="ae-go">${C.db.clubs.length ? btn('tcreate', 'Crear un torneo', 1) + btn('amistoso', 'Jugar un amistoso') : btn('clubs', 'Cargar clubes', 1) + btn('amistoso', 'Ver el amistoso')}</div></div></section>`;
+    const sub = x => x.s ? `${esc(Tn.sysLab(x.s))} · ${x.s.comps.length} ${x.s.comps.length === 1 ? 'competición' : 'competiciones'}` : x.T.done ? `Campeón: ${esc(C.clubName(x.T.champion))}` : `${esc(x.T.season)} · ${Math.round(Tn.progress(x.T) * 100)}% jugado`;
+    return `${hero}<h2 class="ae-h">Modos de juego</h2><div class="ae-tiles six">${MODOS.map(m => tile(`data-a="go" data-s="${m[0]}"`, PAL[m[5]], `<img class="i-png" src="assets/icons/${m[1]}.png" alt="" width="88" height="88"><span class="i-emo">${m[2]}</span>`, m[3], m[4])).join('')}</div>
+      ${M.length ? `<h2 class="ae-h">Tus campeonatos</h2><div class="ae-tiles">${M.map(x => tile(x.at, varia(x.n), icono(x, 76), esc(x.n), sub(x))).join('')}</div>` : ''}
+      <footer class="ae-foot"><img src="assets/ludwig.webp" alt=""><span>Hecho por <b>Ludwig Qüide</b>, con aportes de <b>Poland</b>, <b>Darzee</b> y <b>Jerenic</b> en materiales visuales, testeos e ideas.<br>Versión ${C.VER}</span><span class="sp"></span><span class="ducks">🦆 🦆 🦆 🦆 🦆</span><button class="sm" data-a="upd-log">Novedades de la ${C.VER}</button><button class="sm ic" data-a="dev" title="DEV" aria-label="DEV">${ic('lock', 16)}</button></footer>`;
+  };
+
+  /* ================= Configuración =================
+     Reordena la pantalla de siempre en una ventana con categorías: mueve sus tarjetas, no las vuelve a escribir, así cada opción sigue funcionando igual */
+  const GRUPOS = [['Aspecto', /estética|estilos|interfaz/i, 'pal'], ['Partidos', /realismo|tarjetas|goles|alargue|formaci|resumen|densidad|eventos/i, 'ball'], ['Sonido', /sonido/i, 'sound'], ['Juego', /./, 'gear']], ult = 'Datos';
+  let abierta = 0;
+  const cfg = () => {
+    const box = $('.ae-cont'), top = $('.top', box), P = []; let cur; if (!top) return;
+    for (const n of [...box.children]) {
+      if (n === top) continue; if (n.matches('.grid.g2')) { P.pop().L.forEach(x => { x.hidden = true; }); [...n.children].forEach(c => P.push({ t: ($('h3', c) || c).textContent.trim(), L: [c], one: true })); cur = null; continue; }
+      const h = n.matches('h2') ? n : n.querySelector(':scope>h2'); if ((h && !n.matches('#aes-mas')) || !cur) P.push(cur = { t: (h || n).childNodes[0].textContent.trim(), L: [] }); cur.L.push(n);
+    }
+    P.forEach(p => { p.n = p.t.replace(/^[^\p{L}¿¡]+/u, ''); p.g = p.n === ult ? 9 : GRUPOS.findIndex(g => g[1].test(p.n)); }); P.sort((a, b) => a.g - b.g);
+    const win = document.createElement('div'), nav = document.createElement('nav'), pane = document.createElement('div'), B = []; win.className = 'ae-cfg'; nav.className = 'ae-cn'; nav.setAttribute('aria-label', 'Categorías de ajustes'); pane.className = 'ae-cp';
+    nav.innerHTML = '<input type="search" placeholder="Buscar ajustes" aria-label="Buscar ajustes">'; pane.innerHTML = '<div class="ae-cb"><span>Ajustes</span><span>›</span><b></b><button class="ae-ib" data-a="back" aria-label="Volver al inicio" title="Volver al inicio">✕</button></div>';
+    let g; P.forEach((p, i) => { const s = document.createElement('section'); if (p.one) s.className = 'ae-one'; s.append(...p.L); pane.append(s); p.s = s; if (p.g !== g) { g = p.g; const h = document.createElement('h4'); h.textContent = g === 9 ? 'Tus datos' : GRUPOS[g][0]; nav.append(h); } const b = document.createElement('button'); b.innerHTML = ic(p.g === 9 ? 'lock' : GRUPOS[p.g][2], 19); b.append(p.n); b.onclick = () => { ver(i); scrollTo(0, 0); }; nav.append(b); B.push(b); });
+    const ver = i => { abierta = i; P.forEach((p, k) => { p.s.hidden = k !== i; B[k].classList.toggle('on', k === i); if (k === i) B[k].setAttribute('aria-current', 'true'); else B[k].removeAttribute('aria-current'); }); $('.ae-cb b', pane).textContent = P[i].n; };
+    const plano = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); $('input', nav).oninput = e => { const q = plano(e.target.value.trim()), ok = P.map(p => !q || plano(p.s.textContent).includes(q)); B.forEach((b, i) => { b.hidden = !ok[i]; }); $$('h4', nav).forEach(h => { h.hidden = !!q; }); const f = ok.indexOf(true); if (q && f >= 0 && !ok[abierta]) ver(f); };
+    top.hidden = true; win.append(nav, pane); box.append(win); cfg.ver = ver; ver(Math.min(abierta, P.length - 1));
+  };
+  const mas = A['web-more']; A['web-more'] = () => { const s = $('#aes-mas'), p = s && s.closest('.ae-cp>section'); if (!p) return mas(); cfg.ver([...p.parentNode.children].indexOf(p) - 1); scrollTo(0, 0); };
+  C.AERI = { shell, home, cfg, pinta };
+  /** Marco de la estética en uso: el de una página web, el de Aeri o ninguno */
+  C.marco = () => C.skin() || (C.db.aesth === 'aeri' ? C.AERI : null);
 })(globalThis.CLS);
 
 /* UI 0.7: realismo en vivo, sortear medias, Campeonato Internacional, modo rendimiento */
@@ -7499,7 +7678,15 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     ['1.0.8', ['🦀 El juego está reconstruido en Rust: partidos, estadísticas, torneos, tablas, calendarios, temporadas, ascensos, economía, canteras, mercado, carreras y sorteos internacionales. Las reglas y los resultados son los mismos de siempre',
       '🪟 En PC, una aplicación nueva y mucho más liviana, que ya no trae un navegador completo adentro: usa el que viene con Windows',
       '💾 Tus partidas, audios, compras y configuración siguen en el mismo lugar y se abren igual. La primera vez se guarda una copia antes de tocar nada',
-      '🛟 Al cerrar, el juego espera a que termine de guardar, y nunca reemplaza tu partida con un archivo incompleto']],
+      '🛟 Al cerrar, el juego espera a que termine de guardar, y nunca reemplaza tu partida con un archivo incompleto',
+      '📱 En Android, la misma reconstrucción: el juego del celular usa el mismo motor en Rust que el de PC',
+      '🎨 Estética nueva: Aeri. Toda la ventana toma el color de tus clubes, tus torneos o cada sección, con barra lateral, buscador, paneles translúcidos, inicio nuevo y ajustes ordenados por categorías con su propio buscador. Viene activada en las instalaciones nuevas; si ya jugabas, está en “Configuración y tienda” y tu estética no cambia',
+      '🖼️ Catálogo de estéticas renovado: cada una se muestra con una captura real. Siguen estando todas',
+      '⏳ Tabla histórica: el botón “Editar puntos” cambia los puntos históricos de cada club. Los editados llevan un asterisco y se puede volver a los del simulador',
+      '💰 El precio de los jugadores depende de la grandeza de su club: en los chicos cuestan menos y en los grandes, más',
+      '👀 Si un jugador de un club chico hace una gran temporada para su posición, varios equipos grandes de la categoría salen a buscarlo',
+      '🧹 En “Gestionar categorías y etiquetas”, “Eliminar sus clubes” borra todos los clubes de una categoría sin borrar la categoría. Antes se guarda una copia de seguridad',
+      '✨ Icono nuevo en PC y Android']],
     ['1.0.7', ['↕️ Ordena los torneos de un sistema: arrástralos con el botón “Ordenar torneos”, en el sistema o en su editor. Ese orden se guarda y es el que se ve en la barra de la izquierda de las estéticas web',
       '🌂 La nacionalidad Chuunibyou ahora tiene el nombre bien escrito']],
     ['1.0.6', ['📱 ¡El juego llega a los celulares! App para Android con los mismos clubes, torneos, partidos y partidas que en PC',
