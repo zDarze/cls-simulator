@@ -14,7 +14,7 @@
     writeDB: json => call('writeDB', { v: json }),
     backups: () => call('backups').then(r => r.v),
     readBackup: name => call('readBackup', { name }).then(r => r.v),
-    backup: (name, json) => call('backup', { name, v: json }),
+    backup: (name, json, keep) => call('backup', { name, v: json, keep: keep || 4 }),
     audGet: id => call('audGet', { id }).then(r => r.data == null ? null : { data: unb64(r.data), type: r.type }),
     audPut: (id, bytes, type) => call('audPut', { id, data: b64(bytes), type: type || '' }),
     audDel: id => call('audDel', { id }),

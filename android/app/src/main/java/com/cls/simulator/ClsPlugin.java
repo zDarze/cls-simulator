@@ -111,7 +111,7 @@ public class ClsPlugin extends Plugin {
         }
     }
 
-    /* Copias de seguridad: <fecha y hora>-<tipo>.json, se conservan las 4 últimas de cada tipo, igual que en main.js */
+    /* Copias de seguridad: <fecha y hora>-<tipo>.json, se conservan las últimas de cada tipo (4, o las que se elijan en Configuración), igual que en Windows */
 
     private static final String BAK = "\\d{14}-[a-z]{2,10}";
 
@@ -159,8 +159,8 @@ public class ClsPlugin extends Plugin {
             File f = backupFile(name);
             if (v == null) throw new IOException("sin datos");
             write(f, v.getBytes(StandardCharsets.UTF_8));
-            int same = 0;
-            for (String n : backupNames()) if (n.substring(15).equals(name.substring(15)) && ++same > 4) backupFile(n).delete();
+            int same = 0, keep = Math.max(1, Math.min(20, call.getInt("keep", 4)));
+            for (String n : backupNames()) if (n.substring(15).equals(name.substring(15)) && ++same > keep) backupFile(n).delete();
             call.resolve();
         } catch (IOException e) {
             call.reject(e.getMessage(), e);

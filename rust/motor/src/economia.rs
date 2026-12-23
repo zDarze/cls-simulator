@@ -69,7 +69,7 @@ pub fn nivel_cantera(l: f64) -> &'static str { if l <= 3.0 { "Mala" } else if l 
 fn nats(q: &V) -> Vec<V> { g!(q.players).columnas([(k!("nat"), None)]).into_iter().map(|[n]| n).filter(|n| *n != "XX").collect() }
 fn una_nat(l: &[V]) -> V { if l.is_empty() { "AR".into() } else { rnd().uno(l).clone() } }
 pub fn juveniles(c: &V, a: &V, n: f64) -> Vec<V> {
-    let (ns, m, lv, big) = (nats(c), media(c), g!(a.lv).n(), g!(c.big).n()); let r = rnd(); let mut out = vec![];
+    let (ns, m, mut lv, big) = (nats(c), media(c), g!(a.lv).n(), g!(c.big).n()); let r = rnd(); let kq = k_ajuste(g!((aj()).youthQ)); if kq != 1.0 { lv += (kq - 1.0) * 6.0; if lv == 0.0 { lv = 0.01; } } let mut out = vec![]; // la calidad de Configuración equivale a mover hasta 6 niveles la cantera
     for _ in 0..mx(0.0, n) as usize {
         let nat = una_nat(&ns); let mut e = elige(&[15.0, 16.0, 16.0, 17.0, 17.0, 17.0, 18.0, 18.0, 19.0]); let pos = elige(&["ARQ", "DEF", "DEF", "DEF", "MED", "MED", "MED", "MED", "DEL", "DEL", "DEL"]);
         let mut pot = sortea_potencial(lv); if pot > m + 12.0 && r.si(0.88 - lv * 0.035) { pot = mx(1.0, m + rint(1.0, 12.0)); } // las joyas muy por encima del nivel del club son raras: cuanto mejor la cantera, menos
@@ -79,11 +79,15 @@ pub fn juveniles(c: &V, a: &V, n: f64) -> Vec<V> {
         out.push(jugador(obj! { name: nombre(&nat, r), age: e, nat: nat, pos: pos, ovr: o, pot: pot, ctr: 3 }));
     } out
 }
-fn suma_juveniles(c: &V, a: &V, n: f64) { let mut y = g!(a.youth).lista(); let k = mn(n, 14.0 - y.len() as f64); y.extend(juveniles(c, a, k)); s!(a.youth = y); }
+/// Cantidad de juveniles que aparecen (Configuración): 1 es lo normal
+fn k_cantidad() -> f64 { k_ajuste(g!((aj()).youthN)) }
+/// Lugares de una cantera: 14, o más si se pidió que aparezcan más juveniles
+pub fn lugares() -> f64 { red(14.0 * mx(1.0, k_cantidad())) }
+fn suma_juveniles(c: &V, a: &V, n: f64) { let mut y = g!(a.youth).lista(); let k = mn(n, lugares() - y.len() as f64); y.extend(juveniles(c, a, k)); s!(a.youth = y); }
 /// Completa la cantera hasta lo normal para su nivel
-pub fn llena_cantera(c: &V, a: &V) { let q = entre(red(6.0 + (g!(a.lv).n() - 1.0) * 8.0 / 14.0 + rint(-1.0, 1.0)), 6.0, 14.0); suma_juveniles(c, a, mx(0.0, q - g!(a.youth).len() as f64)); }
+pub fn llena_cantera(c: &V, a: &V) { let q = entre(red(6.0 + (g!(a.lv).n() - 1.0) * 8.0 / 14.0 + rint(-1.0, 1.0)), 6.0, 14.0); let q = red(q * k_cantidad()); suma_juveniles(c, a, mx(0.0, q - g!(a.youth).len() as f64)); }
 /// Búsqueda de los ojeadores. Devuelve cuántos encontraron
-pub fn busca_juveniles(c: &V, a: &V) -> usize { let k = 1.0 + (g!(a.scouts).lista().iter().map(|o| g!(o.lv).n()).sum::<f64>() / 3.0).floor() + rint(0.0, 1.0); let n = g!(a.youth).len(); suma_juveniles(c, a, k); g!(a.youth).len() - n }
+pub fn busca_juveniles(c: &V, a: &V) -> usize { let k = 1.0 + (g!(a.scouts).lista().iter().map(|o| g!(o.lv).n()).sum::<f64>() / 3.0).floor() + rint(0.0, 1.0); let k = red(k * k_cantidad()); let n = g!(a.youth).len(); suma_juveniles(c, a, k); g!(a.youth).len() - n }
 fn saca_juvenil(a: &V, y: &V) { let id = g!(y.id); s!(a.youth = g!(a.youth).filtra(|x| g!(x.id) != id)); }
 /// Sube a un juvenil al plantel del editor y al del sistema
 pub fn al_primero(c: &V, y: &V, sis: &V) { let p = y.copia(); p.borra("acad"); s!(p.ctr = 3); g!(c.players).push(p.copia()); let q = sis.sub(k!("sq")).sub(&g!(c.id)); if q.t() { g!(q.players).push(p.copia()); } saca_juvenil(&cantera(c), y); }
@@ -102,7 +106,8 @@ pub fn percentil(v: &[f64]) -> Vec<f64> { let mut o = v.to_vec(); o.sort_by(f64:
 /// Tamaño de cada club (0 a 1) según jerarquía, socios y, si se editó, su Grandeza. `editor` = con los planteles del editor, antes de empezar
 pub fn tamanos(y: &V, editor: bool) -> Tamano {
     let ids = clubes(y); let h = percentil(&ids.iter().map(|id| if editor { media_id(id) } else { jerarquia(y, id) }).collect::<Vec<_>>()); let cs: Vec<V> = ids.iter().map(club).collect(); let m = percentil(&cs.iter().map(|c| g!(c.members).no(0.0)).collect::<Vec<_>>());
-    ids.iter().enumerate().map(|(i, id)| { let b = g!((cs[i]).big); let z = h[i] * 0.65 + m[i] * 0.35; (id.s(), if b.t() { z * 0.5 + (b.n() - 1.0) / 9.0 * 0.5 } else { z }) }).collect()
+    let kp = k_ajuste(g!((aj()).popK)); let (wh, wm) = if kp == 1.0 { (0.65, 0.35) } else { (1.0 - 0.35 * kp, 0.35 * kp) };
+    ids.iter().enumerate().map(|(i, id)| { let b = g!((cs[i]).big); let z = h[i] * wh + m[i] * wm; (id.s(), if b.t() { z * 0.5 + (b.n() - 1.0) / 9.0 * 0.5 } else { z }) }).collect()
 }
 pub fn tamanos_v(t: &Tamano, y: &V) -> V { let o = obj! {}; for id in clubes(y) { o.set(&id, tam(t, &id).into()); } o }
 /// Antes de empezar, el tamaño sale de los planteles del editor: todavía no hay jerarquía guardada en el sistema
@@ -157,12 +162,12 @@ pub fn cuentas_anio(y: &V) {
         for id in l { todas.entry(id.s()).or_default().push(i); let m = princ.entry(id.s()).or_insert(i); if liga && !xs[*m].liga { *m = i; } }
     }
     for id in &ids { if let Some(i) = princ.get(&id.s()) { let x = &mut xs[*i]; if x.base.is_nan() { let l: Vec<V> = g!((x.t).teams).lista().iter().map(club).filter(V::t).collect(); x.base = prom(&l.iter().map(|c| masa(g!((cuentas(c)).rep).n())).collect::<Vec<_>>()) * 1.2; x.socios = mediana(l.iter().map(|c| g!(c.members).no(1.0)).collect()); x.cap = mediana(l.iter().map(|c| g!(c.stadium.cap).no(1.0)).collect()); } } }
-    let r = rnd(); for id in &ids {
+    let kp = k_ajuste(g!((aj()).popK)); let r = rnd(); for id in &ids {
         let cl = club(id); let Some(&pi) = princ.get(&id.s()) else { continue }; let e = cuentas(&cl); let q = plantel_de(y, id); let info = &xs[pi]; let base = masa(g!(e.rep).n()) * 1.2; let pos = info.rank.iter().position(|x| x == id).map_or(0.0, |i| i as f64 + 1.0); let merito = if info.n > 1 { 1.0 - (pos - 1.0) / (info.n as f64 - 1.0) } else { 0.5 };
         let pq = g!(e.pres.q).n(); let pk = match pq as i32 { 1 => 0.85, 2 => 0.94, 3 => 1.0, 4 => 1.04, 5 => 1.08, _ => f64::NAN }; let a = cantera(&cl); let sz = tam(&tm, id); let (i, x) = (obj! {}, obj! {}); let pon = |o: &V, q: &str, v: f64| o.set(q, red(v).into()); let caja = || g!(e.cash).n();
-        let hinchas = entre(pow(g!(cl.members).no(1.0) / info.socios, 0.25), 0.85, 1.2); let gradas = entre(pow(g!(cl.stadium.cap).no(1.0) / info.cap, 0.2), 0.85, 1.15); let sp: f64 = g!(e.sponsors).o(arr![]).lista().iter().map(|o| g!(o.amt).n()).sum();
-        pon(&i, "Entradas", base * 0.23 * (0.8 + 0.4 * merito) * gradas); pon(&i, "Abonos y cuota de socios", base * 0.1 * hinchas); pon(&i, "Derechos televisivos", (base * 0.6 + info.base * 0.4) * 0.28 * (0.8 + 0.4 * merito));
-        pon(&i, "Patrocinios", sp * mn(1.0, pk)); pon(&i, "Acuerdos comerciales", mx(0.0, base * 0.3 - sp) * 0.75 * pk); pon(&i, "Publicidad", base * 0.05 * pk); pon(&i, "Venta de camisetas", base * 0.06 * (0.7 + 0.6 * merito) * hinchas);
+        let hinchas = entre(pow(g!(cl.members).no(1.0) / info.socios, 0.25), 0.85, 1.2); let gradas = entre(pow(g!(cl.stadium.cap).no(1.0) / info.cap, 0.2), 0.85, 1.15); let fama = if kp == 1.0 { 1.0 } else { pow(hinchas, kp - 1.0) }; let hinchas = hinchas * fama; let sp: f64 = g!(e.sponsors).o(arr![]).lista().iter().map(|o| g!(o.amt).n()).sum();
+        pon(&i, "Entradas", base * 0.23 * (0.8 + 0.4 * merito) * gradas); pon(&i, "Abonos y cuota de socios", base * 0.1 * hinchas); pon(&i, "Derechos televisivos", (base * 0.6 + info.base * 0.4) * 0.28 * (0.8 + 0.4 * merito) * fama);
+        pon(&i, "Patrocinios", sp * mn(1.0, pk)); pon(&i, "Acuerdos comerciales", mx(0.0, base * 0.3 - sp) * 0.75 * pk * fama); pon(&i, "Publicidad", base * 0.05 * pk * fama); pon(&i, "Venta de camisetas", base * 0.06 * (0.7 + 0.6 * merito) * hinchas);
         let mut premio = 0.0; for z in todas.get(&id.s()).into_iter().flatten().map(|i| &xs[*i]) {
             let r = z.rank.iter().position(|x| x == id).map_or(0.0, |i| i as f64 + 1.0); let pz = g!((z.c).prize); let w = info.base * if z.liga { 1.0 } else { 0.5 }; let da = |q: &str, d: f64| { let v = pz.sub(q); if v.hay() { v.n() * 1e6 } else { w * d } };
             premio += if r == 1.0 { da("champ", 0.1) } else if r == 2.0 { da("p2", 0.06) } else if r == 3.0 { da("p3", 0.04) } else { da("base", 0.02) * (1.0 - r / z.n as f64) }; let zid = g!((cs[z.ci]).id);
@@ -179,7 +184,7 @@ pub fn cuentas_anio(y: &V) {
         // un dirigente responsable ajusta antes de endeudarse
         let cuantos = || g!(q.players).len(); for _ in 0..3 { if !(cuantos() > 15 && (caja() < 0.0 || sal > inc0 * 1.02) && (pq >= 3.0 || r.si(0.2))) { break; } let v = vende_uno(y, id, if caja() < 0.0 { "para equilibrar sus cuentas" } else { "para bajar la masa salarial" }, 1.0); if v == 0.0 || (caja() >= 0.0 && sueldos(&q) <= inc0 * 0.98) { break; } }
         s!(e.debt = mx(0.0, -caja())); i.set("Venta de jugadores", g!(e.yr.sales).no(0.0).into()); let (inc, gas) = (suma(&i, &[]), suma(&x, &[])); s!(e.last = obj! { s: &te, inc: inc, exp: gas, bal: inc - gas, i: i, x: x }); let h = e.crea(k!("hist"), || arr![]); h.push(obj! { s: &te, inc: inc, exp: gas, bal: inc - gas, cash: g!(e.cash) }); if h.len() > 60 { h.corta(0, 1); } s!(e.yr = anio_nuevo());
-        let rep = g!(e.rep).n(); s!(e.rep = rep + (media_sistema(y, id) + (merito - 0.5) * 4.0 - rep) * if sz > 0.7 { 0.14 } else { 0.22 }); // la marca de un grande tarda más en caer
+        let rep = g!(e.rep).n(); s!(e.rep = rep + (media_sistema(y, id) + (merito - 0.5) * 4.0 + (sz - 0.5) * 6.0 * (kp - 1.0) - rep) * if sz > 0.7 { 0.14 } else { 0.22 }); // la marca de un grande tarda más en caer
         let ratio = g!(e.debt).n() / mx(1.0, inc0); s!(e.status = "ok"); s!(e.ban = false); let mut msg = String::new(); let avisa = |t: String, ic: &str| noticia(y, t, ic, U); let n = nom(id);
         if ratio > 0.2 { s!(e.status = "warn"); msg = "Advertencia financiera de la federación.".into(); avisa(format!("{n} recibió una advertencia financiera de la federación."), "⚠️"); } if ratio > 0.4 { s!(e.ban = true); msg += " Restricción para fichar."; avisa(format!("{n} no puede fichar por su situación económica."), "⛔"); }
         if ratio > 0.55 && cuantos() > 15 && vende_uno(y, id, "de urgencia", 0.75) != 0.0 { msg += " Venta obligada de figuras."; s!(e.debt = mx(0.0, -caja())); } if ratio > 0.8 { msg += " Impagos salariales: los jugadores caros piden irse."; avisa(format!("{n} acumula impagos salariales."), "😠"); }
@@ -229,12 +234,28 @@ pub fn ofertas_marcas(y: &V) -> V {
 pub fn firma_marca(y: &V, o: &V) -> bool { let id = g!(o.id); let e = cuentas_de(&id); if g!(e.sponsors).cant() >= 3 { s!(o.st = "r"); return false; } g!(e.sponsors).push(obj! { brand: g!(o.brand), amt: g!(o.amt), yrs: g!(o.yrs) }); s!(o.st = "a"); noticia(y, format!("{} firma con {} ({}/año, {} año/s).", g!(o.brand), nom(&id), plata(g!(o.amt).n()), g!(o.yrs)), "🏷️", U); true }
 /// Cada club decide sus marcas: los buenos dirigentes firman lo mejor, los malos dejan pasar contratos
 pub fn marcas_solas(y: &V) -> usize { let l: Vec<(V, f64)> = ofertas_marcas(y).lista().into_iter().map(|o| { let a = g!(o.amt).n(); (o, a) }).collect(); let mut n = 0; for (o, _) in ordenada(&l, |a, b| b.1 - a.1) { if g!(o.st).t() { continue; } let q = g!((cuentas_de(&g!(o.id))).pres.q).n(); if rnd().si(if q <= 2.0 { 0.6 } else { 0.92 }) { n += firma_marca(y, &o) as usize; } else { s!(o.st = "r"); } } n }
+/// Cuánto atrae un club por su tamaño (0 a 1), según lo que pese la popularidad en Configuración
+pub fn atractivo(t: f64) -> f64 { let k = k_ajuste(g!((aj()).popK)); if k == 1.0 { t } else { mx(0.0, 0.5 + (t - 0.5) * k) } }
+/// Obras del cierre: los clubes ordenados agrandan y mejoran su estadio y los que están en crisis lo pierden de a poco. La frecuencia sale de Configuración
+pub fn obras(y: &V) {
+    let ki = k_ajuste(g!((aj()).infraK)); let eco = g!(y.eco).t(); if ki == 0.0 || !(eco || g!(y.dynamic).t()) { return; } let tm = tamanos(y, false); let r = rnd();
+    for id in clubes(y) {
+        let c = club(&id); let st = g!(c.stadium); let cap = g!(st.cap).n(); if !st.t() || !(cap > 0.0) { continue; } let t = tam(&tm, &id); let n = nom(&id); let q = g!(st.quality).no(3.0); let miles = |v: f64| { let s = num_txt(v); if s.len() > 3 { format!("{}.{}", &s[..s.len() - 3], &s[s.len() - 3..]) } else { s } };
+        let (mal, costo) = if eco { let e = cuentas(&c); (g!(e.status) != "ok" || g!(e.pres.q).n() <= 1.0, masa(g!(e.rep).n()) * 0.12) } else { (false, 0.0) };
+        if r.si(if mal { 0.12 } else { 0.012 } * ki) {
+            let nc = mx(1000.0, red(cap * r.f(0.88, 0.96) / 100.0) * 100.0); if nc >= cap { continue; } s!(st.cap = nc); if q < 5.0 && r.si(0.35) { s!(st.quality = q + 1.0); } noticia(y, format!("Deterioro en {n}: clausuran un sector de su estadio por falta de mantenimiento. La capacidad baja de {} a {}.", miles(cap), miles(nc)), "🚧", U);
+        } else if !mal && r.si((0.03 + 0.05 * t) * ki) {
+            if eco { let e = cuentas(&c); if g!(e.cash).n() < costo * 3.0 { continue; } s!(e.cash = g!(e.cash).n() - costo); }
+            let nc = mn(120000.0, red(cap * r.f(1.05, 1.18) / 100.0) * 100.0); if nc > cap { s!(st.cap = nc); } if q > 1.0 && r.si(0.4) { s!(st.quality = q - 1.0); } noticia(y, format!("Obras terminadas en {n}: su estadio se renueva y pasa de {} a {} lugares{}.", miles(cap), miles(mx(cap, nc)), if eco { format!(" por {}", plata(costo)) } else { String::new() }), "🏗️", U);
+        }
+    }
+}
 /// Reparte a los libres: van al club que más los necesita, que está a su nivel y que puede pagarles
 pub fn reparte_libres(y: &V) -> usize {
     struct Cl { id: V, q: V, m: f64, len: usize, ban: bool, sueldos: f64, tope: f64, t: f64 } let mide = |c: &mut Cl| { c.m = media(&c.q); c.len = g!((c.q).players).len(); c.sueldos = sueldos(&c.q); }; let tm = tamanos(y, false);
     let l = por_nivel(&g!(y.free).o(arr![]).lista()); if l.is_empty() { s!(y.free = arr![]); return 0; } let mut cs: Vec<Cl> = clubes(y).into_iter().map(|id| { let q = plantel_de(y, &id); let e = cuentas_de(&id); let mut c = Cl { m: 0.0, len: 0, ban: g!(e.ban).t(), sueldos: 0.0, tope: ingreso(&id) * 0.95, t: tam(&tm, &id), q, id }; mide(&mut c); c }).collect(); let mut n = 0; let mut quedan = vec![];
     for p in l {
-        let (o, sl, pos, de) = (g!(p.ovr).n(), sueldo(&p), g!(p.pos), g!(p.from)); let w: Vec<(usize, f64)> = cs.iter().enumerate().filter(|(_, c)| !c.ban && c.len < 25 && o >= c.m - 5.0 && o <= c.m + 9.0 && c.sueldos + sl < c.tope).map(|(i, c)| { let ig = g!((c.q).players).columnas([(k!("pos"), None)]).iter().filter(|x| x[0] == pos).count() as f64; (i, (0.4 + c.t) * mx(0.2, 9.0 - ig) * if c.id == de { 0.2 } else { 1.0 } * if c.len < 20 { 2.0 } else { 1.0 }) }).collect();
+        let (o, sl, pos, de) = (g!(p.ovr).n(), sueldo(&p), g!(p.pos), g!(p.from)); let w: Vec<(usize, f64)> = cs.iter().enumerate().filter(|(_, c)| !c.ban && c.len < 25 && o >= c.m - 5.0 && o <= c.m + 9.0 && c.sueldos + sl < c.tope).map(|(i, c)| { let ig = g!((c.q).players).columnas([(k!("pos"), None)]).iter().filter(|x| x[0] == pos).count() as f64; (i, (0.4 + atractivo(c.t)) * mx(0.2, 9.0 - ig) * if c.id == de { 0.2 } else { 1.0 } * if c.len < 20 { 2.0 } else { 1.0 }) }).collect();
         if w.is_empty() { quedan.push(p); continue; } let c = &mut cs[rnd().de(&w).unwrap()]; p.borra("from"); p.borra("fs"); s!(p.ctr = rint(1.0, 3.0)); g!((c.q).players).push(&p); arregla(&c.q); mide(c); n += 1; noticia(y, format!("{} ficha al libre {} ({o}).", nom(&c.id), g!(p.name)), "🆓", U);
     } s!(y.free = quedan); n
 }
@@ -243,7 +264,7 @@ pub fn costo_cantera(lv: f64) -> f64 { red(0.45e6 * pow(1.27, lv) / 1e4) * 1e4 }
 fn gasta_cantera(e: &V, v: f64) { s!(e.cash = g!(e.cash).n() - v); s!(e.yr.acad = g!(e.yr.acad).no(0.0) + v); }
 /// El club invierte en su cantera solo si le sobra: nunca compromete más de una parte chica de su caja ni el pago de sueldos. Devuelve lo gastado
 pub fn invierte(y: &V, id: &V, fuerza: bool) -> f64 {
-    let c = club(id); let e = cuentas(&c); let a = cantera(&c); let lv = g!(a.lv).n(); let v = costo_cantera(lv); if lv >= 15.0 { return 0.0; } let caja = g!(e.cash).n(); let q = g!(e.pres.q).n(); let tope = caja * if q >= 4.0 { 0.2 } else if q == 3.0 { 0.14 } else { 0.07 };
+    let c = club(id); let e = cuentas(&c); let a = cantera(&c); let lv = g!(a.lv).n(); let v = costo_cantera(lv); if lv >= 15.0 { return 0.0; } let caja = g!(e.cash).n(); let q = g!(e.pres.q).n(); let tope = caja * if q >= 4.0 { 0.2 } else if q == 3.0 { 0.14 } else { 0.07 } * k_ajuste(g!((aj()).infraK));
     if if fuerza { caja < v } else { g!(e.ban).t() || v > tope || caja - v < sueldos(&plantel_de(y, id)) * 0.2 } { return 0.0; } gasta_cantera(&e, v); s!(a.lv = lv + 1.0); noticia(y, format!("{} invierte {} en su cantera: ahora es {} (nivel {}).", nom(id), plata(v), nivel_cantera(lv + 1.0).to_lowercase(), lv + 1.0), "🧒", U); v
 }
 /// Contrata un ojeador acorde a la caja; con los 3 lugares ocupados reemplaza al peor si consigue uno mejor

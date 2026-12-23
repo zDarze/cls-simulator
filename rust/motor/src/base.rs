@@ -41,6 +41,10 @@ pub fn grandeza(id: &V) -> f64 { let c = club(id); if c.t() { g!(c.big).no(4.0) 
 fn densidad(v: V) -> f64 { if v.nada() { 1.0 } else { mx(0.0, mn(3.0, v.no(0.0))) } }
 pub fn k_tarjetas() -> f64 { densidad(g!((aj()).cardF)) }
 pub fn k_lesiones() -> f64 { if g!((aj()).noInj).t() { 0.0 } else { densidad(g!((aj()).injF)) } }
+/// Ajustes de 0 a 100 que valen 50 si no se tocaron: de 0 (nada) a 2 (el doble), con 1 en el medio
+pub fn k_ajuste(v: V) -> f64 { let x = v.nd(50.0); if x.is_finite() { entre(x, 0.0, 100.0) / 50.0 } else { 1.0 } }
+/// Un multiplicador con más o menos peso: con k = 0 no hace nada, con 1 queda igual y con 2 se aleja el doble del 1
+pub fn pesa(x: f64, k: f64) -> f64 { if k == 1.0 { x } else { mx(0.0, 1.0 + (x - 1.0) * k) } }
 pub fn h2h_clave(a: &V, b: &V) -> String { let (x, y) = (a.s(), b.s()); if u16_menor(x.txt(), y.txt()) { format!("{x}|{y}") } else { format!("{y}|{x}") } }
 /// Orden de textos por unidades UTF-16, el de la interfaz
 pub fn u16_menor(a: &str, b: &str) -> bool { if a.is_ascii() && b.is_ascii() { a < b } else { a.encode_utf16().lt(b.encode_utf16()) } }

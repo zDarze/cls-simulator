@@ -16,7 +16,7 @@
   const texto = async r => { r = await r; return r && r.text(); }, id = encodeURIComponent;
   window.clsFS = {
     readDB: () => lee('partida').catch(() => texto(pide('partida'))), writeDB: json => graba('partida', json).catch(async () => { await pide('partida', json); }),
-    backups: async () => (await pide('copias')).json(), readBackup: n => lee('copia/' + n).catch(() => texto(pide('copia/' + id(n)))), backup: (n, json) => graba('copia/' + n, json).catch(async () => { await pide('copia/' + id(n), json); }),
+    backups: async () => (await pide('copias')).json(), readBackup: n => lee('copia/' + n).catch(() => texto(pide('copia/' + id(n)))), backup: (n, json, quedan) => { const r = 'copia/' + n + (quedan ? '.' + quedan : ''); return graba(r, json).catch(async () => { await pide(r, json); }); },
     audGet: async i => { const r = await pide('audio/' + id(i)); return r && { data: new Uint8Array(await r.arrayBuffer()), type: r.headers.get('x-tipo') || '' }; },
     audPut: async (i, bytes, tipo) => { await pide('audio/' + id(i) + '?' + id(tipo || ''), bytes); }, audDel: async i => { await pide('borra-audio/' + id(i), ''); },
   };

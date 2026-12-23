@@ -86,7 +86,7 @@ fn figuras(y: &V, dv: &HashMap<S, (usize, f64)>) -> Vec<(V, V, String)> {
             let txt = format!("{}{}{}{} de nota en {} partidos", if pos == Pos::Arq { v(n[4], "valla invicta", "vallas invictas") } else { String::new() }, v(n[1], "gol", "goles"), v(n[2], "asistencia", "asistencias"), fijo(n[5] / n[6], 1).replace('.', ","), num_txt(n[0])); out.push((z, t.c.clone(), p, txt));
         }
     }
-    ordena(&mut out, |a, b| b.0 - a.0); out.truncate(entre(red(clubes(y).len() as f64 / 7.0), 2.0, 10.0) as usize); out.into_iter().map(|x| (x.1, x.2, x.3)).collect()
+    ordena(&mut out, |a, b| b.0 - a.0); out.truncate(red(entre(red(clubes(y).len() as f64 / 7.0), 2.0, 10.0) * k_ajuste(g!((aj()).mktK))) as usize); out.into_iter().map(|x| (x.1, x.2, x.3)).collect()
 }
 /// Hasta cuatro grandes (de su división, o de toda la liga o país) ofertan por una figura de un club chico; pagan de más porque compiten entre ellos
 fn persigue(y: &V, tm: &Tamano, dv: &HashMap<S, (usize, f64)>, c: &V, p: &V, txt: &str, of: &V) -> bool {
@@ -97,9 +97,9 @@ fn persigue(y: &V, tm: &Tamano, dv: &HashMap<S, (usize, f64)>, c: &V, p: &V, txt
     for (b, v) in &van { let f = ficha(p); let id = uid(); f.asigna(&obj! { id: id, buyer: b, seller: c, pid: g!(p.id), v: *v, st: "p", loan: false, fig: txt }); of.push(f); } noticia(y, format!("{quienes} a {} tras su gran temporada en {}: {txt}.", quien(p), nom(c)), "👀", U); true
 }
 pub fn arma_ofertas(y: &V) {
-    let te = g!(y.season); let m = g!(y.mkt); if m.t() && g!(m.season) == te && (g!(m.done).t() || g!(m.offers).lista().iter().all(|o| g!(o.v).hay())) { return; } let ids = clubes(y); let hay = g!(y.market).t(); let n = if hay { mx(3.0, red(ids.len() as f64 * 0.7)) as usize } else { 0 };
-    let tm = tamanos(y, false); let r = rnd(); let compra: Vec<(usize, f64)> = ids.iter().enumerate().map(|(i, id)| (i, 0.25 + tam(&tm, id))).collect(); let vende: Vec<(usize, f64)> = ids.iter().enumerate().map(|(i, id)| (i, 1.2 - tam(&tm, id) * 0.6)).collect(); let mut queda: HashMap<usize, f64> = HashMap::new(); let of = arr![]; let mut pid: Vec<V> = vec![]; let mut j = 0;
-    if hay && g!(y.figs) != false { let dv = divisiones(y, &tm); for (c, p, txt) in figuras(y, &dv) { if persigue(y, &tm, &dv, &c, &p, &txt, &of) { pid.push(g!(p.id)); } } }
+    let te = g!(y.season); let m = g!(y.mkt); if m.t() && g!(m.season) == te && (g!(m.done).t() || g!(m.offers).lista().iter().all(|o| g!(o.v).hay())) { return; } let ids = clubes(y); let hay = g!(y.market).t(); let km = k_ajuste(g!((aj()).mktK)); let n = if hay && km > 0.0 { mx(3.0, red(ids.len() as f64 * 0.7 * km)) as usize } else { 0 };
+    let tm = tamanos(y, false); let r = rnd(); let compra: Vec<(usize, f64)> = ids.iter().enumerate().map(|(i, id)| (i, 0.25 + atractivo(tam(&tm, id)))).collect(); let vende: Vec<(usize, f64)> = ids.iter().enumerate().map(|(i, id)| (i, 1.2 - tam(&tm, id) * 0.6)).collect(); let mut queda: HashMap<usize, f64> = HashMap::new(); let of = arr![]; let mut pid: Vec<V> = vec![]; let mut j = 0;
+    if n > 0 && g!(y.figs) != false { let dv = divisiones(y, &tm); for (c, p, txt) in figuras(y, &dv) { if persigue(y, &tm, &dv, &c, &p, &txt, &of) { pid.push(g!(p.id)); } } }
     let n = n + of.len();
     while of.len() < n && j < 600 && ids.len() > 1 {
         j += 1; let b = r.de(&compra).unwrap(); let v = r.de(&vende).unwrap(); if b == v { continue; } let q = plantel_de(y, &ids[v]); let mb = media(&plantel_de(y, &ids[b])); let pr = r.si(0.25); let caja = *queda.entry(b).or_insert_with(|| gastable(y, &ids[b])); let (cap, st) = (g!(q.captain), g!(q.starters).lista()); let kp = if pr { 0.15 } else { 1.0 };
@@ -110,9 +110,9 @@ pub fn arma_ofertas(y: &V) {
 }
 /// El simulador responde como lo haría cada vendedor: suelta al que sobra o al que le salva las cuentas y se resiste a perder figuras. `cuales` (opcional): ids de las ofertas a responder
 pub fn responde(y: &V, cuales: &V) {
-    for o in g!(y.mkt.offers).lista() { if cuales.t() && (g!(o.st) != "p" || !cuales.tiene(&g!(o.id))) { continue; } let ve = g!(o.seller); let q = plantel_de(y, &ve); let pid = g!(o.pid); if g!(o.fig).t() && g!(y.mkt.offers).lista().iter().any(|x| g!(x.pid) == pid && g!(x.st) == "a") { s!(o.st = "r"); continue; } // ya lo vendió a otro de los que lo buscaban
+    let km = (k_ajuste(g!((aj()).mktK)) - 1.0) * 0.18; for o in g!(y.mkt.offers).lista() { if cuales.t() && (g!(o.st) != "p" || !cuales.tiene(&g!(o.id))) { continue; } let ve = g!(o.seller); let q = plantel_de(y, &ve); let pid = g!(o.pid); if g!(o.fig).t() && g!(y.mkt.offers).lista().iter().any(|x| g!(x.pid) == pid && g!(x.st) == "a") { s!(o.st = "r"); continue; } // ya lo vendió a otro de los que lo buscaban
         let l = g!(q.players).columnas([(k!("id"), None), (k!("ovr"), None)]); let i = ordenada(&l, |a, b| b[1].n() - a[1].n()).iter().position(|p| p[0] == pid).map_or(-1, |i| i as i32);
-        let pobre = g!(y.eco).t() && g!((cuentas_de(&ve)).cash).n() < 0.0; s!(o.st = if rnd().si(if pobre { 0.95 } else if i < 2 { 0.4 } else if i < 6 { 0.6 } else { 0.8 }) { "a" } else { "r" }); }
+        let pobre = g!(y.eco).t() && g!((cuentas_de(&ve)).cash).n() < 0.0; s!(o.st = if rnd().si(if pobre { 0.95 } else if i < 2 { 0.4 + km } else if i < 6 { 0.6 + km } else { 0.8 + km }) { "a" } else { "r" }); }
 }
 /// Concreta las aceptadas; las que quedaron sin responder se toman como rechazadas
 pub fn confirma(y: &V) -> usize { let mut n = 0; for o in g!(y.mkt.offers).lista() { if g!(o.st) != "a" { s!(o.st = "r"); } else if pase(y, &g!(o.seller), &g!(o.buyer), &g!(o.pid), precio(&o), g!(o.loan).t(), "") { n += 1; } else { s!(o.st = "x"); } } s!(y.mkt.done = true); n }

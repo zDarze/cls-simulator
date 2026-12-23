@@ -5,8 +5,8 @@ use crate::{arr, g, k, obj, s};
 fn rint(a: f64, b: f64) -> f64 { rnd().int(a, b) }
 /// Juvenil del club a la altura de su plantel, con margen para crecer
 pub fn de_casa(y: &V, id: &V, pos: &V, m: f64) -> V {
-    let l: Vec<V> = g!((plantel_de(y, id)).players).columnas([(k!("nat"), None)]).into_iter().map(|[n]| n).filter(|n| *n != "XX").collect(); let nat: V = if l.is_empty() { "AR".into() } else { rnd().uno(&l).clone() }; let o = entre(red(m - rint(4.0, 11.0)), 15.0, 88.0); let t = V::N(tam(&tamanos(y, false), id)).no(0.5);
-    let n = nombre(&nat, rnd()); let e = rint(17.0, 20.0); let pot = entre(o + rint(5.0, 12.0 + red(t * 4.0)), o, 94.0); jugador(obj! { name: n, age: e, nat: nat, pos: pos, ovr: o, pot: pot, ctr: 3 })
+    let l: Vec<V> = g!((plantel_de(y, id)).players).columnas([(k!("nat"), None)]).into_iter().map(|[n]| n).filter(|n| *n != "XX").collect(); let nat: V = if l.is_empty() { "AR".into() } else { rnd().uno(&l).clone() }; let kq = k_ajuste(g!((aj()).youthQ)) - 1.0; let o = entre(red(m - rint(4.0, 11.0) + kq * 3.0), 15.0, 88.0); let t = V::N(tam(&tamanos(y, false), id)).no(0.5);
+    let n = nombre(&nat, rnd()); let e = rint(17.0, 20.0); let pot = entre(o + rint(5.0, 12.0 + red(t * 4.0)) + red(kq * 5.0), o, 94.0); jugador(obj! { name: n, age: e, nat: nat, pos: pos, ovr: o, pot: pot, ctr: 3 })
 }
 fn corre(y: &V, id: &V, v: f64) { if !club(id).t() { return; } let q = plantel_de(y, id); let d = red(v) - media(&q); if d == 0.0 { return; } for p in g!(q.players).lista() { let o = entre(g!(p.ovr).n() + d, 1.0, 99.0); s!(p.ovr = o); let x = g!(p.pot); if x.hay() && x.n() < o { s!(p.pot = o); } } }
 /// Sistemas de la 0.9.4: la media que guardaban aparte pasa a los planteles, que desde ahora son la única fuente
@@ -20,12 +20,12 @@ pub fn datos(y: &V) -> V {
 fn niveles(q: &V) -> f64 { prom(&medias(&g!(q.players))) }
 /// Los jóvenes crecen, los veteranos bajan, y con estadísticas dinámicas cada uno sube o baja según su temporada y la de su club
 pub fn carreras(y: &V, d: &V) {
-    let ids = clubes(y); let tm = tamanos(y, false); let te = g!(y.season).n(); let q = if g!(y.dynamic).t() { dinamismo() / 0.4 } else { 0.0 }; let kk = mn(1.6, q); let cyc = y.crea(k!("cyc"), || obj! {}); let mh = y.crea(k!("mh"), || obj! {}); let r = rnd(); for (id, v) in g!(d.pow).pares() { corre(y, &id.into(), v.n()); }
+    let ids = clubes(y); let tm = tamanos(y, false); let te = g!(y.season).n(); let q = if g!(y.dynamic).t() { dinamismo() / 0.4 } else { 0.0 }; let kk = mn(1.6, q); let kv = k_ajuste(g!((aj()).varK)); let cyc = y.crea(k!("cyc"), || obj! {}); let mh = y.crea(k!("mh"), || obj! {}); let r = rnd(); for (id, v) in g!(d.pow).pares() { corre(y, &id.into(), v.n()); }
     // el nivel general del sistema se mantiene con los años: unos suben porque otros bajan
     let deriva = entre(prom(&ids.iter().map(|id| { let a = niveles(&plantel_de(y, id)); a - jerarquia(y, id) }).collect::<Vec<_>>()) * 0.6, -1.5, 1.5); struct Mov { id: V, p: V, o: f64, v: f64 } let mut movs: Vec<Mov> = vec![]; let (dp, dm) = (g!(d.P), g!(d.mean));
     for id in &ids {
-        let pl = plantel_de(y, id); let m = niveles(&pl); let b = jerarquia(y, id); let falta = b - m; let sz = tam(&tm, id); let gema = |p: &V| g!(p.gem).n() > te; let l = g!(pl.players).lista(); let hot = l.iter().any(gema); let mut cansado = 0.0; let mut cy = entre(0.5 * cyc.get(id).no(0.0) + r.norm() * 0.75, -2.2, 2.2);
-        let ch = g!(d.champ).get(id); if q != 0.0 && ch.t() { let h = g!(y.history).lista(); let n = h[h.len().saturating_sub(4)..].iter().filter(|h| g!(h.res).get(&ch).sub(k!("cid")) == *id).count(); if n >= 3 && r.si(0.5) { cansado = -r.f(1.2, 2.8); cy = -1.0; noticia(y, format!("Fin de ciclo en {}: tras {n} títulos en 4 temporadas, el plantel pierde el hambre.", nom(id)), "🌒", U); } } cyc.set(id, cy.into());
+        let pl = plantel_de(y, id); let m = niveles(&pl); let b = jerarquia(y, id); let falta = b - m; let sz = tam(&tm, id); let gema = |p: &V| g!(p.gem).n() > te; let l = g!(pl.players).lista(); let hot = l.iter().any(gema); let mut cansado = 0.0; let mut cy = entre(0.5 * cyc.get(id).no(0.0) + r.norm() * 0.75 * kv, -2.2, 2.2);
+        let ch = g!(d.champ).get(id); if q != 0.0 && ch.t() { let h = g!(y.history).lista(); let n = h[h.len().saturating_sub(4)..].iter().filter(|h| g!(h.res).get(&ch).sub(k!("cid")) == *id).count(); if n >= 3 && r.si(0.5 * kv) { cansado = -r.f(1.2, 2.8); cy = -1.0; noticia(y, format!("Fin de ciclo en {}: tras {n} títulos en 4 temporadas, el plantel pierde el hambre.", nom(id)), "🌒", U); } } cyc.set(id, cy.into());
         let equipo = entre(g!(d.dyn).get(id).no(0.0) * 0.3 + (cy + cansado) * kk + falta * if falta > 0.0 { 0.1 + 0.12 * sz } else if hot { 0.0 } else { 0.2 } - deriva, -3.5, 3.5);
         for p in &l {
             let o = g!(p.ovr).n(); let x = dp.get(&g!(p.id)); let viejo = edad_vet(p); let e = mn(45.0, g!(p.age).n() + 1.0); s!(p.age = e); let mut v = o; let mut subio = 0.0;
@@ -35,7 +35,7 @@ pub fn carreras(y: &V, d: &V) {
         }
         // nadie juega para siempre
         for p in &l { if g!(p.nat) == "XX" { continue; } let (e, ev) = (g!(p.age).n(), edad_vet(p)); if e <= ev + 4.0 && !(e > ev + 1.0 && g!(p.ovr).n() < m - 14.0) { continue; } let j = reemplazo_cantera(y, id, p).o(U); let j = if j.t() { j } else { de_casa(y, id, &g!(p.pos), m) }; reemplaza(&pl, p, &j); aviso_retiro(y, id, p, &j); }
-        let a = club(id).sub(k!("acad")); if a.t() && g!(a.lv).n() > 5.0 + sz * 8.0 && r.si(0.3) { s!(a.lv = g!(a.lv).n() - 1.0); } // una cantera de élite hay que sostenerla
+        let a = club(id).sub(k!("acad")); if a.t() && g!(a.lv).n() > 5.0 + sz * 8.0 && r.si(0.3 * k_ajuste(g!((aj()).infraK))) { s!(a.lv = g!(a.lv).n() - 1.0); } // una cantera de élite hay que sostenerla
         arregla(&pl); let nm = niveles(&pl); g!(y.base).set(id, (b + (nm - b) * if hot { 0.12 } else { 0.05 }).into()); let h = mh.crea(id, || arr![]); h.push(red(nm * 10.0) / 10.0); if h.len() > 80 { h.corta(0, 1); }
     }
     let ba = g!(y.base); let m0 = prom(&ids.iter().map(|id| ba.get(id).n()).collect::<Vec<_>>()); let ini = y.crea(k!("mean0"), || m0.into()).n(); for id in &ids { ba.set(id, (ba.get(id).n() - (m0 - ini) * 0.5).into()); }

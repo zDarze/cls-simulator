@@ -106,7 +106,7 @@ struct Of { quiet: bool, victim: Option<usize>, txt: Option<String>, cruda: bool
 
 pub struct Partido {
     vivo: bool, sv: V, pub pl: Vec<Jug>, pub t: [Eq; 2], real: f64, rare: f64, susp: bool, pub ctx: V, venue: V, st: V, pub att: V, refe: V, ref_bias: bool, ref_stop: f64, ref_err: f64, ref_sev: f64, ref_per: f64, weather: V, cl: Clima, sun: Option<usize>, fz: [Fz; 2], fest: [f64; 2], fav: Option<usize>, expo: f64, edge: [f64; 2],
-    tempow: f64, fatw: f64, need: bool, agg: Option<[f64; 2]>, golden: bool, golden_end: bool, etm: u32, period: usize, per: [(u32, u32); 4], state: Est8, m: u32, add: Option<u32>, x: u32, delay: f64, pub goals: Vec<Gol>, pub cards: Vec<Tar>, subs: Vec<Cam>, log: V, evs: V, pub pens: Option<[f64; 2]>, pk: Option<Tanda>, et: bool,
+    k_ref: f64, k_cli: f64, tempow: f64, fatw: f64, need: bool, agg: Option<[f64; 2]>, golden: bool, golden_end: bool, etm: u32, period: usize, per: [(u32, u32); 4], state: Est8, m: u32, add: Option<u32>, x: u32, delay: f64, pub goals: Vec<Gol>, pub cards: Vec<Tar>, subs: Vec<Cam>, log: V, evs: V, pub pens: Option<[f64; 2]>, pk: Option<Tanda>, et: bool,
     pub sc: [f64; 2], pub done: bool, suspended: V, force_goal: Option<&'static str>, mm: f64, lab: Lab, pm: f64, mega: f64, mega_ya: bool, stop_ya: bool, classic: f64, decider: bool, final_: bool, mix: f64, k_card: f64, k_inj: f64, g2: bool, pausa: Option<&'static str>,
 }
 const LADO: [&str; 2] = ["h", "a"];
@@ -124,14 +124,15 @@ impl Partido {
         let r = rnd(); let real = entre({ let x = g!(q.real); if x.nada() { 40.0 } else { x.n() } } / 100.0, 0.0, 1.0); let ctx = { let c = g!(q.ctx); if c.t() { c } else { obj!() } }; let venue = g!(q.venue); let st = g!(venue.st); let att = g!(q.att);
         let refs = g!((raiz()).REFS); let rid = g!(q.ref); let refe = { let x = refs.halla(|x| g!(x.id) == rid); if x.t() { x } else { refs.get(0) } }; let weather = g!(q.weather).o("despejado"); let cl = match weather.s().txt() { "soleado" => Clima::Soleado, "ventoso" => Clima::Ventoso, "nublado" => Clima::Nublado, "lluvioso" => Clima::Lluvioso, "nevado" => Clima::Nevado, _ => Clima::Despejado };
         let sun = if cl == Clima::Soleado { Some(if g!(q.sunTeam).o("h") == "h" { 0 } else { 1 }) } else { None }; let fz = { let f = g!(q.force); if f.t() { LADO.map(|s| { let x = f.get(s); if !x.t() { Fz::No } else if x == "win" { Fz::Gana } else { Fz::Pierde } }) } else { [Fz::No; 2] } };
-        let bias = g!(refe.bias).t(); let fav = if bias { Some(if r.si(0.6) { 0 } else { 1 }) } else { None }; let expo = (2.2 * (1.0 - real) + 0.4 - 0.25 * (1.0 - (real - 0.4).abs() * 1.6)) * 0.72; let set = aj(); let mut pl = Vec::with_capacity(40);
+        let bias = g!(refe.bias).t(); let fav = if bias { Some(if r.si(0.6) { 0 } else { 1 }) } else { None }; let expo = (2.2 * (1.0 - real) + 0.4 - 0.25 * (1.0 - (real - 0.4).abs() * 1.6)) * 0.72; let kv = g!(q.sorp); let expo = if kv.hay() { expo * pow(3.0, 1.0 - kv.n()) } else { expo }; let set = aj(); let mut pl = Vec::with_capacity(40);
         let t = LADO.map(|s| Partido::equipo(&q.get(s), real, &set, &mut pl)); let mut fest = [1.0; 2]; for i in 0..2 { if fz[i] != Fz::No { fest[i] = if r.si(0.5) { 1.3 + r.r() * 0.3 } else { 1.05 }; } }
         let (ah, aa, tot, cap) = (g!(att.h).n(), g!(att.a).n(), g!(att.tot).n(), g!(att.cap).n()); let kind = g!(venue.kind); let mut edge = [0.0; 2];
-        if kind == "neutral" { let d = (ah - aa) / mx(1.0, tot); edge = [0.04 * mx(0.0, d) * 2.0, 0.04 * mx(0.0, -d) * 2.0]; } else { let h = if kind == "home" { 0 } else { 1 }; let (lo, vi) = if h == 0 { (ah, aa) } else { (aa, ah) }; edge[h] = 0.02 + g!(st.mystique).n() * 0.011 + tot / cap * 0.03 + 0.04 * (lo - vi) / cap; }
+        if kind == "neutral" { let d = (ah - aa) / mx(1.0, tot); edge = [0.04 * mx(0.0, d) * 2.0, 0.04 * mx(0.0, -d) * 2.0]; } else { let h = if kind == "home" { 0 } else { 1 }; let (lo, vi) = if h == 0 { (ah, aa) } else { (aa, ah) }; edge[h] = (0.02 + g!(st.mystique).n() * 0.011 + tot / cap * 0.03 + 0.04 * (lo - vi) / cap) * k_ajuste(g!((aj()).homeK)); }
+        let (kr, kc) = (k_ajuste(g!((aj()).refK)), k_ajuste(g!((aj()).weaK)));
         let mom = g!(q.mom); if mom.t() { for i in 0..2 { edge[i] += mom.get(LADO[i]).n() * (0.0094 + 0.0095 * real * real); } }
         let etm = entre(red(g!(set.maxET).no(15.0)), 2.0, 15.0) as u32; let agg = { let a = g!(ctx.agg); if a.t() { Some([g!(a.h).n(), g!(a.a).n()]) } else { None } }; let fg = g!(q.forceGoal);
-        let mut m = Partido { vivo, sv: q.clone(), pl, t, real, rare: g!(q.rare).nd(1.0), susp: g!(q.susp).t(), venue, st, att, ref_bias: bias, ref_stop: g!(refe.stop).n(), ref_err: g!(refe.err).n(), ref_sev: g!(refe.sev).n(), ref_per: g!(refe.per).n(), refe, weather, cl, sun, fz, fest, fav, expo, edge,
-            tempow: match cl { Clima::Lluvioso => 0.88, Clima::Nevado => 0.8, _ => 1.0 }, fatw: match cl { Clima::Soleado => 1.08, Clima::Lluvioso => 1.06, Clima::Nevado => 1.12, _ => 1.0 }, need: g!(ctx.needWinner).t(), agg, golden: g!(ctx.golden).t(), golden_end: false, etm, period: 0, per: [(1, 45), (46, 90), (91, 90 + etm), (91 + etm, 90 + 2 * etm)],
+        let mut m = Partido { vivo, sv: q.clone(), pl, t, real, rare: g!(q.rare).nd(1.0), susp: g!(q.susp).t(), venue, st, att, ref_bias: bias, ref_stop: g!(refe.stop).n(), ref_err: g!(refe.err).n() * kr, ref_sev: pesa(g!(refe.sev).n(), kr), ref_per: g!(refe.per).n() * kr, k_ref: kr, k_cli: kc, refe, weather, cl, sun, fz, fest, fav, expo, edge,
+            tempow: pesa(match cl { Clima::Lluvioso => 0.88, Clima::Nevado => 0.8, _ => 1.0 }, kc), fatw: pesa(match cl { Clima::Soleado => 1.08, Clima::Lluvioso => 1.06, Clima::Nevado => 1.12, _ => 1.0 }, kc), need: g!(ctx.needWinner).t(), agg, golden: g!(ctx.golden).t(), golden_end: false, etm, period: 0, per: [(1, 45), (46, 90), (91, 90 + etm), (91 + etm, 90 + 2 * etm)],
             state: Est8::Ko, m: 0, add: None, x: 0, delay: 0.0, goals: vec![], cards: vec![], subs: vec![], log: if vivo { V::arr(vec![]) } else { U }, evs: if vivo { V::arr(vec![]) } else { U }, pens: None, pk: None, et: false, sc: [0.0; 2], done: false, suspended: Nul, force_goal: if fg.t() { TIPOS.iter().find(|x| fg == **x).copied() } else { None },
             mm: 0.0, lab: Lab::Min(0), pm: 0.0, mega: 0.0, mega_ya: false, stop_ya: false, classic: g!(ctx.classic).no(0.0), decider: g!(ctx.decider).t(), final_: g!(ctx.final).t(), ctx, mix: 1.0, k_card: 1.0, k_inj: 1.0, g2: false, pausa: None };
         m.ajustes(); m.recalc(); m
@@ -154,7 +155,7 @@ impl Partido {
             for &i in &self.t[s].xi { let e = self.eff(i); let Some(sl) = self.pl[i].sl else { continue }; if sl == Arq { gk = e; hay = true; continue; } let q = sl as usize; sa += e * WA[q]; sm += e * WM[q]; sd += e * WD[q]; wa += WA[q]; wm += WM[q]; wd += WD[q]; }
             let u = |x: f64| if x == 0.0 { 1.0 } else { x }; let (wa, wm, wd) = (u(wa), u(wm), u(wd)); let sol = self.sun.is_some_and(|q| s == if self.period < 2 { q } else { 1 - q });
             let mut bo = 1.0; if self.fz[s] != Fz::No { bo = self.fest[s]; let gana = self.fz[s] == Fz::Gana; let diff = self.sc[s] - self.sc[1 - s] + self.agd(s); let pr = mn(1.3, self.mm / 90.0); if if gana { diff <= 0.0 } else { diff >= 0.0 } { bo *= 1.0 + 0.9 * pr * pr * (diff.abs() + 1.0) * if gana { 1.0 } else { -0.4 }; } }
-            let ed = self.edge[s]; let t = &mut self.t[s]; t.act = t.prox; t.a = sa / wa * pow(wa / 4.4, 0.6); t.m = sm / wm * pow(wm / 5.3, 0.6); t.d = sd / wd * pow(wd / 5.9, 0.6); t.g = if hay { gk } else { 30.0 } * if sol { 0.92 } else { 1.0 }; t.sun = if sol { 0.95 } else { 1.0 }; t.boost = mx(0.2, bo); t.fs = (1.0 + ed) * t.fk * t.boost;
+            let ed = self.edge[s]; let t = &mut self.t[s]; t.act = t.prox; t.a = sa / wa * pow(wa / 4.4, 0.6); t.m = sm / wm * pow(wm / 5.3, 0.6); t.d = sd / wd * pow(wd / 5.9, 0.6); t.g = if hay { gk } else { 30.0 } * if sol { pesa(0.92, self.k_cli) } else { 1.0 }; t.sun = if sol { pesa(0.95, self.k_cli) } else { 1.0 }; t.boost = mx(0.2, bo); t.fs = (1.0 + ed) * t.fk * t.boost;
         }
     }
     fn ev(&mut self, k: &str, s: Option<usize>, t: String) -> V { let e = obj! { k: k, s: lado(s), min: self.lab.txt(), m: self.mm, txt: t, sc: self.sc_v() }; self.log.push(e.clone()); self.evs.push(e.clone()); e }
@@ -264,10 +265,15 @@ impl Partido {
         let r = rnd(); for s in 0..2 { let q = self.fz[s]; if q == Fz::No || !((self.period == 1 && self.mm >= 76.0) || (self.period == 3 && self.mm >= 113.0)) { continue; } let d = self.sc[s] - self.sc[1 - s] + self.agd(s); if d == 0.0 && self.agg.is_some() && r.si(0.35) { continue; }
             if !(if q == Fz::Gana { d <= 0.0 } else { d >= 0.0 }) { continue; } if r.si(0.2 * (d.abs() + 1.0)) { self.gol(if q == Fz::Gana { s } else { 1 - s }, Op { tipo: Some("jugada"), forzado: true, ..Op::default() }); } }
     }
-    fn mojado(&self) -> bool { matches!(self.cl, Clima::Lluvioso | Clima::Nevado) }
+    /// Lo que cambia con la cancha mojada o nevada
+    fn mojado(&self, x: f64) -> f64 { if matches!(self.cl, Clima::Lluvioso | Clima::Nevado) { pesa(x, self.k_cli) } else { 1.0 } }
+    /// Lo que cambia cuando el árbitro favorece a un equipo
+    fn favor(&self, a_favor: bool, si: f64, no: f64) -> f64 { let x = if a_favor { si } else { no }; if self.k_ref == 1.0 { x } else { pow(x, self.k_ref) } }
+    /// Cuánto pita: con poca influencia del árbitro deja seguir más y con mucha cobra más penales, faltas y expulsiones
+    fn pita(&self) -> f64 { 0.6 + 0.4 * self.k_ref }
     fn ataque(&mut self, s: usize) {
         let r = rnd(); let o = 1 - s; let (a, d) = (&self.t[s], &self.t[o]); let (am, dm) = (a.act, d.act); let ratio = (a.a * am.att * a.fs * a.sun) / (d.d * dm.def * d.fs); let mut q = pow(ratio, self.expo); q = if q > 1.0 { q * (1.0 + 0.15 * mn(q - 1.0, 1.5)) } else { q / (1.0 + 0.1 * mn(1.0 / q - 1.0, 1.5)) }; if q > 2.0 { q = 2.0 + (q - 2.0) * 0.45; }
-        let contra = am.counter && r.si(0.3); let wq = if self.mojado() { 0.95 } else { 1.0 }; let p_off = 0.06 + if dm.off { 0.09 } else { 0.0 }; let p_shot = entre(0.52 * sqrt(q) * wq, 0.14, 0.85);
+        let contra = am.counter && r.si(0.3); let wq = self.mojado(0.95); let p_off = 0.06 + if dm.off { 0.09 } else { 0.0 }; let p_shot = entre(0.52 * sqrt(q) * wq, 0.14, 0.85);
         match r.peso(&[p_off, 0.28, 0.08, 0.11 * dm.foul, p_shot]).unwrap() {
             0 => { let l: Vec<usize> = self.t[s].xi.iter().copied().filter(|i| matches!(self.pl[*i].sl, Some(Del | Med))).collect(); let p = self.elige(&l, |i| if self.sl(i) == Del { 4.0 } else { 1.0 }).unwrap_or_else(|| self.t[s].xi[1]); self.t[s].st.off += 1.0; self.pl[p].rt -= 0.05; self.delay += 0.05;
                 ev!(self, "offside", Some(s), f!("Fuera de juego de {} ({}).{}", self.n(p), self.tn(s), if dm.off { f!(" La línea adelantada de {} funcionó.", self.tn(o)) } else { String::new() }), ic: "🚩"); }
@@ -282,7 +288,7 @@ impl Partido {
     fn remate(&mut self, s: usize, q: f64) {
         let r = rnd(); let o = 1 - s; let sh = self.goleador(s, "jugada"); self.t[s].st.shots += 1.0; let gk = self.arquero(o); let sf = pow(self.eff(sh) / 60.0, 0.9); let mut pg = entre(0.094 * 0.72 * sqrt(q) * sf / pow(self.t[o].g / 65.0, 0.9) * if self.g2 && self.period >= 1 { 1.18 } else { 1.0 }, 0.02, 0.55);
         let err = r.si(0.012); if err { pg = 1.0; } if r.si(pg) { self.gol(s, Op { tipo: if err { Some("errorGK") } else { None }, sh: Some(sh), contado: true, ..Op::default() }); return; }
-        let w = if self.cl == Clima::Ventoso { 1.3 } else { 1.0 }; let x = r.peso(&[0.40, 0.30 * w, 0.20, 0.045, 0.035, 0.02]).unwrap(); if r.si(0.7) { if let Some(m) = self.asistente(s, sh) { self.pl[m].rt += 0.12; } }
+        let w = if self.cl == Clima::Ventoso { pesa(1.3, self.k_cli) } else { 1.0 }; let x = r.peso(&[0.40, 0.30 * w, 0.20, 0.045, 0.035, 0.02]).unwrap(); if r.si(0.7) { if let Some(m) = self.asistente(s, sh) { self.pl[m].rt += 0.12; } }
         match x {
             0 => { self.t[s].st.sot += 1.0; self.pl[gk].sv += 1.0; self.pl[gk].rt += 0.15; self.pl[sh].rt += 0.12; let spec = r.si(0.32) || r.si(0.15); let y = if spec { r.n(3) } else { 9 }; let (gn, sn) = (self.n(gk), self.n(sh));
                 ev!(self, "save", Some(o), match y { 0 => f!("¡Atajadón de {gn}! Le saca un tremendo remate a {sn}."), 1 => f!("¡Atajada espectacular de {gn} ante el disparo de {sn}!"), 2 => f!("¡Mano a mano! {sn} la tenía pero {gn} se la ahoga."), _ => f!("{sn} remata y {gn} se queda con la pelota.") }, ic: "🧤", spec: spec, snd: if spec { Some("cheer") } else { None });
@@ -299,7 +305,7 @@ impl Partido {
         ev!(self, "corner", Some(s), if dice { f!("Córner para {}, lo ejecuta {}.", self.tn(s), self.n(tk)) } else { f!("Córner para {}.", self.tn(s)) }, ic: "🚩"); if oli { self.gol(s, Op { tipo: Some("olimpico"), sh: Some(tk), ..Op::default() }); } else if cab { self.gol(s, Op { tipo: Some("cabeza"), ..Op::default() }); }
     }
     fn falta_ataque(&mut self, s: usize) {
-        let r = rnd(); let o = 1 - s; let x = r.peso(&[0.052, 0.17, 0.778]).unwrap(); if x == 0 { let p = self.fav.map_or(1.0, |q| if q == s { 1.4 } else { 0.5 }); if r.si(mn(0.95, 0.8 * p)) { let mano = r.si(0.3); self.penal(s, mano); return; } }
+        let r = rnd(); let o = 1 - s; let x = r.peso(&[0.052, 0.17, 0.778]).unwrap(); if x == 0 { let p = self.fav.map_or(1.0, |q| self.favor(q == s, 1.4, 0.5)) * self.pita(); if r.si(mn(0.95, 0.8 * p)) { let mano = r.si(0.3); self.penal(s, mano); return; } }
         let q = self.defensor(o); self.falta(o, q, Of::default()); if x == 1 { self.tiro_libre(s); }
     }
     /* ---------- Goles ---------- */
@@ -312,7 +318,7 @@ impl Partido {
         if tipo == "jugada" && r.si(0.0001 * self.rare) { esp = "maradoniano"; dist = r.int(20.0, 40.0); } if tipo == "chilena" && r.si(0.5) { esp = "zlatan"; dist = r.int(17.0, 22.0); } if tipo == "tirolibre" && r.si(0.0001 * self.rare) { esp = "robertocarlos"; dist = r.int(28.0, 36.0); }
         let mut px = r.int(8.0, 92.0); let mut py = r.int(10.0, 88.0); if tipo == "penal" { px = *r.uno(&[14.0, 50.0, 86.0]); py = r.int(15.0, 75.0); } if matches!(tipo, "olimpico" | "tirolibre" | "larga") { py = r.int(60.0, 90.0); }
         let d_off = self.t[v].act.off; let mut ann = None;
-        if !matches!(tipo, "penal" | "tirolibre") && !o.forzado { let mut pa = 0.04 + if d_off { 0.1 } else { 0.0 } + self.ref_err * 0.2 * if r.si(0.5) { 1.0 } else { 0.0 }; if let Some(q) = self.fav { pa *= if q == s { 0.4 } else { 2.2 }; } if r.si(pa) { ann = Some(if d_off && r.si(0.7) { "offside" } else { r.uno(&["offside", "offside", "falta"]) }); } }
+        if !matches!(tipo, "penal" | "tirolibre") && !o.forzado { let mut pa = 0.04 + if d_off { 0.1 } else { 0.0 } + self.ref_err * 0.2 * if r.si(0.5) { 1.0 } else { 0.0 }; if let Some(q) = self.fav { pa *= self.favor(q == s, 0.4, 2.2); } if r.si(pa) { ann = Some(if d_off && r.si(0.7) { "offside" } else { r.uno(&["offside", "offside", "falta"]) }); } }
         if let Some(a) = ann { let fj = a == "offside"; ev!(self, "goalAnn", Some(s), if fj { f!("¡Gol anulado! {} ({}) la mandó adentro pero el asistente levanta la bandera: fuera de juego.", self.n(sh), self.tn(s)) } else { f!("¡Gol anulado! El árbitro cobra falta en ataque previa al gol de {}.", self.tn(s)) }, ic: "🚫", snd: "groan", delay: 0); self.delay += 0.5; if fj { self.t[s].st.off += 1.0; } return; }
         let mut var: Option<(bool, &'static str)> = None; if self.susp && tipo != "penal" && !o.forzado && r.si(0.2) { let an = r.si(0.4); var = Some((an, if an { r.uno(&["fuera de juego milimétrico", "falta en ataque", "la pelota no entró en su totalidad"]) } else { "sin infracciones: el gol es válido" })); self.delay += 1.4; }
         let vale = !var.is_some_and(|v| v.0); let mut antes = self.sc; antes[s] += 1.0;
@@ -367,7 +373,7 @@ impl Partido {
     }
     fn tarjeta(&mut self, s: usize, p: usize, kind: &'static str, o: Of) {
         let r = rnd(); let (mut py, mut pr, why): (f64, f64, &'static str) = match kind { "patada" => (0.17, 0.002, "una falta dura"), "plancha" => (0.45, 0.02, "una plancha peligrosa"), "empujon" => (0.28, 0.004, "un empujón"), "rodillazo" => (0.45, 0.12, "un rodillazo"), "mano" => (0.55, 0.01, "mano deliberada"), "simulacion" => (0.7, 0.0, "simular una falta"), "protesta" => (0.55, 0.0, "protestar"), "cabezazo" => (0.15, 0.85, "un cabezazo"), "mordida" => (0.1, 0.95, "una mordida"), _ => (0.1, 0.95, "un escupitajo") };
-        let sev = self.ref_sev * (1.0 + 0.05 * self.classic) * if self.mm <= 45.0 { 0.8 } else { 1.0 } / (1.0 + 0.09 * self.t[s].y); let bias = self.fav.map_or(1.0, |q| if q == s { 0.55 } else { 1.5 }); py *= sev * bias * self.t[s].act.foul * if self.pl[p].y == 1 { 0.5 } else { 1.0 } * self.k_card; pr *= sev * bias * self.k_card;
+        let sev = self.ref_sev * (1.0 + 0.05 * self.classic) * if self.mm <= 45.0 { 0.8 } else { 1.0 } / (1.0 + 0.09 * self.t[s].y); let bias = self.fav.map_or(1.0, |q| self.favor(q == s, 0.55, 1.5)); py *= sev * bias * self.t[s].act.foul * if self.pl[p].y == 1 { 0.5 } else { 1.0 } * self.k_card; pr *= sev * bias * self.k_card * self.pita();
         if kind == "simulacion" && !r.si(0.4) { return; } if kind == "protesta" && self.pl[p].y == 0 && !r.si(0.5) { return; } let base = o.txt.unwrap_or_default(); let roja = r.si(pr); let ama = !roja && r.si(py);
         if ama && r.si(self.ref_per * 0.3) { if !o.quiet { ev!(self, "foul", Some(s), f!("{base}{}El árbitro lo perdona con una advertencia tras los reclamos.", if base.is_empty() { "" } else { " " }), ic: "🗣️"); } return; }
         if !roja && !ama { if !o.quiet && o.cruda { if r.si(0.45) { ev!(self, "foul", Some(s), base, ic: "🦵"); } } else if kind == "mano" && !o.quiet { ev!(self, "foul", Some(s), f!("Mano de {} ({}). Falta.", self.n(p), self.tn(s)), ic: "✋"); } return; }
@@ -419,8 +425,8 @@ impl Partido {
     /* ---------- Sucesos al azar ---------- */
     fn sucesos(&mut self) {
         let r = rnd(); let cx = 1.0 + 0.06 * self.classic; let m = self.mm;
-        if r.si(0.16 * cx * if self.mojado() { 1.1 } else { 1.0 } * (self.t[0].act.foul + self.t[1].act.foul) / 2.0) { let s = if r.si(0.5) { 0 } else { 1 }; let p = self.elige(&self.t[s].xi, |i| [0.1, 3.0, 3.0, 1.0][self.sl(i) as usize] * if self.pl[i].y == 1 { 0.65 } else { 1.0 }).unwrap(); self.falta(s, p, Of::default()); }
-        for s in 0..2 { if r.si(0.0024 * self.k_inj * cx * if self.mojado() { 1.2 } else { 1.0 }) { self.lesion(s); } } if r.si(0.003 * (1.0 + 0.5 * self.classic)) { self.inesperado(); } if r.si(0.012 * cx) { self.discusion(); } if r.si(0.00006 * self.rare * cx) { self.pelea(); }
+        if r.si(0.16 * cx * self.mojado(1.1) * self.pita() * (self.t[0].act.foul + self.t[1].act.foul) / 2.0) { let s = if r.si(0.5) { 0 } else { 1 }; let p = self.elige(&self.t[s].xi, |i| [0.1, 3.0, 3.0, 1.0][self.sl(i) as usize] * if self.pl[i].y == 1 { 0.65 } else { 1.0 }).unwrap(); self.falta(s, p, Of::default()); }
+        for s in 0..2 { if r.si(0.0024 * self.k_inj * cx * self.mojado(1.2)) { self.lesion(s); } } if r.si(0.003 * (1.0 + 0.5 * self.classic)) { self.inesperado(); } if r.si(0.012 * cx) { self.discusion(); } if r.si(0.00006 * self.rare * cx) { self.pelea(); }
         if self.mega == 0.0 { self.mega = if self.classic > 0.0 && r.si(0.0001 * self.rare) { r.int(70.0, 86.0) } else { -1.0 }; } if self.mega > 0.0 && !self.mega_ya && m >= self.mega { self.mega_ya = true; self.batalla(); }
         if r.si(0.0004 * self.rare) { let x = *r.uno(&[("Un perro entra a la cancha y juega con los jugadores hasta que lo atrapan.", "🐕"), ("Un gato invade el campo y se pasea por el área.", "🐈"), ("Se corta la luz de la cancha por unos instantes. Los celulares iluminan el estadio.", "💡")]); ev!(self, "unexp", None, x.0, ic: x.1); self.delay += 1.0; }
     }
@@ -455,7 +461,7 @@ impl Partido {
         if r.si(1.0) { let s = if r.si(0.5) { 0 } else { 1 }; let l = self.campo(s); if let Some(&p) = r.quiza(&l) { if !self.pl[p].red { let t = f!("🟥 ¡Roja directa para {} ({}) por agresión en la pelea!", self.n(p), self.tn(s)); self.expulsa(s, p, t, "R", "agresión"); } } }
     }
     fn suspende(&mut self) {
-        let r = rnd(); let mut w = vec![("Estalla una bomba de estruendo en una tribuna y el árbitro detiene el partido por seguridad.", 3.0), ("Se corta la luz del estadio y el partido se frena hasta que vuelva la iluminación.", 3.0), ("Una tormenta eléctrica obliga a suspender el partido por razones de seguridad.", 2.0), ("Llega una amenaza de un grupo terrorista y el árbitro detiene el encuentro por seguridad.", 0.6)]; if matches!(self.cl, Clima::Lluvioso | Clima::Nublado) { w.push(("Una lluvia torrencial inunda la cancha y el árbitro suspende el partido.", 4.0)); }
+        let r = rnd(); let mut w = vec![("Estalla una bomba de estruendo en una tribuna y el árbitro detiene el partido por seguridad.", 3.0), ("Se corta la luz del estadio y el partido se frena hasta que vuelva la iluminación.", 3.0), ("Una tormenta eléctrica obliga a suspender el partido por razones de seguridad.", 2.0), ("Llega una amenaza de un grupo terrorista y el árbitro detiene el encuentro por seguridad.", 0.6)]; if matches!(self.cl, Clima::Lluvioso | Clima::Nublado) { w.push(("Una lluvia torrencial inunda la cancha y el árbitro suspende el partido.", 4.0 * self.k_cli)); }
         let re = r.de(&w).unwrap(); let d = r.de(&[(1.0, 5.0), (2.0, 3.0), (3.0, 2.0), (7.0, 1.0)]).unwrap(); let l = self.lab.txt(); self.suspended = obj! { reason: re, days: d, min: &l }; ev!(self, "stop", None, f!("⛔ PARTIDO SUSPENDIDO ({l}): {re} El encuentro se reanudará dentro de {d} día{}.", if d > 1.0 { "s" } else { "" }), ic: "⛔", snd: "whistle", susp: &self.suspended, pause: "susp");
     }
     /* ---------- Cambios a mano ---------- */

@@ -33,8 +33,10 @@ pub fn termina(t: &V) {
     if !th.t() { let ro = g!(st.rounds); let n = if ty == "ko" { ro.len() } else { 0 }; if n > 1 { let l: Vec<V> = g!((ro.get(n - 2)).ties).lista().iter().map(|x| g!(x.l)).filter(V::t).collect(); th = en(&por_media(&l), 0); } if !th.t() { th = en(&rk, 2); } } s!(t.third = &th);
     let mut mv: Option<(f64, f64, V, V)> = None; for [m, rt, rn, n, c] in g!(t.stats).columnas([(k!("mvp"), None), (k!("rt"), None), (k!("rn"), None), (k!("n"), None), (k!("c"), None)]) { let (m, p) = (m.n(), rt.n() / mx(1.0, rn.n())); if mv.as_ref().is_none_or(|x| criterio(&[m - x.0, p - x.1]) > 0.0) { mv = Some((m, p, n, c)); } }
     let mv = mv.filter(|x| x.0 > 0.0).map(|x| (x.2, nom(&x.3))); s!(t.mvp = mv.as_ref().map(|(n, c)| obj! { n: n, c: *c }));
-    let h = g!((db()).hist).crea(&key, || obj! { champs: arr![], mvps: arr![] }); let hc = g!(h.champs); let nm = |x: &V| if x.t() { V::S(nom(x)) } else { "".into() }; let nombre = g!(t.name).txt(); let ktx = key.txt(); let palm = g!(c.linkTrophy).t();
-    if apcl { let hs = honores(t); s!(t.honors = hs.clone()); let mut v = vec![]; for x in &hs { if c.get(&g!(x.flag)) != false { let w = g!(x.c); hc.push(obj! { season: &se, champ: nom(&w), runner: nm(&g!(x.r)), third: "", cid: &w, kind: g!(x.label) }); v.push(w); } } s!(t.honorCount = v); }
+    let h = g!((db()).hist).crea(&key, || obj! { champs: arr![], mvps: arr![] }); let hc = g!(h.champs); let nm = |x: &V| if x.t() { V::S(nom(x)) } else { "".into() }; let nombre = g!(t.name).txt(); let ktx = key.txt();
+    // las casillas de títulos valen como están ahora en la competición, aunque se hayan cambiado con la temporada empezada
+    let sy = sistema_de(t); let co = if sy.t() { por_id(&g!(sy.comps), &g!(t.comp)) } else { U }; let (fl, palm) = if co.t() { (g!(co.cfg), g!(co.palm) != false) } else { (c.clone(), g!(c.linkTrophy).t()) };
+    if apcl { let hs = honores(t); s!(t.honors = hs.clone()); let mut v = vec![]; for x in &hs { if fl.get(&g!(x.flag)) != false { let w = g!(x.c); hc.push(obj! { season: &se, champ: nom(&w), runner: nm(&g!(x.r)), third: "", cid: &w, kind: g!(x.label) }); v.push(w); } } s!(t.honorCount = v); }
     else { hc.push(obj! { season: &se, champ: nom(&ch), runner: nm(&ru), third: nm(&th), cid: &ch }); }
     if g!(c.format) == "playoff" && g!(c.poTitle).t() { let r = es.busca(k!("tag"), &"reg".into()); let l = if r.t() { en(&orden_fase(&r), 0) } else { U }; if l.t() { s!(t.regChamp = &l); hc.push(obj! { season: &se, champ: nom(&l), runner: "", third: "", cid: &l, kind: "Fase regular" }); let cc = club(&l); if palm && cc.t() { suma_titulo(&cc, t, &format!("{nombre} (fase regular)"), &format!("{ktx} (fase regular)")); } } }
     if let Some((n, c)) = mv { g!(h.mvps).push(obj! { season: &se, n: n, c: c }); }
@@ -68,7 +70,7 @@ pub fn prepara_partido(t: &V, st: &V, m: &V, o: &V) -> V {
     let ctx = obj! { classic: rivalidad(&hi, &ai), decider: fin || ((g!(st.type) == "league" || g!(st.type) == "groups") && { let id = g!(m.id); definitorios(t).iter().any(|x| g!(x.id) == id) }), final: fin, needWinner: ko && leg != 1.0 };
     if leg == 2.0 { let c = cruce_de(st, m); let p = g!(st.M).get(&g!(c.legs[0])); s!(ctx.agg = obj! { h: g!(p.r.ag), a: g!(p.r.hg) }); }
     let (mut kind, mut est) = ("home", g!(h.stadium)); if g!(m.neutral).t() { kind = "neutral"; est = g!(t.venue); if !est.t() { let mut b: Option<(f64, V)> = None; for id in g!(t.teams).lista() { let c = club(&id); if !c.t() { continue; } let e = g!(c.stadium); let q = g!(e.cap).n(); if b.as_ref().is_none_or(|x| q > x.0) { b = Some((q, e)); } } est = b.unwrap().1; } }
-    let x = partido::prepara(&h, &a, &obj! { kind: kind, st: est, ctx: ctx, susp: o.sub(k!("susp")).t() }); s!(x.h.club = h); s!(x.a.club = a); s!(x.h.useClub = true); s!(x.a.useClub = true); s!(x.force = fuerza(t, st, m)); x
+    let x = partido::prepara(&h, &a, &obj! { kind: kind, st: est, ctx: ctx, susp: o.sub(k!("susp")).t() }); s!(x.h.club = h); s!(x.a.club = a); s!(x.h.useClub = true); s!(x.a.useClub = true); s!(x.force = fuerza(t, st, m)); let kv = k_ajuste(g!((aj()).varK)); if kv != 1.0 { s!(x.sorp = kv); } x
 }
 /// Media con la que arranca la temporada siguiente: la actual más lo acumulado por las estadísticas dinámicas
 pub fn fuerza_siguiente(t: &V, keep: &V, dy: &V) -> V {
