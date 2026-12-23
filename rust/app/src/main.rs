@@ -47,6 +47,8 @@ fn main() {
         .with_asynchronous_custom_protocol("cls".into(), move |_, r, listo| if r.uri().path().starts_with("/_/") { let c = cc.clone(); std::thread::spawn(move || listo.respond(pedido(&c, &r).unwrap_or_else(|e| responde(500, "text/plain; charset=utf-8", e.to_string().into_bytes())))); } else { listo.respond(archivo(&r)) })
         .with_ipc_handler(move |r| if r.body() == "listo" { let _ = b.send_event(Suceso::Guardado); }).with_on_page_load_handler(move |e, _| if matches!(e, wry::PageLoadEvent::Finished) { let _ = titulo.send_event(Suceso::Lista); })
         .with_download_started_handler(move |_, p| match guardar::pregunta(hwnd, p) { Some(x) => { *p = x; true } None => false })
+        // la página es solo la del juego: sin preguntas del navegador, como antes (por ejemplo, al exportar varios archivos seguidos)
+        .with_permission_handler(|_| wry::PermissionResponse::Allow)
         .with_navigation_handler(|u| u.starts_with("http://cls.localhost/") || u.starts_with("blob:")).with_hotkeys_zoom(false).with_browser_accelerator_keys(false).with_default_context_menus(false)
         .with_additional_browser_args("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required").with_url("cls://localhost/").build(&ventana);
     let web = match web { Ok(w) => w, Err(e) => return avisa(&format!("Falta un componente de Windows que el juego necesita: Microsoft Edge WebView2.\nInstálalo desde https://go.microsoft.com/fwlink/p/?LinkId=2124703 y vuelve a abrir el juego.\n\n{e}")) };
