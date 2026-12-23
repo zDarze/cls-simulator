@@ -30,11 +30,13 @@ pub fn crece(p: &V) -> f64 { let pot = potencial(p); let (e, o) = (g!(p.age).n()
 /// media desde, media hasta, precio desde, precio hasta (millones)
 const PRECIOS: [(f64, f64, f64, f64); 9] = [(1.0, 20.0, 0.05, 0.95), (21.0, 40.0, 1.0, 5.0), (41.0, 60.0, 6.0, 10.0), (61.0, 75.0, 11.0, 25.0), (76.0, 80.0, 26.0, 50.0), (81.0, 85.0, 51.0, 75.0), (86.0, 90.0, 76.0, 130.0), (91.0, 95.0, 131.0, 180.0), (96.0, 99.0, 212.0, 228.0)];
 pub fn precio_base(o: f64) -> f64 { let t = PRECIOS.iter().find(|x| o <= x.1).unwrap_or(&PRECIOS[8]); 1e6 * (t.2 + (t.3 - t.2) * entre((o - t.0) / (t.1 - t.0), 0.0, 1.0)) }
-/// Valor de mercado: precio de su categoría ajustado por edad, potencial, contrato, lesión e importancia en el plantel (q, opcional)
-pub fn valor(p: &V, q: &V) -> f64 {
+/// Cuánto pesa el club en el precio: con grandeza 4 (la normal) no cambia; con 1 vale 30% menos y con 10, 60% más
+fn k_club(id: &V) -> f64 { if id.t() { 0.6 + grandeza(id) * 0.1 } else { 1.0 } }
+/// Valor de mercado: precio de su categoría ajustado por edad, potencial, contrato, lesión, importancia en el plantel (q, opcional) y grandeza del club (id, opcional)
+pub fn valor(p: &V, q: &V, id: &V) -> f64 {
     let (e, o) = (g!(p.age).n(), g!(p.ovr).n()); let up = mx(0.0, potencial(p) - o); let mut v = precio_base(o); if g!(p.nat) != "XX" { v *= if e <= 21.0 { 1.0 + mn(0.35, up / 60.0) } else if e <= 27.0 { 1.0 + mn(0.2, up / 100.0) } else if e <= 30.0 { 0.95 } else if e <= 32.0 { 0.75 } else if e <= 34.0 { 0.5 } else { 0.3 }; }
     let c = g!(p.ctr); if c.hay() { v *= if c.n() <= 0.0 { 0.6 } else if c == 1.0 { 0.9 } else { 1.0 }; } let i = g!(p.inj).n(); if i > 0.0 { v *= mx(0.75, 1.0 - 0.03 * i); }
-    if q.t() { let id = g!(p.id); v *= if g!(q.captain) == id { 1.1 } else if g!(q.starters).tiene(&id) { 1.05 } else { 0.92 }; } mx(2e4, if v >= 1e6 { red(v / 1e5) * 1e5 } else { red(v / 1e4) * 1e4 })
+    if q.t() { let id = g!(p.id); v *= if g!(q.captain) == id { 1.1 } else if g!(q.starters).tiene(&id) { 1.05 } else { 0.92 }; } v *= k_club(id); mx(2e4, if v >= 1e6 { red(v / 1e5) * 1e5 } else { red(v / 1e4) * 1e4 })
 }
 fn sueldo_de(e: f64, o: f64) -> f64 { let f = if e <= 20.0 { 0.5 } else if e <= 22.0 { 0.75 } else if e <= 30.0 { 1.0 } else if e <= 33.0 { 0.85 } else { 0.55 }; mx(1e4, red(precio_base(o) * 0.055 * f / 1e3) * 1e3) }
 /// El sueldo anual es una fracción del precio de su categoría: así sueldos, fichajes e ingresos se mueven en la misma escala en clubes chicos y grandes
@@ -96,7 +98,7 @@ pub fn reemplazo_cantera(y: &V, cid: &V, viejo: &V) -> V {
 pub fn jerarquia(y: &V, id: &V) -> f64 { let b = y.crea(k!("base"), || obj! {}); let x = b.get(id); if x.hay() { return x.n(); } let m = media_sistema(y, id); b.set(id, m.into()); m }
 pub type Tamano = HashMap<S, f64>;
 pub fn tam(t: &Tamano, id: &V) -> f64 { t.get(&id.s()).copied().unwrap_or(f64::NAN) }
-fn percentil(v: &[f64]) -> Vec<f64> { let mut o = v.to_vec(); o.sort_by(f64::total_cmp); let n = v.len(); v.iter().map(|x| if n < 2 { 0.5 } else { let a = o.partition_point(|y| y < x); let b = o.partition_point(|y| y <= x); (a as f64 + ((b - a) as f64 - 1.0) / 2.0) / (n as f64 - 1.0) }).collect() }
+pub fn percentil(v: &[f64]) -> Vec<f64> { let mut o = v.to_vec(); o.sort_by(f64::total_cmp); let n = v.len(); v.iter().map(|x| if n < 2 { 0.5 } else { let a = o.partition_point(|y| y < x); let b = o.partition_point(|y| y <= x); (a as f64 + ((b - a) as f64 - 1.0) / 2.0) / (n as f64 - 1.0) }).collect() }
 /// Tamaño de cada club (0 a 1) según jerarquía, socios y, si se editó, su Grandeza. `editor` = con los planteles del editor, antes de empezar
 pub fn tamanos(y: &V, editor: bool) -> Tamano {
     let ids = clubes(y); let h = percentil(&ids.iter().map(|id| if editor { media_id(id) } else { jerarquia(y, id) }).collect::<Vec<_>>()); let cs: Vec<V> = ids.iter().map(club).collect(); let m = percentil(&cs.iter().map(|c| g!(c.members).no(0.0)).collect::<Vec<_>>());
@@ -137,8 +139,8 @@ pub fn gastable(y: &V, id: &V) -> f64 { if !g!(y.eco).t() { return presupuesto(y
 fn joya(y: &V, p: &V) -> bool { g!(p.gem).n() > g!(y.season).n() }
 /// Vende al jugador que más alivia las cuentas: primero dentro del sistema y, si nadie puede, al exterior
 fn vende_uno(y: &V, id: &V, por: &str, rebaja: f64) -> f64 {
-    let q = plantel_de(y, id); let pl = g!(q.players).lista(); let arq = pl.iter().filter(|p| g!(p.pos) == "ARQ").count(); let mut l: Vec<V> = pl.into_iter().filter(|p| !joya(y, p) && !g!(p.loan).t() && (g!(p.pos) != "ARQ" || arq > 1)).collect(); ordena(&mut l, |a, b| { let x = valor(b, &U); x - valor(a, &U) });
-    let i = if rnd().si(0.6) { 0 } else { 1 }; let Some(p) = l.get(i.min(l.len().max(1) - 1)) else { return 0.0 }; let v = red(valor(p, &q) * rebaja); let o = g!(p.ovr).n();
+    let q = plantel_de(y, id); let pl = g!(q.players).lista(); let arq = pl.iter().filter(|p| g!(p.pos) == "ARQ").count(); let mut l: Vec<V> = pl.into_iter().filter(|p| !joya(y, p) && !g!(p.loan).t() && (g!(p.pos) != "ARQ" || arq > 1)).collect(); ordena(&mut l, |a, b| { let x = valor(b, &U, &U); x - valor(a, &U, &U) });
+    let i = if rnd().si(0.6) { 0 } else { 1 }; let Some(p) = l.get(i.min(l.len().max(1) - 1)) else { return 0.0 }; let v = red(valor(p, &q, id) * rebaja); let o = g!(p.ovr).n();
     let mut a: Vec<(V, f64)> = clubes(y).into_iter().filter(|z| z != id).filter_map(|z| { let x = gastable(y, &z); if x >= v && media(&plantel_de(y, &z)) <= o + 6.0 { Some((z, x)) } else { None } }).collect(); ordena(&mut a, |a, b| b.1 - a.1);
     if let Some((z, _)) = a.first() { pase(y, id, z, &g!(p.id), v, false, por); } else { al_exterior(y, id, p, red(v * 0.85), por, ""); } v
 }
