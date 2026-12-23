@@ -1,14 +1,17 @@
 {
   "name": "cls-simulator",
   "productName": "CLS Simulator",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "CLS Simulator - aplicación de escritorio",
-  "main": "main.js",
   "scripts": {
-    "start": "electron .",
-    "dist": "electron-builder --win --publish never",
+    "start": "node scripts/build-motor.js && node scripts/build-app.js && \"dist/app/CLS Simulator.exe\"",
+    "motor": "node scripts/build-motor.js",
+    "app": "node scripts/build-app.js",
+    "dist": "npm run motor && npm run app && npm run instalador",
+    "instalador": "electron-builder --win --prepackaged dist/app --publish never",
+    "test": "node tests/partidos.mjs && node tests/torneos.mjs && node tests/gestion.mjs && node tests/temporadas.mjs 4 && node tests/mercado.mjs && node tests/aeri.mjs",
     "www": "node scripts/build-www.js",
-    "android:sync": "npm run www && cap sync android"
+    "android:sync": "npm run motor && npm run www && cap sync android"
   },
   "build": {
     "appId": "com.cls.simulator",
@@ -16,38 +19,29 @@
     "directories": {
       "buildResources": "build"
     },
-    "files": [
-      "main.js",
-      "preload.js",
-      "presence.js",
-      "index.html",
-      "assets/**/*",
-      "build/icon.png"
-    ],
     "win": {
       "target": "nsis",
-      "icon": "build/icon.png"
+      "icon": "build/icon.ico"
     },
     "nsis": {
       "artifactName": "CLS-Simulator-Setup-${version}.${ext}",
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "include": "build/installer.nsh",
+      "packElevateHelper": false
     },
     "publish": [
       {
         "provider": "github",
         "releaseType": "release"
       }
-    ]
-  },
-  "dependencies": {
-    "electron-updater": "^6.8.11"
+    ],
+    "electronVersion": "45.8.2"
   },
   "devDependencies": {
     "@capacitor/android": "^9.2.0",
     "@capacitor/cli": "^9.2.0",
     "@capacitor/core": "^9.2.0",
-    "electron": "^45.8.2",
     "electron-builder": "^26.18.0"
   }
 }

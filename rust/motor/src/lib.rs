@@ -1,0 +1,20 @@
+//! Motor de CLS Simulator: partidos, competiciones, temporadas, mercado y economía.
+//! Se compila a WebAssembly y corre dentro de la ventana, sobre los mismos objetos que muestra la interfaz.
+#![allow(clippy::new_ret_no_self)]
+pub mod valor;
+pub mod azar;
+pub mod base;
+pub mod partido;
+pub mod registro;
+pub mod tablas;
+pub mod torneo;
+pub mod avance;
+pub mod sistema;
+pub mod calendario;
+pub mod economia;
+pub mod mercado;
+pub mod carrera;
+pub mod temporada;
+pub mod internacional;
+mod puente;
+mod tabla;

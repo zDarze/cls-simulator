@@ -16,6 +16,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # las pruebas comparan con la 1.0.7
 
       - uses: actions/setup-node@v4
         with:
@@ -28,10 +30,22 @@ jobs:
       - shell: bash
         run: node scripts/notas.js > build/release-notes.md
 
-      # Guardado, copias de seguridad e importación en la app de PC real
-      - run: npx electron scripts/test-saves.js
+      # Motor, aplicación e instalador
+      - run: rustup target add wasm32-unknown-unknown
+      - run: npm run dist
 
-      - run: npx electron-builder --win --publish never
+      # El motor da lo mismo que la 1.0.7 y los archivos se guardan bien, también en la aplicación real
+      - run: npm test
+      - run: cargo test -p datos -p cls-simulator
+        working-directory: rust
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cls-simulator-windows
+          path: |
+            dist/app
+            dist/CLS-Simulator-Setup-*.exe
+
+      - run: node tests/guardado.mjs
 
       # El auto-updater baja el archivo que nombra latest.yml: tiene que existir con ese mismo nombre
       - shell: bash
@@ -61,6 +75,7 @@ jobs:
 
       - run: npm ci --ignore-scripts
 
+      - run: rustup target add wasm32-unknown-unknown
       - run: npm run android:sync
 
       # nueva.apk es el mismo juego con un número mayor: la prueba de actualización lo ofrece para instalar
@@ -96,13 +111,11 @@ jobs:
           arch: x86_64
           profile: pixel_6
           working-directory: android
-          script: ./gradlew connectedDebugAndroidTest
+          script: sh ../scripts/probar-android.sh
 
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: resultados
           path: |
-            android/app/build/reports/androidTests
-            android/app/build/outputs/androidTest-results
-            android/app/build/outputs/connected_android_test_additional_output
+            android/app/build/outputs/pruebas

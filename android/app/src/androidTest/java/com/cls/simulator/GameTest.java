@@ -50,7 +50,9 @@ public class GameTest {
             if (!v.isEmpty() && !v.equals("null")) return v;
             Thread.sleep(250);
         }
-        throw new AssertionError("sin respuesta: " + js);
+        eval(s, "window.__f=0;requestAnimationFrame(()=>__f=1);0");
+        Thread.sleep(2000);
+        throw new AssertionError("sin respuesta: " + js + " | " + eval(s, "JSON.stringify({va:window.__p,pantalla:CLS.scr,oculta:document.hidden,dibuja:window.__f,ventanas:document.querySelector('#modals').textContent.slice(0,80)})"));
     }
 
     private static final String READY = "window.CLS&&CLS.scr&&document.querySelector('#app').children.length?CLS.scr:''";
@@ -232,7 +234,7 @@ public class GameTest {
         }
     }
 
-    /** Las 11 estéticas, pantalla por pantalla: sin errores y sin que nada se salga de costado */
+    /** Las 12 estéticas, pantalla por pantalla: sin errores y sin que nada se salga de costado */
     @Test
     public void allLooks() throws Exception {
         try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
@@ -241,11 +243,12 @@ public class GameTest {
                 "const C=CLS;C.db.set.music=0;C.LEAGUES.slice(0,1).forEach(l=>C.importLeague(l.id));" +
                 "const T=C.Tourn.create({format:'liga',name:'Liga Prueba',double:true,teams:C.db.clubs.slice(0,14).map(c=>c.id)});C.db.tourns.push(T);" +
                 "for(let i=0;i<30;i++){const n=C.Tourn.nextMatch(T);C.Tourn.apply(T,n.st,n.M,C.quickSim(C.Tourn.prepare(T,n.st,n.M,{})))}window.__t=T;return 'ok'"));
-            for (String look : new String[] { "promiedos", "sofaweb", "nineweb", "cllweb", "clasico", "wfs", "retro", "prom", "cll", "wfsold", "repromiedos" }) {
-                assertEquals(look, "", run(s, "const C=CLS,bad=[];C.db.aesth='" + look + "';C.applyTheme();" +
-                    "for(const n of ['menu','amistoso','gira','tmenu','tcreate','lmenu','intl','clubs','club','config','tview']){C.go(n,n==='club'?C.db.clubs[0].id:n==='tview'?{T:__t}:undefined);" +
+            for (String look : new String[] { "aeri", "promiedos", "sofaweb", "nineweb", "cllweb", "clasico", "wfs", "retro", "prom", "cll", "wfsold", "repromiedos" }) {
+                assertEquals(look, "bien", run(s, "const C=CLS,bad=[];C.db.aesth='" + look + "';C.applyTheme();document.querySelector('#modals').replaceChildren();window.__ms=[];" +
+                    "for(const n of ['menu','amistoso','gira','tmenu','tcreate','lmenu','intl','clubs','club','config','tview']){window.__p='" + look + " '+n;const t0=performance.now();C.go(n,n==='club'?C.db.clubs[0].id:n==='tview'?{T:__t}:undefined);" +
                     "await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60)));if(!document.documentElement.classList.contains('mob-s'))bad.push(n+': sin diseño móvil');" +
-                    "if(document.documentElement.scrollWidth>innerWidth+1)bad.push(n+': se sale '+document.documentElement.scrollWidth+'/'+innerWidth)}return bad.concat(__e).join(' | ')"));
+                    "if(document.documentElement.scrollWidth>innerWidth+1)bad.push(n+': se sale '+document.documentElement.scrollWidth+'/'+innerWidth);__ms.push(n+' '+Math.round(performance.now()-t0))}return bad.concat(__e).join(' | ')||'bien'"));
+                System.out.println("CLS " + look + " ms por pantalla: " + eval(s, "__ms.join(', ')"));
                 shot(look + "-torneo");
                 eval(s, "CLS.go('menu')");
                 shot(look + "-menu");
@@ -259,7 +262,7 @@ public class GameTest {
         try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
             waitFor(s, READY);
             assertEquals("ok", run(s, "const C=CLS;C.db.set.music=0;if(C.db.clubs.length<2)C.importLeague(C.LEAGUES[0].id);C.db.set.speed='x1';" +
-                "C.go('match',{setup:C.prepareSetup(C.db.clubs[0],C.db.clubs[1],{}),friendly:true});await new Promise(r=>setTimeout(r,300));document.querySelector('[data-a=mc-start]').click();return 'ok'"));
+                "document.querySelector('#modals').replaceChildren();C.go('match',{setup:C.prepareSetup(C.db.clubs[0],C.db.clubs[1],{}),friendly:true});await new Promise(r=>setTimeout(r,300));document.querySelector('[data-a=mc-start]').click();return 'ok'"));
             waitFor(s, "parseInt(document.querySelector('#mmin').textContent)>1?'corre':''");
             shot("partido");
             s.moveToState(Lifecycle.State.CREATED);

@@ -1,0 +1,15 @@
+// Lo que cambia en el mercado desde la 1.0.8: el precio según la grandeza del club y los grandes que buscan a las figuras de clubes chicos.   Uso: node tests/mercado.mjs [temporadas]
+import assert from 'node:assert/strict'; import { abre, nuevo } from './entorno.mjs';
+const N = +process.argv[2] || 12, { C, semilla } = await abre(nuevo(), { motor: true }), Tn = C.Tourn; C.save = C.toast = () => { }; C.setDB(null); for (const l of ['arg', 'esp']) C.importLeague(l);
+const L = C.db.clubs, p = { id: 'x', name: 'X', age: 25, ovr: 75, pot: 75, nat: 'AR', pos: 'DEL', ctr: 3 }, [a] = L, v = big => { a.big = big; return C.pValue(p, null, a.id); };
+const base = C.pValue(p); assert.equal(v(undefined), base); assert.equal(v(4), base); let antes = 0; for (let g = 1; g <= 10; g++) { assert.ok(v(g) > antes, 'más grandeza, más caro'); antes = v(g); } assert.ok(Math.abs(v(1) / base - 0.7) < 0.01 && Math.abs(v(10) / base - 1.6) < 0.01); delete a.big;
+const liga = C.db.cats.map(k => L.filter(c => c.catId === k.id)).filter(x => x.length > 15); let figuras = 0, ofertas = 0, ventas = 0, conVarios = 0;
+for (let i = 0; i < N; i++) {
+  semilla(900 + i); const L2 = liga[i % liga.length].slice(0, 20); L2.forEach((c, k) => { c.big = 1 + (k * 7) % 10; delete c.eco; });
+  const s = Tn.sysNew('S' + i); s.market = true; s.eco = i % 3 > 0; if (i === N - 1) s.figs = false; Tn.sysComp(s, { name: 'Liga', teams: L2.map(c => c.id), cfg: { format: 'liga', double: true } }); C.db.systems = [s]; if (s.eco) Tn.ecoSeed(s); Tn.sysStart(s); for (const x of Tn.seasonRun(s)); Tn.mktGen(s);
+  const O = s.mkt.offers, F = O.filter(o => o.fig), T = Tn.sizeMap(s), por = new Map(); if (i === N - 1) { assert.equal(F.length, 0); break; }
+  for (const o of F) { por.set(o.pid, (por.get(o.pid) || 0) + 1); assert.ok(T[o.seller] < T[o.buyer], 'de un chico a un grande'); assert.equal(C.club(o.seller).catId, C.club(o.buyer).catId); const q = Tn.sqOf(s, o.seller), j = q.players.find(x => x.id === o.pid); assert.ok(o.v >= C.pValue(j, q, o.seller), 'se paga de más'); assert.match(o.fig, /de nota en \d+ partidos/); }
+  figuras += por.size; ofertas += F.length; conVarios += [...por.values()].filter(x => x > 1).length; if (i < 2) console.log(F.map(o => `${C.clubName(o.buyer)} quiere a ${o.name} (${o.pos} ${o.ovr}) de ${C.clubName(o.seller)}: ${C.money(o.v)}. ${o.fig}`).join('\n'), '\n', (s.news || []).find(n => n.txt.includes('gran temporada')));
+  Tn.mktAuto(s); const ok = O.filter(o => o.st === 'a').map(o => o.pid); assert.equal(new Set(ok).size, ok.length, 'nadie se vende dos veces'); Tn.mktConfirm(s); for (const o of F.filter(o => o.st === 'a')) { ventas++; assert.ok(Tn.sqOf(s, o.buyer).players.some(x => x.id === o.pid)); assert.ok(!Tn.sqOf(s, o.seller).players.some(x => x.id === o.pid)); }
+}
+assert.ok(figuras >= N / 2 && conVarios > 0 && ventas > 0, `figuras ${figuras}, con varios interesados ${conVarios}, ventas ${ventas}`); console.log(`✓ mercado: ${figuras} figuras de clubes chicos, ${ofertas} ofertas de grandes, ${conVarios} con varios interesados, ${ventas} fichados`);

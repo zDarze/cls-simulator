@@ -5,11 +5,11 @@ La app de escritorio le avisa a Discord qué está haciendo el usuario (menú, p
 ## Qué configurar (una sola vez)
 
 1. Entrá a https://discord.com/developers/applications y creá una aplicación llamada **CLS Simulator** (o usá la que ya tengas registrada). Ese nombre es el que Discord muestra como "Jugando a …".
-2. En **General Information**, copiá el **Application ID** y pegalo en `main.js`:
-   ```js
-   const DISCORD_CLIENT_ID = '123456789012345678';
+2. En **General Information**, copiá el **Application ID** y pegalo en `rust/app/src/discord.rs`:
+   ```rust
+   const APP: &str = "123456789012345678";
    ```
-   Ya está configurado: `1584445838598475826`. Si queda vacío, la integración se desactiva.
+   Ya está configurado: `1584445838598475826`.
 3. En **Rich Presence → Art Assets**, subí estas imágenes (mínimo 512×512) con estos nombres exactos:
 
    | Nombre (key) | Para qué se usa |
@@ -36,4 +36,4 @@ En Discord, el usuario necesita tener activado **Configuración → Privacidad d
 | Campeonato libre | Compitiendo en un campeonato libre | Sistema · Temporada |
 | Clubes, amistoso, gira, menús de torneos | Texto de esa pantalla | Club editado, si aplica |
 
-Los textos están en `C.presence` dentro de `index.html`; la conexión con Discord está en `presence.js`.
+Los textos están en `C.presence` dentro de `index.html`; la conexión con Discord está en `rust/app/src/discord.rs`.

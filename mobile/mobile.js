@@ -41,7 +41,7 @@
 
   const next = () => {
     const nx = $('#app .nx'), box = nx && nx.querySelector('.nx-c'); if (!box) return;
-    const host = C.skin() ? $('#app main') : app; let at = nx; while (at.parentElement !== host) at = at.parentElement;
+    const host = $('#app main') || app; let at = nx; while (at.parentElement !== host) at = at.parentElement;
     const strip = el('section', 'm-next'), more = el('div', 'm-more'), b = el('button', 'ic', '⋯'); strip.setAttribute('aria-label', 'Próximo partido');
     more.append(...box.querySelectorAll(':scope>button:not([data-a=tv-sim])')); b.setAttribute('aria-label', 'Más formas de simular'); b.dataset.a = 'mob-more'; box.append(b, more);
     const from = nx.parentElement; host.insertBefore(strip, at); strip.append(nx); if (!from.children.length) from.remove();
@@ -92,6 +92,7 @@
   const label = h => h.textContent.split('(')[0].trim();
   const DECOR = {
     config: () => {
+      if (C.db.aesth === 'aeri') return; // Aeri ya trae los ajustes en categorías
       const top = $('#app .top'), parts = []; let cur;
       for (let n = top.nextElementSibling; n; n = n.nextElementSibling) {
         const h = n.matches('h2') ? n : n.querySelector(':scope>h2');

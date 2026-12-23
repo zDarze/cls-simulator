@@ -1,0 +1,14 @@
+[workspace]
+resolver = "2"
+members = ["motor", "datos", "app"]
+default-members = ["motor", "datos"]
+
+[profile.release]
+opt-level = "s" # mide igual de rápido que 3 y pesa 500 KB menos
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[profile.dev]
+opt-level = 1

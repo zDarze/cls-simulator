@@ -1,0 +1,11 @@
+[package]
+name = "motor"
+version = "1.0.8"
+edition = "2021"
+description = "Motor de CLS Simulator: partidos, competiciones, temporadas, economía, mercado y noticias"
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+libm = "0.2"
