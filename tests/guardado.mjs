@@ -42,7 +42,7 @@ try {
   const imp = async txt => { await js(`CLS.pickFile=(a,cb)=>cb(${JSON.stringify(txt)});document.body.insertAdjacentHTML('beforeend','<i data-a="imp-all" id="yy"></i>');document.querySelector('#yy').click();document.querySelector('#yy').remove()`); };
   await imp(out); await click('cf-ok'); for (let i = 0; i < 100 && json(db).coins !== 222; i++) await espera(100); // con la PC ocupada tarda más
   assert.equal(json(db).coins, 222); assert.equal(json(db).audios, undefined);
-  assert.equal(await js("const b=await CLS.songGet('aud1'),a=new Uint8Array(await b.arrayBuffer());return b.type+a.length+a.every((v,i)=>v===(i*7&255))"), 'audio/mpeg200000true');
+  assert.equal(await js("let b;for(let i=0;i<100&&!(b=await CLS.songGet('aud1'));i++)await new Promise(r=>setTimeout(r,100));const _=0,a=new Uint8Array(await b.arrayBuffer());return b.type+a.length+a.every((v,i)=>v===(i*7&255))"), 'audio/mpeg200000true');
   assert.equal(json(path.join(bak, baks('antes').at(-1))).coins, 333);
 
   // un archivo de una versión más nueva se rechaza sin cambiar nada
@@ -57,6 +57,9 @@ try {
   // se conservan 4 por tipo y no se aceptan nombres con rutas
   await js("for(let i=1;i<8;i++)await clsFS.backup('2020010100000'+i+'-dia','{}')");
   assert.equal(baks('dia').length, 4);
+  // con otra cantidad elegida en Configuración, se conserva esa
+  await js("CLS.db.set.bakN=2;for(let i=1;i<6;i++){await clsFS.backup('2021010100000"+"'+i+'-antes','{}',CLS.bakKeep())}");
+  assert.equal(baks("antes").length, 2); await js("CLS.db.set.bakN=6;for(let i=1;i<8;i++)await clsFS.backup('2022010100000'+i+'-antes','{}',CLS.bakKeep())"); assert.equal(baks("antes").length, 6);
   await assert.rejects(js("return clsFS.readBackup('../db')"));
 
   // al cerrar con la X se guarda lo último, aunque todavía no se haya escrito, y al volver a abrir está
