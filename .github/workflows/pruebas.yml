@@ -111,13 +111,11 @@ jobs:
           arch: x86_64
           profile: pixel_6
           working-directory: android
-          script: ./gradlew connectedDebugAndroidTest
+          script: sh ../scripts/probar-android.sh
 
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: resultados
           path: |
-            android/app/build/reports/androidTests
-            android/app/build/outputs/androidTest-results
-            android/app/build/outputs/connected_android_test_additional_output
+            android/app/build/outputs/pruebas
