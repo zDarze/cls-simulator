@@ -876,6 +876,9 @@ body.th-aeri .pill{background:rgba(255,255,255,.12);border-color:transparent;fon
 body.th-aeri .tabs{gap:8px}body.th-aeri .tabs button{border-radius:12px;background:rgba(255,255,255,.09)}body.th-aeri .tabs button.on,body.th-aeri .seg button.on{background:#fff;color:#17121f}
 body.th-aeri .seg{background:rgba(8,5,14,.26);border-radius:14px}body.th-aeri .seg button{border-radius:11px}body.th-aeri .seg button.on i{background:rgba(23,18,31,.14);color:inherit}
 body.th-aeri .it{border-radius:11px}body.th-aeri .it.sel{background:rgba(255,255,255,.2);color:#fff}
+/* visor de torneo: las fechas ocupan lo justo y la tabla entra completa; con la barra lateral, el corte a dos columnas llega antes */
+body.th-aeri .tv3{grid-template-columns:minmax(250px,335px) minmax(420px,1fr) minmax(205px,225px)}body.th-aeri .tv3 .it[data-a=tv-m]{padding:3px 4px;font-size:13px}body.th-aeri .tv3 .it[data-a=tv-m]>b{min-width:40px!important}body.th-aeri .tv3>.card:first-child{padding:12px 10px}
+@media(max-width:1240px){body.th-aeri .tv3{grid-template-columns:minmax(260px,1fr) minmax(205px,280px)}body.th-aeri .tv3>.card:nth-child(2){grid-column:1/-1;order:3}}@media(max-width:720px){body.th-aeri .tv3{grid-template-columns:minmax(0,1fr)}}
 body.th-aeri .tbl th{font-weight:600;color:var(--mut);border-bottom-color:rgba(255,255,255,.12)}body.th-aeri .tbl td{border-bottom-color:rgba(255,255,255,.06)}body.th-aeri .statscroll{border-color:rgba(255,255,255,.09);border-radius:14px}body.th-aeri .statscroll .tbl th{background:var(--wth)}
 body.th-aeri .ov{background:rgba(6,3,11,.7)}body.th-aeri .md{background:var(--sf);border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:20px;box-shadow:0 24px 70px rgba(0,0,0,.5)}
 body.th-aeri .tt{background:#1b1624;border-color:rgba(255,255,255,.14);border-radius:14px}body.th-aeri .pg{background:rgba(8,5,14,.4)}body.th-aeri .pg i{background:#fff}
