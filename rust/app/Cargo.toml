@@ -16,3 +16,6 @@ serde_json = "1"
 ureq = { version = "3", default-features = false, features = ["native-tls", "platform-verifier"] }
 sha2 = "0.10"
 base64 = "0.22"
+# las mismas versiones que usa wry
+webview2-com = "0.39"
+windows-core = "0.62"

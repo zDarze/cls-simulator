@@ -189,6 +189,8 @@ dependencies = [
  "sha2 0.10.9",
  "tao",
  "ureq",
+ "webview2-com",
+ "windows-core",
  "wry",
 ]
 
