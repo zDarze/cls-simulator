@@ -45,7 +45,7 @@ public class GameTest {
     }
 
     private static String waitFor(ActivityScenario<MainActivity> s, String js) throws Exception {
-        for (int i = 0; i < 1200; i++) { // hasta 5 minutos: el emulador de GitHub dibuja sin placa de video
+        for (int i = 0; i < 240; i++) {
             String v = eval(s, js);
             if (!v.isEmpty() && !v.equals("null")) return v;
             Thread.sleep(250);
@@ -244,10 +244,10 @@ public class GameTest {
                 "const T=C.Tourn.create({format:'liga',name:'Liga Prueba',double:true,teams:C.db.clubs.slice(0,14).map(c=>c.id)});C.db.tourns.push(T);" +
                 "for(let i=0;i<30;i++){const n=C.Tourn.nextMatch(T);C.Tourn.apply(T,n.st,n.M,C.quickSim(C.Tourn.prepare(T,n.st,n.M,{})))}window.__t=T;return 'ok'"));
             for (String look : new String[] { "aeri", "promiedos", "sofaweb", "nineweb", "cllweb", "clasico", "wfs", "retro", "prom", "cll", "wfsold", "repromiedos" }) {
-                assertEquals(look, "", run(s, "const C=CLS,bad=[];C.db.aesth='" + look + "';C.applyTheme();document.querySelector('#modals').replaceChildren();window.__ms=[];" +
+                assertEquals(look, "bien", run(s, "const C=CLS,bad=[];C.db.aesth='" + look + "';C.applyTheme();document.querySelector('#modals').replaceChildren();window.__ms=[];" +
                     "for(const n of ['menu','amistoso','gira','tmenu','tcreate','lmenu','intl','clubs','club','config','tview']){window.__p='" + look + " '+n;const t0=performance.now();C.go(n,n==='club'?C.db.clubs[0].id:n==='tview'?{T:__t}:undefined);" +
                     "await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60)));if(!document.documentElement.classList.contains('mob-s'))bad.push(n+': sin diseño móvil');" +
-                    "if(document.documentElement.scrollWidth>innerWidth+1)bad.push(n+': se sale '+document.documentElement.scrollWidth+'/'+innerWidth);__ms.push(n+' '+Math.round(performance.now()-t0))}return bad.concat(__e).join(' | ')"));
+                    "if(document.documentElement.scrollWidth>innerWidth+1)bad.push(n+': se sale '+document.documentElement.scrollWidth+'/'+innerWidth);__ms.push(n+' '+Math.round(performance.now()-t0))}return bad.concat(__e).join(' | ')||'bien'"));
                 System.out.println("CLS " + look + " ms por pantalla: " + eval(s, "__ms.join(', ')"));
                 shot(look + "-torneo");
                 eval(s, "CLS.go('menu')");
