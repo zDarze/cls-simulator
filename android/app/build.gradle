@@ -59,6 +59,7 @@ dependencies {
     implementation project(':capacitor-android')
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test:core:1.7.0"
+    androidTestImplementation "androidx.test:runner:1.7.0" // sin esto las pruebas no arrancan y gradle no avisa
 }
 
 apply from: 'capacitor.build.gradle'
