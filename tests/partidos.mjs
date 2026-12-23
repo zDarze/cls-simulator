@@ -7,7 +7,8 @@ let fallas0 = 0;
 const azar = q => fallas0 !== fallas ? (fallas0 = fallas) : mira(q + ' (azar)', (C, e) => e.eval('Math.random()'));
 for (const e of [A, B]) { e.C.setDB(null); e.semilla(7); }
 for (const l of ['arg', 'esp', 'bra', 'fra', 'ger']) mira('importLeague ' + l, C => { C.importLeague(l); return C.db; }); azar('ligas');
-mira('nombres', C => Object.keys(C.COUNTRIES).flatMap(k => Array.from({ length: 60 }, () => C.nameFor(k)))); azar('nombres');
+/* las nacionalidades de la 1.0.7: las que se agregaron después no existen allá */
+mira('nombres', C => Object.keys(A.C.COUNTRIES).flatMap(k => Array.from({ length: 60 }, () => C.nameFor(k)))); azar('nombres');
 mira('medias', C => C.db.clubs.slice(0, 40).map((c, i) => { C.forceMedia(c, 40 + i); return c.players.map(p => p.ovr); })); azar('medias');
 mira('plan del técnico', C => C.db.clubs.map(c => C.coachPlan(c))); azar('plan');
 const climas = ['soleado', 'ventoso', 'despejado', 'nublado', 'lluvioso', 'nevado'];
