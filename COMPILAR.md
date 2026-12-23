@@ -41,6 +41,7 @@ npm test                      # el motor contra la 1.0.7: partidos, torneos, ges
 node tests/temporadas.mjs partida mi-archivo.json   # lo mismo con una partida propia
 node tests/pantallas.mjs      # cada pantalla, estética y botón contra la 1.0.7, en Edge
 node tests/guardado.mjs       # guardado y copias en la aplicación compilada
+node tests/sistema.mjs        # Discord, versiones nuevas y "Guardar como", sin hablar con Discord ni GitHub
 cd rust && cargo test -p datos -p cls-simulator
 ```
 
