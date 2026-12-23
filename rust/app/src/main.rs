@@ -42,6 +42,8 @@ fn main() {
     let bucle = EventLoopBuilder::<Suceso>::with_user_event().build(); let (a, b) = (bucle.create_proxy(), bucle.create_proxy());
     let version = Version::nueva(casa.join("actualizacion"), move |x| { let _ = a.send_event(Suceso::Version(x)); }); let c = Arc::new(Casa { datos, discord: Mutex::new(discord::Discord::nuevo(std::env::var_os("CLS_SIN_DISCORD").is_none())), version });
     let ventana = WindowBuilder::new().with_title("Simulador de Fútbol CLS").with_inner_size(LogicalSize::new(1280.0, 800.0)).with_maximized(true).with_visible(false).with_background_color((0, 0, 0, 255)).with_window_icon(Icon::from_resource(1, None).ok()).build(&bucle).expect("ventana");
+    // solo en las pruebas (con CLS_DATOS): WebView2 no lee su propia variable si el proceso es de administrador, como en GitHub
+    let depura = std::env::var("CLS_DEPURA").ok().filter(|_| aparte.is_some()).and_then(|p| p.parse::<u16>().ok()).map_or(String::new(), |p| format!(" --remote-debugging-port={p}"));
     let mut ctx = WebContext::new(Some(casa.join("webview"))); let cc = c.clone(); let titulo = b.clone(); let hwnd = ventana.hwnd() as _;
     let web = WebViewBuilder::new_with_web_context(&mut ctx).with_background_color((0, 0, 0, 255)).with_initialization_script(include_str!("puente.js"))
         .with_asynchronous_custom_protocol("cls".into(), move |_, r, listo| if r.uri().path().starts_with("/_/") { let c = cc.clone(); std::thread::spawn(move || listo.respond(pedido(&c, &r).unwrap_or_else(|e| responde(500, "text/plain; charset=utf-8", e.to_string().into_bytes())))); } else { listo.respond(archivo(&r)) })
@@ -50,7 +52,7 @@ fn main() {
         // la página es solo la del juego: sin preguntas del navegador, como antes (por ejemplo, al exportar varios archivos seguidos)
         .with_permission_handler(|_| wry::PermissionResponse::Allow)
         .with_navigation_handler(|u| u.starts_with("http://cls.localhost/") || u.starts_with("blob:")).with_hotkeys_zoom(false).with_browser_accelerator_keys(false).with_default_context_menus(false)
-        .with_additional_browser_args("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required").with_url("cls://localhost/").build(&ventana);
+        .with_additional_browser_args(format!("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required{depura}")).with_url("cls://localhost/").build(&ventana);
     let web = match web { Ok(w) => w, Err(e) => return avisa(&format!("Falta un componente de Windows que el juego necesita: Microsoft Edge WebView2.\nInstálalo desde https://go.microsoft.com/fwlink/p/?LinkId=2124703 y vuelve a abrir el juego.\n\n{e}")) };
     if aparte.is_none() || std::env::var_os("CLS_ACTUALIZA").is_some() { c.version.busca(); }
     let mut memoria = memoria::Memoria::nueva(&web); let avisa = bucle.create_proxy();

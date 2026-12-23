@@ -40,7 +40,7 @@ try {
   assert.ok(JSON.parse(out).audios.aud1.startsWith('data:audio/mpeg;base64,'));
   await js("CLS.db.coins=333;CLS.save(true);await new Promise(r=>setTimeout(r,300))");
   const imp = async txt => { await js(`CLS.pickFile=(a,cb)=>cb(${JSON.stringify(txt)});document.body.insertAdjacentHTML('beforeend','<i data-a="imp-all" id="yy"></i>');document.querySelector('#yy').click();document.querySelector('#yy').remove()`); };
-  await imp(out); await click('cf-ok');
+  await imp(out); await click('cf-ok'); for (let i = 0; i < 100 && json(db).coins !== 222; i++) await espera(100); // con la PC ocupada tarda más
   assert.equal(json(db).coins, 222); assert.equal(json(db).audios, undefined);
   assert.equal(await js("const b=await CLS.songGet('aud1'),a=new Uint8Array(await b.arrayBuffer());return b.type+a.length+a.every((v,i)=>v===(i*7&255))"), 'audio/mpeg200000true');
   assert.equal(json(path.join(bak, baks('antes').at(-1))).coins, 333);
