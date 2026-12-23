@@ -41,7 +41,14 @@ impl Azar {
 
 /// Identificador nuevo, con el mismo formato de siempre
 pub fn uid() -> V {
-    const D: &[u8] = b"0123456789abcdefghijklmnopqrstuvwxyz"; let mut x = rnd().r(); let mut s = String::with_capacity(10);
-    for _ in 0..7 { if x == 0.0 { break; } x *= 36.0; let d = x.floor(); s.push(D[d as usize] as char); x -= d; }
+    const D: &[u8] = b"0123456789abcdefghijklmnopqrstuvwxyz"; let mut s = base36(rnd().r());
     let mut t = ahora() as u64; let mut f = [0u8; 3]; for i in (0..3).rev() { f[i] = D[(t % 36) as usize]; t /= 36; } s.push_str(std::str::from_utf8(&f).unwrap()); s.into()
+}
+/// Los primeros 7 decimales de x en base 36, con el mismo redondeo final que toString(36) de JavaScript (x entre 0 y 1)
+fn base36(x: f64) -> String {
+    let (mut x, mut d, mut o) = (x, (0.5 * (f64::from_bits(x.to_bits() + 1) - x)).max(5e-324), Vec::<u32>::new());
+    while x >= d {
+        x *= 36.0; d *= 36.0; let k = x as u32; o.push(k); x -= k as f64;
+        if (x > 0.5 || (x == 0.5 && k & 1 == 1)) && x + d > 1.0 { while let Some(k) = o.pop() { if k < 35 { o.push(k + 1); break; } } break; }
+    } o.iter().take(7).map(|k| char::from_digit(*k, 36).unwrap()).collect()
 }
