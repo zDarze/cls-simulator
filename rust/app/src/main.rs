@@ -4,7 +4,7 @@ mod discord; mod guardar; mod memoria; mod recursos; mod version;
 use datos::Datos;
 use serde_json::Value;
 use std::{borrow::Cow, path::PathBuf, sync::{Arc, Mutex}, time::{Duration, Instant}};
-use tao::{dpi::LogicalSize, event::{Event, WindowEvent}, event_loop::{ControlFlow, EventLoopBuilder}, platform::windows::{IconExtWindows, WindowExtWindows}, window::{Icon, WindowBuilder}};
+use tao::{dpi::LogicalSize, event::{Event, WindowEvent}, event_loop::{ControlFlow, EventLoopBuilder}, platform::windows::{IconExtWindows, WindowExtWindows}, window::{Fullscreen, Icon, WindowBuilder}};
 use version::{Aviso, Version};
 use wry::{http::{Request, Response}, WebContext, WebViewBuilder, WebViewBuilderExtWindows};
 
@@ -71,6 +71,7 @@ fn main() {
             Event::UserEvent(Suceso::Pide(x)) => {
                 let p: Vec<&str> = x.splitn(4, '|').collect(); let id = p.get(1).and_then(|n| n.parse().ok()).unwrap_or(0); let largo = p.get(2).and_then(|n| n.parse().ok()).unwrap_or(0); let (c, avisa) = (c.clone(), avisa.clone());
                 match (p[0], memoria.as_mut()) {
+                    ("pantalla", _) => ventana.set_fullscreen((id == 1).then_some(Fullscreen::Borderless(None))),
                     ("lee", Some(_)) => { let ruta = p[2].to_string(); std::thread::spawn(move || { let d = &c.datos; let r = match ruta.strip_prefix("copia/") { Some(n) => d.lee_copia(n).map(Some), None => d.partida() }; let _ = avisa.send_event(Suceso::Leido(id, r)); }); }
                     ("hueco", Some(m)) => if let Err(e) = m.presta(id, largo) { fin_pedido(id, Some(e.to_string())); },
                     ("graba", Some(m)) => match m.recibe(id, largo) { None => fin_pedido(id, Some("la partida no llegó".into())), Some(x) => { let ruta = p[3].to_string(); std::thread::spawn(move || { let d = &c.datos; let r = match ruta.strip_prefix("copia/") { Some(n) => d.copia(n, &x), None => d.guarda(&x) }; let _ = avisa.send_event(Suceso::Hecho(id, r)); }); } },

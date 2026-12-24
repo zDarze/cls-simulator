@@ -272,7 +272,15 @@ pub fn cierra(y: &V) -> V {
     let datos = paso("careerData"); paso("closeStaff"); if eco { paso("ecoPre"); } paso("newsSeason"); let lab = anio(y); let log = cierra_tablas(y); anota_movimientos(y, &lab); for l in log.lista() { noticia(y, l.txt(), "🔁", obj! { ss: &lab, w: "Cierre" }); }
     if datos.t() && (eco || g!(y.dynamic).t()) { intenta("careers", &[y.clone(), datos]); } y.borra("power"); if g!(y.archive).t() { paso("archive"); }
     if g!(y.sync).t() {
-        for c in g!(y.comps).lista() { let lk = g!(c.tagLink); if !lk.t() || !g!(lk.catId).t() { continue; } for id in g!(c.teams).lista() { let x = club(&id); if x.t() { s!(x.catId = g!(lk.catId)); if g!(lk.tagId).t() { s!(x.tagId = g!(lk.tagId)); } if g!(lk.tagId2).t() { s!(x.tagId2 = g!(lk.tagId2)); } } } } copia_afuera(y);
+        for c in g!(y.comps).lista() {
+            let mas = g!(c.tagMore); let mut ls = vec![g!(c.tagLink)]; if mas.t() { ls.extend(mas.lista()); } ls.retain(|l| l.t() && g!(l.catId).t() && por_id(&g!((db()).cats), &g!(l.catId)).t()); if ls.is_empty() { continue; }
+            for id in g!(c.teams).lista() {
+                let x = club(&id); if !x.t() { continue; } let suya = |l: &&V| g!(l.catId) == g!(x.catId);
+                // el club que ya está en una de las categorías se queda en ella: primero el vínculo con su división, después el de cualquier división
+                let lk = ls.iter().find(|l| suya(l) && g!(l.tagId).t() && g!(l.tagId) == g!(x.tagId)).or_else(|| ls.iter().find(|l| suya(l) && !g!(l.tagId).t())).or_else(|| ls.iter().find(suya)).unwrap_or(&ls[0]);
+                if !suya(&lk) { s!(x.catId = g!(lk.catId)); s!(x.tagId = Nul); s!(x.tagId2 = Nul); } if g!(lk.tagId).t() { s!(x.tagId = g!(lk.tagId)); } if g!(lk.tagId2).t() { s!(x.tagId2 = g!(lk.tagId2)); }
+            }
+        } copia_afuera(y);
     }
     if eco { paso("ecoPost"); } paso("infra"); guarda(); log
 }
