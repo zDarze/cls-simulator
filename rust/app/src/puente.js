@@ -20,6 +20,7 @@
     audGet: async i => { const r = await pide('audio/' + id(i)); return r && { data: new Uint8Array(await r.arrayBuffer()), type: r.headers.get('x-tipo') || '' }; },
     audPut: async (i, bytes, tipo) => { await pide('audio/' + id(i) + '?' + id(tipo || ''), bytes); }, audDel: async i => { await pide('borra-audio/' + id(i), ''); },
   };
+  window.clsWin = { full: si => window.ipc.postMessage('pantalla|' + (si ? 1 : 0)) };
   window.clsDiscord = { set: a => { pide('discord', JSON.stringify(a)).catch(() => { }); } };
   window.clsUpd = { get: async () => (await pide('version')).json(), install: async () => { await pide('instala', ''); }, onState: f => { oyentes.push(f); } };
   Object.defineProperty(window, '__cls', { value: { fin, version: s => oyentes.forEach(f => f(s)), cierra: () => { cierra = true; dispatchEvent(new Event('pagehide')); setTimeout(sale); } } });

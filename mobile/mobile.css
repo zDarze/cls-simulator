@@ -401,3 +401,6 @@
 .m-tabs button{padding:2px 5px!important}.mob-s #mctl{gap:4px}.mob-s #mctl>button{padding-left:8px;padding-right:8px}
 .mob-s #mctl .spd{flex:none}.mob-s #mctl .spd>button b{display:none}
 }
+
+/* dejar apretado un partido abre el menú de favoritos, no la selección de texto */
+[data-mid],[data-tie]{-webkit-user-select:none;user-select:none}
