@@ -835,6 +835,13 @@ body.th-cl .cl-mn{display:grid}.cl-bd{display:block;padding:16px 16px 40px}.cl-a
 .cnt-b{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cnt-b .seg{margin:0}
 .cnt-hint{margin:8px 0;padding:8px 12px;border-radius:10px;background:var(--pn2);font-size:13px;line-height:1.45}
 .tbl.cnt.ed td{padding-top:3px;padding-bottom:3px}.cnt-in{width:64px;text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
+/* 1.0.11: autocompletar clubes, orden de campeones y títulos internacionales */
+.clu{position:relative;display:flex}.clu input{flex:1;min-width:0;padding-right:30px}.clu-b,body .clu .clu-b{position:absolute;right:1px;top:1px;bottom:1px;width:30px;min-width:0;min-height:0;padding:0;display:grid;place-items:center;background:none;border:0;box-shadow:none;color:inherit;opacity:.7;transform:none}.clu .clu-b:hover{opacity:1}
+.clu-p{position:absolute;left:0;top:calc(100% + 4px);z-index:60;min-width:100%;width:max-content;max-width:min(320px,80vw);max-height:260px;overflow:auto;overscroll-behavior:contain;padding:4px;text-align:left;background:var(--sf,var(--s1,var(--bg2,#1d1d28)));color:var(--tx,#fff);border:1px solid var(--ln);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.45)}.clu-p .it{min-height:34px}.clu-p .it span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}td:last-child .clu-p,td:nth-last-child(2) .clu-p{left:auto;right:0}
+.h-ord{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 8px}.hc-cr{display:block;min-height:22px}
+.ix-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin-top:10px}.ix-g .ix-c{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:138px;padding:12px 8px;text-align:center;white-space:normal;line-height:1.2}.ix-c small{color:inherit;opacity:.7;font-weight:500}.ix-g .ix-c.new{border-style:dashed}.ix-p{font-size:38px;line-height:1}
+body.th-promi .clu-p{background:#0c2a1d}body.th-wfsold .clu-p{background:#2a3c4b}
+.ix-t td{vertical-align:middle}.ix-t td:nth-child(3){width:45%}
 .dt-md .md{max-width:760px}.dt-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.dt-bar input[type=search]{flex:1;min-width:150px}.dt-sc{display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--tx)}
 .dt-box{max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:10px;padding-right:4px}
 .dt-gh{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;margin:0;padding:6px 8px;border-radius:9px;background:var(--pn2);backdrop-filter:blur(6px);color:var(--tx)}.dt-gh .mut{margin-left:auto}
@@ -1573,7 +1580,8 @@ globalThis.CLS = globalThis.CLS || {};
     const fixT = T => { if (!isO(T.stats)) T.stats = {}; need(T, ['hlog', 'bless', 'titles'], ['power', 'dyn', 'venue', 'intl', 'draw']); T.hlog = (T.hlog || []).filter(Array.isArray); if (!T.bless) T.bless = []; only(T, ['bless', 'titles']); Object.keys(T.stats).forEach(k => { const x = T.stats[k]; if (!isO(x)) delete T.stats[k]; else if (x.nat != null && typeof x.nat !== 'string') delete x.nat; }); if (!T.titles) T.titles = []; T.si = C.clamp(T.si | 0, 0, T.stages.length - 1); T.name = String(T.name || 'Torneo'); T.key = T.key || T.name.toLowerCase().trim(); };
     db.tourns = db.tourns.filter(okT); db.tourns.forEach(fixT);
     db.systems = db.systems.filter(x => isO(x) && Array.isArray(x.comps)); db.systems.forEach(x => {
-      ['links', 'history', 'log'].forEach(k => { if (!Array.isArray(x[k])) x[k] = []; }); if (!isO(x.cur)) x.cur = {}; if (!(x.season > 0)) x.season = 1; need(x, ['news', 'cal', 'promo', 'free', 'xfers', 'bank'], ['sq', 'mkt', 'bud', 'sp', 'pend', 'power', 'coaches', 'ptsAdj', 'useAcad', 'titleOff', 'promPick', 'fold']); only(x, ['comps', 'links', 'history', 'news', 'cal', 'promo', 'free', 'xfers']);
+      ['links', 'history', 'log'].forEach(k => { if (!Array.isArray(x[k])) x[k] = []; }); if (!isO(x.cur)) x.cur = {}; if (!(x.season > 0)) x.season = 1; need(x, ['news', 'cal', 'promo', 'free', 'xfers', 'bank'], ['sq', 'mkt', 'bud', 'sp', 'pend', 'power', 'coaches', 'ptsAdj', 'useAcad', 'titleOff', 'promPick', 'fold', 'intT']); only(x, ['comps', 'links', 'history', 'news', 'cal', 'promo', 'free', 'xfers']);
+      if (x.intT) { const q = x.intT; need(q, ['cups'], ['won']); q.cups = (q.cups || []).filter(k => isO(k) && k.id); q.won = q.won || {}; Object.keys(q.won).forEach(k => { const w = q.won[k]; if (!isO(w)) delete q.won[k]; else Object.keys(w).forEach(j => { if (!isO(w[j]) || !(w[j].n > 0)) delete w[j]; else { w[j].n = Math.min(999, Math.round(w[j].n)); w[j].y = String(w[j].y || ''); } }); }); }
       if (x.mkt && !Array.isArray(x.mkt.offers)) delete x.mkt; if (x.bud && !isO(x.bud.b)) delete x.bud; if (x.sp && !Array.isArray(x.sp.offers)) delete x.sp; x.comps.forEach(c => { need(c, ['tagMore'], ['histPts']); if (!Array.isArray(c.teams)) c.teams = []; if (!isO(c.cfg)) c.cfg = { format: 'liga', double: true }; if (c.tagMore) c.tagMore = c.tagMore.filter(isO); }); x.comps = x.comps.filter(c => !fantasma(x, c)); C.Tourn.fixLinks(x);
       Object.keys(x.sq || {}).forEach(k => { const q = x.sq[k]; if (!isO(q) || !Array.isArray(q.players)) delete x.sq[k]; else { q.players = q.players.filter(p => isO(p) && p.id); if (!Array.isArray(q.starters)) q.starters = []; } });
     });
@@ -2568,6 +2576,37 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   };
   const $$ = C.$$;
 
+  /* ---------- Autocompletar clubes ---------- */
+  C.norm = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  /** Club que se llama así, sin mirar mayúsculas ni acentos. first = ids que se prefieren si hay varios con el mismo nombre */
+  C.clubByName = (name, first) => { const k = C.norm(name), L = k ? C.db.clubs.filter(c => C.norm(c.name) === k) : []; return L.find(c => first && first.includes(c.id)) || L[0]; };
+  /** Campo para escribir un club: C.clubAuto(ventana) le agrega la lista. attrs = atributos del input */
+  C.clubInput = (value, attrs) => `<span class="clu"><input value="${esc(value || '')}" data-club role="combobox" aria-expanded="false" aria-autocomplete="list" autocomplete="off" ${attrs}><button type="button" class="clu-b" data-a="clu-all" tabindex="-1" aria-label="Ver todos los clubes">${C.CHEV}</button></span>`;
+  /** Lista de clubes de los campos C.clubInput de una ventana: aparece al escribir (Tab o Enter ponen el marcado) o con la flecha, que muestra todos. first = ids que van arriba */
+  C.clubAuto = (ov, first) => {
+    const own = new Set(first || []), all = C.db.clubs.map(c => ({ c, k: C.norm(c.name), o: own.has(c.id) ? 0 : 1 })).sort((a, b) => a.o - b.o || a.c.name.localeCompare(b.c.name)); let pop = null, inp = null, L = [], hl = -1, shown = 0;
+    const close = () => { if (!pop) return; pop.remove(); pop = null; inp.setAttribute('aria-expanded', 'false'); };
+    const more = () => { pop.insertAdjacentHTML('beforeend', L.slice(shown, shown + 60).map((x, i) => `<div class="it" role="option" aria-selected="false" data-n="${shown + i}">${C.crest(x.c, 22)}<span>${esc(x.c.name)}</span></div>`).join('')); shown = Math.min(L.length, shown + 60); };
+    const mark = i => { while (i >= shown && shown < L.length) more(); [...pop.children].forEach((e, j) => { e.classList.toggle('sel', j === i); e.setAttribute('aria-selected', j === i); }); hl = i; if (i >= 0) pop.children[i].scrollIntoView({ block: 'nearest' }); };
+    const open = (el, q) => {
+      close(); inp = el; const at = x => x.k.startsWith(q) ? 0 : x.k.includes(' ' + q) ? 1 : 2; L = q ? all.filter(x => x.k.includes(q)).sort((a, b) => at(a) - at(b)) : all; if (!L.length) return;
+      pop = document.createElement('div'); pop.className = 'clu-p'; pop.setAttribute('role', 'listbox'); pop.setAttribute('aria-label', 'Clubes'); shown = 0; more(); pop.onscroll = () => { if (shown < L.length && pop.scrollTop + pop.clientHeight > pop.scrollHeight - 80) more(); };
+      inp.after(pop); inp.setAttribute('aria-expanded', 'true'); mark(q ? 0 : -1); pop.scrollIntoView({ block: 'nearest' });
+    };
+    const pick = i => { const c = L[i].c, el = inp; close(); el.value = c.name; el.dataset.cid = c.id; el.dispatchEvent(new Event('change', { bubbles: true })); };
+    ov.addEventListener('input', e => { if (!e.target.matches('[data-club]')) return; delete e.target.dataset.cid; const q = C.norm(e.target.value); if (q) open(e.target, q); else close(); });
+    ov.addEventListener('keydown', e => {
+      if (!e.target.matches('[data-club]')) return; const k = e.key, d = { ArrowDown: 1, ArrowUp: -1 }[k];
+      if (d) { e.preventDefault(); if (!pop) open(e.target, ''); else mark(C.clamp(hl + d, 0, L.length - 1)); return; } if (!pop) return;
+      if (k === 'Escape') { e.stopPropagation(); close(); } else if ((k === 'Enter' || (k === 'Tab' && !e.shiftKey)) && hl >= 0) { if (k === 'Enter') e.preventDefault(); pick(hl); }
+    });
+    /* tocar la lista o la flecha no le saca el foco al campo */
+    ov.addEventListener('mousedown', e => { if (e.target.closest('.clu-p,.clu-b')) e.preventDefault(); else if (!e.target.closest('.clu')) close(); });
+    ov.addEventListener('focusout', e => { if (e.target === inp) close(); });
+    ov.addEventListener('click', e => { const x = e.target.closest('.clu-p [data-n]'); if (x) pick(+x.dataset.n); });
+    A['clu-all'] = b => { const el = b.previousElementSibling.matches('input') ? b.previousElementSibling : b.parentNode.querySelector('input'), was = pop && inp === el; if (was) { close(); return; } if (matchMedia('(pointer:fine)').matches) el.focus(); open(el, ''); };
+  };
+
   /* ---------- Enrutador ---------- */
   C.scr = null; C.arg = null;
   const MUSIC = { menu: 'menu', clubs: 'menu', amistoso: 'menu', gira: 'menu', config: 'menu', tmenu: 'torneo', tcreate: 'torneo', intl: 'torneo', 'intl-season': 'torneo', 'intl-q': 'torneo', 'intl-rank': 'torneo', 'intl-t': 'copa', lmenu: 'libre', lcreate: 'libre', match: null };
@@ -2636,7 +2675,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     return `<div class="intro" data-a="intro-skip"><img src="assets/ludwig.webp" alt="Ludwig Qüide"><div style="font-size:14px;color:var(--mut);letter-spacing:4px">PRESENTA</div><div class="logo">Simulador de Fútbol<small>CLS</small></div><div style="font-size:20px">Hecho por <b>Ludwig Qüide</b></div><div class="mut blink">Presiona ESPACIO para saltar</div></div>`;
   };
   /* ---------- Menú principal ---------- */
-  C.VER = '1.0.10';
+  C.VER = '1.0.11';
   C.SVG_TROPHY = s => `<svg viewBox="0 0 64 64" width="${s || 30}" height="${s || 30}" fill="#fff"><path d="M18 6h28v4h10v8c0 8-6 14-14 15-2 4-5 7-9 8v6h7v6H24v-6h7v-6c-4-1-7-4-9-8-8-1-14-7-14-15v-8h10V6zm-6 8v4c0 4 3 8 8 9V14h-8zm40 0h-8v13c5-1 8-5 8-9v-4z"/></svg>`;
   /** Botón del menú: ícono PNG y, en modo rendimiento, el emoji de siempre */
   const mBt = (s, png, emo, t, sub) => `<button class="bt" data-a="go" data-s="${s}"><span class="i"><img class="i-png" src="assets/icons/${png}.png" alt="" width="40" height="40"><span class="i-emo">${emo}</span></span><span class="t">${t}<small>${sub}</small></span></button>`;
@@ -3798,21 +3837,34 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   I.avg = el => { const T = C.arg.T, h = C.db.avgHist[T.key]; const own = T.honors ? (h[el.dataset.id] || []).slice(-1) : [], cur = Tn.avgPrev(T, el.dataset.id).reduce((a, x) => ({ pts: a.pts + x.pts, pj: a.pj + x.pj }), { pts: 0, pj: 0 }); cur[el.dataset.k] = Math.max(0, +el.value || 0); h[el.dataset.id] = [cur].concat(own); C.save(); };
 
   /* ---------- Historia ---------- */
-  A['tv-hist'] = () => histPanel(C.arg.T.key, C.arg.T.name);
+  A['tv-hist'] = () => histPanel(C.arg.T);
+  /** Número con el que se ordena una temporada: “2025/26” → 2025; null si no tiene. Las de un sistema sin año (“T3”) van después de los años: lo que se carga a mano es anterior */
+  C.seasonN = x => { const t = String(x == null ? '' : x), m = /\d+/.exec(t); return m ? +m[0] + (/^T\d+$/.test(t.trim()) ? 1e6 : 0) : null; };
+  /** Campeones de un torneo en el orden elegido (hist.ord): [{ x, i }], i = lugar en la lista guardada. Sin orden elegido salen como se cargaron, al revés si rev */
+  C.champRows = (key, rev) => {
+    const H = C.db.hist[key] || { champs: [] }, L = H.champs.map((x, i) => ({ x, i, n: C.seasonN(x.season) })), d = H.ord === 'new' ? -1 : 1; if (!H.ord) return rev ? L.reverse() : L;
+    return L.sort((a, b) => (a.n == null) - (b.n == null) || d * ((a.n - b.n) || (a.i - b.i)));
+  };
+  C.champOrd = (key, act) => { const H = C.db.hist[key]; return H && H.champs.length ? `<label class="h-ord">Orden <select data-c="${act || 'hist-ord'}" data-k="${esc(key)}">${[['', 'Como se cargaron'], ['new', 'Más nuevas primero'], ['old', 'Más antiguas primero']].map(o => `<option value="${o[0]}" ${(H.ord || '') === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label>` : ''; };
+  const setOrd = e => { const H = C.db.hist[e.dataset.k]; if (e.value) H.ord = e.value; else delete H.ord; C.save(); }; I['hist-ord'] = e => { setOrd(e); C.go(C.scr, C.arg); };
   const cByName = nm => { const c = C.db.clubs.find(x => x.name === nm); return c ? c.id : null; };
-  function histPanel(key, name) {
-    let tab = 0; const H = C.db.hist[key] = C.db.hist[key] || { champs: [], mvps: [] }, tro = Tn.trophyByKey(key); const ov = C.modal('', 'w');
+  function histPanel(T) {
+    const key = T.key, name = T.name, s = Tn.sysOf(T), own = s ? [...Tn.clubIds(s)] : T.teams, cr = (id, z) => C.club(id) ? crest(id, z) : ''; let tab = 0, dirty = false; const H = C.db.hist[key] = C.db.hist[key] || { champs: [], mvps: [] }, tro = Tn.trophyByKey(key); const ov = C.modal('', 'w', () => { if (dirty && C.scr === 'tview') C.go(C.scr, C.arg); }), save = () => { dirty = true; C.save(); };
     const d = () => {
       let body = '';
-      if (tab === 0) body = `<table class="tbl"><tr><th>Temporada</th><th class="l">Campeón</th><th class="l">Subcampeón</th><th class="l">Tercero</th><th></th></tr>${H.champs.map((x, i) => `<tr>${['season', 'champ', 'runner', 'third'].map(k => `<td class="c">${k === 'season' ? `<div>${C.trophyIcon(tro, 22)}</div>` : k === 'champ' ? crest(x.cid || cByName(x.champ), 22) + (x.kind ? `<div class="mut sm-t">${esc(x.kind)}</div>` : '') : crest(cByName(x[k]), 22)}<input value="${esc(x[k] || '')}" data-c="hc" data-i="${i}" data-k="${k}" style="width:100%"></td>`).join('')}<td><button class="sm dng" data-a="hc-del" data-i="${i}">✕</button></td></tr>`).join('') || '<tr><td colspan="5" class="mut">Sin campeones registrados.</td></tr>'}</table><button class="sm pri" data-a="hc-add" style="margin-top:8px">+ Agregar torneo pasado</button>`;
-      else if (tab === 1) { const m = {}; H.champs.forEach(x => { if (x.champ) { const e = m[x.champ] = m[x.champ] || { n: 0, y: [], cid: x.cid }; e.n++; e.y.push(x.season + (x.kind ? ' (' + x.kind + ')' : '')); } }); body = `<table class="tbl pal"><tr><th class="l">Club</th><th class="r">Trofeos</th></tr>${Object.entries(m).sort((a, b) => b[1].n - a[1].n).map(([k, v]) => `<tr><td class="l"><span class="row" style="gap:8px;flex-wrap:nowrap">${crest(v.cid || cByName(k), 24)} <b>${esc(k)}</b></span></td><td class="r"><span class="trophies" tabindex="0">${C.trophyIcon(tro, 20).repeat(Math.min(v.n, 12))}${v.n > 12 ? '+' + (v.n - 12) : ''} <b>${v.n}</b><span class="tip">${v.y.map(esc).join('<br>')}</span></span></td></tr>`).join('') || '<tr><td class="mut">—</td></tr>'}</table><div class="mut sm-t">Pasa el mouse sobre los trofeos para ver los años.</div>`; }
+      if (tab === 0) body = `${C.champOrd(key, 'hc-ord')}<table class="tbl"><tr><th>Temporada</th><th class="l">Campeón</th><th class="l">Subcampeón</th><th class="l">Tercero</th><th></th></tr>${C.champRows(key).map(({ x, i }) => `<tr>${['season', 'champ', 'runner', 'third'].map(k => { const at = `data-c="hc" data-i="${i}" data-k="${k}" style="width:100%"`; return `<td class="c">${k === 'season' ? `<div>${C.trophyIcon(tro, 22)}</div><input value="${esc(x[k] || '')}" ${at}>` : `<span class="hc-cr">${cr(k === 'champ' && x.cid || cByName(x[k]), 22)}</span>${k === 'champ' && x.kind ? `<div class="mut sm-t">${esc(x.kind)}</div>` : ''}${C.clubInput(x[k], at + ` aria-label="${{ champ: 'Campeón', runner: 'Subcampeón', third: 'Tercero' }[k]}"`)}`}</td>`; }).join('')}<td><button class="sm dng" data-a="hc-del" data-i="${i}">✕</button></td></tr>`).join('') || '<tr><td colspan="5" class="mut">Sin campeones registrados.</td></tr>'}</table><button class="sm pri" data-a="hc-add" style="margin-top:8px">+ Agregar torneo pasado</button><p class="mut sm-t" style="margin:8px 0 0">Al escribir un club aparece la lista: con Tab o Enter se pone el marcado, y con la flecha ves todos. Si no existe, queda el nombre que escribiste, sin escudo.</p>`;
+      else if (tab === 1) { const m = {}; H.champs.forEach(x => { if (x.champ) { const e = m[x.champ] = m[x.champ] || { n: 0, y: [], cid: x.cid }; e.n++; e.y.push(x.season + (x.kind ? ' (' + x.kind + ')' : '')); } }); body = `<table class="tbl pal"><tr><th class="l">Club</th><th class="r">Trofeos</th></tr>${Object.entries(m).sort((a, b) => b[1].n - a[1].n).map(([k, v]) => `<tr><td class="l"><span class="row" style="gap:8px;flex-wrap:nowrap">${cr(v.cid || cByName(k), 24)} <b>${esc(k)}</b></span></td><td class="r"><span class="trophies" tabindex="0">${C.trophyIcon(tro, 20).repeat(Math.min(v.n, 12))}${v.n > 12 ? '+' + (v.n - 12) : ''} <b>${v.n}</b><span class="tip">${v.y.map(esc).join('<br>')}</span></span></td></tr>`).join('') || '<tr><td class="mut">—</td></tr>'}</table><div class="mut sm-t">Pasa el mouse sobre los trofeos para ver los años.</div>`; }
       else if (tab === 2) body = `<table class="tbl"><tr><th>Temporada</th><th class="l">Jugador</th><th class="l">Club</th><th></th></tr>${H.mvps.map((x, i) => `<tr>${['season', 'n', 'c'].map(k => `<td><input value="${esc(x[k] || '')}" data-c="hm" data-i="${i}" data-k="${k}" style="width:100%"></td>`).join('')}<td><button class="sm dng" data-a="hm-del" data-i="${i}">✕</button></td></tr>`).join('') || '<tr><td colspan="4" class="mut">Sin MVPs registrados.</td></tr>'}</table><button class="sm pri" data-a="hm-add" style="margin-top:8px">+ Agregar MVP</button>`;
       else { const p = {}; H.champs.forEach(x => { [[x.champ, 0], [x.runner, 1], [x.third, 2]].forEach(([n, k]) => { if (n) (p[n] = p[n] || [0, 0, 0])[k]++; }); }); body = `<table class="tbl"><tr><th class="l">Club</th><th>🥇</th><th>🥈</th><th>🥉</th></tr>${Object.entries(p).sort((a, b) => b[1][0] - a[1][0] || b[1][1] - a[1][1] || b[1][2] - a[1][2]).map(([k, v]) => `<tr><td class="l">${esc(k)}</td><td>${v[0]}</td><td>${v[1]}</td><td>${v[2]}</td></tr>`).join('') || '<tr><td class="mut">—</td></tr>'}</table>`; }
       $('.md', ov).innerHTML = `<h3>🕒 Historia de ${esc(name)}${C.xBtn}</h3><div class="tabs">${['🏆 Campeones', '🎖️ Palmarés', '⭐ MVPs', '🥇 Podios'].map((x, i) => `<button class="${tab === i ? 'on' : ''}" data-a="hs-tab" data-t="${i}">${x}</button>`).join('')}</div>${body}`;
-    }; d();
-    A['hs-tab'] = e => { tab = +e.dataset.t; d(); }; A['hc-add'] = () => { H.champs.push({ season: '', champ: '', runner: '', third: '' }); C.save(); d(); }; A['hc-del'] = e => { H.champs.splice(+e.dataset.i, 1); C.save(); d(); };
+    }; d(); C.clubAuto(ov, own); I['hc-ord'] = e => { setOrd(e); dirty = true; d(); };
+    A['hs-tab'] = e => { tab = +e.dataset.t; d(); }; A['hc-add'] = () => { H.champs.push(Object.assign({ season: '', champ: '', runner: '', third: '', man: 1 }, s ? { sys: s.id } : {})); save(); d(); }; A['hc-del'] = e => { H.champs.splice(+e.dataset.i, 1); save(); d(); };
     A['hm-add'] = () => { H.mvps.push({ season: '', n: '', c: '' }); C.save(); d(); }; A['hm-del'] = e => { H.mvps.splice(+e.dataset.i, 1); C.save(); d(); };
-    I.hc = e => { H.champs[+e.dataset.i][e.dataset.k] = e.value; C.save(); }; I.hm = e => { H.mvps[+e.dataset.i][e.dataset.k] = e.value; C.save(); };
+    I.hc = e => {
+      const x = H.champs[+e.dataset.i], k = e.dataset.k; if (!x) return; if (!x.man && !x.auto) x[x.cid ? 'auto' : 'man'] = 1; /* antes de tocar cid: distingue lo cargado a mano de lo que registró el juego */
+      if (k !== 'season') { const p = C.club(e.dataset.cid), c = p && p.name === e.value ? p : C.clubByName(e.value, own); if (c) e.value = c.name; e.closest('td').querySelector('.hc-cr').innerHTML = c ? crest(c.id, 22) : ''; if (k === 'champ') { if (c) x.cid = c.id; else delete x.cid; } }
+      x[k] = e.value; save();
+    }; I.hm = e => { H.mvps[+e.dataset.i][e.dataset.k] = e.value; C.save(); };
   }
 
   /* ================= Campeonato libre ================= */
@@ -3824,9 +3876,9 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   A['ls-open'] = el => C.go('lview', { sys: C.db.systems.find(s => s.id === el.dataset.id) });
   A['ls-edit'] = el => C.go('lcreate', { sys: C.db.systems.find(s => s.id === el.dataset.id) });
   A['ls-del'] = el => C.confirm('¿Eliminar este sistema?', () => { const s = C.db.systems.find(x => x.id === el.dataset.id); C.db.tourns = C.db.tourns.filter(t => t.sys !== s.id); C.db.systems = C.db.systems.filter(x => x !== s); C.save(); C.go('lmenu'); }, 'Eliminar');
-  A['ls-exp'] = el => { const s = C.deep(C.db.systems.find(x => x.id === el.dataset.id)); s.comps.forEach(c => c.teams = []); s.cur = {}; s.history = []; s.season = 1; s.promo = s.promPick = null; delete s.fold; C.download(`sistema-${s.name}.json`, { type: 'cls-system', sys: s }); };
+  A['ls-exp'] = el => { const s = C.deep(C.db.systems.find(x => x.id === el.dataset.id)); s.comps.forEach(c => c.teams = []); s.cur = {}; s.history = []; s.season = 1; s.promo = s.promPick = null; delete s.fold; if (s.intT) s.intT.won = {}; C.download(`sistema-${s.name}.json`, { type: 'cls-system', sys: s }); };
   A['ls-imp'] = () => C.pickFile('.json', txt => { try { const d = JSON.parse(txt); if (d.type !== 'cls-system') throw 0; const s = d.sys, m = {}; s.id = C.uid(); s.comps.forEach(c => { const o = c.id; c.id = C.uid(); m[o] = c.id; }); s.links.forEach(l => { l.from = m[l.from]; l.to = m[l.to]; if (m[l.fb]) l.fb = m[l.fb]; }); Tn.fixLinks(s); s.fold = {}; C.db.systems.push(s); C.save(); C.go('lcreate', { sys: s }); } catch (e) { C.toast('Archivo inválido'); } }, true);
-  const TROPHIES = ['🏆', '🥇', '🏅', '👑', '⭐', '🎖️', '🥈', '🔱'], PRIZES = C.PRIZES = [['champ', 'Campeón'], ['p2', '2º'], ['p3', '3º'], ['base', 'Base por participar'], ['asc', 'Ascenso'], ['clas', 'Clasificar']];
+  const TROPHIES = C.TROPHIES = ['🏆', '🥇', '🏅', '👑', '⭐', '🎖️', '🥈', '🔱'], PRIZES = C.PRIZES = [['champ', 'Campeón'], ['p2', '2º'], ['p3', '3º'], ['base', 'Base por participar'], ['asc', 'Ascenso'], ['clas', 'Clasificar']];
   const opt = (v, cur, l) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(l)}</option>`;
   const chk = (c, k, on, l) => `<label class="row" style="color:var(--tx)"><input type="checkbox" data-c="${c}" data-k="${k}" ${on ? 'checked' : ''}> ${l}</label>`;
   /** Tarjeta de una competición dentro del editor de sistemas */
@@ -4460,18 +4512,58 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   const pending = Tn.promoPending = sys => (sys.promo || []).map(x => C.db.tourns.find(t => t.id === x.tid)).filter(t => t && !t.done);
 
   /* ---------- Títulos del sistema ---------- */
-  /** Títulos de cada club en los torneos que cuentan: [{ id, tot, by: { torneo: n }, won: [{ lab, c }] }] */
-  Tn.titleCount = s => { const R = {}, off = s.titleOff || {}; s.history.forEach(h => s.comps.forEach(c => { const r = !off[c.id] && h.res[c.id]; if (!r) return; const T = C.db.tourns.find(t => t.id === r.tid);
-    /* con Apertura y Clausura cuenta cada título que tenga marcada su casilla; si el torneo ya no está guardado, solo queda su campeón */
-    const won = T && T.honors ? T.honors.filter(x => c.cfg[x.flag] !== false).map(x => [x.c, ' · ' + x.label]) : [[r.cid || (C.db.clubs.find(x => x.name === r.champ) || {}).id, '']];
-    won.forEach(([id, k]) => { if (!id) return; const x = R[id] = R[id] || { id, tot: 0, by: {}, won: [] }; x.tot++; x.by[c.id] = (x.by[c.id] || 0) + 1; x.won.push({ lab: (h.year || h.season) + k, c }); }); })); return Object.values(R).sort((a, b) => b.tot - a.tot); };
+  /** Campeones cargados a mano en la historia de una competición del sistema. Los que se cargaron desde otro sistema con un torneo del mismo nombre no cuentan */
+  const manual = (s, c) => {
+    const keys = new Set([c.name.toLowerCase().trim()].concat(C.db.tourns.filter(T => T.sys === s.id && T.comp === c.id).map(T => T.key)));
+    return [...keys].flatMap(k => (C.db.hist[k] || { champs: [] }).champs).filter(x => String(x.champ || '').trim() && (x.man || (!x.cid && !x.auto)) && (!x.sys || x.sys === s.id)
+      && (x.man || !s.history.some(h => (h.res[c.id] || {}).champ === x.champ && String(h.year || h.season) === String(x.season)))); // sin marca: puede ser de una versión vieja que no guardaba el club
+  };
+  /** Copas internacionales a las que se les pueden cargar títulos en un sistema: las del simulador y las que creó el usuario. s.intT = { cups: [las creadas], won: { copa: { club: { n: títulos, y: 'años' } } } } */
+  Tn.intlCups = s => C.INTL_CUPS.concat((s.intT || {}).cups || []);
+  const wonOf = (s, id) => Object.entries(((s.intT || {}).won || {})[id] || {}).filter(([cid]) => C.club(cid)), yrs = y => String(y || '').split(/[,;]/).map(v => v.trim()).filter(Boolean);
+  /** Lo que se puede contar en el contador: las competiciones del sistema y las copas internacionales con títulos cargados */
+  Tn.titleComps = s => s.comps.concat(Tn.intlCups(s).filter(c => wonOf(s, c.id).length));
+  /** Títulos de cada club en los torneos que cuentan: [{ id, nom, tot, by: { torneo: n }, won: [{ lab, c }] }]. nom = campeón cargado a mano que no es un club del juego */
+  Tn.titleCount = s => { const R = {}, off = s.titleOff || {}, seen = new Set(), add = (id, lab, c, nom) => { const x = R[id] = R[id] || Object.assign({ id, tot: 0, by: {}, won: [] }, nom ? { nom } : {}); x.tot++; x.by[c.id] = (x.by[c.id] || 0) + 1; x.won.push({ lab, c }); };
+    s.history.forEach(h => s.comps.forEach(c => { const r = !off[c.id] && h.res[c.id]; if (!r) return; const T = C.db.tourns.find(t => t.id === r.tid);
+      /* con Apertura y Clausura cuenta cada título que tenga marcada su casilla; si el torneo ya no está guardado, solo queda su campeón */
+      const won = T && T.honors ? T.honors.filter(x => c.cfg[x.flag] !== false).map(x => [x.c, ' · ' + x.label]) : [[r.cid || (C.db.clubs.find(x => x.name === r.champ) || {}).id, '']];
+      won.forEach(([id, k]) => { if (id) add(id, (h.year || h.season) + k, c); }); }));
+    s.comps.forEach(c => manual(s, c).forEach(x => { if (seen.has(x)) return; seen.add(x); if (off[c.id]) return; const k = C.club(x.cid) || C.clubByName(x.champ, Tn.clubIds(s)); add(k ? k.id : '~' + C.norm(x.champ), String(x.season || ''), c, k ? null : x.champ.trim()); }));
+    Tn.intlCups(s).forEach(c => { if (!off[c.id]) wonOf(s, c.id).forEach(([id, w]) => { const Y = yrs(w.y); for (let i = 0; i < Math.max(w.n, Y.length); i++) add(id, Y[i] || '', c); }); });
+    const n = w => { const v = C.seasonN(w.lab); return v == null ? Infinity : v; }; return Object.values(R).map(r => { r.won.sort((a, b) => n(a) === n(b) ? 0 : n(a) - n(b)); return r; }).sort((a, b) => b.tot - a.tot); };
   A['tt-img'] = () => C.exportCount(SYS(), 'tot');
   A['lv-ttl'] = () => {
     const s = SYS(); s.titleOff = s.titleOff || {}; const ov = C.modal('', 'w'); const d = () => {
-      const rows = Tn.titleCount(s).map(r => [r.id, r.won.map(w => ({ t: w.lab + ' · ' + w.c.name, ic: C.trophyIcon({ img: w.c.trophyImg, emoji: w.c.trophy }, 20) }))]);
-      $('.md', ov).innerHTML = `<h3>🏆 Contador de títulos${C.xBtn}</h3><div class="cnt-b"><b>Torneos que cuentan</b><span class="sp"></span><button data-a="tt-img" ${rows.length ? '' : 'disabled'}>🖼️ Exportar</button></div>${s.comps.map(c => `<label class="row" style="color:var(--tx);margin:3px 0"><input type="checkbox" data-c="tt-on" data-id="${c.id}" ${s.titleOff[c.id] ? '' : 'checked'}> ${esc(c.name)}</label>`).join('')}
-      <table class="tbl" style="margin-top:8px"><tr><th class="l">Club</th><th class="r">Títulos</th></tr>${rows.map(([id, ys]) => `<tr><td class="l">${crest(id, 22)} <b>${esc(cn(id))}</b></td><td class="r"><span class="trophies" tabindex="0">${ys.slice(-12).map(y => y.ic).join('')} <b>${ys.length}</b><span class="tip">${ys.map(y => esc(y.t)).join('<br>')}</span></span></td></tr>`).join('') || '<tr><td class="mut" colspan="2">Todavía no hay temporadas cerradas.</td></tr>'}</table>`; }; d();
+      const rows = Tn.titleCount(s).map(r => [r, r.won.map(w => ({ t: [w.lab, w.c.name].filter(Boolean).join(' · '), ic: C.trophyIcon({ img: w.c.trophyImg, emoji: w.c.trophy }, 20) }))]);
+      $('.md', ov).innerHTML = `<h3>🏆 Contador de títulos${C.xBtn}</h3><div class="cnt-b"><b>Torneos que cuentan</b><span class="sp"></span><button data-a="tt-img" ${rows.length ? '' : 'disabled'}>🖼️ Exportar</button><button data-a="ix-open">🌍 Añadir títulos internacionales</button></div>${Tn.titleComps(s).map(c => `<label class="row" style="color:var(--tx);margin:3px 0"><input type="checkbox" data-c="tt-on" data-id="${c.id}" ${s.titleOff[c.id] ? '' : 'checked'}> ${esc(c.name)}</label>`).join('')}
+      <table class="tbl" style="margin-top:8px"><tr><th class="l">Club</th><th class="r">Títulos</th></tr>${rows.map(([r, ys]) => `<tr><td class="l">${r.nom ? '' : crest(r.id, 22)} <b>${esc(r.nom || cn(r.id))}</b></td><td class="r"><span class="trophies" tabindex="0">${ys.slice(-12).map(y => y.ic).join('')} <b>${ys.length}</b><span class="tip">${ys.map(y => esc(y.t)).join('<br>')}</span></span></td></tr>`).join('') || '<tr><td class="mut" colspan="2">Todavía no hay títulos: cierra una temporada, carga campeones a mano en la historia de un torneo o añade títulos internacionales.</td></tr>'}</table>`; }; d();
     I['tt-on'] = e => { if (e.checked) delete s.titleOff[e.dataset.id]; else s.titleOff[e.dataset.id] = true; C.save(); d(); };
+    A['ix-open'] = () => intlTitles(s, d);
+  };
+  /** Títulos internacionales de los clubes: elegir la copa (o crear una) y cargar quién la ganó, cuántas veces y en qué años */
+  const intlTitles = (s, done) => {
+    const ov = C.modal('', 'w', done), D = () => { const q = s.intT = s.intT || {}; q.cups = q.cups || []; q.won = q.won || {}; return q; }, cup = () => Tn.intlCups(s).find(c => c.id === cur), ic = (c, z) => C.trophyIcon({ img: c.trophyImg, emoji: c.trophy }, z); let cur = null, form = null;
+    const list = () => `<h3>🌍 Títulos internacionales${C.xBtn}</h3><p class="mut sm-t">Elige una copa para cargar qué clubes la ganaron. Se suman al contador de títulos de ${esc(s.name)}.</p>
+      <div class="ix-g">${Tn.intlCups(s).map(c => { const n = wonOf(s, c.id).reduce((t, [, w]) => t + w.n, 0); return `<button class="ix-c" data-a="ix-cup" data-id="${esc(c.id)}">${ic(c, 60)}<b>${esc(c.name)}</b><small>${n ? `${n} título${n === 1 ? '' : 's'}` : 'Sin títulos'}</small></button>`; }).join('')}<button class="ix-c new" data-a="ix-new"><span class="ix-p" aria-hidden="true">+</span><b>Crear torneo internacional</b></button></div>`;
+    const one = c => { const W = wonOf(s, c.id).sort((a, b) => b[1].n - a[1].n || cn(a[0]).localeCompare(cn(b[0]))); return `<h3><button class="sm" data-a="ix-back">← Copas</button> ${ic(c, 34)} ${esc(c.name)}${C.xBtn}</h3>
+      <div class="cnt-b"><button class="pri" data-a="ix-add">+ Añadir club</button><span class="sp"></span>${C.INTL_CUPS.includes(c) ? '' : '<button class="sm" data-a="ix-edit">✏️ Editar torneo</button>'}</div>
+      ${W.length ? `<table class="tbl ix-t"><tr><th class="l">Club</th><th>Títulos</th><th class="l">Años <span class="mut">(opcional)</span></th><th></th></tr>${W.map(([id, w]) => `<tr><td class="l">${crest(id, 24)} <b>${esc(cn(id))}</b></td><td><input class="cnt-in" type="number" min="1" max="999" inputmode="numeric" value="${w.n}" data-c="ix-n" data-id="${id}" aria-label="Títulos de ${esc(cn(id))}"></td><td><input value="${esc(w.y)}" placeholder="2026, 2035, 2036" data-c="ix-y" data-id="${id}" aria-label="Años en que ganó ${esc(cn(id))}" style="width:100%"></td><td><button class="sm dng" data-a="ix-del" data-id="${id}" aria-label="Quitar a ${esc(cn(id))}">✕</button></td></tr>`).join('')}</table><p class="mut sm-t" style="margin:8px 0 0">Separa los años con comas.</p>` : '<p class="mut">Todavía no cargaste ningún campeón de esta copa.</p>'}`; };
+    const edit = f => `<h3><button class="sm" data-a="ix-back">← Volver</button> ${f.id ? 'Editar torneo internacional' : 'Crear torneo internacional'}${C.xBtn}</h3><label for="ix-name">Nombre</label><input id="ix-name" value="${esc(f.name)}" maxlength="60" style="width:100%"><label>Trofeo</label>
+      <div class="row"><button class="tro-b" data-a="ix-img" title="Cargar la imagen del trofeo">${ic(f, 48)}</button><button class="sm" data-a="ix-img">${f.trophyImg ? 'Cambiar imagen' : 'Cargar imagen'}</button>${f.trophyImg ? '<button class="sm" data-a="ix-noimg">Usar un emoji</button>' : `<select data-c="ix-emo" aria-label="Emoji del trofeo">${C.TROPHIES.map(e => `<option ${e === f.trophy ? 'selected' : ''}>${e}</option>`).join('')}</select>`}</div>
+      <div class="row" style="margin-top:14px">${f.id ? '<button class="dng" data-a="ix-rm">🗑️ Eliminar</button>' : ''}<span class="sp"></span><button class="pri" data-a="ix-ok">Listo</button></div>`;
+    const d = () => { $('.md', ov).innerHTML = form ? edit(form) : cup() ? one(cup()) : list(); }, keep = () => { form.name = $('#ix-name', ov).value; }; d();
+    A['ix-cup'] = e => { cur = e.dataset.id; d(); }; A['ix-back'] = () => { if (form) form = null; else cur = null; d(); };
+    A['ix-new'] = () => { form = { name: '', trophy: '🏆', trophyImg: null }; d(); $('#ix-name', ov).focus(); }; A['ix-edit'] = () => { form = Object.assign({}, cup()); d(); };
+    A['ix-img'] = () => { const f = form; C.pickFile('image/*', x => C.readImg(x, 128, v => { if (form !== f || !ov.isConnected) return; keep(); f.trophyImg = v; d(); })); }; A['ix-noimg'] = () => { keep(); form.trophyImg = null; d(); }; I['ix-emo'] = e => { keep(); form.trophy = e.value; d(); };
+    A['ix-ok'] = () => { keep(); const name = form.name.trim(), q = D(); if (!name) { C.toast('Ponle un nombre al torneo'); $('#ix-name', ov).focus(); return; } if (Tn.intlCups(s).some(c => c.id !== form.id && C.norm(c.name) === C.norm(name))) { C.toast('Ya hay un torneo internacional con ese nombre'); return; }
+      const v = { name, trophy: form.trophy, trophyImg: form.trophyImg }; if (form.id) Object.assign(q.cups.find(c => c.id === form.id), v); else q.cups.push(Object.assign({ id: 'i:' + C.uid() }, v)); form = null; C.save(); d(); };
+    A['ix-rm'] = () => { const id = form.id; C.confirm(`¿Eliminar “${cup().name}” y los títulos que le cargaste?`, () => { const q = D(); q.cups = q.cups.filter(c => c.id !== id); delete q.won[id]; if (s.titleOff) delete s.titleOff[id]; form = cur = null; C.save(); d(); }, 'Eliminar'); };
+    A['ix-add'] = () => C.pickClubs({ title: 'Clubes que ganaron ' + cup().name, multi: true, open: true, exclude: wonOf(s, cur).map(x => x[0]), onDone: ids => { const q = D(), w = q.won[cur] = q.won[cur] || {}; ids.forEach(id => { w[id] = w[id] || { n: 1, y: '' }; }); C.save(); d(); } });
+    A['ix-del'] = e => { delete D().won[cur][e.dataset.id]; C.save(); d(); };
+    /* nunca hay menos títulos que años escritos */
+    const put = (e, f) => { const w = D().won[cur][e.dataset.id], tr = e.closest('tr'); f(w); w.n = Math.max(w.n, yrs(w.y).length); $('[data-c=ix-n]', tr).value = w.n; $('[data-c=ix-y]', tr).value = w.y; C.save(); };
+    I['ix-n'] = e => put(e, w => { w.n = C.clamp(Math.round(+e.value) || 1, 1, 999); }); I['ix-y'] = e => put(e, w => { w.y = yrs(e.value).slice(0, 999).join(', '); });
   };
 
   /* ---------- Calendario ---------- */
@@ -5050,6 +5142,8 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   const loadCrests = ids => Promise.all([...new Set(ids)].filter(Boolean).map(id => { const c = C.club(id), cr = c && c.crest; return cr && cr.t === 'img' ? loadImg(cr.v) : null; }));
   /** Logo subido al torneo; si no tiene (o no se pudo cargar), la copa */
   const logo = (g, u, x, y, s, c) => { const im = cache.get(u); if (!im) return trophy(g, x, y, s, c); const k = s / Math.max(im.naturalWidth, im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k; g.imageSmoothingQuality = 'high'; g.drawImage(im, x - w / 2, y - h / 2, w, h); };
+  /** Trofeo de una competición: su imagen o, si no tiene, su emoji */
+  const tIcon = (g, t, x, y, s) => { if (cache.get(t.trophyImg)) { logo(g, t.trophyImg, x, y, s); return; } g.save(); g.font = `${s * 0.8}px ${EMOJI}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.letterSpacing = '0px'; g.fillText(t.trophy || '🏆', x, y + s * 0.05); g.restore(); };
   const crest = (g, id, cx, cy, s) => {
     const c = C.club(id); if (!c) return; const cr = c.crest, im = cr && cr.t === 'img' ? cache.get(cr.v) : null;
     if (im) { const k = Math.min(s / im.naturalWidth, s / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k; g.imageSmoothingQuality = 'high'; g.drawImage(im, cx - w / 2, cy - h / 2, w, h); return; }
@@ -5154,9 +5248,9 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   C.drawTable = function (src, o) {
     const st = o.style, S = TS[st], P = palette(st, customBg(o)), B = src.blocks, n = B.length, one = n === 1, pl = src.kind === 'st', key = src.key || 'pts', cols = o.list, defs = src.defs || COL[pl ? 'st' : 'tab'], pad = S.pad;
     const is = (...x) => x.includes(st), rh = pl && o.club ? Math.max(S.rh, 44) : S.rh, lab = k => (S.lb && S.lb[k]) || defs[k].l, colz = z => (S.pal && z.auto !== false && S.pal[z.color]) || z.color;
-    const nm = r => { const s = pl ? r.n : cn(r.id); return S.up ? s.toUpperCase() : s; }, cid = r => pl ? r.c : r.id, val = (k, r) => { const v = defs[k].v(r); return k === 'dif' && S.sign && v > 0 ? '+' + v : v; };
+    const nm = r => { const s = pl ? r.n : r.nom || cn(r.id); return S.up ? s.toUpperCase() : s; }, cid = r => pl ? r.c : r.id, val = (k, r) => { const v = defs[k].v(r); return k === 'dif' && S.sign && v > 0 ? '+' + v : v; };
     /* medidas: cada columna nueva toma el ancho de su contenido */
-    const all = src.all || B.flatMap(b => b.rows), cw = {}; cols.forEach(k => { cw[k] = Math.max((!pl && S.cw[k]) || 0, defs[k].badge ? 58 : 0, meas(probe, lab(k), S.hkf || S.hf) + 14, defs[k].badge ? 0 : Math.max(0, ...all.map(r => meas(probe, val(k, r), k === key ? S.kf : S.vf))) + 14); });
+    const all = src.all || B.flatMap(b => b.rows), cw = {}, iz = Math.min(28, rh - 8), step = n => Math.min(iz + 2, 480 / n) /* con muchos trofeos se enciman */; cols.forEach(k => { cw[k] = defs[k].ico ? 26 + Math.max(...all.map(r => { const n = defs[k].ico(r).length, v = val(k, r); return (n - 1) * step(n) + iz + (v ? 8 + meas(probe, v, S.kf) : 0); }), meas(probe, lab(k), S.hkf || S.hf)) : Math.max((!pl && S.cw[k]) || 0, defs[k].badge ? 58 : 0, meas(probe, lab(k), S.hkf || S.hf) + 14, defs[k].badge ? 0 : Math.max(0, ...all.map(r => meas(probe, val(k, r), k === key ? S.kf : S.vf))) + 14); });
     const nameW = r => Math.max(meas(probe, nm(r), S.nf, S.ls), pl && o.club ? meas(probe, cn(r.c), S.sf) : 0), uw = o.forma ? Math.max(84, o.forma * S.u + 18) : 0, colW = cols.reduce((t, k) => t + cw[k], 0), pw = Math.max(S.pw, 0);
     let nw = Math.min(400, Math.max(S.name, ...all.map(nameW)) + (o.crests ? S.cs + 22 : 14) + 14); nw += Math.max(0, (pl ? (one ? 440 : 360) : 0) - pw - nw - colW - uw); const tw = pw + nw + colW + uw;
     const legs = []; B.forEach(b => b.Z.forEach(z => { if (!legs.some(x => x.label === z.label)) legs.push(z); })); const leg = o.leg && legs.length > 0, secs = st === 'sofascore' && one && leg, SH = 34;
@@ -5207,7 +5301,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
           if (f !== i) { const X = x + pw, w = tw - pw; box(g, X, ry, w, rh, 0, hot ? zc : P.bg); if (!hot && P.rows) box(g, X, ry, w, rh, 0, P.rows[at % 2]); g.globalAlpha = 1.6 * mv.e * (1 - mv.e); box(g, X, ry, w, rh, 0, i < f ? '#22c55e' : '#ef4444'); g.globalAlpha = 1; }
           let nx = x + pw + (st === 'champions' ? 6 : 8); if (o.crests) { crest(g, cid(r), nx + S.cs / 2, my, S.cs); nx += S.cs + (st === 'elnine' || st === 'sofascore' ? 9 : 7); } const mw = x + pw + nw - nx - 4, two = pl && o.club;
           txt(g, nm(r), nx, two ? my - 7 : my, S.nf, on || (st === 'lpf' ? P.mut : P.tx), 'left', mw, S.ls); if (two) txt(g, cn(r.c), nx, my + 11, S.sf, P.hd, 'left', mw);
-          cols.forEach(k => { if (defs[k].badge) { badge(g, defs[k].v(r), cx[k], my, st, P, pl ? SHIFT.player : SHIFT.team); return; } const main = k === key; let c = main ? P.tx : P.mut; if (k === 'dif' && st === 'elnine') c = r.dif > 0 ? (P.light ? '#2f7a1c' : '#7fc463') : r.dif < 0 ? (P.light ? '#c32020' : '#ff5a5a') : P.tx; txt(g, val(k, r), cx[k], my, main ? S.kf : S.vf, on || (st === 'lpf' ? P.mut : c), 'center'); });
+          cols.forEach(k => { if (defs[k].ico) { const L = defs[k].ico(r), w = step(L.length); L.forEach((t, i) => tIcon(g, t, edge[k] + 13 + iz / 2 + i * w, my, iz)); txt(g, val(k, r), edge[k] + 13 + (L.length - 1) * w + iz + 8, my, S.kf, on || P.tx, 'left'); return; } if (defs[k].badge) { badge(g, defs[k].v(r), cx[k], my, st, P, pl ? SHIFT.player : SHIFT.team); return; } const main = k === key; let c = main ? P.tx : P.mut; if (k === 'dif' && st === 'elnine') c = r.dif > 0 ? (P.light ? '#2f7a1c' : '#7fc463') : r.dif < 0 ? (P.light ? '#c32020' : '#ff5a5a') : P.tx; txt(g, val(k, r), cx[k], my, main ? S.kf : S.vf, on || (st === 'lpf' ? P.mut : c), 'center'); });
           if (o.forma) formPills(g, (b.F[r.id] || []).slice(0, o.forma), o.forma, S.u, ux + (uw - (o.forma * S.u - 3)) / 2, my, st, P);
         });
         const ye = yy + bodyH;
@@ -5526,7 +5620,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   /** p = { title, tables, keys, rank (clave → ranking de jugadores), kind, sid, kst, stat, venue(st), teams } */
   const openExport = async p => {
     const o = options(), src = p.tables || [], keys = p.keys || [], rounds = p.rounds || [], vids = p.vids || [], KIND = [src.length && ['tab', 'Tabla'], vids.length && ['vid', '🎬 Video'], rounds.length && ['rd', 'Resultados'], keys.length && ['key', 'Llaves'], p.rank && ['st', 'Estadísticas'], p.moves && ['mov', 'Ascensos y descensos'], p.counts && ['cnt', p.cntTab || 'Contadores']].filter(Boolean);
-    let kind = p.kind, sid = p.sid, kst = p.kst, pre = 'no', stat = p.stat || 'goles', title = p.title, until = null, part = 'all', mi = 0, sea = p.season, ck0 = p.count, clubs = p.clubs || 20, more = new Set(p.more || []), cv = null, tmr = 0, ready = false, rid = p.rid, play = 0, busy = false, vcv = null;
+    let kind = p.kind, sid = p.sid, kst = p.kst, pre = 'no', stat = p.stat || 'goles', title = p.title, until = null, part = 'all', mi = 0, sea = p.season, ck0 = p.count, clubs = p.clubs || 20, more = new Set(p.more || []), offT = new Set(), cv = null, tmr = 0, ready = false, rid = p.rid, play = 0, busy = false, vcv = null;
     const ov = C.modal('', 'xl exp', () => C.save()), ck = (k, l, cls) => `<label class="exp-k ${cls || ''}"><input type="checkbox" data-c="exp-ck" data-k="${k}" ${o[k] ? 'checked' : ''}> ${l}</label>`;
     const opt = (v, cur, l) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(l)}</option>`, STAT = k => Tn.STATS.find(x => x.k === k), bgNow = () => customBg(o) || PAL[o.style].bg;
     const colList = () => { const d = COL[kind] || COL.tab, L = orderOf(kind, o, stat); return `<div class="exp-hd"><label>Columnas y orden</label><button class="exp-link" data-a="exp-ord0" ${(kind === 'st' ? o.sord : o.ord) ? '' : 'disabled'}>Orden original</button></div>
@@ -5534,11 +5628,11 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
         ${L.map(k => `<li data-k="${k}"><button class="exp-h" aria-label="Mover ${esc(d[k].n)}: arrastra o usa las flechas" title="Arrastra para ordenar">${GRIP}</button><label><input type="checkbox" data-c="exp-col" data-k="${k}" ${isOn(kind, o, k, stat) ? 'checked' : ''} ${kind === 'st' && k === stat ? 'disabled' : ''}><span>${d[k].n}</span></label><small>${d[k].l}</small></li>`).join('')}
         ${kind !== 'st' ? `<li class="pin end"><span class="exp-pin">${PIN}</span><span>Últimos partidos</span><small>Siempre a la derecha</small></li>` : ''}</ul>`; };
     /* ascensos y descensos: los de la temporada elegida, uno por división y sentido */
-    const movs = () => p.moves.find(x => x.id === sea).list, cnt = () => p.counts.find(x => x.k === ck0), retitle = () => { title = kind === 'mov' ? (movs()[mi] || {}).title || '' : cnt().title; };
+    const movs = () => p.moves.find(x => x.id === sea).list, cnt = () => p.counts.find(x => x.k === ck0), troOn = c => !!c.tro && o.tit === 'tro', retitle = () => { title = kind === 'mov' ? (movs()[mi] || {}).title || '' : cnt().title; };
     const panel = {
       mov: () => `<label>Temporada</label><select data-c="exp-sea" style="width:100%">${p.moves.map(x => opt(x.id, sea, x.name)).join('')}</select><label>División</label><div class="exp-mv">${movs().map((m, i) => `<button class="${i === mi ? 'on' : ''}" aria-pressed="${i === mi}" data-a="exp-mv" data-i="${i}">${C.mvIc(m.up)}<span>${esc(m.title)}</span><small>${m.ids.length}</small></button>`).join('')}</div>`,
       cnt: () => { const c = cnt(); return `<label>${p.cntLab || 'Contador'}</label><select data-c="exp-cnt" style="width:100%">${p.counts.map(x => opt(x.k, ck0, x.name)).join('')}</select>${c.rows.length > 5 ? `<label>Clubes: los <b id="exp-cn">${Math.min(clubs, c.rows.length)}</b> primeros</label><input type="range" min="5" max="${Math.min(60, c.rows.length)}" value="${Math.min(clubs, c.rows.length)}" data-i="exp-clubs" aria-label="Cantidad de clubes">` : ''}
-        <label>Columnas</label>${Object.entries(c.defs).map(([k, d]) => `<label class="exp-k"><input type="checkbox" data-c="exp-cc" data-k="${esc(k)}" ${k === c.key || more.has(k) ? 'checked' : ''} ${k === c.key ? 'disabled' : ''}> ${esc(d.n)}</label>`).join('')}${ck('crests', 'Mostrar los escudos')}${ck('two', 'Repartir en 2 columnas')}`; },
+        ${c.tro ? `<label>Cómo mostrar los títulos</label><div class="seg" role="group">${[['col', 'Totales por columnas'], ['tro', 'Trofeos']].map(x => `<button class="${(o.tit || 'col') === x[0] ? 'on' : ''}" aria-pressed="${(o.tit || 'col') === x[0]}" data-a="exp-tit" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>` : ''}<label>${troOn(c) ? 'Qué trofeos mostrar' : 'Columnas'}</label>${troOn(c) ? c.tro.map(t => `<label class="exp-k"><input type="checkbox" data-c="exp-ct" data-k="${esc(t.id)}" ${offT.has(t.id) ? '' : 'checked'}> ${C.trophyIcon({ img: t.trophyImg, emoji: t.trophy }, 18)} ${esc(t.name)}</label>`).join('') + `<label class="exp-k"><input type="checkbox" data-c="exp-tt" ${o.titTot === false ? '' : 'checked'}> Total junto a los trofeos (x6)</label>` : Object.entries(c.defs).map(([k, d]) => `<label class="exp-k"><input type="checkbox" data-c="exp-cc" data-k="${esc(k)}" ${k === c.key || more.has(k) ? 'checked' : ''} ${k === c.key ? 'disabled' : ''}> ${esc(d.n)}</label>`).join('')}${ck('crests', 'Mostrar los escudos')}${ck('two', 'Repartir en 2 columnas')}`; },
       vid: () => { if (!vids.some(s => s.id === sid)) sid = vids[0].id; return `<label>Cada fecha se ve durante <b id="exp-vn">${secTxt(o.vsec)}</b></label><input type="range" min="0.5" max="10" step="0.5" value="${o.vsec}" data-i="exp-vsec" aria-label="Segundos que se ve cada fecha"><div class="mut sm-t" id="exp-vt"></div>${panel.tab()}`; },
       rd: () => `<label>Fecha a exportar</label><select data-c="exp-rid" style="width:100%">${rounds.map(r => opt(r.id, rid, r.name)).join('')}</select>${ck('crests', 'Mostrar los escudos')}`,
       tab: () => `${(kind === 'vid' ? vids : src).length > 1 ? `<label>Tabla a exportar</label><select data-c="exp-src" style="width:100%">${(kind === 'vid' ? vids : src).map(s => opt(s.id, sid, s.name)).join('')}</select>` : ''}${colList()}
@@ -5574,11 +5668,13 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
       catch (e) { console.error(e); C.toast('No se pudo crear el video: ' + (e && e.message || e), 6000); } finally { busy = false; ov._lock = false; U.inert = false; acts(); draw(); }
     };
     const statSrc = () => { const rows = p.rank(stat).slice(0, o.top), few = $('#exp-few', ov), half = Math.ceil(rows.length / 2); if (few) few.textContent = rows.length < o.top ? `Solo ${rows.length} jugador${rows.length === 1 ? '' : 'es'} tiene${rows.length === 1 ? '' : 'n'} esta estadística.` : ''; const blk = (R, from) => ({ rows: R, Z: [], F: {}, from }); return { kind: 'st', key: stat, blocks: o.two && rows.length > 1 ? [blk(rows.slice(0, half), 0), blk(rows.slice(half), half)] : [blk(rows, 0)] }; };
+    /** El contador de títulos con los trofeos en fila: cada club con los de las competiciones marcadas y, al lado, cuántos son */
+    const troCnt = c => { const T = c.tro.filter(t => !offT.has(t.id)); return { key: 'tro', rows: c.rows.map(r => ({ id: r.id, nom: r.nom, ic: T.flatMap(t => Array(r.by[t.id] || 0).fill(t)) })).filter(r => r.ic.length).sort((a, b) => b.ic.length - a.ic.length), defs: { tro: { l: 'TÍTULOS', ico: r => r.ic, v: r => o.titTot === false ? '' : 'x' + r.ic.length } } }; };
     const render = () => {
       play++; if (kind === 'vid') { const v = film(), s = Math.round(v.frames / FPS); $('#exp-vt', ov).textContent = `Duración total: ${s >= 60 ? `${Math.floor(s / 60)} min ` : ''}${s % 60} s`; preview(v); return vcv; }
       if (kind === 'rd') { const r = rounds.find(x => x.id === rid); return C.drawRound({ title, sub: r.name, secs: roundSecs(r.st, r.i) }, o); }
       if (kind === 'mov') { const m = movs()[mi]; return m ? C.drawMoves(m, Object.assign({}, o, { logo: null, title })) : null; }
-      if (kind === 'cnt') { const c = cnt(), rows = c.rows.slice(0, clubs), half = Math.ceil(rows.length / 2), blk = (R, from) => ({ rows: R, Z: [], F: {}, from }); return rows.length ? C.drawTable({ kind: 'cnt', key: c.key, defs: c.defs, blocks: o.two && rows.length > 1 ? [blk(rows.slice(0, half), 0), blk(rows.slice(half), half)] : [blk(rows, 0)] }, Object.assign({}, o, { list: Object.keys(c.defs).filter(k => k === c.key || more.has(k)), forma: 0, leg: false, title })) : null; }
+      if (kind === 'cnt') { const c0 = cnt(), c = troOn(c0) ? troCnt(c0) : c0, rows = c.rows.slice(0, clubs), half = Math.ceil(rows.length / 2), blk = (R, from) => ({ rows: R, Z: [], F: {}, from }); return rows.length ? C.drawTable({ kind: 'cnt', key: c.key, defs: c.defs, blocks: o.two && rows.length > 1 ? [blk(rows.slice(0, half), 0), blk(rows.slice(half), half)] : [blk(rows, 0)] }, Object.assign({}, o, { list: Object.keys(c.defs).filter(k => k === c.key || more.has(k)), forma: 0, leg: false, title })) : null; }
       if (kind === 'key' && kst.type === 'de') return C.drawDE(kst, Object.assign({}, o, { logo: p.logo, title, part }));
       const name = kind === 'st' ? `${title}${title ? ' · ' : ''}${STAT(stat).n}` : title, list = kind === 'key' ? [] : orderOf(kind, o, stat).filter(k => isOn(kind, o, k, stat));
       if (kind === 'key') { const ko = Object.assign({}, o, { logo: p.logo, title, until: until == null ? 99 : until, venue: p.venue ? p.venue(kst) : '' }), pc = pre !== 'no' && C.drawPre(kst, ko); return !pc ? C.drawBracket(kst, ko) : pre === 'solo' ? pc : C.stackCv([pc, C.drawBracket(kst, ko)], palette(o.style, customBg(o)).bg); }
@@ -5590,7 +5686,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     ov.querySelector('.md').innerHTML = `<h3>🖼️ Exportar${C.xBtn}</h3><div class="exp-w"><div class="exp-ui"></div><div class="exp-r"><div class="exp-act"><span class="mut sm-t" id="exp-sz"></span><button data-a="img-copy" disabled>📋 Copiar</button><button class="pri" data-a="img-save" disabled>💾 Guardar PNG</button></div><div class="exp-pv"><span class="mut">Preparando escudos y tipografías…</span></div></div></div>`; if (title == null) retitle(); ui();
     I['exp-rid'] = e => { rid = e.value; draw(); }; I['exp-vsec'] = e => { o.vsec = +e.value; $('#exp-vn', ov).textContent = secTxt(o.vsec); draw(); };
     I['exp-part'] = e => { part = e.value; both(); }; I['exp-sea'] = e => { sea = e.value; mi = 0; retitle(); both(); }; A['exp-mv'] = e => { mi = +e.dataset.i; retitle(); both(); };
-    I['exp-cnt'] = e => { ck0 = e.value; if (!p.more) more.clear(); retitle(); both(); }; I['exp-clubs'] = e => { clubs = +e.value; $('#exp-cn', ov).textContent = e.value; draw(); }; I['exp-cc'] = e => { if (e.checked) more.add(e.dataset.k); else more.delete(e.dataset.k); draw(); };
+    I['exp-cnt'] = e => { ck0 = e.value; if (!p.more) more.clear(); retitle(); both(); }; I['exp-clubs'] = e => { clubs = +e.value; $('#exp-cn', ov).textContent = e.value; draw(); }; A['exp-tit'] = e => { o.tit = e.dataset.v; both(); }; I['exp-ct'] = e => { if (e.checked) offT.delete(e.dataset.k); else offT.add(e.dataset.k); draw(); }; I['exp-tt'] = e => { o.titTot = e.checked; draw(); }; I['exp-cc'] = e => { if (e.checked) more.add(e.dataset.k); else more.delete(e.dataset.k); draw(); };
     const both = () => { ui(); draw(); }, setBg = v => { if (!v || v === PAL[o.style].bg) delete o.bg[o.style]; else o.bg[o.style] = v; };
     sortable($('.exp-ui', ov), L => { o[kind === 'st' ? 'sord' : 'ord'] = L; $('[data-a=exp-ord0]', ov).disabled = false; draw(); });
     A['exp-kind'] = e => { kind = e.dataset.v; both(); }; A['exp-style'] = e => { o.style = e.dataset.v; both(); $(`.exp-s[data-v=${o.style}]`, ov).focus({ preventScroll: true }); }; I['exp-title'] = e => { title = e.value; draw(); }; I['exp-src'] = e => { sid = e.value; draw(); };
@@ -5615,10 +5711,10 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   };
   /** Contadores del sistema: títulos, ascensos, descensos y clubes que nunca descendieron. k = con cuál se abre */
   C.exportCount = (s, k) => {
-    const tit = Tn.titleCount(s), all = Tn.moveCount(s), N = { up: ['Ascensos', 'ASC.'], down: ['Descensos', 'DESC.'], top: ['Temporadas en 1.ª', 'TEMP. 1.ª'] }, defs = key => Object.fromEntries([key].concat(Object.keys(N).filter(x => x !== key)).map(x => [x, { n: N[x][0], l: x === key ? N[x][0].toUpperCase() : N[x][1], v: r => r[x] || '–' }]));
-    const counts = [{ k: 'tot', key: 'tot', title: 'Contador de títulos', rows: tit, defs: Object.assign({ tot: { n: 'Total de títulos', l: 'TÍTULOS', v: r => r.tot } }, Object.fromEntries(s.comps.filter(c => tit.some(r => r.by[c.id])).map(c => [c.id, { n: c.name, l: c.name.length > 18 ? C.initials(c.name) : c.name.toUpperCase(), v: r => r.by[c.id] || '–' }]))) }]
+    const tit = Tn.titleCount(s), tc = Tn.titleComps(s).filter(c => tit.some(r => r.by[c.id])), all = Tn.moveCount(s), N = { up: ['Ascensos', 'ASC.'], down: ['Descensos', 'DESC.'], top: ['Temporadas en 1.ª', 'TEMP. 1.ª'] }, defs = key => Object.fromEntries([key].concat(Object.keys(N).filter(x => x !== key)).map(x => [x, { n: N[x][0], l: x === key ? N[x][0].toUpperCase() : N[x][1], v: r => r[x] || '–' }]));
+    const counts = [{ k: 'tot', key: 'tot', title: 'Contador de títulos', rows: tit, tro: tc, defs: Object.assign({ tot: { n: 'Total de títulos', l: 'TÍTULOS', v: r => r.tot } }, Object.fromEntries(tc.map(c => [c.id, { n: c.name, l: c.name.length > 18 ? C.initials(c.name) : c.name.toUpperCase(), v: r => r.by[c.id] || '–' }]))) }]
       .concat(['up', 'down', 'top'].map(x => ({ k: x, key: x, title: Tn.CNT[x].t, rows: Tn.CNT[x].f(all.slice()), defs: defs(x) }))).filter(c => c.rows.length).map(c => Object.assign(c, { name: c.title, title: `${c.title} · ${s.name}` }));
-    if (!counts.length) { C.toast('Todavía no hay nada para exportar'); return null; } return openExport({ kind: 'cnt', title: null, counts, count: (counts.find(c => c.k === k) || counts[0]).k, teams: counts.flatMap(c => c.rows.map(r => r.id)) });
+    if (!counts.length) { C.toast('Todavía no hay nada para exportar'); return null; } return openExport({ kind: 'cnt', title: null, counts, count: (counts.find(c => c.k === k) || counts[0]).k, imgs: tc.map(c => c.trophyImg), teams: counts.flatMap(c => c.rows.map(r => r.id)) });
   };
   /** Tabla histórica de un campeonato: comps = [{ id, name, rows }], cur = con cuál se abre */
   C.exportHist = (title, comps, cur) => {
@@ -6033,11 +6129,11 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
 
   /* ================= Página del torneo ================= */
   const tview = T => {
-    const p = C.tvParts(T), sec = C.tv.sec || 'fix', st = T.stages[Math.min(C.tv.si, T.stages.length - 1)], ko = st.type === 'ko' || st.type === 'de', H = (C.db.hist[T.key] || { champs: [] }).champs;
+    const p = C.tvParts(T), sec = C.tv.sec || 'fix', st = T.stages[Math.min(C.tv.si, T.stages.length - 1)], ko = st.type === 'ko' || st.type === 'de', H = C.champRows(T.key, true);
     const body = {
       fix: () => `${p.stages}<div class="${ko ? 'pm-col' : 'pm-2'}"><div class="pm-p ${C.tv.zoom ? 'zoomed' : ''}">${p.center}</div><div class="${ko ? 'pm-2 e' : 'pm-col'}"><div class="pm-p">${p.fixtures}</div>${p.right}</div></div>`,
       eq: () => p.stats + p.xi,
-      camp: () => `<div class="pm-p"><div class="pm-tb"><div class="pm-tt">Campeones</div><div class="pm-tw"><table><thead><tr><th>Temp.</th><th class="l">Campeón</th><th class="l">Subcampeón</th><th class="l">Tercero</th></tr></thead><tbody>${H.slice().reverse().map(x => { const c = n => { const k = C.db.clubs.find(z => z.name === n); return `<span>${k ? C.crest(k, 16) : ''}<b>${esc(n || '—')}</b></span>`; }; return `<tr><td class="n">${esc(x.season)}</td><td class="l">${c(x.champ)}</td><td class="l">${c(x.runner)}</td><td class="l">${c(x.third)}</td></tr>`; }).join('') || '<tr><td colspan="4">Todavía no hay campeones.</td></tr>'}</tbody></table></div></div><button class="sm" data-a="tv-hist" style="margin-top:10px">✏️ Historial completo</button></div>`
+      camp: () => `${C.champOrd(T.key)}<div class="pm-p"><div class="pm-tb"><div class="pm-tt">Campeones</div><div class="pm-tw"><table><thead><tr><th>Temp.</th><th class="l">Campeón</th><th class="l">Subcampeón</th><th class="l">Tercero</th></tr></thead><tbody>${H.map(({ x }) => { const c = n => { const k = C.db.clubs.find(z => z.name === n); return `<span>${k ? C.crest(k, 16) : ''}<b>${esc(n || '—')}</b></span>`; }; return `<tr><td class="n">${esc(x.season)}</td><td class="l">${c(x.champ)}</td><td class="l">${c(x.runner)}</td><td class="l">${c(x.third)}</td></tr>`; }).join('') || '<tr><td colspan="4">Todavía no hay campeones.</td></tr>'}</tbody></table></div></div><button class="sm" data-a="tv-hist" style="margin-top:10px">✏️ Historial completo</button></div>`
     };
     return `<div class="pm-title">${tIcon(T, 24)}<h1>${esc(T.name)}</h1><small>${esc(T.season)}</small></div>
     <div class="pm-sec">${[['fix', 'Fixture y tablas'], ['eq', 'Equipos y estadísticas'], ['camp', 'Campeones']].map(x => `<button class="${sec === x[0] ? 'on' : ''}" data-a="pm-sec" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
@@ -6208,8 +6304,8 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   W.tools = T => `<div class="w-tools"><button class="sm" data-a="tv-img">🖼️ Exportar</button><button class="sm" data-a="tv-hl" title="Elegir colores y significado de las posiciones">🎨 Posiciones</button><button class="sm" data-a="tv-xi">🌟 Mejor 11</button><button class="sm" data-a="tv-power">⚡ Team Power</button><button class="sm" data-a="tv-points" title="Suma de todas las temporadas">⏳ Tabla histórica</button>${C.web.favBtn}</div>`;
   W.cal = p => p.cal && !p.cal.mine ? '<div class="card row w-cal">📅 Hay un calendario activo <button class="sm pri" data-a="cal-next">Ir al evento actual</button></div>' : '';
   W.champs = T => {
-    const H = (C.db.hist[T.key] || { champs: [] }).champs, c = n => { const k = n && C.db.clubs.find(z => z.name === n); return `<span class="w-tc">${k ? C.crest(k, 20) : ''}<b>${esc(n || '—')}</b></span>`; };
-    return `<div class="card"><h3>Campeones</h3><div class="w-x"><table class="tbl"><thead><tr><th>Temp.</th><th class="l">Campeón</th><th class="l">Subcampeón</th><th class="l">Tercero</th></tr></thead><tbody>${H.slice().reverse().map(x => `<tr><td>${esc(x.season)}</td><td class="l">${c(x.champ)}</td><td class="l">${c(x.runner)}</td><td class="l">${c(x.third)}</td></tr>`).join('') || '<tr><td colspan="4" class="mut">Todavía no hay campeones.</td></tr>'}</tbody></table></div><button class="sm" data-a="tv-hist" style="margin-top:12px">✏️ Historial completo</button></div>`;
+    const H = C.champRows(T.key, true), c = n => { const k = n && C.db.clubs.find(z => z.name === n); return `<span class="w-tc">${k ? C.crest(k, 20) : ''}<b>${esc(n || '—')}</b></span>`; };
+    return `<div class="card"><h3>Campeones</h3>${C.champOrd(T.key)}<div class="w-x"><table class="tbl"><thead><tr><th>Temp.</th><th class="l">Campeón</th><th class="l">Subcampeón</th><th class="l">Tercero</th></tr></thead><tbody>${H.map(({ x }) => `<tr><td>${esc(x.season)}</td><td class="l">${c(x.champ)}</td><td class="l">${c(x.runner)}</td><td class="l">${c(x.third)}</td></tr>`).join('') || '<tr><td colspan="4" class="mut">Todavía no hay campeones.</td></tr>'}</tbody></table></div><button class="sm" data-a="tv-hist" style="margin-top:12px">✏️ Historial completo</button></div>`;
   };
   W.tabs = (list, cur, cls) => `<div class="${cls}" role="tablist">${list.map(x => `<button role="tab" aria-selected="${cur === x[0]}" class="${cur === x[0] ? 'on' : ''}" data-a="pm-sec" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`;
   W.stage = T => T.stages[Math.min(C.tv.si, T.stages.length - 1)];
@@ -7080,6 +7176,8 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     fuego: { n: 'Recopa Fuego', la: 'la Recopa Fuego', c1: '#7d0d00', c2: '#ff6a00', c3: '#ffd23a', k: 0.5, kind: 'final', need: ['dione', 'fenix'] },
     agua: { n: 'Supercopa Agua', la: 'la Supercopa Agua', c1: '#d9f2ff', c2: '#2aa6e6', k: 0.5, kind: 'final', need: ['dione', 'dualits'], dark: 1 }
   };
+  /** Copas a las que se les pueden cargar títulos desde el contador de un sistema. La Copa Siberia por ahora solo está ahí */
+  C.INTL_CUPS = Object.entries(CUPS).map(([t, c]) => ({ id: 'i:' + t, name: c.n, trophyImg: img(t) })).concat({ id: 'i:siberia', name: 'Copa Siberia', trophyImg: 'assets/intl/siberia.png' });
   const QC = ['dione', 'fenix', 'intan'], WORLD = ['Mundial de Clubes', 'Copa del Mundo'], INTL_HASH = '1ubhivtldga';
   const slow = () => C.db.set.perf || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -7866,6 +7964,13 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   'use strict';
   const A = C.A;
   const VERS = [
+    ['1.0.11', ['✍️ Al cargar campeones a mano en la historia de un torneo, el nombre del club se autocompleta: Tab o Enter ponen el marcado y la flecha de cada casilla muestra todos los clubes. Si el club no existe, queda el nombre que escribiste, sin escudo',
+      '🏆 Los campeones que cargas a mano en un torneo de un sistema ahora también se cuentan en el contador de títulos del sistema',
+      '🔢 Los campeones de un torneo se pueden ordenar por temporada: más nuevas primero, más antiguas primero o como se cargaron',
+      '🌍 Contador de títulos de un sistema: botón “Añadir títulos internacionales” para cargar qué clubes ganaron cada copa internacional, cuántas veces y, si quieres, en qué años',
+      '🟢 Copa Siberia, disponible en los títulos internacionales',
+      '➕ “Crear torneo internacional”: agrega una copa que no está en el simulador, con su nombre y su trofeo, y cárgale títulos como a las demás',
+      '🖼️ Al exportar el contador de títulos puedes elegir entre los totales por columnas o los trofeos de cada club en fila, con el total al lado (x6)']],
     ['1.0.10', ['🐛 Arreglado: con la estética Aeri, los sistemas se llenaban solos de competiciones vacías al mirar sus torneos. Las que ya se habían creado se borran al abrir la partida',
       '🚩 Banderas en imagen para Eschára, Haxball Hale, Oriente, Real, Wingers y Leche. Se activan o desactivan en Configuración, “Rendimiento”, con “Mostrar imágenes de bandera”',
       '🖥️ Pantalla completa en PC: con la tecla F11, con el botón de arriba en la estética Aeri o desde Configuración. El juego recuerda cómo lo dejaste',
