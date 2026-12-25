@@ -111,13 +111,18 @@ pub fn nombre(nat: &V, r: Azar) -> V {
     let nick = if kind == 4 { let n = g!(t.NICKS).get(lang); let n = if n.t() { n } else { g!(t.NICKS.xx) }; format!(" “{}”", n.get(r.n(n.len()))) } else { String::new() };
     let out = if fam { format!("{ln}{nick} {fnm}") } else { format!("{fnm}{nick} {ln}") }; if out.encode_utf16().count() > 28 && nick.is_empty() { if fam { format!("{l} {f}") } else { format!("{f} {l}") }.into() } else { out.into() }
 }
+/// Nombre de una estética armada por el usuario: { f: [nombres], l: [apellidos], df: nombres dobles, dl: apellidos dobles }
+fn propio(o: &V, r: Azar) -> V {
+    let (bf, bl) = (g!(o.f), g!(o.l)); let uno = |b: &V, dos: bool| { let x = b.get(r.n(b.len())).s(); let y = if dos && b.len() > 1 && r.si(0.5) { (0..6).find_map(|_| { let y = b.get(r.n(b.len())).s(); if y != x { Some(y) } else { None } }) } else { None }; y.map_or(x.txt().to_string(), |y| format!("{x} {y}")) };
+    let n = uno(&bf, g!(o.df).t()); format!("{n} {}", uno(&bl, g!(o.dl).t())).into()
+}
 fn nat_de(st: &V, r: Azar) -> V { let n = g!(st.nats); let l = if n.t() && n.len() > 0 { n } else { g!((raiz()).NAME_STYLES).get(&g!(st.id)).get(k!("nats")) }; l.get(r.n(l.len())) }
 const PLANTEL: [Pos; 18] = [Arq, Def, Def, Def, Def, Med, Med, Med, Del, Del, Del, Arq, Def, Def, Med, Med, Del, Del];
 /// Plantel nuevo: 11 titulares y 7 suplentes alrededor de una media
 pub fn plantel(media: f64, estilos: &V, r: Azar) -> V {
     let mut us = std::collections::HashSet::new(); let es = estilos.lista(); let o = V::arr(vec![]);
     for (i, pos) in PLANTEL.iter().enumerate() {
-        let st = r.uno(&es).clone(); let nat = nat_de(&st, r); let mut n; let mut t = 0; loop { n = nombre(&nat, r); if us.contains(&n.s()) { t += 1; if t < 8 { continue; } } break; } us.insert(n.s()); let sup = i >= 11;
+        let st = r.uno(&es).clone(); let nat = nat_de(&st, r); let own = g!(st.own); let mut n; let mut t = 0; loop { n = if own.t() { propio(&own, r) } else { nombre(&nat, r) }; if us.contains(&n.s()) { t += 1; if t < 8 { continue; } } break; } us.insert(n.s()); let sup = i >= 11; let nat = { let x = g!(st.fija); if x.t() { x } else { nat } };
         let ovr = red(media + r.norm() * 5.0 - if sup { 4.0 } else { 0.0 } + if *pos == Arq { -1.0 } else { 0.0 }); let e = 26.0 + r.norm() * 4.5; let age = entre(red(e + if sup && r.si(0.5) { -3.0 } else { 0.0 }), 17.0, 39.0);
         o.push(jugador(obj! { name: n, age: age, nat: nat, pos: pos.txt(), ovr: entre(ovr, 1.0, 99.0) }));
     }

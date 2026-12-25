@@ -65,35 +65,35 @@ pub fn historica(ts: &[V]) -> Vec<V> {
 }
 
 /* ---------- Estadísticas de jugadores ---------- */
-const PEDIDAS: [&str; 6] = ["goles", "asist", "ga", "def", "vallas", "mvps"];
+const PEDIDAS: [&str; 7] = ["goles", "asist", "ga", "def", "vallas", "mvps", "penat"];
 /// Ranking completo de una estadística; los empates se ordenan por puntuación media
 pub fn ranking_jug(stats: &V, que: &V) -> Vec<V> {
     let q = PEDIDAS.iter().position(|x| *que == *x).expect("estadística desconocida"); let c = |x: S| (x, None); let vs = stats.vals();
-    let mut l: Vec<(f64, f64, usize, String)> = vec![]; let cs = stats.columnas([c(k!("g")), c(k!("a")), c(k!("def")), c(k!("cs")), c(k!("mvp")), c(k!("rt")), c(k!("rn")), c(k!("pos"))]);
-    for (i, x) in cs.iter().enumerate() { if (q == 3 && x[7] != "DEF") || (q == 4 && x[7] != "ARQ") { continue; } let v = match q { 0 => x[0].n(), 1 => x[1].n(), 2 => x[0].n() + x[1].n(), 3 => red(x[2].n() * 10.0) / 10.0, 4 => x[3].n(), _ => x[4].n() }; if v > 0.0 { l.push((v, if x[6].t() { x[5].n() / x[6].n() } else { 0.0 }, i, if q == 2 { format!("{}+{}", x[0], x[1]) } else { String::new() })); } }
+    let mut l: Vec<(f64, f64, usize, String)> = vec![]; let cs = stats.columnas([c(k!("g")), c(k!("a")), c(k!("def")), c(k!("cs")), c(k!("mvp")), c(k!("rt")), c(k!("rn")), c(k!("pos")), c(k!("pa"))]);
+    for (i, x) in cs.iter().enumerate() { if (q == 3 && x[7] != "DEF") || ((q == 4 || q == 6) && x[7] != "ARQ") { continue; } let v = match q { 0 => x[0].n(), 1 => x[1].n(), 2 => x[0].n() + x[1].n(), 3 => red(x[2].n() * 10.0) / 10.0, 4 => x[3].n(), 6 => x[8].no(0.0), _ => x[4].n() }; if v > 0.0 { l.push((v, if x[6].t() { x[5].n() / x[6].n() } else { 0.0 }, i, if q == 2 { format!("{}+{}", x[0], x[1]) } else { String::new() })); } }
     ordena(&mut l, |a, b| criterio(&[b.0 - a.0, b.1 - a.1]));
     l.into_iter().map(|(v, _, i, sub)| { let s = &vs[i]; let o = obj! { n: g!(s.n), c: g!(s.c), pos: &cs[i][7], nat: g!(s.nat), v: v, s: s }; if q == 2 { s!(o.sub = sub); } o }).collect()
 }
 pub fn lideres(t: &V, n: usize) -> V { let o = obj! {}; for q in PEDIDAS { let mut l = ranking_jug(&g!(t.stats), &q.into()); l.truncate(n); o.set(q, l.into()); } o }
-const SUMAS: [&str; 8] = ["g", "a", "mvp", "def", "cs", "pj", "rt", "rn"];
+const SUMAS: [&str; 9] = ["g", "a", "mvp", "def", "cs", "pj", "rt", "rn", "pa"];
 /// Suma las estadísticas de cada jugador en varias competiciones: { clave: { ...totales, by: [{ name, s }] } }.
 /// Un jugador se reconoce por su id y su club. Si el plantel se recargó y cambió el id, se usa el nombre y la posición,
 /// salvo que los dos hayan jugado la misma competición: en ese caso son dos jugadores con el mismo nombre.
 pub fn une_stats(src: &V) -> V {
-    struct J { n: V, c: V, pos: V, nat: V, pids: Vec<S>, t: [f64; 8], by: Vec<V> }
+    struct J { n: V, c: V, pos: V, nat: V, pids: Vec<S>, t: [f64; 9], by: Vec<V> }
     let mut l: Vec<J> = vec![]; let mut por: HashMap<(S, S), usize> = HashMap::new(); let mut nom: HashMap<String, Vec<usize>> = HashMap::new(); let c = |x: S| (x, None);
     for x in src.lista() {
         let (name, stats) = (g!(x.name), g!(x.stats)); if !stats.t() { continue; } let (ks, vs) = (stats.claves(), stats.vals()); let aca: HashSet<S> = ks.iter().copied().collect();
-        let cs = stats.columnas([c(k!("g")), c(k!("a")), c(k!("mvp")), c(k!("def")), c(k!("cs")), c(k!("pj")), c(k!("rt")), c(k!("rn")), c(k!("n")), c(k!("c")), c(k!("pos")), c(k!("nat"))]);
+        let cs = stats.columnas([c(k!("g")), c(k!("a")), c(k!("mvp")), c(k!("def")), c(k!("cs")), c(k!("pj")), c(k!("rt")), c(k!("rn")), c(k!("pa")), c(k!("n")), c(k!("c")), c(k!("pos")), c(k!("nat"))]);
         for ((pid, v), r) in ks.iter().zip(vs).zip(cs) {
-            let id = (r[9].s(), *pid); let i = match por.get(&id) { Some(i) => *i, None => {
-                let nk = format!("{}|{}|{}", r[9], pagina("plano", &[r[8].clone()]), r[10]); let e = nom.entry(nk).or_default();
-                let i = match e.iter().find(|i| !l[**i].pids.iter().any(|p| aca.contains(p))) { Some(i) => *i, None => { l.push(J { n: r[8].clone(), c: r[9].clone(), pos: r[10].clone(), nat: r[11].clone(), pids: vec![], t: [0.0; 8], by: vec![] }); e.push(l.len() - 1); l.len() - 1 } };
+            let id = (r[10].s(), *pid); let i = match por.get(&id) { Some(i) => *i, None => {
+                let nk = format!("{}|{}|{}", r[10], pagina("plano", &[r[9].clone()]), r[11]); let e = nom.entry(nk).or_default();
+                let i = match e.iter().find(|i| !l[**i].pids.iter().any(|p| aca.contains(p))) { Some(i) => *i, None => { l.push(J { n: r[9].clone(), c: r[10].clone(), pos: r[11].clone(), nat: r[12].clone(), pids: vec![], t: [0.0; 9], by: vec![] }); e.push(l.len() - 1); l.len() - 1 } };
                 por.insert(id, i); l[i].pids.push(*pid); i } };
-            let j = &mut l[i]; for q in 0..8 { j.t[q] += r[q].no(0.0); } if !j.nat.t() { j.nat = r[11].clone(); } j.by.push(obj! { name: &name, s: v });
+            let j = &mut l[i]; for q in 0..9 { j.t[q] += r[q].no(0.0); } if !j.nat.t() { j.nat = r[12].clone(); } j.by.push(obj! { name: &name, s: v });
         }
     }
-    let o = obj! {}; for j in l { let clave = format!("{}|{}", j.c, j.pids[0]); let x = obj! { n: j.n, c: j.c, pos: j.pos, nat: j.nat, by: j.by, pids: j.pids }; for q in 0..8 { x.set(SUMAS[q], j.t[q].into()); } o.set(&clave, x); } o
+    let o = obj! {}; for j in l { let clave = format!("{}|{}", j.c, j.pids[0]); let x = obj! { n: j.n, c: j.c, pos: j.pos, nat: j.nat, by: j.by, pids: j.pids }; for q in 0..9 { x.set(SUMAS[q], j.t[q].into()); } o.set(&clave, x); } o
 }
 /// Puntuación media de cada club en las fases dadas. Los partidos anteriores a la 0.9.4 no la guardaban: ahí se usa la media de sus jugadores en el torneo
 pub fn puntajes(t: &V, fases: &V) -> V {
@@ -114,7 +114,7 @@ pub fn idolos(sm: &V, sg: f64) {
         for p in g!(sm.players).lista() {
             if g!(p.s) != lado { continue; } let pid = g!(p.pid); let mut x = l.busca(k!("pid"), &pid); if !x.t() { x = l.halla(|y| !g!(y.pid).t() && g!(y.name) == g!(p.name) && g!(y.pos) == g!(p.pos)); if !x.t() { continue; } s!(x.pid = &pid); } // los guardados antes de la 0.9.5 se reconocen por nombre y posición
             let t = g!(x.st); let mas = |q: &str, v: f64| t.set(q, mx(0.0, red((t.get(q).no(0.0) + sg * v) * 10.0) / 10.0).into()); let (cs, pos) = (g!(p.cs).t(), g!(p.pos)); let def = pos == "DEF";
-            mas("pj", 1.0); mas("g", g!(p.g).n()); mas("a", g!(p.a).n()); mas("cs", (cs && pos == "ARQ") as u8 as f64); mas("mvp", (mv.t() && g!(mv.pid) == pid) as u8 as f64); mas("def", g!(p.dfa).n() * 0.2 + if cs && def { 2.0 } else { 0.0 } + if def { g!(p.rt).n() * 0.05 } else { 0.0 });
+            mas("pj", 1.0); mas("g", g!(p.g).n()); mas("a", g!(p.a).n()); mas("cs", (cs && pos == "ARQ") as u8 as f64); if g!(p.pa).t() { mas("pa", g!(p.pa).n()); } mas("mvp", (mv.t() && g!(mv.pid) == pid) as u8 as f64); mas("def", g!(p.dfa).n() * 0.2 + if cs && def { 2.0 } else { 0.0 } + if def { g!(p.rt).n() * 0.05 } else { 0.0 });
         }
     }
 }
