@@ -1,5 +1,5 @@
 [package]
 name = "datos"
-version = "1.0.11"
+version = "1.0.12"
 edition = "2021"
 description = "Archivos de CLS Simulator en el disco: partidas, copias de seguridad y audios"

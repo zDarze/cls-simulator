@@ -122,7 +122,7 @@ pub fn aplica(t: &V, st: &V, m: &V, sm: &V) {
     let r = resumen(sm); let (hg, ag) = (g!(r.hg).n(), g!(r.ag).n()); s!(m.r = r); t.mas(k!("played"), 1.0); let es = g!(t.stats); let (hid, aid) = (g!(sm.hid), g!(sm.aid)); let mvp = g!(sm.mvp).sub(k!("pid"));
     for p in g!(sm.players).lista() {
         let (pid, pos) = (g!(p.pid), g!(p.pos)); let x = es.crea(&pid, || obj! { nat: g!(p.nat), n: g!(p.name), c: if g!(p.s) == "h" { &hid } else { &aid }, pos: &pos, g: 0, a: 0, mvp: 0, def: 0, cs: 0, pj: 0, rt: 0, rn: 0 }); let (rt, cs) = (g!(p.rt).n(), g!(p.cs).t()); let def = pos == "DEF";
-        for (q, v) in [(k!("pj"), 1.0), (k!("g"), g!(p.g).n()), (k!("a"), g!(p.a).n()), (k!("rt"), rt), (k!("rn"), 1.0), (k!("cs"), (cs && pos == "ARQ") as u8 as f64), (k!("pa"), g!(p.pa).no(0.0)), (k!("def"), g!(p.dfa).n() * 0.2 + if cs && def { 2.0 } else { 0.0 } + if def { rt * 0.05 } else { 0.0 })] { if v != 0.0 { x.set(q, V::N(x.get(q).n() + v)); } }
+        for (q, v) in [(k!("pj"), 1.0), (k!("g"), g!(p.g).n()), (k!("a"), g!(p.a).n()), (k!("rt"), rt), (k!("rn"), 1.0), (k!("cs"), (cs && pos == "ARQ") as u8 as f64), (k!("pa"), g!(p.pa).no(0.0)), (k!("def"), g!(p.dfa).n() * 0.2 + if cs && def { 2.0 } else { 0.0 } + if def { rt * 0.05 } else { 0.0 })] { if v != 0.0 { x.set(q, V::N(x.get(q).no(0.0) + v)); } }
     }
     if mvp.t() { let x = es.get(&mvp); if x.t() { s!(x.mvp = g!(x.mvp).n() + 1.0); } } idolos(sm, 1.0);
     let (h, a) = (g!(m.h), g!(m.a)); let tn = g!(t.name); t.crea(k!("hlog"), || arr![]).push(arr![&h, &a, hg, ag]); if g!(t.official) != false { h2h_suma(&h, &a, "o", hg, ag, 1.0); } registro::anota(sm, &tn, &g!(t.season), &g!(t.id));

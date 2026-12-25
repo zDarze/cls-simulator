@@ -2719,7 +2719,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     return `<div class="intro" data-a="intro-skip"><img src="assets/ludwig.webp" alt="Ludwig Qüide"><div style="font-size:14px;color:var(--mut);letter-spacing:4px">PRESENTA</div><div class="logo">Simulador de Fútbol<small>CLS</small></div><div style="font-size:20px">Hecho por <b>Ludwig Qüide</b></div><div class="mut blink">Presiona ESPACIO para saltar</div></div>`;
   };
   /* ---------- Menú principal ---------- */
-  C.VER = '1.0.11';
+  C.VER = '1.0.12';
   C.SVG_TROPHY = s => `<svg viewBox="0 0 64 64" width="${s || 30}" height="${s || 30}" fill="#fff"><path d="M18 6h28v4h10v8c0 8-6 14-14 15-2 4-5 7-9 8v6h7v6H24v-6h7v-6c-4-1-7-4-9-8-8-1-14-7-14-15v-8h10V6zm-6 8v4c0 4 3 8 8 9V14h-8zm40 0h-8v13c5-1 8-5 8-9v-4z"/></svg>`;
   /** Botón del menú: ícono PNG y, en modo rendimiento, el emoji de siempre */
   const mBt = (s, png, emo, t, sub) => `<button class="bt" data-a="go" data-s="${s}"><span class="i"><img class="i-png" src="assets/icons/${png}.png" alt="" width="40" height="40"><span class="i-emo">${emo}</span></span><span class="t">${t}<small>${sub}</small></span></button>`;
@@ -8386,7 +8386,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     cy.on('tapend', e => { if (!tool || !org) return; cy.userPanningEnabled(true); const n = bajo(e.position); if (n && n.id() !== org) { une(org, n.id()); ini = null; } else if (ini && movio && !n) suelta(); ini = null; });
     const mm = $('.mp-mm'); mm.addEventListener('pointerdown', e => { mm.setPointerCapture(e.pointerId); salta(e); }); mm.addEventListener('pointermove', e => { if (e.buttons) salta(e); });
   };
-  addEventListener('resize', () => { if (cy) { cy.resize(); mini(); if (P) anillo(); } });
+  addEventListener('resize', () => { if (cy) { const w = cy.width(); cy.resize(); if (Math.abs(cy.width() - w) > 200) ajusta(null, true); mini(); if (P) anillo(); } });
   document.addEventListener('keydown', e => {
     if (C.scr !== 'lmap' || !cy) return; const m = $('#modals').lastElementChild, k = e.key, esc1 = k === 'Escape', campo = /^(input|select|textarea)$/i.test((e.target || {}).tagName);
     if (esc1) { e.preventDefault(); if (m) { if (!m._lock) C.close(m); } else if (P) A['mp-x'](); else if (tool) usa(tool); else if (!$('.mp-pop').hidden) pop(''); else if (prevOn) A['mp-prev'](); else if (!$('.mp-side').hidden) lado(''); return; }
@@ -8646,6 +8646,28 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   'use strict';
   const A = C.A;
   const VERS = [
+    ['1.0.12', ['🗺️ Modo mapa para los sistemas del Campeonato libre: al editar un sistema eliges entre el modo tradicional, que sigue igual, y un mapa con el logo y el nombre de cada competición. Los dos editan los mismos datos, y los sistemas que ya tenías se abren sin convertir nada',
+      '🔗 En el mapa, los ascensos y descensos directos, los reducidos, las promociones y las clasificaciones a copa se crean uniendo dos competiciones. Cada vínculo es una flecha con su color y su texto, y se edita o elimina con un clic',
+      '📋 Selector de posiciones: se eligen los puestos sobre la tabla con un clic, arrastrando o por rango, y se ve qué otros destinos tiene cada uno',
+      '🧩 Un clic en una competición del mapa abre toda su configuración sin salir de ahí. También se pueden crear, duplicar y eliminar competiciones',
+      '🧭 El mapa se organiza solo (jerárquico, horizontal, vertical o compacto) o a mano, y tiene minimapa, filtros, modo enfoque, deshacer, rehacer y guardado automático',
+      '🩺 «Comprobar sistema» busca errores y avisos en las reglas, te lleva a cada uno y ofrece correcciones rápidas. «Vista previa» muestra qué clubes subirían, bajarían y clasificarían si la temporada terminara ahora',
+      '🎠 Interfaz dinámica (opcional, en Ajustes): eliges una etiqueta y después el torneo en carruseles con los escudos de sus clubes. Se maneja con flechas, teclado, ratón o táctil y recuerda dónde estabas. Cada etiqueta y torneo admite su propio fondo',
+      '🏁 Fin de temporada en la interfaz dinámica: se desbloquea al terminar todos los torneos y reúne mercado, patrocinios, jugadores libres, canteras, presidentes, economía y contratos antes de pasar a la temporada siguiente',
+      '🙌 Nueva estadística de penales atajados para los arqueros. Se cuenta desde esta versión',
+      '🎬 En modo suspenso, los penales se cuentan por pasos: para quién es, quién lo patea y un relato corto que cambia cada vez',
+      '🎩 Equipo de gala: antes de un partido del campeonato libre puedes fijar la formación y el once. Si hay un lesionado o expulsado, el juego te pide reconfigurarlo antes de jugar',
+      '🎩 En el editor de clubes, Formación tiene un botón para adaptar el plantel al equipo de gala',
+      '⚙️ Las formaciones automáticas se pueden habilitar o deshabilitar',
+      '🧒 «Renovar cantera» ya no está en el editor de clubes: ahora se usa en las canteras del campeonato libre, una vez cada 4 temporadas por club',
+      '🚌 Giras: los torneos amistosos se guardan con su nombre, formato, logo y fondo, y se pueden volver a jugar',
+      '🩶 Los jugadores que añades con la temporada empezada aparecen en gris, con un aviso, y juegan desde la temporada siguiente',
+      '✏️ Contador de títulos: ahora se pueden corregir, quitar y agregar los títulos locales de cada torneo',
+      '🌐 Autocompletar plantel: botón para elegir todas las estéticas de nombres y opción de nacionalidad fija',
+      '🏳️ Cambio de nacionalidad para los planteles de toda una categoría, con filtro por etiquetas y clubes excluidos',
+      '✍️ Estilos de nombres propios: crea los tuyos con listas de nombres y apellidos, simples o dobles',
+      '🐫 Las nacionalidades inventadas ahora se llaman Likasco, Bymolandia, Polotno, Sharklasia y Mundialitos',
+      '🖼️ Los fondos de las giras ya no pierden calidad al cargarlos']],
     ['1.0.11', ['✍️ Al cargar campeones a mano en la historia de un torneo, el nombre del club se autocompleta: Tab o Enter ponen el marcado y la flecha de cada casilla muestra todos los clubes. Si el club no existe, queda el nombre que escribiste, sin escudo',
       '🏆 Los campeones que cargas a mano en un torneo de un sistema ahora también se cuentan en el contador de títulos del sistema',
       '🔢 Los campeones de un torneo se pueden ordenar por temporada: más nuevas primero, más antiguas primero o como se cargaron',
