@@ -5,9 +5,11 @@ import static org.junit.Assert.assertTrue;
 
 import android.accessibilityservice.AccessibilityService;
 import android.content.ContentResolver;
+import android.content.ContentUris;
 import android.content.Context;
 import android.database.Cursor;
 import android.graphics.Bitmap;
+import android.net.Uri;
 import android.provider.MediaStore;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.inputmethod.InputMethodManager;
@@ -82,11 +84,28 @@ public class GameTest {
             eval(s, "document.querySelector('[data-a=mob-save]').click()");
             waitFor(s, "document.querySelector('[data-a=mob-save]')?'':'guardado'");
             ContentResolver cr = InstrumentationRegistry.getInstrumentation().getTargetContext().getContentResolver();
-            try (Cursor c = cr.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, new String[] { MediaStore.MediaColumns.SIZE },
+            // el archivo se lee entero apenas se guarda; el tamaño que anota Android en su índice puede llegar un momento después
+            Uri saved;
+            try (Cursor c = cr.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, new String[] { MediaStore.MediaColumns._ID },
                     MediaStore.MediaColumns.DISPLAY_NAME + " LIKE 'prueba-cls%'", null, null)) {
                 assertTrue(c != null && c.moveToFirst());
-                assertEquals(2000000, c.getInt(0));
+                saved = ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, c.getLong(0));
             }
+            int total = 0;
+            try (InputStream in = cr.openInputStream(saved)) {
+                byte[] b = new byte[65536];
+                for (int n; (n = in.read(b)) > 0; total += n) for (int i = 0; i < n; i++) if (b[i] != 'x') throw new AssertionError("contenido distinto en " + (total + i));
+            }
+            assertEquals(2000000, total);
+            int size = 0;
+            for (int i = 0; i < 40 && size != 2000000; i++) {
+                if (i > 0) Thread.sleep(250);
+                try (Cursor c = cr.query(saved, new String[] { MediaStore.MediaColumns.SIZE }, null, null, null)) {
+                    assertTrue(c != null && c.moveToFirst());
+                    size = c.getInt(0);
+                }
+            }
+            assertEquals(2000000, size);
             cr.delete(MediaStore.Downloads.EXTERNAL_CONTENT_URI, MediaStore.MediaColumns.DISPLAY_NAME + " LIKE 'prueba-cls%'", null);
         }
     }
