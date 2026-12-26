@@ -1,6 +1,6 @@
 [package]
 name = "motor"
-version = "1.0.11"
+version = "1.0.12"
 edition = "2021"
 description = "Motor de CLS Simulator: partidos, competiciones, temporadas, economía, mercado y noticias"
 

@@ -33,7 +33,13 @@ fn arma(y: &V, c: &V, te: &[V], extra: &V) -> V {
     let pa = g!(y.ptsAdj); if g!(y.eco).t() && pa.t() { let st = g!(t.stages[0]); let ty = g!(st.type); if ty == "league" || ty == "swiss" || ty == "groups" { let a = obj! {}; let mut hay = false; for id in te { let v = pa.get(id); if v.t() { a.set(id, v); hay = true; } } if hay { s!(st.adj = a); } } } t
 }
 fn espera(y: &V, c: &V, te: &[V], previa: bool) { let p = obj! { wait: true, cand: te.to_vec() }; if previa { s!(p.pre = true); } g!(y.pend).set(&g!(c.id), p); }
+/// Jugadores que se agregaron desde el editor de clubes con la temporada empezada (y.late = { club: { jugador: temporada } }): al arrancar la siguiente entran al plantel del sistema
+fn suma_tardios(y: &V) {
+    let l = g!(y.late); if !l.t() { return; } for (id, js) in l.pares() { let q = g!(y.sq).sub(&V::S(id)); if !q.t() { continue; } let c = club_s(id); if !c.t() { continue; }
+        for p in g!(c.players).lista() { let i = g!(p.id); if js.get(&i).t() && !por_id(&g!(q.players), &i).t() { g!(q.players).push(p.copia()); } } } y.borra("late");
+}
 pub fn arranca(y: &V) {
+    suma_tardios(y);
     s!(y.pend = obj! {}); s!(y.promo = Nul); s!(y.promPick = Nul); if g!(y.eco).t() { crate::economia::siembra(y, true); } crate::carrera::medias_a_planteles(y);
     for c in g!(y.comps).lista() { if g!(c.mode) == "links" { continue; } let te = g!(c.teams).lista(); if te.len() < 2 { continue; } if pregunta_previa(&c, &te) { espera(y, &c, &te, true); } else { arma(y, &c, &te, &U); } } activa(y); guarda();
 }
