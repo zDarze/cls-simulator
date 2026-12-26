@@ -171,8 +171,8 @@ label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
 .sil{font-size:90px;filter:drop-shadow(0 0 14px #fff)}
 .pensbar{display:flex;gap:6px;justify-content:center;align-items:center;font-size:20px}
 .dot{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:15px;background:#333}.dot.y{background:#1f9d4d}.dot.n{background:#c0242c}
-.serp{position:fixed;top:-20px;width:10px;height:18px;z-index:60;animation:fall linear forwards}
-@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.serp{position:fixed;top:-20px;width:10px;height:18px;z-index:9999;pointer-events:none;box-shadow:0 0 0 1px #0003}
+
 .pg{height:8px;background:#0006;border-radius:5px;overflow:hidden}.pg i{display:block;height:100%;background:var(--ac)}
 .mini{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:10px}
 .mini .feed{max-height:130px;font-size:12px}
@@ -270,7 +270,7 @@ body.ducks-on .ducks{display:block;position:fixed;left:0;top:30%;font-size:34px;
 @keyframes duckfly{from{transform:translateX(-30vw)}to{transform:translateX(110vw)}}
 @media(max-width:700px){.menu.m2{margin:0 auto;padding:0 12px}.menu-ball{opacity:.08}}
 #dv-bl[hidden]{display:none!important}
-.it.used{color:#6db3ff;box-shadow:inset 3px 0 0 #3b8cff}.it.used.sel{background:rgba(59,140,255,.35)}
+.it.used{color:#6db3ff;box-shadow:inset 3px 0 0 #3b8cff}.it.used.sel{background:rgba(59,140,255,.35)}.tree .it.sel::after{content:"✓";font-weight:800}
 .wk-ok{color:#2ecc71}
 
 .bk2{display:flex;align-items:center;min-width:max-content;padding:6px 4px}.bk2-node{display:flex;align-items:center}
@@ -570,6 +570,7 @@ body .pv-t{width:100%;justify-content:space-between;background:none;border:0;bor
 .lkg-e{padding:28px 20px;text-align:center;border:1px dashed var(--ln);border-radius:12px;color:var(--mut);line-height:1.5;margin-bottom:12px}.lk-add{display:flex;flex-wrap:wrap;gap:8px}.lk-add button{font-size:13.5px;padding:8px 12px}.lk-add button::before{content:"+";opacity:.6;font-weight:700}.lk.new{animation:cvin .24s var(--ease-out)}
 .lk-m .mvi{width:34px;height:34px;border-radius:11px}.lk-m .mvi svg{width:20px;height:20px}.lk-vs{font-size:16px;color:var(--mut)}.lk-go{font-size:24px;line-height:1;color:var(--ac2);font-weight:800}.lk-b{grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr)}.lk-o{margin:0 0 10px;gap:8px 16px}.lk-o .lk-f{display:grid;flex:1 1 260px;color:var(--mut)}.lk-o .lk-ck{display:flex;flex-wrap:nowrap;font-size:13.5px}.lk-redu .lk-o{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr)}.lk-redu .lk-o .lk-f:nth-child(2){grid-column:3}
 .lk-fb{margin-top:10px;border-radius:10px;background:var(--pn2)}.lk-fb>summary{display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;list-style:none;font-size:13.5px;font-weight:600;border-radius:10px}.lk-fb>div{padding:0 12px 12px 36px}.lk-fb p{margin:0 0 8px;font-size:13px;line-height:1.5;color:var(--mut);max-width:74ch;text-wrap:pretty}.lk-fb p b{color:var(--tx)}.lk-fb select{width:min(100%,440px);margin-bottom:10px}.lk-fb p:last-child{margin:0}
+.lkg>summary,details.lk>summary{cursor:pointer;list-style:none}.lkg>summary::-webkit-details-marker,details.lk>summary::-webkit-details-marker{display:none}.lkg:not([open])>summary{margin-bottom:0}.lk-min{display:none;flex:1;min-width:0;font-size:13px;line-height:1.4;color:var(--mut)}.lk-min b{color:var(--tx)}details.lk:not([open])>summary .lk-min{display:block}details.lk:not([open])>summary .sp{display:none}details.lk:not([open])>summary select{max-width:210px}@media(max-width:720px){details.lk:not([open])>summary{flex-wrap:wrap}.lk-min{order:9;flex-basis:100%}}
 /* economía en el editor */
 .ecs{margin:12px 0 18px;border:1px solid var(--ln);border-radius:12px}.ecs>summary{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;list-style:none;border-radius:12px}.ecs-t{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 14px 4px}.ecs-t .seg{margin:0;flex:1 1 260px}.ecs-l{max-height:460px;overflow:auto;padding:0 14px 6px}
 .ecs-r{display:grid;grid-template-columns:30px minmax(110px,1fr) minmax(150px,1fr) minmax(0,1.9fr);gap:6px 16px;align-items:center;padding:9px 0;border-top:1px solid var(--ln)}.ecs-r:first-child{border-top:0}.ecs-n{min-width:0;display:flex;flex-direction:column}.ecs-n b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ecs-n small{color:var(--mut);font-size:12.5px}.ecs-a>span{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut)}.ecs-a output{color:var(--tx);font-weight:600;font-variant-numeric:tabular-nums}.ecs-p{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:6px}.ecs-p>*{min-width:0}
@@ -1701,7 +1702,9 @@ globalThis.CLS = globalThis.CLS || {};
   C.tagsOf = (cat, sec) => (cat && (sec ? cat.tags2 : cat.tags)) || [];
   C.tag = (cid, tid) => { const c = C.cat(cid); return c && C.tagsOf(c).concat(C.tagsOf(c, true)).find(t => t.id === tid); };
   /** Copia independiente de un club, con ids nuevos para él y sus jugadores */
-  C.cloneClub = club => { const c = C.deep(club), m = {}; c.id = C.uid(); c.players.forEach(p => { const o = p.id; p.id = C.uid(); m[o] = p.id; }); c.starters = c.starters.map(i => m[i]); c.captain = m[c.captain] || null; (c.idols || []).forEach(x => { if (x.pid) x.pid = m[x.pid]; }); delete c.song; delete c.songName; return c; };
+  C.cloneClub = club => { const c = C.deep(club), m = {}; c.id = C.uid(); c.players.forEach(p => { const o = p.id; p.id = C.uid(); m[o] = p.id; }); c.starters = c.starters.map(i => m[i]); c.captain = m[c.captain] || null; (c.idols || []).forEach(x => { if (x.pid) x.pid = m[x.pid]; }); if (c.gala) c.gala.xi = c.gala.xi.map(i => m[i]); if (c.acad) (c.acad.youth || []).forEach(p => { p.id = C.uid(); }); delete c.song; delete c.songName; return c; };
+  /** Nombre que todavía no usa nadie de la lista: “X (copia)”, “X (copia 2)”… */
+  C.freeName = (L, n) => { const has = x => L.some(o => o.name === x), base = n.replace(/ \(copia(?: \d+)?\)$/, ''); if (!has(n)) return n; for (let i = 1; ; i++) { const x = `${base} (copia${i > 1 ? ' ' + i : ''})`; if (!has(x)) return x; } };
   /** Borra clubes y limpia lo que los nombra: rivalidades, canciones y los sistemas que todavía no los pusieron a jugar */
   C.dropClubs = ids => {
     const S = new Set(ids); C.db.clubs.forEach(c => { if (S.has(c.id) && c.song && C.songDel) C.songDel(c.id).catch(() => { }); }); C.db.clubs = C.db.clubs.filter(c => !S.has(c.id)); C.db.clubs.forEach(c => { c.rivals = c.rivals.filter(r => !S.has(r.id)); });
@@ -2719,7 +2722,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     return `<div class="intro" data-a="intro-skip"><img src="assets/ludwig.webp" alt="Ludwig Qüide"><div style="font-size:14px;color:var(--mut);letter-spacing:4px">PRESENTA</div><div class="logo">Simulador de Fútbol<small>CLS</small></div><div style="font-size:20px">Hecho por <b>Ludwig Qüide</b></div><div class="mut blink">Presiona ESPACIO para saltar</div></div>`;
   };
   /* ---------- Menú principal ---------- */
-  C.VER = '1.0.12';
+  C.VER = '1.0.13';
   C.SVG_TROPHY = s => `<svg viewBox="0 0 64 64" width="${s || 30}" height="${s || 30}" fill="#fff"><path d="M18 6h28v4h10v8c0 8-6 14-14 15-2 4-5 7-9 8v6h7v6H24v-6h7v-6c-4-1-7-4-9-8-8-1-14-7-14-15v-8h10V6zm-6 8v4c0 4 3 8 8 9V14h-8zm40 0h-8v13c5-1 8-5 8-9v-4z"/></svg>`;
   /** Botón del menú: ícono PNG y, en modo rendimiento, el emoji de siempre */
   const mBt = (s, png, emo, t, sub) => `<button class="bt" data-a="go" data-s="${s}"><span class="i"><img class="i-png" src="assets/icons/${png}.png" alt="" width="40" height="40"><span class="i-emo">${emo}</span></span><span class="t">${t}<small>${sub}</small></span></button>`;
@@ -2845,6 +2848,11 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   C.cs = { cat: null, tag: null, sec: false };
   /** Clubes de la vista actual de “Clubes y categorías” (categoría y etiqueta elegidas) */
   C.viewClubs = () => { const cs = C.cs, k = cs.sec ? 'tagId2' : 'tagId'; return C.db.clubs.filter(c => (!cs.cat || c.catId === cs.cat) && (!cs.tag || c[k] === cs.tag)); };
+  /** Clubes ordenados: 'az' alfabético, 'med' media de mayor a menor, 'cat' por categoría y etiqueta primaria. Sin orden, como se cargaron */
+  C.sortClubs = (L, ord) => {
+    if (!['az', 'med', 'cat'].includes(ord)) return L; const pos = new Map(); C.db.cats.forEach((c, i) => { pos.set(c.id, i); c.tags.forEach((t, j) => pos.set(t.id, j)); }); const at = k => pos.has(k) ? pos.get(k) : 1e6;
+    return L.map(c => ({ c, m: ord === 'med' ? C.clubMedia(c) : 0 })).sort((x, y) => (ord === 'med' ? y.m - x.m : ord === 'cat' ? at(x.c.catId) - at(y.c.catId) || at(x.c.tagId) - at(y.c.tagId) : 0) || x.c.name.localeCompare(y.c.name, 'es')).map(x => x.c);
+  };
   const RIV = { 5: 'Se odian', 4: 'Mucha pica e historia', 3: 'Hay respeto', 2: 'Hay historial', 1: 'No hay indiferencia' };
   const EXP = { 5: 'Súper genio', 4: 'Trayectoria respetada', 3: 'Experimentado', 2: 'Poco recorrido', 1: 'Nuevo' };
   const QUAL = { 1: 'Categoría 1 · Clase mundial', 2: 'Categoría 2 · Nivel de primera', 3: 'Categoría 3 · Normal', 4: 'Categoría 4 · Pequeño', 5: 'Categoría 5 · Amateur' };
@@ -2857,11 +2865,13 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
 
   /* ===================== Lista de clubes ===================== */
   S.clubs = () => {
-    const cs = C.cs; if (cs.cat && !C.cat(cs.cat)) cs.cat = cs.tag = null; const cur = C.cat(cs.cat), list = C.viewClubs(), tk = cs.sec ? 'tagId2' : 'tagId', T = C.tagsOf(cur, cs.sec);
+    const cs = C.cs; if (cs.cat && !C.cat(cs.cat)) cs.cat = cs.tag = null; const cur = C.cat(cs.cat), ord = C.db.set.clOrd || '', list = C.sortClubs(C.viewClubs(), ord), tk = cs.sec ? 'tagId2' : 'tagId', T = C.tagsOf(cur, cs.sec);
     const card = c => { const cat = C.cat(c.catId), tag = cat && C.tag(c.catId, c.tagId), t2 = cat && C.tag(c.catId, c.tagId2); return `<div class="card col"><div class="row" style="flex-wrap:nowrap">${C.crest(c, 44)}<div style="min-width:0"><b>${esc(c.name)}</b><div class="mut sm-t">${esc(c.nick || '')} ${cat ? '· ' + esc(cat.name) : ''} ${tag ? '· ' + esc(tag.name) : ''}</div></div><span class="sp"></span><span class="ovr" style="background:${C.tierOf(C.clubMedia(c)).col}">${C.clubMedia(c)}</span></div>
         <div class="row"><span class="pill">🏟️ ${esc(c.stadium.name)}</span>${t2 ? `<span class="pill">${C.icon(t2, 14)} ${esc(t2.name)}</span>` : ''}${C.clubIssues(c).length ? '<span class="pill" style="color:#ffb347">⚠ incompleto</span>' : ''}${C.db.set.inf === 'd' ? `<span class="pill">🎟️ ${c.stadium.cap.toLocaleString('es-AR')}</span><span class="pill">👥 ${c.members.toLocaleString('es-AR')} socios</span><span class="pill">👕 ${c.players.length} jugadores · ${C.avg(c.players.map(p => p.age)).toFixed(1).replace('.', ',')} años</span>${c.coach ? `<span class="pill">👔 ${esc(c.coach.name)}</span>` : ''}<span class="pill">💰 ${C.money(c.players.reduce((a, p) => a + C.pValue(p, c), 0))}</span>` : ''}</div>
         <div class="row"><button class="sm pri" data-a="cl-edit" data-id="${c.id}">✏️ Editar</button><button class="sm" data-a="club-exp" data-id="${c.id}" title="Exportar club">⬆️</button><button class="sm" data-a="cl-dup" data-id="${c.id}" title="Duplicar club">⧉</button><button class="sm dng" data-a="cl-del" data-id="${c.id}" title="Eliminar club">🗑️</button></div></div>`; };
-    const grid = L => `<div class="grid g3">${L.map(card).join('')}</div>`, secs = cur && !cs.tag ? T.map(t => [t, list.filter(c => c[tk] === t.id)]).concat([[null, list.filter(c => !T.some(t => t.id === c[tk]))]]).filter(x => x[1].length) : [];
+    const grid = L => `<div class="grid g3">${L.map(card).join('')}</div>`, /* por categoría: un bloque por cada división. Alfabético y por media van en una sola lista, salvo al mirar las etiquetas secundarias */
+      byDiv = () => { const M = new Map(); list.forEach(c => { const cat = C.cat(c.catId), t = cat && C.tag(cat.id, c.tagId), k = (cat ? cat.id : '') + '|' + (t ? t.id : ''); if (!M.has(k)) M.set(k, [{ icon: (t || cat || {}).icon || '🏅', iconImg: (t || cat || {}).iconImg, name: [!cur && cat && cat.name, t ? t.name : 'Sin etiqueta primaria'].filter(Boolean).join(' · ') }, []]); M.get(k)[1].push(c); }); return [...M.values()]; },
+      secs = ord === 'cat' && !cs.sec ? byDiv() : (ord === 'az' || ord === 'med') && !cs.sec ? [] : cur && !cs.tag ? T.map(t => [t, list.filter(c => c[tk] === t.id)]).concat([[null, list.filter(c => !T.some(t => t.id === c[tk]))]]).filter(x => x[1].length) : [];
     const body = !list.length ? '<div class="card mut">Aún no hay clubes aquí. Crea uno nuevo o importa una plantilla de liga real.</div>' : secs.length > 1 || (secs.length && cs.sec) ? secs.map(([t, L]) => `<section class="tgsec"><h3>${t ? C.icon(t, 22) + ' ' + esc(t.name) : `Sin etiqueta ${cs.sec ? 'secundaria' : 'primaria'}`} <span class="mut sm-t">${L.length}</span></h3>${grid(L)}</section>`).join('') : grid(list);
     const side = C.db.cats.map(cat => `<div><div class="it ${cs.cat === cat.id && !cs.tag ? 'sel' : ''}" data-a="cl-cat" data-id="${cat.id}">${C.icon(cat)} <b>${esc(cat.name)}</b><span class="sp"></span><span class="sm-t">${C.db.clubs.filter(c => c.catId === cat.id).length}</span></div>${cs.cat === cat.id ? `<div class="lv" style="margin-left:14px"><div class="tagsw-row" data-a="cl-cat" data-id="${cat.id}" role="button" tabindex="0" title="Toca la categoría otra vez para cambiar"><span class="${cs.sec ? '' : 'on'}">Primaria</span><span class="${cs.sec ? 'on' : ''}">Secundaria</span></div>${cs.sec && !C.tagsOf(cat, true).length ? '<div class="mut sm-t" style="padding:4px 8px">Todavía no tiene etiquetas secundarias. Créalas en “Gestionar categorías y etiquetas”.</div>' : ''}${C.tagsOf(cat, cs.sec).map(t => `<div class="it ${cs.tag === t.id ? 'sel' : ''}" data-a="cl-tag" data-id="${t.id}" data-cat="${cat.id}">${C.icon(t)} ${esc(t.name)}</div>`).join('')}</div>` : ''}</div>`).join('');
     return `<div class="top"><button data-a="back">← Menú</button><h2>🛡️ Clubes y categorías</h2><span class="sp"></span><button class="sm" data-a="st-exp" title="Exportar estadísticas históricas">📤 Exportar stats históricas</button><button class="sm" data-a="st-imp" title="Importar estadísticas históricas">📥 Importar stats históricas</button><button class="pri" data-a="cl-new">+ Nuevo club</button></div>
@@ -2869,8 +2879,9 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
       <div class="card"><div class="it ${!cs.cat ? 'sel' : ''}" data-a="cl-cat" data-id="">📚 <b>Todas</b></div>${side}
         <div class="col" style="margin-top:10px"><button class="sm" data-a="dt-all">👔 Adaptar planteles según su DT</button><button class="sm" data-a="dm-open">🎚️ Definir media de planteles</button><button class="sm" data-a="sm-open">🎲 Sortear medias</button><button class="sm" data-a="cat-mgr">📁 Gestionar categorías y etiquetas</button>${cur ? '<button class="sm" data-a="cat-nat">🌍 Cambiar la nacionalidad de la categoría</button>' : ''}<button class="sm" data-a="hv-open" title="Todos los partidos registrados entre dos clubes">🔎 Visualizar historial</button><button class="sm" data-a="tpl">📥 Plantillas de ligas reales</button>
         <button class="sm" data-a="cat-exp">⬆️ Exportar categoría</button><button class="sm" data-a="cat-imp">⬇️ Importar categoría</button><button class="sm" data-a="club-imp">⬇️ Importar club</button></div></div>
-      <div>${body}</div></div>`;
+      <div>${list.length > 1 ? `<div class="row" style="justify-content:flex-end;margin-bottom:10px"><label for="cl-ord" style="margin:0">Ordenar por</label><select id="cl-ord" data-c="cl-ord">${[['', 'Como se cargaron'], ['az', 'Orden alfabético'], ['med', 'Media'], ['cat', 'Categoría (etiqueta primaria)']].map(o => `<option value="${o[0]}" ${o[0] === ord ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div>` : ''}${body}</div></div>`;
   };
+  I['cl-ord'] = el => { C.db.set.clOrd = el.value; C.save(); C.go('clubs'); };
   /* tocar la categoría que ya está abierta alterna entre sus etiquetas primarias y secundarias */
   A['cl-cat'] = el => { const id = el.dataset.id || null; C.cs.sec = !!id && C.cs.cat === id && !C.cs.sec; C.cs.cat = id; C.cs.tag = null; C.go('clubs'); };
   A['cl-tag'] = el => { const cat = C.cat(el.dataset.cat); C.cs.cat = el.dataset.cat; C.cs.tag = el.dataset.id; C.cs.sec = C.tagsOf(cat, true).some(t => t.id === el.dataset.id); C.go('clubs'); };
@@ -2880,7 +2891,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     c.crest = { t: 'emoji', v: C.EMOJIS[R.int(0, C.EMOJIS.length - 1)] }; c.captain = c.players[R.int(1, 10)].id; C.ensureLineup(c); C.db.clubs.push(c); C.save(); C.go('club', c.id);
   };
   A['cl-edit'] = el => C.go('club', el.dataset.id);
-  A['cl-dup'] = el => { const c = C.cloneClub(C.club(el.dataset.id)); c.name += ' (copia)'; C.db.clubs.push(c); C.save(); C.go('clubs'); };
+  A['cl-dup'] = el => { const c = C.cloneClub(C.club(el.dataset.id)); c.name = C.freeName(C.db.clubs.filter(k => k.catId === c.catId), c.name); C.db.clubs.push(c); C.save(); C.go('clubs'); };
   A['cl-del'] = el => C.confirm('¿Eliminar este club?', () => { C.dropClubs([el.dataset.id]); C.save(); C.go('clubs'); }, 'Eliminar');
   A.tpl = () => {
     C.modal(`<h3>📥 Plantillas de ligas reales${C.xBtn}</h3><p class="mut sm-t">Crea la categoría, la división, los clubes (con plantel, estadio, DT y rivalidades) de una liga. Los datos son aproximados y totalmente editables.</p><div class="grid g2">${C.LEAGUES.map(l => `<div class="card row">${l.icon} <b>${esc(l.name)}</b><span class="mut sm-t">${C.leagueClubs(l).length} clubes</span><span class="sp"></span><button class="sm pri" data-a="tpl-do" data-id="${l.id}">Importar</button></div>`).join('')}</div>`, 'w');
@@ -2890,7 +2901,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   /* ----- Export / import ----- */
   A['club-exp'] = el => { const c = C.club(el.dataset.id), cat = C.cat(c.catId), tag = cat && C.tag(c.catId, c.tagId); C.download(`club-${c.name}.json`, { type: 'cls-club', club: c, catName: cat && cat.name, catIcon: cat && cat.icon, tagName: tag && tag.name, tagIcon: tag && tag.icon }); };
   A['club-imp'] = () => C.pickFile('.json', txt => {
-    try { const d = JSON.parse(txt); if (d.type !== 'cls-club') throw 0; const cat = ensureCat(d.catName, d.catIcon), tag = ensureTag(cat, d.tagName, d.tagIcon); const c = d.club, m = {}; c.tagId2 = null; c.id = C.uid(); c.players.forEach(p => { const o = p.id; p.id = C.uid(); m[o] = p.id; }); c.starters = c.starters.map(i => m[i]); c.captain = m[c.captain]; c.catId = cat.id; c.tagId = tag.id; c.rivals = []; C.db.clubs.push(c); C.save(); C.toast('Club importado'); C.go('clubs'); } catch (e) { C.toast('Archivo de club inválido'); }
+    try { const d = JSON.parse(txt); if (d.type !== 'cls-club') throw 0; const cat = ensureCat(d.catName, d.catIcon), tag = ensureTag(cat, d.tagName, d.tagIcon); const c = C.cloneClub(C.fixClub(d.club)); c.tagId2 = null; c.catId = cat.id; c.tagId = tag.id; c.rivals = []; C.db.clubs.push(c); C.save(); C.toast('Club importado'); C.go('clubs'); } catch (e) { C.toast('Archivo de club inválido'); }
   }, true);
   function ensureCat(n, ic) { n = n || 'Importados'; let c = C.db.cats.find(x => x.name === n); if (!c) { c = { id: C.uid(), name: n, icon: ic || '🏆', iconImg: null, tags: [], tags2: [] }; C.db.cats.push(c); } return c; }
   function ensureTag(cat, n, ic) { n = n || 'Sin división'; let t = cat.tags.find(x => x.name === n); if (!t) { t = { id: C.uid(), name: n, icon: ic || '🏅', iconImg: null }; cat.tags.push(t); } return t; }
@@ -2902,11 +2913,12 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   A['cat-exp-do'] = el => { const ov = el.closest('.ov'), cat = ov._cat, inc = $('#ce-cl', ov).checked; C.download(`categoria-${cat.name}.json`, { type: 'cls-cat', cat, clubs: inc ? C.db.clubs.filter(c => c.catId === cat.id) : [] }); C.close(ov); };
   A['cat-imp'] = () => C.pickFile('.json', txt => {
     try {
-      const d = JSON.parse(txt); if (d.type !== 'cls-cat') throw 0; const cat = ensureCat(d.cat.name, d.cat.icon); if (d.cat.iconImg) cat.iconImg = d.cat.iconImg; const tm = {};
+      const d = JSON.parse(txt); if (d.type !== 'cls-cat') throw 0; const now = C.db.cats.find(x => x.name === d.cat.name), had = new Set(now ? C.db.clubs.filter(c => c.catId === now.id).map(c => C.norm(c.name)) : []); /* si ya están esos clubes, va a una categoría aparte en vez de mezclar originales y copias */
+      const cat = ensureCat(d.clubs.some(c => had.has(C.norm(c.name))) ? C.freeName(C.db.cats, d.cat.name) : d.cat.name, d.cat.icon); if (d.cat.iconImg) cat.iconImg = d.cat.iconImg; const tm = {};
       d.cat.tags.forEach(t => { const nt = ensureTag(cat, t.name, t.icon); if (t.iconImg) nt.iconImg = t.iconImg; tm[t.id] = nt.id; });
       (d.cat.tags2 || []).forEach(t => { let nt = C.tagsOf(cat, true).find(x => x.name === t.name); if (!nt) (cat.tags2 = C.tagsOf(cat, true)).push(nt = Object.assign({}, t, { id: C.uid() })); tm[t.id] = nt.id; });
-      const cm = {}; d.clubs.forEach(c => { cm[c.id] = C.uid(); }); d.clubs.forEach(c => { const m = {}; c.players.forEach(p => { const o = p.id; p.id = C.uid(); m[o] = p.id; }); c.starters = c.starters.map(i => m[i]); c.captain = m[c.captain]; c.id = cm[c.id]; c.catId = cat.id; c.tagId = tm[c.tagId] || (cat.tags[0] || {}).id; c.tagId2 = tm[c.tagId2] || null; c.rivals = (c.rivals || []).filter(r => cm[r.id]).map(r => ({ id: cm[r.id], lv: r.lv })); C.db.clubs.push(c); });
-      C.save(); C.toast('Categoría importada'); C.go('clubs');
+      const cm = {}, made = d.clubs.map(o => { const c = C.cloneClub(C.fixClub(o)); cm[o.id] = c.id; c.catId = cat.id; c.tagId = tm[c.tagId] || (cat.tags[0] || {}).id; c.tagId2 = tm[c.tagId2] || null; return c; }); made.forEach(c => { c.rivals = c.rivals.filter(r => cm[r.id]).map(r => ({ id: cm[r.id], lv: r.lv })); c.aud.forEach(a => { if (cm[a.vs]) a.vs = cm[a.vs]; }); }); C.db.clubs.push(...made);
+      C.save(); C.toast(`Categoría importada como “${cat.name}”`); C.go('clubs');
     } catch (e) { C.toast('Archivo de categoría inválido'); }
   }, true);
 
@@ -2939,7 +2951,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     const tagRow = (cat, t, sec) => `<div class="row" style="margin-bottom:5px">${C.icon(t, 24)}<input value="${esc(t.name)}" data-c="tag-name" data-cat="${cat.id}" data-id="${t.id}" style="flex:1;min-width:110px"><input value="${esc(t.icon)}" data-c="tag-icon" data-cat="${cat.id}" data-id="${t.id}" style="width:60px"><button class="sm" data-a="tag-img" data-cat="${cat.id}" data-id="${t.id}" title="Cargar ícono">🖼️</button>${t.iconImg ? `<button class="sm" data-a="tag-noimg" data-cat="${cat.id}" data-id="${t.id}">Quitar</button>` : ''}${sec ? `<button class="sm" data-a="tag-clubs" data-cat="${cat.id}" data-id="${t.id}" title="Elegir qué clubes la llevan">👥 ${C.db.clubs.filter(c => c.catId === cat.id && c.tagId2 === t.id).length}</button>` : ''}${C.db.cats.length > 1 ? `<button class="sm" data-a="tag-move" data-cat="${cat.id}" data-id="${t.id}" title="Mover a otra categoría">↪️</button>` : ''}<button class="sm dng" data-a="tag-del" data-cat="${cat.id}" data-id="${t.id}" title="Eliminar etiqueta">🗑️</button></div>`;
     const keep = ov.scrollTop;
     $('.md', ov).innerHTML = `<div id="catmgr"><h3>📁 Categorías y etiquetas${C.xBtn}</h3><p class="mut sm-t">Las categorías pueden ser una liga, país o competición. La etiqueta primaria suele ser la división; la secundaria es una clasificación aparte (zona, región, confederación…). Puedes cargar un ícono desde tu computadora.</p>
-    ${C.db.cats.map(cat => `<div class="card" style="margin-bottom:10px"><div class="row">${C.icon(cat, 30)}<input value="${esc(cat.name)}" data-c="cat-name" data-id="${cat.id}" style="flex:1"><input value="${esc(cat.icon)}" data-c="cat-icon" data-id="${cat.id}" style="width:60px" title="Emoji"><button class="sm" data-a="cat-img" data-id="${cat.id}">🖼️ Ícono</button>${cat.iconImg ? `<button class="sm" data-a="cat-noimg" data-id="${cat.id}">Quitar</button>` : ''}<button class="sm" data-a="cat-dup" data-id="${cat.id}" title="Duplicar categoría">⧉ Duplicar</button>${C.db.cats.length > 1 ? `<button class="sm" data-a="cat-join" data-id="${cat.id}" title="Pasar sus clubes y etiquetas a otra categoría">🔗 Fusionar</button>` : ''}${C.db.clubs.some(c => c.catId === cat.id) ? `<button class="sm dng" data-a="cat-empty" data-id="${cat.id}" title="Eliminar todos sus clubes sin borrar la categoría">🧹 Eliminar sus clubes</button>` : ''}<button class="sm dng" data-a="cat-del" data-id="${cat.id}" title="Eliminar categoría">🗑️</button></div>
+    ${C.db.cats.map(cat => `<div class="card" style="margin-bottom:10px"><div class="row">${C.icon(cat, 30)}<input value="${esc(cat.name)}" data-c="cat-name" data-id="${cat.id}" style="flex:1"><input value="${esc(cat.icon)}" data-c="cat-icon" data-id="${cat.id}" style="width:60px" title="Emoji"><button class="sm" data-a="cat-img" data-id="${cat.id}">🖼️ Ícono</button>${cat.iconImg ? `<button class="sm" data-a="cat-noimg" data-id="${cat.id}">Quitar</button>` : ''}<button class="sm" data-a="cat-dup" data-id="${cat.id}" title="Duplicar categoría">⧉ Duplicar</button>${C.db.cats.length > 1 ? `<button class="sm" data-a="cat-join" data-id="${cat.id}" title="Pasar sus clubes y etiquetas a otra categoría">🔗 Fusionar</button>` : ''}${C.db.clubs.some(c => c.catId === cat.id) ? `<button class="sm dng" data-a="cat-empty" data-id="${cat.id}" title="Eliminar todos sus clubes sin borrar la categoría">🧹 Eliminar sus clubes</button>` : ''}<button class="sm dng" data-a="cat-del" data-id="${cat.id}" title="Eliminar categoría">🗑️</button></div>${repCard(cat)}
       <div class="grid g2 tagcols"><div><div class="b sm-t">Etiquetas primarias</div>${cat.tags.map(t => tagRow(cat, t)).join('')}<button class="sm" data-a="tag-add" data-id="${cat.id}">+ Etiqueta</button></div><div><div class="b sm-t">Etiquetas secundarias</div>${C.tagsOf(cat, true).map(t => tagRow(cat, t, true)).join('')}<button class="sm" data-a="tag-add" data-sec="1" data-id="${cat.id}">+ Etiqueta secundaria</button></div></div></div>`).join('')}
     <button class="pri" data-a="cat-add">+ Nueva categoría</button></div>`; ov.scrollTop = keep;
   }
@@ -2947,10 +2959,10 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     C.pickClubs({ title: 'Clubes con la etiqueta “' + t.name + '”', multi: true, open: true, pre: mine.filter(c => c.tagId2 === t.id).map(c => c.id), exclude: C.db.clubs.filter(c => c.catId !== cat.id).map(c => c.id), onDone: ids => { const on = new Set(ids); mine.forEach(c => { if (on.has(c.id)) c.tagId2 = t.id; else if (c.tagId2 === t.id) c.tagId2 = null; }); C.save(); catMgr(); } }); };
   A['cat-dup'] = el => {
     const cat = C.cat(el.dataset.id), L = C.db.clubs.filter(c => c.catId === cat.id);
-    const ov = C.modal(`<h3>⧉ Duplicar “${esc(cat.name)}”${C.xBtn}</h3><label>Nombre de la copia</label><input id="cd-n" value="${esc(cat.name)} (copia)" style="width:100%"><label class="row" style="color:var(--tx);margin:12px 0 4px"><input type="checkbox" id="cd-c" ${L.length ? 'checked' : 'disabled'}> Duplicar también sus ${L.length} clubes</label><p class="mut sm-t" style="margin:0">Se copian planteles, estadios, técnicos y las rivalidades entre ellos. Los originales no se tocan.</p><div class="row" style="margin-top:12px"><span class="sp"></span><button data-a="close">Cancelar</button><button class="pri" data-a="cd-go">Duplicar</button></div>`);
+    const ov = C.modal(`<h3>⧉ Duplicar “${esc(cat.name)}”${C.xBtn}</h3><label>Nombre de la copia</label><input id="cd-n" value="${esc(C.freeName(C.db.cats, cat.name))}" style="width:100%"><label class="row" style="color:var(--tx);margin:12px 0 4px"><input type="checkbox" id="cd-c" ${L.length ? 'checked' : 'disabled'}> Duplicar también sus ${L.length} clubes</label><p class="mut sm-t" style="margin:0">Se copian planteles, estadios, técnicos y las rivalidades entre ellos. Los originales no se tocan.</p><div class="row" style="margin-top:12px"><span class="sp"></span><button data-a="close">Cancelar</button><button class="pri" data-a="cd-go">Duplicar</button></div>`);
     A['cd-go'] = () => {
-      const inc = $('#cd-c', ov).checked, n = C.deep(cat), tm = {}, cm = {}; n.id = C.uid(); n.name = $('#cd-n', ov).value.trim() || cat.name + ' (copia)'; n.tags.concat(C.tagsOf(n, true)).forEach(t => { const o = t.id; t.id = C.uid(); tm[o] = t.id; }); C.db.cats.splice(C.db.cats.indexOf(cat) + 1, 0, n);
-      if (inc) { const made = L.map(c => { const k = C.cloneClub(c); cm[c.id] = k.id; k.catId = n.id; k.tagId = tm[c.tagId] || null; k.tagId2 = tm[c.tagId2] || null; return k; }); made.forEach(k => { k.rivals = k.rivals.filter(r => cm[r.id]).map(r => ({ id: cm[r.id], lv: r.lv })); }); C.db.clubs.push(...made); }
+      const inc = $('#cd-c', ov).checked, n = C.deep(cat), tm = {}, cm = {}; n.id = C.uid(); n.name = C.freeName(C.db.cats, $('#cd-n', ov).value.trim() || cat.name); n.tags.concat(C.tagsOf(n, true)).forEach(t => { const o = t.id; t.id = C.uid(); tm[o] = t.id; }); C.db.cats.splice(C.db.cats.indexOf(cat) + 1, 0, n);
+      if (inc) { const made = L.map(c => { const k = C.cloneClub(c); cm[c.id] = k.id; k.catId = n.id; k.tagId = tm[c.tagId] || null; k.tagId2 = tm[c.tagId2] || null; return k; }); made.forEach(k => { k.rivals = k.rivals.filter(r => cm[r.id]).map(r => ({ id: cm[r.id], lv: r.lv })); (k.aud || []).forEach(a => { if (cm[a.vs]) a.vs = cm[a.vs]; }); }); C.db.clubs.push(...made); }
       C.save(); C.close(ov); C.toast(`Categoría duplicada${inc ? ` con ${L.length} clubes` : ''}`); catMgr();
     };
   };
@@ -2960,6 +2972,13 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   const carry = (to, sec, t, join, copy) => { const e = join && sameName(to, sec, t.name); if (e) return e.id; const n = copy ? Object.assign({}, t, { id: C.uid() }) : t; (sec ? to.tags2 = C.tagsOf(to, true) : to.tags).push(n); return n.id; };
   /** Vínculos de una competición con “Clubes y categorías”: el primero en tagLink y los demás en tagMore */
   C.tagLinks = c => [c.tagLink].concat(c.tagMore || []).filter(Boolean);
+  /** Clubes elegidos en un sistema que son de una categoría que no usa, cuando en la que usa hay uno igual (el original en vez de la copia, o al revés): [{ id, tw }] */
+  C.ajenos = (s, ids) => {
+    let cats = s.comps.flatMap(C.tagLinks).map(l => l.catId).filter(k => C.cat(k)); if (!cats.length) { const n = {}; s.comps.flatMap(c => c.teams).concat(ids).forEach(id => { const c = C.club(id); if (c) n[c.catId] = (n[c.catId] || 0) + 1; }); cats = Object.keys(n).sort((a, b) => n[b] - n[a]).slice(0, 1); }
+    const S = new Set(cats), M = new Map(); C.db.clubs.forEach(c => { if (S.has(c.catId)) M.set(C.norm(c.name), c.id); }); return ids.map(C.club).filter(c => c && !S.has(c.catId) && M.has(C.norm(c.name))).map(c => ({ id: c.id, tw: M.get(C.norm(c.name)) })).filter(x => !ids.includes(x.tw));
+  };
+  C.cambiaAjenos = (s, ids) => { const m = new Map(C.ajenos(s, ids).map(x => [x.id, x.tw])); return ids.map(id => m.get(id) || id); };
+  C.catsDe = ids => [...new Set(ids.map(id => (C.cat((C.club(id) || {}).catId) || {}).name).filter(Boolean))].map(n => `“${n}”`).join(', ');
   /** Une dos categorías: los clubes y las etiquetas de from pasan a to, y from desaparece */
   C.mergeCats = (from, to, join) => {
     const tm = {}; [false, true].forEach(sec => C.tagsOf(from, sec).slice().forEach(t => { tm[t.id] = carry(to, sec, t, join); }));
@@ -2972,6 +2991,21 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     const sec = C.tagsOf(from, true).some(t => t.id === id), k = KEY(sec), o = KEY(!sec), t = C.tag(from.id, id), nid = carry(to, sec, t, true); from[sec ? 'tags2' : 'tags'] = C.tagsOf(from, sec).filter(x => x !== t);
     C.db.clubs.concat(C.db.systems.flatMap(s => s.comps.flatMap(c => C.tagLinks(c)))).forEach(x => { if (x.catId !== from.id || x[k] !== id) return; if (!clubs) { x[k] = null; return; } const ot = x[o] && C.tag(from.id, x[o]); x.catId = to.id; x[k] = nid; x[o] = ot ? carry(to, !sec, ot, true, true) : null; });
     if (C.cs.tag === id) C.cs.tag = null;
+  };
+  /** Pasa un club a otra categoría con las etiquetas que se llamen igual allí. src = club del que se miran las etiquetas */
+  const retag = (c, from, to, src = c) => { const nt = [false, true].map(sec => { const t = C.tagsOf(from, sec).find(x => x.id === src[KEY(sec)]), n = t && sameName(to, sec, t.name); return n ? n.id : null; }); c.catId = to.id; c.tagId = nt[0]; c.tagId2 = nt[1]; };
+  /** Clubes que están dos veces, con el mismo nombre, en una categoría: { a: los más antiguos (originales), b: los más nuevos (copias) } en el mismo orden. Hasta la 1.0.12 cerrar una temporada podía mezclarlos */
+  C.repes = cat => { const a = [], b = [], M = new Map(); C.db.clubs.forEach(c => { if (c.catId !== cat.id) return; const k = C.norm(c.name); if (M.has(k)) { a.push(M.get(k)); b.push(c); } M.set(k, c); }); return { a, b }; };
+  /** Saca de una categoría los originales o las copias repetidas y los lleva a otra, con las etiquetas de su gemelo */
+  C.splitCat = (cat, to, old) => { const { a, b } = C.repes(cat); (old ? a : b).forEach((c, i) => retag(c, cat, to, (old ? b : a)[i])); return a.length; };
+  const repCard = cat => { const n = C.repes(cat).a.length; return n ? `<div class="card" style="border-color:#ffb347;margin:10px 0">⚠ Hay ${n} club${n > 1 ? 'es repetidos' : ' repetido'} en “${esc(cat.name)}”: ${n > 1 ? 'pueden ser originales mezclados con sus copias' : 'puede ser el original mezclado con su copia'}. <button class="sm" data-a="cat-split" data-id="${cat.id}">🧬 Separar originales y copias</button></div>` : ''; };
+  A['cat-split'] = el => {
+    const cat = C.cat(el.dataset.id), L = C.repes(cat).a, base = n => n.replace(/ \(copia(?: \d+)?\)$/, ''), others = C.db.cats.filter(c => c !== cat); if (!L.length) return; if (!others.length) { C.toast('Primero crea la categoría adonde los quieres llevar'); return; }
+    const old = cat.name !== base(cat.name), dest = others.find(c => old ? c.name === base(cat.name) : base(c.name) === cat.name) || others[0], up = el.closest('.ov');
+    const ov = C.modal(`<h3>🧬 Separar originales y copias${C.xBtn}</h3><p>En “${esc(cat.name)}” hay ${L.length} club${L.length > 1 ? 'es' : ''} dos veces: el más antiguo es el original y el más nuevo, la copia.</p><div class="row" style="gap:4px;margin-bottom:10px">${L.slice(0, 14).map(c => C.crest(c, 24)).join('')}${L.length > 14 ? `<span class="mut sm-t">+${L.length - 14}</span>` : ''}</div>
+      <label>Sacar de “${esc(cat.name)}”</label><select id="cs-w" style="width:100%"><option value="a" ${old ? 'selected' : ''}>Los originales</option><option value="b" ${old ? '' : 'selected'}>Las copias</option></select><label>Llevarlos a</label>${catSel('cs-to', cat)}<p class="mut sm-t">Cada uno toma las etiquetas que se llamen igual en esa categoría. Antes se guarda una copia de seguridad.</p><div class="row" style="margin-top:12px"><span class="sp"></span><button data-a="close">Cancelar</button><button class="pri" data-a="cs-go">Separar</button></div>`);
+    $('#cs-to', ov).value = dest.id;
+    A['cs-go'] = async b => { b.disabled = true; try { await C.backup('antes'); } catch (e) { b.disabled = false; C.toast('No se pudo guardar una copia de seguridad, así que no se cambió nada'); return; } const to = C.cat($('#cs-to', ov).value), n = C.splitCat(cat, to, $('#cs-w', ov).value === 'a'); C.save(); C.close(ov); if (up && !up.querySelector('#catmgr')) C.close(up); C.toast(`${n} club${n > 1 ? 'es pasaron' : ' pasó'} a “${to.name}”`); catMgr(); };
   };
   const catSel = (id, not) => `<select id="${id}" aria-label="Categoría de destino" style="width:100%">${C.db.cats.filter(c => c !== not).map(c => `<option value="${c.id}">${esc(c.icon)} ${esc(c.name)}</option>`).join('')}</select>`;
   A['cat-join'] = el => {
@@ -2992,22 +3026,22 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   /* elimina los clubes de una categoría; la categoría y sus etiquetas quedan */
   A['cat-empty'] = el => {
     const cat = C.cat(el.dataset.id), L = C.db.clubs.filter(c => c.catId === cat.id), n = L.length, t = n > 1 ? `los ${n} clubes` : 'el único club'; if (!n) return;
-    const ov = C.modal(`<h3>🧹 Eliminar ${t} de “${esc(cat.name)}”${C.xBtn}</h3><p>Se borran con sus planteles, estadios y canciones. La categoría y sus etiquetas quedan como están.</p><div class="row" style="gap:4px;margin-bottom:10px">${L.slice(0, 14).map(c => C.crest(c, 24)).join('')}${n > 14 ? `<span class="mut sm-t">+${n - 14}</span>` : ''}</div>${busyCard(busyOf(new Set(L.map(c => c.id))))}<div class="row"><span class="sp"></span><button data-a="close">Cancelar</button><button class="pri dng" data-a="cemp-go">Eliminar ${t}</button></div>`);
+    const ov = C.modal(`<h3>🧹 Eliminar ${t} de “${esc(cat.name)}”${C.xBtn}</h3><p>Se borran con sus planteles, estadios y canciones. La categoría y sus etiquetas quedan como están.</p><div class="row" style="gap:4px;margin-bottom:10px">${L.slice(0, 14).map(c => C.crest(c, 24)).join('')}${n > 14 ? `<span class="mut sm-t">+${n - 14}</span>` : ''}</div>${busyCard(busyOf(new Set(L.map(c => c.id))))}${repCard(cat)}<div class="row"><span class="sp"></span><button data-a="close">Cancelar</button><button class="pri dng" data-a="cemp-go">Eliminar ${t}</button></div>`);
     A['cemp-go'] = async b => { b.disabled = true; try { await C.backup('antes'); } catch (e) { b.disabled = false; C.toast('No se pudo guardar una copia de seguridad, así que no se borró nada'); return; } C.dropClubs(L.map(c => c.id)); C.save(); C.close(ov); C.toast(n > 1 ? `Se eliminaron ${n} clubes` : 'Se eliminó 1 club'); catMgr(); };
   };
   /* al borrar una categoría se elige el destino de sus clubes: se van con ella o pasan a otra */
   A['cat-del'] = el => {
     const cat = C.cat(el.dataset.id), L = C.db.clubs.filter(c => c.catId === cat.id), ids = new Set(L.map(c => c.id)), others = C.db.cats.filter(c => c !== cat);
-    const ov = C.modal(`<h3>🗑️ Eliminar “${esc(cat.name)}”${C.xBtn}</h3>${L.length ? `<p>Esta categoría tiene <b>${L.length} club${L.length > 1 ? 'es' : ''}</b>. ¿Qué hacemos con ${L.length > 1 ? 'ellos' : 'él'}?</p><div class="row" style="gap:4px;margin-bottom:10px">${L.slice(0, 14).map(c => C.crest(c, 24)).join('')}${L.length > 14 ? `<span class="mut sm-t">+${L.length - 14}</span>` : ''}</div>${busyCard(busyOf(ids))}
+    const ov = C.modal(`<h3>🗑️ Eliminar “${esc(cat.name)}”${C.xBtn}</h3>${L.length ? `<p>Esta categoría tiene <b>${L.length} club${L.length > 1 ? 'es' : ''}</b>. ¿Qué hacemos con ${L.length > 1 ? 'ellos' : 'él'}?</p><div class="row" style="gap:4px;margin-bottom:10px">${L.slice(0, 14).map(c => C.crest(c, 24)).join('')}${L.length > 14 ? `<span class="mut sm-t">+${L.length - 14}</span>` : ''}</div>${busyCard(busyOf(ids))}${repCard(cat)}
       <label class="row" style="color:var(--tx);margin:0 0 10px"><input type="checkbox" id="cdel-h"> Eliminar también de los historiales los partidos disputados en esta categoría</label>
       <button class="pri dng" style="width:100%" data-a="cdel-all">Eliminar la categoría y ${L.length > 1 ? `sus ${L.length} clubes` : 'su club'}</button>${others.length ? `<div class="row" style="margin-top:12px"><select id="cdel-to" aria-label="Categoría de destino" style="flex:1;min-width:140px">${others.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select><button data-a="cdel-move">Mover los clubes ahí y eliminarla</button></div>` : ''}` : '<p>No tiene clubes.</p><div class="row"><span class="sp"></span><button data-a="close">Cancelar</button><button class="pri dng" data-a="cdel-all">Eliminar</button></div>'}`);
     /* con los clubes eliminados se van todos sus partidos; si pasan a otra categoría, solo los que jugaron entre ellos */
-    const wipe = async all => { const k = $('#cdel-h', ov); if (!k || !k.checked) return true; try { await C.backup('antes'); } catch (e) { C.toast('No se pudo guardar una copia de seguridad, así que no se borró nada'); return false; } C.wipeHistory((a, b) => all ? ids.has(a) || ids.has(b) : ids.has(a) && ids.has(b)); return true; };
+    const wipe = async all => { if (!L.length) return true; try { await C.backup('antes'); } catch (e) { C.toast('No se pudo guardar una copia de seguridad, así que no se borró nada'); return false; } const k = $('#cdel-h', ov); if (k && k.checked) C.wipeHistory((a, b) => all ? ids.has(a) || ids.has(b) : ids.has(a) && ids.has(b)); return true; };
     const end = t => { C.db.cats = C.db.cats.filter(c => c !== cat); C.ensureDefaultCat(); if (!C.cat(C.cs.cat)) C.cs = { cat: null, tag: null, sec: false }; C.save(); C.close(ov); C.toast(t); catMgr(); };
     A['cdel-all'] = async () => { if (!await wipe(true)) return; C.dropClubs([...ids]); end(L.length ? `Se eliminaron la categoría y ${L.length} club${L.length > 1 ? 'es' : ''}` : 'Categoría eliminada'); };
-    A['cdel-move'] = async () => { const to = C.cat($('#cdel-to', ov).value); if (!await wipe(false)) return; L.forEach(c => { c.catId = to.id; c.tagId = (to.tags[0] || {}).id || null; c.tagId2 = null; }); end(`${L.length} club${L.length > 1 ? 'es pasaron' : ' pasó'} a “${to.name}”`); };
+    A['cdel-move'] = async () => { const to = C.cat($('#cdel-to', ov).value); if (!await wipe(false)) return; L.forEach(c => { retag(c, cat, to); if (!c.tagId) c.tagId = (to.tags[0] || {}).id || null; }); end(`${L.length} club${L.length > 1 ? 'es pasaron' : ' pasó'} a “${to.name}”`); };
   };
-  A['tag-del'] = el => { const cat = C.cat(el.dataset.cat), id = el.dataset.id; cat.tags = cat.tags.filter(t => t.id !== id); cat.tags2 = C.tagsOf(cat, true).filter(t => t.id !== id); C.db.clubs.forEach(c => { if (c.tagId === id) c.tagId = null; if (c.tagId2 === id) c.tagId2 = null; }); if (C.cs.tag === id) C.cs.tag = null; C.save(); catMgr(); };
+  A['tag-del'] = el => { const cat = C.cat(el.dataset.cat), id = el.dataset.id; cat.tags = cat.tags.filter(t => t.id !== id); cat.tags2 = C.tagsOf(cat, true).filter(t => t.id !== id); C.db.clubs.forEach(c => { if (c.tagId === id) c.tagId = null; if (c.tagId2 === id) c.tagId2 = null; }); C.db.systems.forEach(s => s.comps.forEach(c => C.tagLinks(c).forEach(l => { if (l.tagId === id) l.tagId = null; if (l.tagId2 === id) l.tagId2 = null; }))); if (C.cs.tag === id) C.cs.tag = null; C.save(); catMgr(); };
   I['cat-name'] = el => { C.cat(el.dataset.id).name = el.value; C.save(); }; I['cat-icon'] = el => { C.cat(el.dataset.id).icon = el.value || '🏆'; C.save(); catMgr(); };
   I['tag-name'] = el => { C.tag(el.dataset.cat, el.dataset.id).name = el.value; C.save(); }; I['tag-icon'] = el => { C.tag(el.dataset.cat, el.dataset.id).icon = el.value || '🏅'; C.save(); catMgr(); };
   A['cat-img'] = el => C.pickFile('image/*', f => C.readImg(f, 64, d => { C.cat(el.dataset.id).iconImg = d; C.save(); catMgr(); }));
@@ -3498,7 +3532,11 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   A['mc-again'] = () => { const f = C.fs; document.getElementById('modals').innerHTML = ''; f.S = null; f.dirty = true; C.go('amistoso'); setTimeout(() => { if (C.scr === 'amistoso' && f.S) { f.S.susp = f.susp; f.S.ctx = f.S.ctx || {}; C.applyRule(f.S.ctx, f.rule || (f.pen ? 'pens' : 'reg')); C.go('match', { setup: f.S, friendly: true }); } }, 0); };
   A['mc-lobby'] = () => { document.getElementById('modals').innerHTML = ''; C.fs.S = null; C.fs.dirty = true; C.go('amistoso'); };
   A['mc-menu'] = () => { document.getElementById('modals').innerHTML = ''; C.fs.S = null; C.go('menu'); };
-  function serpentinas(cols) { for (let i = 0; i < 90; i++) { const d = document.createElement('div'); d.className = 'serp'; d.style.left = Math.random() * 100 + 'vw'; d.style.background = cols[i % cols.length]; d.style.animationDuration = 3 + Math.random() * 4 + 's'; d.style.animationDelay = Math.random() * 1.5 + 's'; document.body.appendChild(d); setTimeout(() => d.remove(), 9000); } }
+  /* se animan desde acá y no con CSS: el modo rendimiento apaga todas las animaciones CSS y los papelitos quedaban fuera de la pantalla */
+  function serpentinas(cols) {
+    const L = (cols && cols.length ? cols : ['#c1121f']).concat('#ffd54a', '#ffffff');
+    for (let i = 0, n = C.db.set.perf ? 40 : 90; i < n; i++) { const d = document.createElement('div'); d.className = 'serp'; d.style.left = Math.random() * 100 + 'vw'; d.style.background = L[i % L.length]; document.body.appendChild(d); d.animate([{ transform: 'none' }, { transform: `translateY(${innerHeight * 1.1 + 40}px) rotate(720deg)` }], { duration: 3000 + Math.random() * 4000, delay: Math.random() * 1500, fill: 'forwards' }).onfinish = () => d.remove(); }
+  }
   C.serpentinas = serpentinas;
   /* ---- cambios en vivo ---- */
   A['mc-subs'] = btn => {
@@ -3875,7 +3913,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   A['tv-stage'] = el => { C.tv.si = +el.dataset.i; C.tv.ri = null; C.tv.tab = 0; tvGo(); };
   A['tv-tab'] = el => { C.tv.tab = +el.dataset.t; tvGo(); };
   A['tv-rd'] = el => { C.tv.ri += +el.dataset.d; tvGo(); };
-  A['tv-party'] = () => { const c = C.club(C.arg.T.champion); if (c) C.serpentinas(c.colors); };
+  A['tv-party'] = () => { C.serpentinas((C.club(C.arg.T.champion) || {}).colors); };
   const refresh = () => { const T = C.arg.T; C.tv.si = T.si; C.tv.ri = null; C.openT(T); };
   A['tv-m'] = el => {
     const T = C.arg.T, f = Tn.find(T, el.dataset.mid); if (!f) return; const { st, M } = f;
@@ -3913,14 +3951,16 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   function multiView(T, st, Ms, o) {
     const ms = Ms.filter(M => !M.r); if (!ms.length) { refresh(); return; }
     const eng = ms.map(M => { const S0 = Tn.prepare(T, st, M, {}); S0.real = C.db.set.realism; S0.susp = false; return { M, m: new C.Match(S0), seen: 0 }; });
+    /* fase dividida: primero los partidos del grupo de arriba y después los del de abajo */
+    const gr = T.cfg.format === 'dividida' && st.type === 'groups' ? M => st.groups.findIndex(g => g.teams.includes(M.h)) : null; if (gr) eng.sort((a, b) => gr(a.M) - gr(b.M));
     const V = { stop: false, speed: o.live ? 'live' : (['susp', 'inst'].includes(C.curSpeed()) ? (C.db.set.lastSpd || 'x3') : C.curSpeed()), done: false };
     const msPer = () => V.speed === 'live' ? 100 : C.halfMs(V.speed);
     C.go('multi', { T, title: o.live ? '📺 Jornada en vivo' : '🔀 Los partidos que definen el campeonato' });
     C.live = { stop() { V.stop = true; } };
     let built = false;
     const draw = () => { const g = $('#mv'); if (!g) return;
-      if (!built || !g.children.length) { g.innerHTML = eng.map((e, k) => { const m = e.m; return `<div class="mini" data-k="${k}"><div class="row" style="justify-content:center">${crest(m.T.h.club.id, 30)}<b>${esc(m.T.h.club.name)}</b></div><div class="c"><b class="score" style="font-size:34px" data-r="sc"></b><div class="minute" style="font-size:14px" data-r="mn"></div></div><div class="row" style="justify-content:center">${crest(m.T.a.club.id, 30)}<b>${esc(m.T.a.club.name)}</b></div><div data-r="gl" style="font-size:12px;margin-top:4px"></div></div>`; }).join(''); built = true; }
-      eng.forEach((e, k) => { const m = e.m, box = g.children[k]; if (!box) return; const set = (r, t) => { const n = box.querySelector(`[data-r="${r}"]`); if (n && n.textContent !== t) n.textContent = t; };
+      if (!built || !g.children.length) { g.innerHTML = eng.map((e, k) => { const m = e.m, G = gr && (!k || gr(eng[k - 1].M) !== gr(e.M)) ? `<h3 style="grid-column:1/-1;margin:${k ? 14 : 0}px 0 0">${esc(st.groups[gr(e.M)].name)}</h3>` : ''; return `${G}<div class="mini" data-k="${k}"><div class="row" style="justify-content:center">${crest(m.T.h.club.id, 30)}<b>${esc(m.T.h.club.name)}</b></div><div class="c"><b class="score" style="font-size:34px" data-r="sc"></b><div class="minute" style="font-size:14px" data-r="mn"></div></div><div class="row" style="justify-content:center">${crest(m.T.a.club.id, 30)}<b>${esc(m.T.a.club.name)}</b></div><div data-r="gl" style="font-size:12px;margin-top:4px"></div></div>`; }).join(''); built = true; }
+      eng.forEach((e, k) => { const m = e.m, box = g.querySelector(`[data-k="${k}"]`); if (!box) return; const set = (r, t) => { const n = box.querySelector(`[data-r="${r}"]`); if (n && n.textContent !== t) n.textContent = t; };
         set('sc', `${m.sc.h} - ${m.sc.a}`); set('mn', (m.done ? 'FIN' : (m.curLab || '')) + (m.pens ? ' · pen ' + m.pens[0] + '-' + m.pens[1] : ''));
         const gl = box.querySelector('[data-r="gl"]'); const goals = m.log.filter(x => x.k === 'goal' && !x.annulled); if (gl && gl.dataset.n !== String(goals.length)) { gl.dataset.n = goals.length; gl.innerHTML = goals.map(x => `<div class="ev"><span class="mn">${esc(x.min)}</span>⚽ ${esc(x.scorer || '')} <span class="mut">(${esc(m.T[x.s].club.abbr)})</span></div>`).join(''); } }); };
     A['mv-speed'] = el => { V.speed = el.dataset.k; if (!o.live) { C.db.set.speed = el.dataset.k; C.db.set.lastSpd = el.dataset.k; } $$('[data-a="mv-speed"]').forEach(b => b.classList.toggle('pri', b.dataset.k === el.dataset.k)); };
@@ -3936,7 +3976,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
       }
       if (V.stop) return; eng.forEach(e => { e.m.runAll(); }); draw();
       eng.forEach(e => { if (!e.M.r) Tn.apply(T, st, e.M, e.m.summary()); });
-      const sc = $('#mvctl'); if (sc) sc.innerHTML = `<button class="pri" data-a="mv-end">Continuar al torneo</button>`; if (T.done && T.champion) C.serpentinas((C.club(T.champion) || { colors: ['#fff'] }).colors);
+      const sc = $('#mvctl'); if (sc) sc.innerHTML = `<button class="pri" data-a="mv-end">Continuar al torneo</button>`; if (T.done && T.champion) C.serpentinas((C.club(T.champion) || {}).colors);
     })();
   }
   S.multi = arg => ({ html: `<div class="top"><h2>${arg.title}</h2><span class="sp"></span><div class="row" id="mvctl"></div></div><div class="grid g3" id="mv"></div>`, after: () => { } });
@@ -4051,7 +4091,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
       imp: `<label class="sm-t mut" title="Los clubes grandes le dan menos atención a las competiciones poco importantes">Importancia <select data-c="cx-imp" data-id="${c.id}">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => opt(n, c.imp || 5, n)).join('')}</select></label>`,
       palm: `<label class="row" style="color:var(--tx);margin:6px 0 0"><input type="checkbox" data-c="cx-palm" data-id="${c.id}" ${c.palm !== false ? 'checked' : ''}> ${C.trophyIcon({ img: c.trophyImg, emoji: c.trophy }, 20)} Los títulos se suman al palmarés de los clubes</label>`,
       qual: c.mode === 'links' ? `<label class="row" style="color:var(--tx);margin:4px 0"><input type="checkbox" data-c="cx-mq" data-id="${c.id}" ${c.manualQual ? 'checked' : ''}> No definir clasificados: los elijo yo cuando llegue el momento</label><div class="mut sm-t">Los clasificados se definen al terminar los torneos de los que dependen.</div>` : '',
-      clubs: `<label>Clubes (${c.teams.length})</label><div class="row" style="gap:4px">${c.teams.slice(0, 8).map(id => crest(id, 20)).join('')}${c.teams.length > 8 ? `<span class="mut sm-t">+${c.teams.length - 8}</span>` : ''}</div><div class="row" style="margin-top:6px"><button class="sm pri" data-a="lc-teams" data-id="${c.id}">Elegir clubes</button><select data-c="lc-mode" data-id="${c.id}" title="Origen de los participantes">${opt('fixed', c.mode, 'Participantes + clasificados')}${opt('links', c.mode, 'Solo clasificados por vínculos')}</select></div>`
+      clubs: `<label>Clubes (${c.teams.length})</label><div class="row" style="gap:4px">${c.teams.slice(0, 8).map(id => crest(id, 20)).join('')}${c.teams.length > 8 ? `<span class="mut sm-t">+${c.teams.length - 8}</span>` : ''}</div>${(X => X.length ? `<div class="card sm-t" style="border-color:#ffb347;margin:8px 0;padding:10px">⚠ ${X.length} ${X.length > 1 ? 'clubes son' : 'club es'} de ${esc(C.catsDe(X.map(x => x.id)))}, pero el resto del sistema usa ${esc(C.catsDe(X.map(x => x.tw)))}, donde hay ${X.length > 1 ? 'otros iguales' : 'otro igual'}. <button class="sm" data-a="lc-tw" data-id="${c.id}">Usar los de ${esc(C.catsDe(X.map(x => x.tw)))}</button></div>` : '')(C.ajenos(s, c.teams))}<div class="row" style="margin-top:6px"><button class="sm pri" data-a="lc-teams" data-id="${c.id}">Elegir clubes</button><select data-c="lc-mode" data-id="${c.id}" title="Origen de los participantes">${opt('fixed', c.mode, 'Participantes + clasificados')}${opt('links', c.mode, 'Solo clasificados por vínculos')}</select></div>`
     };
   }
   /** Tarjeta de una competición dentro del editor de sistemas */
@@ -4092,23 +4132,24 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
         const P = Tn.clasPos(l), feeds = s.links.filter(x => x.type === 'clas' && x.to === l.to), imp = c => c.imp || 5, top = feeds.map(x => K(x.from)).sort((a, b) => imp(b) - imp(a))[0], others = [...new Set(feeds.map(x => x.from))].filter(id => id !== l.from).map(K), fb = l.fb || 'top';
         const why = { top: `Hoy el torneo más importante que clasifica a ${D} es <b>${esc(top.name)}</b> (importancia ${imp(top)}): entra su mejor club no clasificado${Tn.isCup(top) ? ', es decir, el que llegó más lejos' : ''}. La importancia se elige en la tarjeta de cada competición.`, same: `Entra el club que sigue después de los puestos elegidos en <b>${esc(up.name)}</b>.`, none: `Nadie ocupa el lugar: ${D} se juega con un club menos.` }[fb] || `Entra el mejor club no clasificado de <b>${esc(K(fb).name)}</b>.`;
         return { a: comp('from', 'Salen de') + table(up, 'refU') + pos(up, 'pos', P), m: '<span class="lk-go" aria-hidden="true">→</span>', b: comp('to', 'Juegan'), say: `${plu(P.length, 'Clasifica', 'Clasifican')} a ${D} ${posTxt(P)} de ${U}${by(up, l.refU)}.`,
-          o: `<details class="lk-fb" ${C.fold(s, 'fb:' + i, false)}><summary>${C.CHEV}<span>En caso de que este cupo haya sido ocupado…</span></summary><div><p>Pasa cuando un club ya clasificó a ${D} por otro vínculo. Su segundo lugar lo toma:</p>${pickOf('fb', [['top', 'El mejor no clasificado del torneo más importante'], ['same', 'El siguiente de ' + up.name]].concat(others.map(c => [c.id, 'El mejor no clasificado de ' + c.name]), [['none', 'Nadie: queda vacante']]), fb)}<p>${why}${feeds.length < 2 ? ' Por ahora ningún otro vínculo clasifica a esta copa, así que no hace falta.' : ''}</p></div></details>` };
+          o: `<details class="lk-fb" ${C.fold(s, 'fb:' + (l.id || i), false)}><summary>${C.CHEV}<span>En caso de que este cupo haya sido ocupado…</span></summary><div><p>Pasa cuando un club ya clasificó a ${D} por otro vínculo. Su segundo lugar lo toma:</p>${pickOf('fb', [['top', 'El mejor no clasificado del torneo más importante'], ['same', 'El siguiente de ' + up.name]].concat(others.map(c => [c.id, 'El mejor no clasificado de ' + c.name]), [['none', 'Nadie: queda vacante']]), fb)}<p>${why}${feeds.length < 2 ? ' Por ahora ningún otro vínculo clasifica a esta copa, así que no hace falta.' : ''}</p></div></details>` };
       }
     }[t]();
-    return `<div class="card lk lk-${t}"><div class="lk-h">${mp ? `<b>${LT[t][1]} ${LT[t][0]}</b>` : `<select ${d('type')} aria-label="Tipo de vínculo">${Object.entries(LT).map(([k, v]) => opt(k, t, v[1] + ' ' + v[0])).join('')}</select>`}<span class="sp"></span><button class="sm" data-a="${mp ? 'mp-ldel' : 'lk-del'}" data-i="${i}" aria-label="Quitar vínculo" title="Quitar vínculo">✕</button></div>
+    const say = up === lo ? '<span class="bad">Elige dos competiciones distintas.</span>' : V.say, [ta, tb] = mp ? [`<div class="card lk lk-${t}"><div class="lk-h">`, ['</div>', '</div>']] : [`<details class="card lk lk-${t}" ${C.fold(s, 'lk:' + l.id)}><summary class="lk-h" title="Minimizar o abrir">${C.CHEV}`, ['</summary>', '</details>']];
+    return `${ta}${mp ? `<b>${LT[t][1]} ${LT[t][0]}</b>` : `<select ${d('type')} aria-label="Tipo de vínculo">${Object.entries(LT).map(([k, v]) => opt(k, t, v[1] + ' ' + v[0])).join('')}</select><span class="lk-min">${say}</span>`}<span class="sp"></span><button class="sm" data-a="${mp ? 'mp-ldel' : 'lk-del'}" data-i="${i}" aria-label="Quitar vínculo" title="Quitar vínculo">✕</button>${tb[0]}
       <div class="lk-b"><div class="lk-s">${V.a}</div><div class="lk-m">${V.m}</div><div class="lk-s">${V.b}</div></div>${t === 'clas' ? '' : V.o || ''}
-      <p class="lk-say">${up === lo ? '<span class="bad">Elige dos competiciones distintas.</span>' : V.say}</p>${t === 'clas' ? V.o : ''}</div>`;
+      <p class="lk-say">${say}</p>${t === 'clas' ? V.o : ''}${tb[1]}`;
   }
   /** Vínculos agrupados: un bloque por cada par de divisiones, con el balance de lugares, y uno por cada copa */
   function linksHTML(s) {
-    const PM = Tn.posMap(s), G = new Map(), K = id => s.comps.find(c => c.id === id) || { name: '?' }, size = c => c.cfg ? Tn.compSize(s, c) : 0; s.links.forEach((l, i) => { const k = l.type === 'clas' ? 'c|' + l.to : l.from + '|' + l.to; (G.get(k) || G.set(k, []).get(k)).push([l, i]); });
+    s.links.forEach(l => { if (!l.id) l.id = C.uid(); }); const PM = Tn.posMap(s), G = new Map(), K = id => s.comps.find(c => c.id === id) || { name: '?' }, size = c => c.cfg ? Tn.compSize(s, c) : 0; s.links.forEach((l, i) => { const k = l.type === 'clas' ? 'c|' + l.to : l.from + '|' + l.to; (G.get(k) || G.set(k, []).get(k)).push([l, i]); });
     const order = Object.keys(LT), head = (k, L) => {
-      if (k[0] === 'c' && k[1] === '|') { const c = K(L[0][0].to), n = L.reduce((t, x) => t + Tn.clasPos(x[0]).length, 0); return `<div class="lkg-h">${C.compBadge(c, 28)}<h4>Clasificados a ${esc(c.name)}</h4><span class="lkg-b">${n} ${plu(n, 'lugar', 'lugares')}</span></div>`; }
+      if (k[0] === 'c' && k[1] === '|') { const c = K(L[0][0].to), n = L.reduce((t, x) => t + Tn.clasPos(x[0]).length, 0); return `<summary class="lkg-h">${C.CHEV}${C.compBadge(c, 28)}<h4>Clasificados a ${esc(c.name)}</h4><span class="lkg-b">${n} ${plu(n, 'lugar', 'lugares')}</span></summary>`; }
       const a = K(L[0][0].from), b = K(L[0][0].to), sum = (t, f) => L.filter(x => x[0].type === t && (!f || f(x[0]))).reduce((r, x) => r + f1(x[0]), 0), f1 = l => l.type === 'redu' ? 1 : Math.max(PM.get(l).U.length, PM.get(l).L.length) || l.n, dn = sum('desc'), up = sum('asc'), re = sum('redu', l => l.dest !== 'prom'), gap = dn - up - re, na = size(a), nb = size(b);
-      return `<div class="lkg-h">${C.compBadge(a, 28)}${C.compBadge(b, 28)}<h4>${esc(a.name)} y ${esc(b.name)}</h4>${dn || up || re ? `<span class="lkg-b ${gap ? 'no' : 'ok'}">${plu(dn, 'Baja', 'Bajan')} ${dn} · ${plu(up + re, 'sube', 'suben')} ${up + re}${re ? ` (${re} por reducido)` : ''}</span>` : ''}${gap ? `<p class="lkg-w">${na && nb ? `Cada temporada ${esc(a.name)} pasaría de ${na} a ${na - gap} clubes y ${esc(b.name)} de ${nb} a ${nb + gap}.` : 'Las divisiones cambiarían de tamaño cada temporada.'} ${gap > 0 ? `Agrega ${gap} ${plu(gap, 'ascenso', 'ascensos')} o un reducido` : `Agrega ${-gap} ${plu(-gap, 'descenso', 'descensos')}`} para equilibrarlas.</p>` : ''}</div>`;
+      return `<summary class="lkg-h">${C.CHEV}${C.compBadge(a, 28)}${C.compBadge(b, 28)}<h4>${esc(a.name)} y ${esc(b.name)}</h4>${dn || up || re ? `<span class="lkg-b ${gap ? 'no' : 'ok'}">${plu(dn, 'Baja', 'Bajan')} ${dn} · ${plu(up + re, 'sube', 'suben')} ${up + re}${re ? ` (${re} por reducido)` : ''}</span>` : ''}${gap ? `<p class="lkg-w">${na && nb ? `Cada temporada ${esc(a.name)} pasaría de ${na} a ${na - gap} clubes y ${esc(b.name)} de ${nb} a ${nb + gap}.` : 'Las divisiones cambiarían de tamaño cada temporada.'} ${gap > 0 ? `Agrega ${gap} ${plu(gap, 'ascenso', 'ascensos')} o un reducido` : `Agrega ${-gap} ${plu(-gap, 'descenso', 'descensos')}`} para equilibrarlas.</p>` : ''}</summary>`;
     };
-    return `<h3>Vínculos entre competiciones</h3><p class="mut sm-t lkg-i">Los puestos se escriben sueltos, por tramos o combinados: <code>10</code>, <code>10-13</code>, <code>10, 15</code>. Si borras el campo, vuelven a calcularse solos.</p>
-      ${[...G].map(([k, L]) => `<section class="lkg">${head(k, L)}${L.sort((a, b) => order.indexOf(a[0].type) - order.indexOf(b[0].type)).map(([l, i]) => linkRow(s, l, i, PM)).join('')}</section>`).join('') || '<div class="lkg-e">Todavía no hay vínculos. Conecta dos divisiones con ascensos y descensos, o haz que una liga clasifique a una copa.</div>'}
+    return `<div class="row"><h3>Vínculos entre competiciones</h3><span class="sp"></span>${s.links.length ? '<button class="sm" data-a="lk-fold">Minimizar todos</button><button class="sm" data-a="lk-fold" data-o="1">Abrir todos</button>' : ''}</div><p class="mut sm-t lkg-i">Los puestos se escriben sueltos, por tramos o combinados: <code>10</code>, <code>10-13</code>, <code>10, 15</code>. Si borras el campo, vuelven a calcularse solos.</p>
+      ${[...G].map(([k, L]) => `<details class="lkg" ${C.fold(s, 'lg:' + k)}>${head(k, L)}${L.sort((a, b) => order.indexOf(a[0].type) - order.indexOf(b[0].type)).map(([l, i]) => linkRow(s, l, i, PM)).join('')}</details>`).join('') || '<div class="lkg-e">Todavía no hay vínculos. Conecta dos divisiones con ascensos y descensos, o haz que una liga clasifique a una copa.</div>'}
       <div class="lk-add" role="group" aria-label="Agregar un vínculo">${order.map(t => `<button data-a="lk-add" data-t="${t}">${t === 'desc' || t === 'asc' ? C.mvIc(t === 'asc') : LT[t][1]} ${LT[t][0]}</button>`).join('')}</div>`;
   }
   /** Filas de cada competición en “Clubes y categorías” y en los premios */
@@ -4118,7 +4159,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     const cats = C.db.cats;
     return `<div class="card" style="margin-top:12px"><h3>🔗 Vínculo con “Clubes y categorías”</h3>
       <label class="row" style="color:var(--tx)"><input type="checkbox" data-c="sy-sync" ${s.sync ? 'checked' : ''}> Sincronizar con el editor de equipos al cerrar cada temporada (etiquetas, planteles y estadísticas)</label>
-      <p class="mut sm-t">Cada competencia puede asociarse a una o más categorías, cada una con su división (etiqueta primaria) y su etiqueta secundaria. Al cerrar la temporada, el club que ya está en una de esas categorías se queda en ella y toma su división; el que no está en ninguna pasa a la primera. Con “Cualquier división” el club conserva la que tiene. Los planteles y estadísticas del sistema se copian al editor.</p>
+      <p class="mut sm-t">Cada competencia puede asociarse a una o más categorías, cada una con su división (etiqueta primaria) y su etiqueta secundaria. Al cerrar la temporada, el club que ya está en una de esas categorías se queda en ella y toma su división; si asciende o desciende a una competencia de otra categoría de este sistema, pasa a ella. Los clubes de categorías que el sistema no usa se quedan siempre en la suya. Con “Cualquier división” el club conserva la que tiene. Los planteles y estadísticas del sistema se copian al editor.</p>
       ${s.comps.map(tagRows).join('')}
       <hr style="border:none;border-top:1px solid var(--ln)"><label class="row" style="color:var(--tx)"><input type="checkbox" data-c="sy-eco" ${s.eco ? 'checked' : ''}> <b>Sistema de economía y canteranos</b> (finanzas, sponsors, potencial, juveniles, ojeadores, lesiones, presidentes, crisis)</label>
       ${s.eco ? `<p class="mut sm-t">Activo: los clubes de este sistema muestran 💰 Finanzas, 🧒 Cantera y 🏛️ Presidente en su perfil, y el sistema suma “Economía y fichajes”. Los premios por competencia se configuran acá abajo.</p>
@@ -4194,11 +4235,14 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     C.sortable(C.$('.exp-cols', ov), ord => { s.comps = ord.map(id => s.comps.find(c => c.id === id)); C.save(); });
   };
   A['lc-teams'] = el => { const c = SYS().comps.find(x => x.id === el.dataset.id); C.pickClubs({ title: 'Clubes de ' + c.name, multi: true, pre: c.teams, open: true, used: [].concat(...SYS().comps.filter(x => x !== c).map(x => x.teams)), onDone: ids => { c.teams = ids; C.save(); C.reEd(); } }); };
+  A['lc-tw'] = el => { const c = SYS().comps.find(x => x.id === el.dataset.id); c.teams = C.cambiaAjenos(SYS(), c.teams); C.save(); C.reEd(); };
   A['lk-add'] = el => {
     const s = SYS(), type = el.dataset.t; if (s.comps.length < 2) { C.toast('Necesitas al menos 2 competiciones'); return; } const clas = type === 'clas', prev = s.links.filter(l => (l.type === 'clas') === clas).pop(), cup = s.comps.find(c => c.mode === 'links') || s.comps.find(c => Tn.isCup(c)) || s.comps[1];
-    const l = prev ? { type, from: prev.from, to: prev.to } : clas ? { type, from: s.comps.find(c => c !== cup).id, to: cup.id } : { type, from: s.comps[0].id, to: s.comps[1].id }; s.links.push(l); lkInit(s, l); C.save(); C.reEd(); const card = C.$(`.lk [data-a=lk-del][data-i="${s.links.length - 1}"]`).closest('.lk'); card.classList.add('new'); card.scrollIntoView({ block: 'nearest' });
+    const l = prev ? { type, from: prev.from, to: prev.to } : clas ? { type, from: s.comps.find(c => c !== cup).id, to: cup.id } : { type, from: s.comps[0].id, to: s.comps[1].id }; s.links.push(l); lkInit(s, l); C.save(); C.reEd(); const card = C.$(`.lk [data-a=lk-del][data-i="${s.links.length - 1}"]`).closest('.lk'); card.closest('.lkg').open = true; card.classList.add('new'); card.scrollIntoView({ block: 'nearest' });
   };
-  A['lk-del'] = el => { SYS().promPick = null; SYS().links.splice(+el.dataset.i, 1); C.save(); C.reEd(); };
+  /* cada panel guarda solo si quedó abierto (C.fold). Al minimizar, los grupos siguen abiertos para ver un renglón por vínculo */
+  A['lk-fold'] = el => { const on = !!el.dataset.o; $$('.lk[data-fold]').forEach(d => { d.open = on; }); if (on) $$('.lkg').forEach(d => { d.open = true; }); };
+  A['lk-del'] = (el, e) => { if (e) e.preventDefault(); SYS().promPick = null; SYS().links.splice(+el.dataset.i, 1); C.save(); C.reEd(); };
   A['ls-save'] = () => { const s = SYS(); C.save(); C.go('lview', { sys: s }); };
   A['lv-open'] = el => C.go('tview', { T: C.db.tourns.find(t => t.id === el.dataset.id) });
 })(globalThis.CLS);
@@ -4886,7 +4930,11 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     const s = SYS(), auto = s.autoNow === s.season; if (Tn.promWait(s)) { promEdit(s, A['lv-close']); return; } Tn.sysClose(s); C.save(); C.toast('Temporada cerrada');
     if (auto && s.bank && s.bank.length) C.askBankrupt(s, true); C.go('lview', C.arg); if (s.bank && s.bank.length) C.askBankrupt(s);
   };
-  A['lv-qual'] = el => { const s = SYS(), c = s.comps.find(x => x.id === el.dataset.id), cand = (s.pend[c.id] || {}).cand || []; C.pickClubs({ title: 'Clasificados a ' + c.name, multi: true, pre: cand, open: true, onDone: ids => { if (ids.length < 2) { C.toast('Elige al menos 2 clubes'); return; } const T = Tn.sysConfirmQual(s, c.id, ids); C.save(); C.go('lview', C.arg); if (!T && (s.pend[c.id] || {}).pre) A['lv-pre'](el); else if (el.dataset.go) A['lv-season'](); } }); };
+  A['lv-qual'] = el => { const s = SYS(), c = s.comps.find(x => x.id === el.dataset.id), cand = (s.pend[c.id] || {}).cand || []; C.pickClubs({ title: 'Clasificados a ' + c.name, multi: true, pre: cand, open: true, onDone: ids0 => { if (ids0.length < 2) { C.toast('Elige al menos 2 clubes'); return; } const X = C.ajenos(s, ids0);
+    const go = ids => { const T = Tn.sysConfirmQual(s, c.id, ids); C.save(); C.go('lview', C.arg); if (!T && (s.pend[c.id] || {}).pre) A['lv-pre'](el); else if (el.dataset.go) A['lv-season'](); };
+    if (!X.length) { go(ids0); return; } const us = esc(C.catsDe(X.map(x => x.tw)));
+    const ov = C.modal(`<h3>⚠ Revisa los clubes elegidos${C.xBtn}</h3><p>${X.length} ${X.length > 1 ? 'son' : 'es'} de ${esc(C.catsDe(X.map(x => x.id)))}, pero este sistema usa ${us}, donde hay ${X.length > 1 ? 'otros iguales' : 'otro igual'}.</p><div class="row" style="gap:4px">${X.slice(0, 14).map(x => C.crest(C.club(x.id), 26)).join('')}</div><div class="row" style="margin-top:12px"><span class="sp"></span><button data-a="tw-no">Dejar los que elegí</button><button class="pri" data-a="tw-si">Usar los de ${us}</button></div>`);
+    A['tw-si'] = () => { C.close(ov); go(C.cambiaAjenos(s, ids0)); }; A['tw-no'] = () => { C.close(ov); go(ids0); }; } }); };
 })(globalThis.CLS);
 
 /* UI 0.6 (lote 1): arreglos, gira, stats, etiquetas del sistema, calendario, bombos, menú, estilos */
@@ -5531,9 +5579,9 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     const s = isA ? t.sa : t.sb, pen = isA ? t.pa : t.pb, L = isA ? t.la : t.lb; if (!o.res || s == null) return null; const two = twoLegs(t), legs = two && o.legs ? L.map(v => v == null ? '-' : v) : null, main = !two || o.agg ? s : null;
     return legs || main != null ? { legs, main, pen } : null;
   };
-  /** o = { style, until (ronda), res, legs, agg, blank, split: auto|one|two, names, bg, title, venue } */
+  /** o = { style, since y until (primera y última ronda), res, legs, agg, blank, split: auto|one|two, names, bg, title, venue } */
   C.drawBracket = function (st, o) {
-    const B = Tn.bracket(st), all = B.rounds.slice(B.first), last = all.length - 1, u = Math.min(o.until, last), R = all.map((r, i) => i <= u ? r : { name: r.name, ties: r.ties.map(() => ({ a: null, b: null, w: null })) }).slice(0, o.blank ? undefined : u + 1), fin = R.length === all.length, n0 = R[0].ties.length, P = palette(o.style, customBg(o));
+    const B = Tn.bracket(st), all = B.rounds.slice(B.first), last = all.length - 1, u = Math.min(o.until, last), f = C.clamp(o.since || 0, 0, u), end = o.blank ? all.length : u + 1, R = all.map((r, i) => i <= u ? r : { name: r.name, ties: r.ties.map(() => ({ a: null, b: null, w: null })) }).slice(f, end), fin = end === all.length, n0 = R[0].ties.length, P = palette(o.style, customBg(o));
     return (o.style === 'champions' || o.style === 'lpf') ? crestKeys(R, fin, n0, o, P) : boxKeys(R, fin, n0, o, P);
   };
   /** Fase previa de una llave (las rondas antes del cuadro perfecto), en cajas. null si no tiene */
@@ -5825,7 +5873,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   /** p = { title, tables, keys, rank (clave → ranking de jugadores), kind, sid, kst, stat, venue(st), teams } */
   const openExport = async p => {
     const o = options(), src = p.tables || [], keys = p.keys || [], rounds = p.rounds || [], vids = p.vids || [], KIND = [src.length && ['tab', 'Tabla'], vids.length && ['vid', '🎬 Video'], rounds.length && ['rd', 'Resultados'], keys.length && ['key', 'Llaves'], p.rank && ['st', 'Estadísticas'], p.moves && ['mov', 'Ascensos y descensos'], p.counts && ['cnt', p.cntTab || 'Contadores']].filter(Boolean);
-    let kind = p.kind, sid = p.sid, kst = p.kst, pre = 'no', stat = p.stat || 'goles', title = p.title, until = null, part = 'all', mi = 0, sea = p.season, ck0 = p.count, clubs = p.clubs || 20, more = new Set(p.more || []), offT = new Set(), cv = null, tmr = 0, ready = false, rid = p.rid, play = 0, busy = false, vcv = null;
+    let kind = p.kind, sid = p.sid, kst = p.kst, pre = 'no', stat = p.stat || 'goles', title = p.title, until = null, since = 0, part = 'all', mi = 0, sea = p.season, ck0 = p.count, clubs = p.clubs || 20, more = new Set(p.more || []), offT = new Set(), cv = null, tmr = 0, ready = false, rid = p.rid, play = 0, busy = false, vcv = null;
     const ov = C.modal('', 'xl exp', () => C.save()), ck = (k, l, cls) => `<label class="exp-k ${cls || ''}"><input type="checkbox" data-c="exp-ck" data-k="${k}" ${o[k] ? 'checked' : ''}> ${l}</label>`;
     const opt = (v, cur, l) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(l)}</option>`, STAT = k => Tn.STATS.find(x => x.k === k), bgNow = () => customBg(o) || PAL[o.style].bg;
     const colList = () => { const d = COL[kind] || COL.tab, L = orderOf(kind, o, stat); return `<div class="exp-hd"><label>Columnas y orden</label><button class="exp-link" data-a="exp-ord0" ${(kind === 'st' ? o.sord : o.ord) ? '' : 'disabled'}>Orden original</button></div>
@@ -5851,7 +5899,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
         const hasPre = Tn.bracket(kst).first > 0;
         return `${keys.length > 1 ? `<label>Llave</label><select data-c="exp-key" style="width:100%">${keys.map((k, i) => opt(i, keys.indexOf(kst), k.name)).join('')}</select>` : ''}
         ${hasPre ? `<label>Fase previa</label><select data-c="exp-pre" style="width:100%">${[['no', 'No exportarla: solo las llaves'], ['solo', 'Exportar solo la fase previa'], ['junto', 'La fase previa junto a las llaves finales']].map(x => opt(x[0], pre, x[1])).join('')}</select>` : ''}
-        <label>Mostrar hasta</label><select data-c="exp-until" style="width:100%">${ph.map((n, i) => opt(i, until, n)).join('')}</select>
+        <div class="row" style="flex-wrap:nowrap;align-items:flex-end"><div style="flex:1;min-width:0"><label for="exp-since">Mostrar desde</label><select id="exp-since" data-c="exp-since" style="width:100%">${ph.map((n, i) => opt(i, since, n)).join('')}</select></div><div style="flex:1;min-width:0"><label for="exp-until">Mostrar hasta</label><select id="exp-until" data-c="exp-until" style="width:100%">${ph.map((n, i) => opt(i, until, n)).join('')}</select></div></div>
         ${ck('blank', 'Dibujar vacías las fases siguientes')}${ck('res', 'Mostrar los resultados')}${dbl ? `<div class="exp-sub ${o.res ? 'open' : ''}" ${o.res ? '' : 'inert'}><div>${ck('legs', 'Mostrar resultados de ida y vuelta')}${ck('agg', 'Mostrar global')}</div></div>` : ''}
         ${['champions', 'lpf'].includes(o.style) ? ck('names', 'Mostrar los nombres de los clubes') : `<label>Distribución</label><select data-c="exp-split" style="width:100%">${[['auto', 'Automática (las grandes se dividen en 2)'], ['two', 'Dividida: mitad a cada lado'], ['one', 'De izquierda a derecha']].map(x => opt(x[0], o.split, x[1])).join('')}</select>`}`; }
     };
@@ -5882,7 +5930,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
       if (kind === 'cnt') { const c0 = cnt(), c = troOn(c0) ? troCnt(c0) : c0, rows = c.rows.slice(0, clubs), half = Math.ceil(rows.length / 2), blk = (R, from) => ({ rows: R, Z: [], F: {}, from }); return rows.length ? C.drawTable({ kind: 'cnt', key: c.key, defs: c.defs, blocks: o.two && rows.length > 1 ? [blk(rows.slice(0, half), 0), blk(rows.slice(half), half)] : [blk(rows, 0)] }, Object.assign({}, o, { list: Object.keys(c.defs).filter(k => k === c.key || more.has(k)), forma: 0, leg: false, title })) : null; }
       if (kind === 'key' && kst.type === 'de') return C.drawDE(kst, Object.assign({}, o, { logo: p.logo, title, part }));
       const name = kind === 'st' ? `${title}${title ? ' · ' : ''}${STAT(stat).n}` : title, list = kind === 'key' ? [] : orderOf(kind, o, stat).filter(k => isOn(kind, o, k, stat));
-      if (kind === 'key') { const ko = Object.assign({}, o, { logo: p.logo, title, until: until == null ? 99 : until, venue: p.venue ? p.venue(kst) : '' }), pc = pre !== 'no' && C.drawPre(kst, ko); return !pc ? C.drawBracket(kst, ko) : pre === 'solo' ? pc : C.stackCv([pc, C.drawBracket(kst, ko)], palette(o.style, customBg(o)).bg); }
+      if (kind === 'key') { const ko = Object.assign({}, o, { logo: p.logo, title, since, until: until == null ? 99 : until, venue: p.venue ? p.venue(kst) : '' }), pc = pre !== 'no' && C.drawPre(kst, ko); return !pc ? C.drawBracket(kst, ko) : pre === 'solo' ? pc : C.stackCv([pc, C.drawBracket(kst, ko)], palette(o.style, customBg(o)).bg); }
       if (kind === 'st') { const s = statSrc(); return s.blocks[0].rows.length ? C.drawTable(s, Object.assign({}, o, { logo: p.logo, list, forma: 0, leg: false, title: name })) : null; }
       const s = src.find(x => x.id === sid); return C.drawTable(s, Object.assign({}, o, { logo: p.logo, list, title: tabName(s) }));
     };
@@ -5900,7 +5948,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     I['exp-col'] = e => { (kind === 'st' ? o.scols : o.cols)[e.dataset.k] = e.checked; draw(); }; A['exp-ord0'] = () => { o[kind === 'st' ? 'sord' : 'ord'] = null; both(); };
     I['exp-ck'] = e => { o[e.dataset.k] = e.checked; if (e.dataset.k === 'res') { const s = $('.exp-sub', ov); if (s) { s.classList.toggle('open', e.checked); s.inert = !e.checked; } } draw(); }; I['exp-forma'] = e => { o.forma = +e.value; $('#exp-fn', ov).textContent = e.value; draw(); };
     const setTop = n => { o.top = n; $('#exp-tn', ov).textContent = n; $('[data-i=exp-top]', ov).value = n; ov.querySelectorAll('[data-a=exp-topn]').forEach(b => b.classList.toggle('on', +b.dataset.v === n)); draw(); }; I['exp-top'] = e => setTop(+e.value); A['exp-topn'] = e => setTop(+e.dataset.v); I['exp-stat'] = e => { stat = e.value; both(); };
-    I['exp-key'] = e => { kst = keys[+e.value]; until = null; pre = 'no'; both(); }; I['exp-pre'] = e => { pre = e.value; draw(); }; I['exp-until'] = e => { until = +e.value; draw(); }; I['exp-split'] = e => { o.split = e.value; draw(); };
+    I['exp-key'] = e => { kst = keys[+e.value]; until = null; since = 0; pre = 'no'; both(); }; I['exp-pre'] = e => { pre = e.value; draw(); }; I['exp-until'] = e => { until = +e.value; if (since > until) since = until; both(); }; I['exp-since'] = e => { since = +e.value; if (until < since) until = since; both(); }; I['exp-split'] = e => { o.split = e.value; draw(); };
     A['img-copy'] = () => copyCv(cv);
     A['img-save'] = () => kind === 'vid' ? saveVid() : saveCv(cv, kind === 'rd' ? `resultados-${o.style}-${title} ${rounds.find(x => x.id === rid).name}` : `${{ tab: 'tabla', st: stat, key: 'llaves', mov: 'movimientos', cnt: p.cntFile || 'contador' }[kind]}-${o.style}-${title}`);
     await Promise.all([loadFonts(), loadCrests(p.teams), loadImg(p.logo), ...(p.imgs || []).map(loadImg)]); ready = true; draw();
@@ -7125,7 +7173,9 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     d();
     /* audios de versiones anteriores: se mide su duración y su peso al abrir */
     O.aud.filter(a => a.d == null && !a.miss).forEach(a => C.songGet(a.id).then(b => { if (!b) { a.miss = 1; return; } a.sz = b.size; return decode(b).then(buf => { a.d = buf.duration; }); }).catch(() => { }).finally(() => { C.save(); if (ov.isConnected) d(); }));
-    const store = a => async (blob, sec) => { await putA(a.id, blob); a.d = sec; a.sz = blob.size; delete a.miss; if (!O.aud.includes(a)) O.aud.push(a); C.save(); if (ov.isConnected) d(); };
+    /* un club duplicado usa el mismo archivo que el original: al recortarlo se guarda aparte y al quitarlo solo se borra si nadie más lo usa */
+    const usos = id => [set().gaud, ...C.db.clubs.map(c => c.aud)].flat().filter(a => a && a.id === id).length;
+    const store = a => async (blob, sec) => { const id = usos(a.id) > 1 ? C.uid() : a.id; await putA(id, blob); a.id = id; a.d = sec; a.sz = blob.size; delete a.miss; if (!O.aud.includes(a)) O.aud.push(a); C.save(); if (ov.isConnected) d(); };
     A['au-add'] = b => { const k = b.dataset.k; if (O.aud.length >= MAXA) { C.toast('Máximo 5 audios'); return; } C.pickFile('audio/*', async f => {
       if (f.type && !f.type.startsWith('audio/')) { C.toast('El archivo no es un audio'); return; }
       if (f.size > 15 * 1048576) { C.toast(`El audio pesa ${(f.size / 1048576).toFixed(1)} MB: el máximo es 15 MB`); return; }
@@ -7141,7 +7191,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     A['au-cut'] = async b => { const a = by(b.dataset.id); if (!a) return; pvStop(); playing = null; const blob = await C.songGet(a.id); if (!blob) { C.toast('No se encontró el archivo'); return; } trim(await decode(blob), a, store(a)); };
     A['au-vs'] = b => { const a = by(b.dataset.id); if (a) C.pickClubs({ title: `¿Contra qué club suena “${a.n}”?`, exclude: O.gen ? [] : [O.id], onDone: ids => { a.vs = ids[0] || ''; C.save(); d(); } }); };
     A['au-vsall'] = b => { const a = by(b.dataset.id); if (a) { a.vs = ''; C.save(); d(); } };
-    A['au-del'] = b => { const a = by(b.dataset.id); if (a) C.confirm(`¿Quitar “${a.n}”?`, () => { pvStop(); playing = null; O.aud.splice(O.aud.indexOf(a), 1); C.save(); d(); C.songDel(a.id).catch(() => { }); }, 'Quitar'); };
+    A['au-del'] = b => { const a = by(b.dataset.id); if (a) C.confirm(`¿Quitar “${a.n}”?`, () => { pvStop(); playing = null; O.aud.splice(O.aud.indexOf(a), 1); C.save(); d(); if (!usos(a.id)) C.songDel(a.id).catch(() => { }); }, 'Quitar'); };
     I['au-name'] = e => { const a = by(e.dataset.id); if (a) { a.n = e.value.trim().slice(0, 40) || KN[a.k]; C.save(); } };
   };
   C.audCount = id => ((ownerOf(id) || {}).aud || []).length;
@@ -8646,6 +8696,18 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   'use strict';
   const A = C.A;
   const VERS = [
+    ['1.0.13', ['🛡️ Arreglado: al cerrar una temporada de un campeonato libre sincronizado, los clubes de una categoría que el sistema no usa podían irse de ella y aparecer en otra, por ejemplo los originales dentro de la categoría duplicada. Ahora un club solo cambia de categoría si asciende o desciende entre las que usa el sistema',
+      '🧬 «Gestionar categorías y etiquetas» avisa si una categoría tiene clubes repetidos, y «Separar originales y copias» los devuelve a su categoría con sus etiquetas. Antes se guarda una copia de seguridad',
+      '⚠️ Si para un torneo eliges los clubes originales cuando el sistema usa las copias, o al revés, el juego te avisa y los cambia con un botón. Los clubes marcados llevan ahora un tilde',
+      '🏷️ Arreglado: con varios vínculos en la misma división, al cerrar la temporada todos los clubes quedaban con la primera etiqueta secundaria. Las copas ya no cambian la división de los clubes de una liga, y al pasar de categoría se conservan las etiquetas que se llaman igual',
+      '⧉ Arreglado al duplicar clubes: quitar o recortar un audio de la copia afectaba al original, el equipo de gala quedaba vacío y los juveniles se confundían con los del original. Cada copia tiene ahora un nombre distinto: “(copia)”, “(copia 2)”…',
+      '📥 Importar una categoría que ya tienes la crea aparte, en lugar de mezclar los clubes repetidos',
+      '🗑️ Antes de borrar una categoría siempre se guarda una copia de seguridad. Si mueves sus clubes a otra, conservan las etiquetas que se llaman igual. Borrar una etiqueta también la quita de los campeonatos libres que la usaban',
+      '🔗 En el editor del Campeonato libre, cada vínculo y cada grupo de vínculos se puede minimizar, y hay botones para minimizar o abrir todos',
+      '✂️ Liga dividida: al simular una jornada en vivo, los partidos del grupo campeonato salen arriba y los del grupo inferior, abajo',
+      '🎉 Arreglado: con el modo rendimiento activado, “Festejar” no mostraba los papelitos. Además ahora siempre incluyen dorado y blanco, para que se vean sobre cualquier fondo',
+      '🖼️ Al exportar las llaves de una copa puedes elegir “Mostrar desde” además de “Mostrar hasta”',
+      '🔤 Clubes y categorías: los clubes se pueden ordenar por orden alfabético, por media o por categoría (etiqueta primaria)']],
     ['1.0.12', ['🗺️ Modo mapa para los sistemas del Campeonato libre: al editar un sistema eliges entre el modo tradicional, que sigue igual, y un mapa con el logo y el nombre de cada competición. Los dos editan los mismos datos, y los sistemas que ya tenías se abren sin convertir nada',
       '🔗 En el mapa, los ascensos y descensos directos, los reducidos, las promociones y las clasificaciones a copa se crean uniendo dos competiciones. Cada vínculo es una flecha con su color y su texto, y se edita o elimina con un clic',
       '📋 Selector de posiciones: se eligen los puestos sobre la tabla con un clic, arrastrando o por rango, y se ve qué otros destinos tiene cada uno',
