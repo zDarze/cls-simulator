@@ -12,14 +12,14 @@ const ids = C.db.clubs.map(c => c.id);
   C.setDB(copia(C.db)); igual(C.db.systems.at(-1).comps.map(x => [x.name, x.teams.length]), [['Primera', 4], ['Nueva competición', 0], ['Competición', 4]]);
 }
 
-/* varias categorías: cada club se queda en la suya y toma la división de ese vínculo; el que no está en ninguna pasa a la primera */
+/* varias categorías: cada club se queda en la suya y toma la división de ese vínculo; desde la 1.0.13, el que es de una categoría que el sistema no usa se queda en ella */
 {
   const [k1, k2] = ['ka', 'kb'].map(id => ({ id, name: id, tags: [{ id: id + '1', name: 'Uno' }, { id: id + '2', name: 'Dos' }], tags2: [] })); C.db.cats.push(k1, k2);
   const s = Tn.sysNew('Mixta'), t = ids.slice(0, 5), pon = (id, catId, tagId) => Object.assign(C.club(id), { catId, tagId, tagId2: null }), ve = id => [C.club(id).catId, C.club(id).tagId];
   const c = Tn.sysComp(s, { name: 'Mixta', teams: t }); s.sync = true; C.db.systems.push(s); pon(t[0], 'ka', 'ka2'); pon(t[1], 'kb', 'kb2'); pon(t[2], 'kb', 'kb1'); pon(t[4], 'ka', null);
-  const suya = C.club(t[3]).catId; assert(!['ka', 'kb'].includes(suya)); c.tagLink = { catId: 'ka', tagId: 'ka1' }; c.tagMore = [{ catId: 'kb', tagId: null }, { catId: 'borrada', tagId: 'x' }, { catId: null }];
+  const [suya, etiq] = ve(t[3]); assert(!['ka', 'kb'].includes(suya)); c.tagLink = { catId: 'ka', tagId: 'ka1' }; c.tagMore = [{ catId: 'kb', tagId: null }, { catId: 'borrada', tagId: 'x' }, { catId: null }];
   Tn.sysStart(s); Tn.playOut(Tn.sysTourn(s, c.id)); Tn.sysClose(s);
-  igual(t.map(ve), [['ka', 'ka1'], ['kb', 'kb2'], ['kb', 'kb1'], ['ka', 'ka1'], ['ka', 'ka1']]);
+  igual(t.map(ve), [['ka', 'ka1'], ['kb', 'kb2'], ['kb', 'kb1'], [suya, etiq], ['ka', 'ka1']]);
   C.mergeCats(k2, k1, true); assert(C.tagLinks(c).filter(l => l.catId === 'kb').length === 0, 'unir categorías actualiza todos los vínculos');
 }
 

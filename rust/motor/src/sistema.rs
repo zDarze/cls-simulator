@@ -277,18 +277,27 @@ pub fn cierra(y: &V) -> V {
     let paso = |n: &str| intenta(n, &[y.clone()]); let eco = g!(y.eco).t(); if eco && (g!(y.autoSpon).t() || g!(y.autoNow) == g!(y.season)) { paso("autoSponsors"); }
     let datos = paso("careerData"); paso("closeStaff"); if eco { paso("ecoPre"); } paso("newsSeason"); let lab = anio(y); let log = cierra_tablas(y); anota_movimientos(y, &lab); for l in log.lista() { noticia(y, l.txt(), "🔁", obj! { ss: &lab, w: "Cierre" }); }
     if datos.t() && (eco || g!(y.dynamic).t()) { intenta("careers", &[y.clone(), datos]); } y.borra("power"); if g!(y.archive).t() { paso("archive"); }
-    if g!(y.sync).t() {
-        for c in g!(y.comps).lista() {
-            let mas = g!(c.tagMore); let mut ls = vec![g!(c.tagLink)]; if mas.t() { ls.extend(mas.lista()); } ls.retain(|l| l.t() && g!(l.catId).t() && por_id(&g!((db()).cats), &g!(l.catId)).t()); if ls.is_empty() { continue; }
-            for id in g!(c.teams).lista() {
-                let x = club(&id); if !x.t() { continue; } let suya = |l: &&V| g!(l.catId) == g!(x.catId);
-                // el club que ya está en una de las categorías se queda en ella: primero el vínculo con su división, después el de cualquier división
-                let lk = ls.iter().find(|l| suya(l) && g!(l.tagId).t() && g!(l.tagId) == g!(x.tagId)).or_else(|| ls.iter().find(|l| suya(l) && !g!(l.tagId).t())).or_else(|| ls.iter().find(suya)).unwrap_or(&ls[0]);
-                if !suya(&lk) { s!(x.catId = g!(lk.catId)); s!(x.tagId = Nul); s!(x.tagId2 = Nul); } if g!(lk.tagId).t() { s!(x.tagId = g!(lk.tagId)); } if g!(lk.tagId2).t() { s!(x.tagId2 = g!(lk.tagId2)); }
-            }
-        } copia_afuera(y);
-    }
+    if g!(y.sync).t() { sincroniza_etiquetas(y); copia_afuera(y); }
     if eco { paso("ecoPost"); } paso("infra"); guarda(); log
+}
+/// Pone a cada club la categoría y las etiquetas de su competición. Un club solo cambia de categoría entre las que usa el sistema: el que viene de otra
+/// (un invitado, o el original de un club duplicado) se queda en la suya, con sus etiquetas. En las copas mandan las etiquetas de su liga
+fn sincroniza_etiquetas(y: &V) {
+    let cats = g!((db()).cats); let vin = |c: &V| -> Vec<V> { let mas = g!(c.tagMore); let mut l = vec![g!(c.tagLink)]; if mas.t() { l.extend(mas.lista()); } l.retain(|l| l.t() && g!(l.catId).t() && por_id(&cats, &g!(l.catId)).t()); l };
+    let igual = |a: &V, b: &V| g!(a.name).txt().trim().to_lowercase() == g!(b.name).txt().trim().to_lowercase(); let lista = |v: V| if v.t() { v.lista() } else { vec![] };
+    let mut cs: Vec<(V, Vec<V>)> = g!(y.comps).lista().into_iter().map(|c| { let l = vin(&c); (c, l) }).filter(|x| !x.1.is_empty()).collect(); cs.sort_by_key(|x| crate::economia::es_copa(&x.0)); let usa: Vec<V> = cs.iter().flat_map(|x| x.1.iter().map(|l| g!(l.catId))).collect(); let mut en_liga: HashSet<S> = HashSet::new();
+    for (c, ls) in &cs {
+        let copa = crate::economia::es_copa(c);
+        for id in g!(c.teams).lista() {
+            let x = club(&id); if !x.t() { continue; } if copa { if en_liga.contains(&id.s()) { continue; } } else { en_liga.insert(id.s()); }
+            let de = por_id(&cats, &g!(x.catId)); if de.t() && !usa.contains(&g!(x.catId)) { continue; }
+            // entre los vínculos de su categoría: primero el de su división y, si hay varios, el de su etiqueta secundaria
+            let punto = |l: &V, k: S| { let v = l.get(k); if !v.t() { 1 } else if v == x.get(k) { 2 } else { 0 } }; let mut lk: Option<(i32, &V)> = None; for l in ls { if g!(l.catId) != g!(x.catId) { continue; } let n = punto(l, k!("tagId")) * 3 + punto(l, k!("tagId2")); if lk.map_or(true, |q| n > q.0) { lk = Some((n, l)); } }
+            let l = lk.map_or(&ls[0], |q| q.1); let a = por_id(&cats, &g!(l.catId));
+            if lk.is_none() { for (k, q) in [(k!("tagId"), k!("tags")), (k!("tagId2"), k!("tags2"))] { let o = if de.t() { por_id(&lista(de.get(q)).into(), &x.get(k)) } else { U }; let n = if o.t() { lista(a.get(q)).into_iter().find(|t| igual(t, &o)) } else { None }; x.set(k, n.map_or(Nul, |t| g!(t.id))); } s!(x.catId = g!(l.catId)); }
+            for (k, q) in [(k!("tagId"), k!("tags")), (k!("tagId2"), k!("tags2"))] { let v = l.get(k); if v.t() && lista(a.get(q)).iter().any(|t| g!(t.id) == v) { x.set(k, v); } }
+        }
+    }
 }
 /// Copia los planteles del sistema a “Clubes y categorías”
 pub fn copia_afuera(y: &V) { let sq = g!(y.sq); if !sq.t() { return; } for (id, q) in sq.pares() { let c = club_s(id); if !c.t() || !q.t() { continue; } s!(c.players = g!(q.players).copia()); s!(c.starters = g!(q.starters).lista()); s!(c.captain = g!(q.captain)); } }

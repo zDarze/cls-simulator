@@ -1,6 +1,6 @@
 [package]
 name = "cls-simulator"
-version = "1.0.12"
+version = "1.0.13"
 edition = "2021"
 description = "CLS Simulator para Windows: ventana, archivos, Discord y actualizaciones"
 
