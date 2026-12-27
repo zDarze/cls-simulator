@@ -1,0 +1,17 @@
+/* ===== 1.5: estéticas ===== */
+body.th-retro{text-shadow:0 0 4px color-mix(in srgb,var(--ac) 45%,transparent)}
+body.th-retro .card,body.th-retro .mini,body.th-retro .modal,body.th-retro .md,body.th-retro button,body.th-retro input,body.th-retro select{box-shadow:0 0 8px color-mix(in srgb,var(--ac) 25%,transparent)}
+body.th-retro button{background:color-mix(in srgb,var(--ac) 10%,#000)}body.th-retro button.pri{background:var(--ac);color:var(--on)}
+body.th-prom{font-family:"Roboto Condensed","Arial Narrow",sans-serif;--pn:var(--wpn);--pn2:var(--wpn2);--ln:rgba(255,255,255,.2)}
+body.th-prom h2,body.th-prom h3{text-transform:uppercase;letter-spacing:.03em}
+body.th-prom .card,body.th-prom .mini,body.th-prom .md{background:var(--wpn);border:1px solid rgba(255,255,255,.18);border-radius:10px;box-shadow:none}
+body.th-prom button{border-radius:6px;text-transform:uppercase;font-weight:700;letter-spacing:.03em}
+body.th-prom .tbl th{background:var(--wth);text-transform:uppercase;font-weight:700}
+body.th-prom .tbl tr:nth-child(even) td{background:rgba(255,255,255,.04)}
+body.th-prom .tbl td:first-child{box-shadow:inset 4px 0 0 var(--ac2)}
+body.th-cll{font-family:Inter,"Segoe UI",Arial,sans-serif;--pn:#101010;--pn2:#1a1a1a;--ln:#2d2d2d}
+body.th-cll #bg{display:none}
+body.th-cll .card,body.th-cll .mini,body.th-cll .md,body.th-cll .modal{background:#0d0d0d;border:1px solid #2d2d2d;border-radius:4px;box-shadow:none}
+body.th-cll button{border-radius:5px;background:#111;border:1px solid #444;font-weight:600}body.th-cll button.pri{background:var(--ac);border-color:var(--ac);color:var(--on)}
+body.th-cll .tbl th{background:#000;color:#bbb;text-transform:uppercase;font-size:11px}
+body.th-cll .tbl td:first-child{font-weight:800}

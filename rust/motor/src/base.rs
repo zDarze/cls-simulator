@@ -1,7 +1,7 @@
 //! Datos comunes: la partida abierta, los clubes, los ajustes y las tablas del juego (formaciones, actitudes, árbitros, nombres).
 use crate::valor::*;
 use crate::azar::*;
-use crate::{g, k, obj, s};
+use crate::{arr, g, k, obj, s};
 
 static RAIZ: Unico<V> = Unico::new(U);
 fn raiz_m() -> &'static mut V { RAIZ.get() }
@@ -68,7 +68,15 @@ impl Pos {
 }
 /// Cuánto rinde un jugador fuera de su puesto
 #[inline] pub fn k_puesto(pos: Option<Pos>, sl: Option<Pos>) -> f64 { let (Some(p), Some(s)) = (pos, sl) else { return 1.0 }; if p == s { return 1.0; } let d = (p as i32 - s as i32).unsigned_abs() as usize; if p == Arq || s == Arq { [1.0, 0.32, 0.25, 0.19][d] } else { [1.0, 0.82, 0.62, f64::NAN][d] } }
-pub fn puestos(form: &V) -> Vec<Pos> { g!((raiz()).FORMS).get(form).lista().iter().flat_map(|r| std::iter::repeat_n(Pos::de(&r.get(0)).unwrap(), r.get(1).i())).collect() }
+/// Líneas de una formación, del arco hacia adelante. Salen de su nombre: "4-2-3-1" son 4 defensores, 2 y 3 mediocampistas y 1 delantero
+pub fn lineas(f: &str) -> Vec<(Pos, usize)> { let n: Vec<usize> = f.split('-').map(|x| x.parse().unwrap()).collect(); let u = n.len() - 1; std::iter::once((Arq, 1)).chain(n.into_iter().enumerate().map(|(i, n)| (if i == 0 { Def } else if i == u { Del } else { Med }, n))).collect() }
+pub fn forma(form: &V) -> Option<&'static str> { crate::dt::FORMAS.iter().map(|f| f.0).find(|f| *form == *f) }
+pub fn puestos(form: &V) -> Vec<Pos> { lineas(forma(form).expect("formación desconocida")).into_iter().flat_map(|(p, n)| std::iter::repeat_n(p, n)).collect() }
+/// Lo que la interfaz muestra de las reglas: puestos, formaciones y actitudes. Los textos y los íconos los pone ella
+pub fn reglas() -> V {
+    let f = obj! {}; for x in crate::dt::FORMAS { f.set(x.0, lineas(x.0).into_iter().map(|(p, n)| arr![p.txt(), n]).collect::<Vec<V>>().into()); }
+    obj! { pos: [Arq, Def, Med, Del].iter().map(|p| p.txt().into()).collect::<Vec<V>>(), formas: f, act: crate::partido::ACTS.iter().map(|a| obj! { id: a.id, n: a.n, gana: arr![a.gana[0], a.gana[1]] }).collect::<Vec<V>>() }
+}
 
 /// Elige el mejor 11 para una formación. `err`: azar y probabilidad de error del técnico
 pub fn elige_xi(pl: &[V], form: &V, cap: &V, err: Option<(Azar, f64)>) -> Vec<V> { elige_con(&pl.iter().map(|p| (p.clone(), g!(p.ovr).n())).collect::<Vec<_>>(), form, cap, err) }

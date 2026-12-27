@@ -14,7 +14,7 @@ La app de escritorio le avisa a Discord qué está haciendo el usuario (menú, p
 
    | Nombre (key) | Para qué se usa |
    |---|---|
-   | `logo` | Imagen grande, siempre visible (sirve `clssimulador logo.png`) |
+   | `logo` | Imagen grande, siempre visible (sirve `build/icon.png`) |
    | `partido` | Ícono chico durante un partido |
    | `torneo` | Ícono chico en torneos y copas internacionales |
    | `libre` | Ícono chico en el campeonato libre |
@@ -36,4 +36,4 @@ En Discord, el usuario necesita tener activado **Configuración → Privacidad d
 | Campeonato libre | Compitiendo en un campeonato libre | Sistema · Temporada |
 | Clubes, amistoso, gira, menús de torneos | Texto de esa pantalla | Club editado, si aplica |
 
-Los textos están en `C.presence` dentro de `index.html`; la conexión con Discord está en `rust/app/src/discord.rs`.
+Los textos están en `C.presence` dentro de `src/js/interfaz.js`; la conexión con Discord está en `rust/app/src/discord.rs`.

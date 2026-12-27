@@ -1,5 +1,6 @@
 // Abre un index.html completo dentro de Node, con una página simulada, para probar la lógica sin ventana.
 import vm from 'node:vm'; import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { webcrypto } from 'node:crypto'; import { fileURLToPath } from 'node:url';
+import arma from '../scripts/arma.js';
 export const raiz = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 /** Reglas de la 1.0.7 que cambiaron a propósito. Se cambian también en la referencia, para que el resto se siga comparando sorteo por sorteo */
 const CAMBIOS = [
@@ -27,7 +28,7 @@ const aProposito = t => CAMBIOS.reduce((t, [a, b]) => { if (t.split(a).length !=
 /** Lo que no existía en la 1.0.7 (bajas por lesión, suspensiones y cansancio, desde la 1.0.14) se apaga al comparar torneos y temporadas. tests/v1014.mjs y tests/dt.mjs lo prueban aparte */
 export const SIN_SANCIONES = { fatiga: false, susYY: 0, susR1: 0, susR2: 0, susAm: 0, raras: false };
 export const viejo = () => { const p = path.join(raiz, 'rust', 'target', 'index-1.0.7.html'); if (!fs.existsSync(p)) { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, execFileSync('git', ['show', '2ce1402:index.html'], { cwd: raiz, maxBuffer: 1e8 })); } /* con el número de la nueva, que queda guardado en la partida */ return aProposito(fs.readFileSync(p, 'utf8')).replace("C.VER = '1.0.7'", nuevo().match(/C\.VER = '[^']+'/)[0]) + REGLAS; };
-export const nuevo = () => fs.readFileSync(path.join(raiz, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
+export const nuevo = () => arma();
 export const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 /* un elemento que acepta cualquier cosa */
 const nodo = () => { const d = { style: { setProperty() { }, removeProperty() { } }, dataset: {}, classList: { add() { }, remove() { }, toggle() { }, contains: () => false }, children: [], innerHTML: '', textContent: '', value: '', checked: false };

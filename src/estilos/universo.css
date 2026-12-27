@@ -1,0 +1,22 @@
+/* ===== 1.0.3: menú nuevo, universo con Saturno ===== */
+.msp{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:1;animation:spIn 10s linear both}
+@keyframes spIn{from{opacity:0}to{opacity:1}}
+.msp~.menu-ball{animation:ballOut 10s linear both}@keyframes ballOut{from{opacity:.16}to{opacity:0}}
+.menu.m3{position:relative;z-index:2;display:flex;flex-direction:column;align-items:stretch;gap:7px;width:min(460px,94vw);margin:0 0 0 clamp(6px,1.4vw,26px);padding-top:2vh}
+.m3 .logo{text-align:left;color:#fff;font-size:clamp(54px,8vw,96px);font-style:italic;font-weight:900;letter-spacing:-.02em;line-height:.9;margin:0 0 14px 4px;text-shadow:0 4px 30px color-mix(in srgb,var(--ac) 70%,transparent)}
+.m3 .logo small{display:block;color:var(--ac2);font-size:clamp(13px,1.5vw,17px);font-style:normal;font-weight:800;letter-spacing:.32em;text-transform:uppercase;margin-bottom:6px;text-shadow:none}
+.menu.m3 .bt{position:relative;display:grid;grid-template-columns:50px minmax(0,1fr);align-items:center;gap:14px;width:100%;padding:9px 18px 9px 9px;text-align:left;justify-content:stretch;color:#fff;font:inherit;text-transform:none;letter-spacing:0;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:linear-gradient(90deg,rgba(9,12,26,.82),rgba(9,12,26,.42));backdrop-filter:blur(8px);box-shadow:0 6px 18px rgba(0,0,0,.25);overflow:hidden;transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s,border-color .2s}
+.menu.m3 .bt::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ac);transform:scaleY(0);transition:transform .2s}
+.menu.m3 .bt:hover,.menu.m3 .bt:focus-visible{transform:translateX(12px);border-color:color-mix(in srgb,var(--ac) 70%,transparent);background:linear-gradient(90deg,color-mix(in srgb,var(--ac) 38%,rgba(9,12,26,.85)),rgba(9,12,26,.5));color:#fff}
+.menu.m3 .bt:hover::before,.menu.m3 .bt:focus-visible::before{transform:scaleY(1)}
+.menu.m3 .bt .i{display:grid;place-items:center;width:50px;height:50px;border-radius:12px;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.16),rgba(255,255,255,.03));font-size:26px;line-height:1}
+.m3 .bt .i-png{width:40px;height:40px;transition:transform .2s}.m3 .bt:hover .i-png{transform:scale(1.12) rotate(-6deg)}
+.m3 .bt .i-emo,.perf-on .m3 .bt .i-png{display:none}.perf-on .m3 .bt .i-emo{display:inline}
+.m3 .bt .t{font-weight:800;font-size:17px;text-transform:uppercase;letter-spacing:.02em;line-height:1.15;min-width:0}
+.m3 .bt .t small{display:block;font-size:12.5px;font-weight:500;text-transform:none;letter-spacing:0;opacity:.72;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m3 .credit{color:rgba(255,255,255,.8);margin:12px 0 0 4px;align-items:flex-start}.m3 .credit small{display:block;font-size:12px;opacity:.8;margin-top:3px;max-width:380px}
+.mv-ed{gap:8px;flex-wrap:nowrap}.mv-n{display:inline-flex;align-items:center;gap:4px;margin:0;color:var(--tx)}.mv-n input{width:64px}
+#upd-now{position:fixed;right:16px;bottom:84px;z-index:90;max-width:min(420px,calc(100vw - 32px));box-shadow:0 8px 24px rgba(0,0,0,.45);font-weight:800}#upd-now[hidden],body:has(#modals>*) #upd-now{display:none}
+.perf-on .msp{display:none}.perf-on .m3 .bt{backdrop-filter:none;background:rgba(9,12,26,.85)}
+#app:has(>.menu.m3){max-width:none}body:has(.m3) .menu-tag{color:#fff;right:64px}body:has(.m3) .ver{display:none}body:has(.m3) .lock{left:auto;right:12px;bottom:8px}
+@media(max-width:700px){.menu.m3{margin:0 auto}.m3 .bt .t small{white-space:normal}}

@@ -5,11 +5,14 @@
   "description": "CLS Simulator - aplicación de escritorio",
   "scripts": {
     "start": "node scripts/build-motor.js && node scripts/build-app.js && \"dist/app/CLS Simulator.exe\"",
+    "arma": "node scripts/arma.js",
     "motor": "node scripts/build-motor.js",
     "app": "node scripts/build-app.js",
     "dist": "npm run motor && npm run app && npm run instalador",
     "instalador": "electron-builder --win --prepackaged dist/app --publish never",
     "test": "node tests/partidos.mjs && node tests/torneos.mjs && node tests/gestion.mjs && node tests/temporadas.mjs 4 && node tests/mercado.mjs && node tests/aeri.mjs && node tests/historial.mjs && node tests/ajustes.mjs && node tests/v1010.mjs && node tests/v1011.mjs && node tests/v1012.mjs && node tests/v1013.mjs && node tests/v1014.mjs && node tests/dt.mjs",
+    "recorrido": "node tests/pantallas.mjs corto",
+    "recorrido:completo": "node tests/pantallas.mjs completo",
     "www": "node scripts/build-www.js",
     "android:sync": "npm run motor && npm run www && cap sync android"
   },

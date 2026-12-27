@@ -18,7 +18,8 @@ fn numeros(l: &[usize]) -> V { l.iter().map(|x| V::from(*x)).collect::<Vec<V>>()
 fn reales(l: &V) -> Vec<f64> { l.lista().iter().map(V::n).collect() }
 
 pub static TABLA: &[(&str, Fun)] = &[
-    ("raiz", |a| { pone_raiz(a[0].clone()); U }),
+    ("raiz", |a| { pone_raiz(a[0].clone()); U }), ("reglas", |_| reglas()), ("slotsOf", |a| puestos(&a[0]).into_iter().map(|p| p.txt().into()).collect::<Vec<V>>().into()), ("rivalry", |a| rivalidad(&a[0], &a[1]).into()),
+    ("posOvr", |a| red(g!((a[0]).ovr).n() * k_puesto(Pos::de(&g!((a[0]).pos)), Pos::de(&op(a, 1)))).into()),
     ("forceMedia", |a| { fuerza_media(&a[0], a[1].n()); U }), ("genSquad", |a| plantel(a[0].n(), &a[1], crate::azar::rnd())), ("genCoach", |a| tecnico(a[0].n(), &a[1], crate::azar::rnd())), ("nameFor", |a| nombre(&a[0], crate::azar::rnd())), ("ensureLineup", |a| { completa_once(&a[0]); U }),
     ("coachPlan", |a| crate::dt::plan(&a[0], &crate::dt::Sit::default())), ("fatigue", |a| crate::cansancio::de(&a[0], &a[1], None)), ("attendance", |a| aforo(&a[0], &a[1], &a[2], &a[3])), ("rollWeather", |a| sortea_clima(&a[0])), ("rollRef", |_| sortea_arbitro()), ("prepareSetup", |a| prepara(&a[0], &a[1], &a[2])), ("quickSim", |a| al_toque(&a[0])),
     ("m_nuevo", |a| { let mut m = Partido::nuevo(&a[0], true); m.refleja(&a[1]); let i = *SIG.get(); *SIG.get() += 1; vivos().insert(i, m); (i as f64).into() }), ("m_suelta", |a| { vivos().remove(&(a[0].i() as u32)); U }), ("m_vivos", |_| vivos().len().into()),

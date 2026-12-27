@@ -1,0 +1,13 @@
+/* opciones que dependen de otra: se despliegan debajo */
+.exp-sub{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .2s var(--ease-out),opacity .2s}.exp-sub.open{grid-template-rows:1fr;opacity:1}.exp-sub>div{overflow:hidden;margin-left:8px;padding-left:16px;border-left:2px solid var(--ln)}
+.exp-act{display:flex;gap:8px;align-items:center;margin-bottom:10px}.exp-act #exp-sz{flex:1;font-variant-numeric:tabular-nums}
+.ss-body{max-height:62vh}.ss-by{display:inline-block;margin:1px 10px 1px 0;font-size:12.5px;color:var(--mut);white-space:nowrap}.ss-by b{color:var(--tx)}.ss-sub{display:none}
+@media(max-width:720px){.ss-w{display:none}.ss-sub{display:block;white-space:normal}body .ss-body .tbl td{white-space:normal}.ss-tabs{flex-wrap:nowrap;overflow-x:auto}.ss-tabs button{flex:none}}
+@media(max-width:820px){.xi .exp-pv canvas{max-height:calc(36vh - 28px)}.exp-w{grid-template-columns:minmax(0,1fr);gap:12px}.exp-r{order:-1;z-index:4;top:-4vh;padding:8px 0;background:var(--bg1)}.exp-pv{max-height:36vh;min-height:140px}.exp-act button{flex:1}.exp-act #exp-sz{display:none}.exp-cols li{min-height:44px}.exp-k{padding:9px 0}}
+@media(prefers-reduced-motion:reduce){.exp-cols.sorting li:not(.drag),.exp-sub,body .exp .exp-s{transition:none}}
+/* ===== Resumen del partido ===== */
+.sum-card{grid-column:1/-1}.sum-b{display:grid;gap:22px;align-items:start}.sum-w .sum-ui{display:none;min-width:0}.sum-w.open .sum-ui{display:block}.sum-w.open .sum-b{grid-template-columns:minmax(250px,290px) minmax(0,1fr)}
+.sum-pv{min-width:0;min-height:260px}.sum-pv canvas{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:12px;box-shadow:0 10px 34px rgba(0,0,0,.34)}.sum-act{display:flex;gap:8px;margin-bottom:14px}
+.sum-st{margin-bottom:14px}.sum-f{border:0;padding:0;margin:10px 0 0}.sum-f legend{padding:0 0 2px;font-size:12px;font-weight:700;color:var(--mut)}.sum-f .exp-k{font-size:14px;padding:5px 0}.sum-f .exp-k:has(:disabled){opacity:.45;cursor:not-allowed}
+.sum-card .sum-pv{position:sticky;top:14px}
+@media(max-width:820px){.sum-w.open .sum-b{grid-template-columns:minmax(0,1fr)}.sum-card .sum-pv{position:static;order:-1}.sum-act{flex-wrap:wrap}.sum-act .sp{display:none}.sum-act button{flex:1 1 30%;min-height:42px;white-space:nowrap}.sum-f{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}.sum-f legend{grid-column:1/-1}.sum-f .exp-k{padding:8px 0}}

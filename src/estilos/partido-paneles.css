@@ -1,0 +1,19 @@
+/* ===== Pantalla de partido en 4 paneles ===== */
+.sbtn{position:fixed!important;left:max(8px,env(safe-area-inset-left,0px));top:calc(8px + env(safe-area-inset-top,0px));z-index:12}
+.mscreen{padding-top:34px}.mtop-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.mteam{display:flex;align-items:center;gap:12px;min-width:0}.mteam.r{justify-content:flex-end;text-align:right}.mteam b{font-size:20px}
+.mgrid{display:grid;grid-template-columns:1fr minmax(240px,.8fr) 1fr;gap:10px;align-items:stretch}
+.mgrid .feed{max-height:48vh;overflow:auto}.mh{font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:12px;opacity:.8;margin-bottom:6px;text-align:center}
+.strow{display:grid;grid-template-columns:48px 1fr 48px;text-align:center;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.08)}.strow span{font-size:12px;text-transform:uppercase;letter-spacing:.06em;opacity:.8}.strow b{font-size:20px}
+.spd{position:relative}.spd-menu{position:absolute;left:0;top:110%;z-index:20;display:flex;flex-direction:column;min-width:230px;background:#1a1216;border:1px solid var(--ln);border-radius:10px;padding:4px}.spd-menu button{text-align:left;border:0;background:transparent}.spd-menu button:hover{background:var(--pn2)}
+@media(max-width:820px){.mgrid{grid-template-columns:1fr 1fr}.mmid{grid-column:1/-1;order:-1}.mteam b{font-size:15px}.mtop-row{grid-template-columns:1fr auto 1fr}}
+.mtop{position:relative;z-index:30}
+
+body.th-wfs.th-rocket #bg{display:block}
+
+.statscroll{max-height:486px;overflow-y:auto;border:1px solid var(--ln);border-radius:8px}.statscroll .tbl{margin:0}.statscroll .tbl th{position:sticky;top:0;background:#1d1519;z-index:1}
+.zoomed{position:fixed!important;inset:0;z-index:60;border-radius:0!important;overflow:auto!important;background:var(--zbg,var(--bg1))!important;padding:16px}
+html:has(.zoomed){overflow:hidden}
+.bk-row .crest{flex:none}.bk-row span.bk-leg{flex:none;width:18px;text-align:center;opacity:.75;font-weight:400}
+
+.trophies{position:relative;cursor:help;display:inline-block;white-space:nowrap}.trophies .tip{display:none;position:absolute;right:0;top:100%;z-index:60;background:var(--bg2,#1d1d28);color:var(--tx,#fff);border:1px solid rgba(255,255,255,.25);padding:6px 10px;border-radius:8px;text-align:left;font-size:12px;font-weight:400;box-shadow:0 6px 18px rgba(0,0,0,.5)}.trophies:hover .tip,.trophies:focus .tip{display:block}.tbl.pal td.r,.tbl.pal th.r{text-align:right}

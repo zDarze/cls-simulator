@@ -1,0 +1,37 @@
+/* ===== 1.0.4: cruces a mano, zonas, campeones, contadores y DT en lote ===== */
+.pk-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:2px 12px;margin:6px 0}.pk-h{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}.pk-l>.bad{grid-column:1/-1}.pk-h .pill.bad{color:var(--bad);border-color:currentColor}
+.pk-r{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:3px 4px;border-radius:8px}.pk-r:hover{background:var(--pn2)}.pk-r .nowrap{overflow:hidden;text-overflow:ellipsis}
+.pk-z{margin:0;padding:3px;gap:2px;border-radius:9px}.pk-z button{min-height:30px!important;padding:3px 11px;font-size:13px;font-weight:700;border-radius:7px}
+.pk-bye{display:inline-grid;place-items:center;width:22px;color:var(--mut)}
+.po-pick{border:1px solid var(--ac);background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 14%,transparent),transparent 70%),var(--pn);margin-bottom:14px;animation:cvin .28s var(--ease-out)}
+.po-hd{display:flex;gap:12px;align-items:flex-start}.po-hd h3{margin:0 0 2px}.po-hd p{margin:0;max-width:62ch;line-height:1.45}.po-ic{font-size:28px;line-height:1}
+.po-l{list-style:none;margin:12px 0;padding:0;display:grid;gap:6px;counter-reset:po}
+.po-l li{display:grid;grid-template-columns:22px 26px minmax(0,1fr) auto minmax(0,1fr) 26px;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;background:var(--pn2)}
+.po-n{font-weight:800;color:var(--mut);text-align:center;font-variant-numeric:tabular-nums}.po-vs{color:var(--mut);font-size:12px;text-transform:uppercase}.po-l select{width:100%;min-width:0}
+.po-act{gap:8px}
+.hon{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%;margin:6px 0 2px}
+.hon-i{flex:1 1 120px;max-width:170px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:12px;background:var(--pn2);text-align:center;animation:itin .4s var(--ease-out) both}.hon-i:nth-child(2){animation-delay:.08s}.hon-i:nth-child(3){animation-delay:.16s}
+.hon-i b{font-size:15px;line-height:1.2}.hon-i small{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+.ch-in{display:inline-flex;align-items:center;gap:5px;margin-right:10px;white-space:nowrap}.ch-in small{color:var(--mut);font-size:11.5px}
+.pv-hon,.ssn-h{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:center;justify-content:center}.ssn-h .ch-in{flex-direction:column;margin:0 6px}
+.cnt-b{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cnt-b .seg{margin:0}
+.cnt-hint{margin:8px 0;padding:8px 12px;border-radius:10px;background:var(--pn2);font-size:13px;line-height:1.45}
+.tbl.cnt.ed td{padding-top:3px;padding-bottom:3px}.cnt-in{width:64px;text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
+/* 1.0.11: autocompletar clubes, orden de campeones y títulos internacionales */
+.clu{position:relative;display:flex}.clu input{flex:1;min-width:0;padding-right:30px}.clu-b,body .clu .clu-b{position:absolute;right:1px;top:1px;bottom:1px;width:30px;min-width:0;min-height:0;padding:0;display:grid;place-items:center;background:none;border:0;box-shadow:none;color:inherit;opacity:.7;transform:none}.clu .clu-b:hover{opacity:1}
+.clu-p{position:absolute;left:0;top:calc(100% + 4px);z-index:60;min-width:100%;width:max-content;max-width:min(320px,80vw);max-height:260px;overflow:auto;overscroll-behavior:contain;padding:4px;text-align:left;background:var(--sf,var(--s1,var(--bg2,#1d1d28)));color:var(--tx,#fff);border:1px solid var(--ln);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.45)}.clu-p .it{min-height:34px}.clu-p .it span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}td:last-child .clu-p,td:nth-last-child(2) .clu-p{left:auto;right:0}
+.h-ord{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 8px}.hc-cr{display:block;min-height:22px}
+.ix-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin-top:10px}.ix-g .ix-c{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:138px;padding:12px 8px;text-align:center;white-space:normal;line-height:1.2}.ix-c small{color:inherit;opacity:.7;font-weight:500}.ix-g .ix-c.new{border-style:dashed}.ix-p{font-size:38px;line-height:1}
+body.th-promi .clu-p{background:#0c2a1d}body.th-wfsold .clu-p{background:#2a3c4b}
+.ix-t td{vertical-align:middle}.ix-t td:nth-child(3){width:45%}
+.dt-md .md{max-width:760px}.dt-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.dt-bar input[type=search]{flex:1;min-width:150px}.dt-sc{display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--tx)}
+.dt-box{max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:10px;padding-right:4px}
+.dt-gh{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;margin:0;padding:6px 8px;border-radius:9px;background:var(--pn2);backdrop-filter:blur(6px);color:var(--tx)}.dt-gh .mut{margin-left:auto}
+.dt-l{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:1px}
+.dt-l label{display:grid;grid-template-columns:auto 22px minmax(0,1fr) auto;gap:8px;align-items:center;margin:0;padding:5px 8px;border-radius:8px;cursor:pointer;color:var(--tx)}.dt-l label:hover{background:var(--pn)}
+.dt-n{display:flex;flex-direction:column;min-width:0}.dt-n b,.dt-n small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dt-n small,.dt-now{color:var(--mut);font-size:12px}
+.dt-res li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 8px;border-radius:9px;background:var(--pn);animation:itin .3s var(--ease-out) both}
+.dt-f{display:grid;grid-template-columns:auto auto auto;gap:6px;align-items:baseline;justify-items:end;text-align:right}.dt-f s{color:var(--mut)}.dt-f b{color:var(--ac2,var(--ac))}.dt-f small{grid-column:1/-1;color:var(--mut);font-size:12px}
+details.cmp.new{animation:cvin .3s var(--ease-out);box-shadow:0 0 0 2px var(--ac)}
+@media(max-width:620px){.po-l li{grid-template-columns:22px minmax(0,1fr);row-gap:2px}.po-l li>.crest{display:none}.po-vs{grid-column:2;font-size:11px;padding-left:4px}.po-l li>select:last-of-type{grid-column:2}.dt-l label{grid-template-columns:auto 22px minmax(0,1fr)}.dt-now{display:none}.pk-r{grid-template-columns:22px minmax(0,1fr) auto}.pk-r>.mut{display:none}}
+@media(prefers-reduced-motion:reduce){.hon-i,.dt-res li,.po-pick,details.cmp.new{animation:none}}

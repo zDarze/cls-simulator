@@ -1,0 +1,52 @@
+/* ===== menú nuevo ===== */
+.menu.m2{position:relative;z-index:2;align-items:flex-start;max-width:560px;margin:0 auto 0 4vw;gap:8px}
+.menu.m2 .logo{font-style:italic;font-weight:900;text-transform:uppercase;letter-spacing:.02em;text-align:left;margin-bottom:14px}
+.menu.m2 .bt{width:100%;text-align:left;border-radius:0;transform:skewX(-18deg);background:color-mix(in srgb,var(--bg2) 55%,#0a0f1e);border:0;border-left:0;color:#fff;font-weight:800;text-transform:uppercase;letter-spacing:.02em;padding:16px 22px;display:flex;align-items:center;gap:16px;transition:background .15s,transform .15s}
+.menu.m2 .bt>*{transform:skewX(18deg)}
+.menu.m2 .bt .i{font-size:26px;filter:grayscale(1) brightness(2)}
+.menu.m2 .bt:hover{background:#fff;color:#0b1020;transform:skewX(-18deg) translateX(8px)}
+.menu.m2 .bt:hover .i{filter:grayscale(1)}
+.menu-ball{position:fixed;right:-8vh;top:50%;transform:translateY(-50%);font-size:min(78vh,60vw);opacity:.16;filter:grayscale(1);pointer-events:none;z-index:1;line-height:1}
+.menu-tag{position:fixed;right:24px;bottom:18px;font-size:12px;letter-spacing:.35em;opacity:.7;z-index:2}
+.ver{position:fixed;left:16px;bottom:10px;font-size:12px;opacity:.6;z-index:2}
+.credit2{font-size:12px;opacity:.75;margin-top:6px;max-width:420px}
+.ducks{display:none}
+body.ducks-on .ducks{display:block;position:fixed;left:0;top:30%;font-size:34px;white-space:nowrap;z-index:1;animation:duckfly 22s linear infinite;pointer-events:none}
+@keyframes duckfly{from{transform:translateX(-30vw)}to{transform:translateX(110vw)}}
+@media(max-width:700px){.menu.m2{margin:0 auto;padding:0 12px}.menu-ball{opacity:.08}}
+#dv-bl[hidden]{display:none!important}
+.it.used{color:#6db3ff;box-shadow:inset 3px 0 0 #3b8cff}.it.used.sel{background:rgba(59,140,255,.35)}.tree .it.sel::after{content:"✓";font-weight:800}
+.wk-ok{color:#2ecc71}
+
+.bk2{display:flex;align-items:center;min-width:max-content;padding:6px 4px}.bk2-node{display:flex;align-items:center}
+.bk2-kids{display:flex;flex-direction:column;justify-content:center}.bk2-kid{position:relative;padding:5px 20px 5px 0}
+.bk2-kid::after{content:"";position:absolute;right:0;top:50%;width:20px;border-top:2px solid var(--ln)}
+.bk2-kid::before{content:"";position:absolute;right:0;top:0;bottom:0;border-left:2px solid var(--ln)}
+.bk2-kid:first-child::before{top:50%}.bk2-kid:last-child::before{bottom:50%}.bk2-kid:only-child::before{display:none}
+.bk2-t{position:relative}.bk2-t.hask::before{content:"";position:absolute;left:-20px;top:50%;width:20px;border-top:2px solid var(--ln)}.bk2-t.hask{margin-left:20px}
+.bk2-cup{font-size:28px;margin-left:12px}.bk2-heads{display:flex;gap:0;font-weight:700;font-size:12px;opacity:.7;margin:2px 0 4px;min-width:max-content}.bk2-heads>div{min-width:205px}
+.bk2 .bk-box{width:205px}
+.m2 .ver,.ver{left:64px !important}
+
+.c.col select,.card.c select{max-width:100%;box-sizing:border-box;width:100%}
+.menu.m2 .bt .i.svg{filter:none;display:inline-flex}.menu.m2 .bt:hover .i.svg svg{fill:#0b1020}
+.upd-btn{position:fixed;right:16px;bottom:44px;z-index:3;font-size:13px}.th-aeri .upd-btn:disabled{opacity:1}
+.dv-hid2{position:absolute;left:0;top:0;width:70%;height:100%;opacity:0;margin:0;cursor:default}
+body.pal-light{color:#1d2a22}body.pal-light .menu.m2 .bt{background:rgba(255,255,255,.75);color:#1d2a22}body.pal-light .menu.m2 .bt:hover{background:#1d2a22;color:#fff}body.pal-light .menu.m2 .logo{color:#1d2a22;text-shadow:none}
+body.pal-light button{color:#1d2a22}body.pal-light button.pri{color:var(--on)}body.pal-light .card{background:rgba(255,255,255,.7)}body.pal-light .md{background:color-mix(in srgb,#fff 80%,var(--bg1))}body.pal-light .exp :is(input:not([type=range],[type=checkbox],[type=color]),select){background:#fff}
+body.th-wfsold{--pn:#34495a;--pn2:#3f566a;--ln:rgba(255,255,255,.18);background:#2b3a47 !important;font-family:Roboto,"Segoe UI",Arial,sans-serif}
+body.th-wfsold #bg{display:none}body.th-wfsold .card,body.th-wfsold .mini,body.th-wfsold .md{background:#34495a;border-radius:0;box-shadow:none;border:1px solid rgba(255,255,255,.1)}
+body.th-wfsold button{border-radius:2px;text-transform:uppercase;font-weight:700;background:#3f566a;border:0}body.th-wfsold button.pri{background:#f26a21;color:#fff}
+body.th-wfsold .tabs button{border-radius:0;background:transparent;box-shadow:inset 0 -3px 0 transparent}body.th-wfsold .tabs button.on{box-shadow:inset 0 -3px 0 #1e90ff;background:rgba(255,255,255,.06)}
+.pot-col .it{cursor:pointer}
+.eco-t td,.eco-t th{padding:3px 6px}.inj{color:#ff5a5f;font-weight:800}
+body.th-wfsold.pal-light{color:#f3eef0}body.th-wfsold.pal-light .menu.m2 .bt{background:#3f566a;color:#fff}body.th-wfsold.pal-light .menu.m2 .bt:hover{background:#fff;color:#1d2a22}body.th-wfsold.pal-light .menu.m2 .logo{color:#fff}body.th-wfsold.pal-light .card,body.th-wfsold.pal-light .md{background:#34495a}body.th-wfsold.pal-light button{color:#fff}
+
+.tv3{grid-template-columns:minmax(340px,430px) minmax(300px,1fr) minmax(230px,280px)}
+body.inf-c :is(.tbl .x-g,.cl-tb .c-g,.cl-tb .c-gl,.nw-d,.nw-q,.nw-r p,.nw-c .nw-sp){display:none}body.inf-c .card{padding:9px 11px}body.inf-c .grid{gap:9px}.mr-go{flex-basis:100%;display:flex;gap:10px;font-size:11.5px;line-height:1.35;color:var(--mut)}.mr-go>span{flex:1}.mr-go>span:first-child{text-align:right}body.inf-d .it[data-a=tv-m]{flex-wrap:wrap}
+.tv3>*{min-width:0}.tv3 .card{overflow-x:hidden}.tv3>.card:nth-child(2){overflow:auto}
+@media(max-width:1180px){.tv3{grid-template-columns:minmax(320px,1fr) minmax(230px,280px)}.tv3>.card:nth-child(2){grid-column:1/-1;order:3}}
+@media(max-width:720px){.tv3{grid-template-columns:1fr}}
+.rtbl{width:100%;border-collapse:collapse;font-size:13px}.rtbl td,.rtbl th{padding:4px 6px;text-align:center;border-bottom:1px solid rgba(128,128,128,.2)}
+.rbar{display:flex;height:10px;border-radius:5px;overflow:hidden;min-width:110px}.rbar i{display:block;height:100%}
+.perf-on *,.perf-on *::before,.perf-on *::after{animation:none !important;transition:none !important;backdrop-filter:none !important;text-shadow:none !important}.perf-on .card,.perf-on .md{box-shadow:none !important}.perf-on .menu-ball,.perf-on .ducks,.perf-on #bg{display:none !important}

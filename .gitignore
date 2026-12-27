@@ -12,3 +12,4 @@ android/app/src/androidTest/assets/
 *.keystore
 rust/target/
 assets/motor.js
+/index.html
