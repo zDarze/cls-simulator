@@ -275,7 +275,7 @@ fn anota_movimientos(y: &V, se: &V) {
 /// Cierre de temporada: gestión automática → técnicos → economía → ascensos → registro de movimientos → carrera de los jugadores → vínculo con el editor → contratos
 pub fn cierra(y: &V) -> V {
     let paso = |n: &str| intenta(n, &[y.clone()]); let eco = g!(y.eco).t(); if eco && (g!(y.autoSpon).t() || g!(y.autoNow) == g!(y.season)) { paso("autoSponsors"); }
-    let datos = paso("careerData"); paso("closeStaff"); if eco { paso("ecoPre"); } paso("newsSeason"); let lab = anio(y); let log = cierra_tablas(y); anota_movimientos(y, &lab); for l in log.lista() { noticia(y, l.txt(), "🔁", obj! { ss: &lab, w: "Cierre" }); }
+    paso("gala"); paso("noteOvr"); let datos = paso("careerData"); paso("closeStaff"); if eco { paso("ecoPre"); } paso("newsSeason"); let lab = anio(y); let log = cierra_tablas(y); anota_movimientos(y, &lab); for l in log.lista() { noticia(y, l.txt(), "🔁", obj! { ss: &lab, w: "Cierre" }); }
     if datos.t() && (eco || g!(y.dynamic).t()) { intenta("careers", &[y.clone(), datos]); } y.borra("power"); if g!(y.archive).t() { paso("archive"); }
     if g!(y.sync).t() { sincroniza_etiquetas(y); copia_afuera(y); }
     if eco { paso("ecoPost"); } paso("infra"); guarda(); log

@@ -881,6 +881,23 @@
     A['img-copy'] = () => copyCv(cv); A['img-save'] = () => saveCv(cv, 'mejor-11-' + o.style + '-' + title);
     await Promise.all([loadFonts(), loadCrests(L.map(p => p.c))]); ready = true; draw();
   };
+  /** La gala en una imagen, con los mismos estilos y colores de las demás */
+  C.drawGala = (s, g, o) => {
+    const st = o.style, P = palette(st, customBg(o)), L = C.galaDe(g), M = 30, G = 18, W = 1080, cw = (W - M * 2 - G) / 2, ch = 172, y0 = 104, H = y0 + Math.ceil(L.length / 2) * (ch + G) + 26, B = st === 'sofascore' ? GT : CAPS[st] && st !== 'promiedos' ? MS : RB;
+    return canvas(W, H, c => { poster(c, W, H, o, P, s.name);
+      L.forEach((z, i) => { const x = M + i % 2 * (cw + G), y = y0 + (i >> 1) * (ch + G), solo = i === L.length - 1 && !(i % 2) ? cw * 2 + G : cw; box(c, x, y, solo, ch, 12, panelOf(st, P), z.k === 'ju' ? '#e8b931' : P.ln2, z.k === 'ju' ? 3 : 1); txt(c, cased(st, z.t), x + 20, y + 26, `700 14px ${B}`, z.k === 'ju' ? '#e8b931' : P.hd);
+        const pa = z.k === 'pa', tx = x + (pa ? 20 : 100), mw = solo - (pa ? 40 : 120); if (pa) { crest(c, z.x.h, x + 48, y + 72, 52); crest(c, z.x.a, x + solo - 48, y + 72, 52); txt(c, `${z.x.hg} - ${z.x.ag}`, x + solo / 2, y + 60, TF[st](34), P.tx, 'center'); head1(c, `${cn(z.x.h)} y ${cn(z.x.a)}`, x + solo / 2, y + 90, 16, q => `600 ${q}px ${B}`, P.tx, 'center', solo - 170); }
+        else { crest(c, z.x.c, x + 54, y + 76, 60); head1(c, z.x.n, tx, y + 64, 24, TF[st], P.tx, 'left', mw); txt(c, cn(z.x.c), tx, y + 92, `600 15px ${B}`, P.mut, 'left', mw); }
+        para(c, z.d + '.', x + 20, y + 126, `500 14.5px ${B}`, P.tx, 'left', solo - 40, 21, 2); }); });
+  };
+  C.exportGala = async (s, g) => {
+    const o = options(), title = `Gala de la temporada ${C.tempo(s, g.s).replace(/^T/, '')}`; let cv = null, ok = false; const ov = C.modal('', 'xl exp', () => C.save()), { A } = C.local(ov);
+    const ui = () => { $('.exp-ui', ov).innerHTML = `<label>Estilo</label><div class="exp-st">${STY.map(([k, n]) => { const P = palette(k, toHex(o.bg[k])), r = P.rows || [P.bg, P.bg]; return `<button class="exp-s ${o.style === k ? 'on' : ''}" aria-pressed="${o.style === k}" data-a="gi-st" data-v="${k}"><span class="exp-th" style="background:${P.bg};--t:${P.tx};--z:${P.ac};--r:${r[0]}"><i></i><i></i><i></i></span>${n}</button>`; }).join('')}</div>`; };
+    const draw = () => { if (!ok || !ov.isConnected) return; cv = C.drawGala(s, g, Object.assign({}, o, { title, logo: null })); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', C.galaDe(g).map(z => `${z.t}: ${C.galaTxt(z)}`).join('. ')); $('.exp-pv', ov).replaceChildren(cv); $('#exp-sz', ov).textContent = `${cv.width} × ${cv.height} px`; ov.querySelectorAll('.exp-act button').forEach(b => { b.disabled = false; }); };
+    $('.md', ov).innerHTML = `<h3>🖼️ Exportar la gala${C.xBtn}</h3><div class="exp-w"><div class="exp-ui"></div><div class="exp-r"><div class="exp-act"><span class="mut sm-t" id="exp-sz"></span><button data-a="img-copy" disabled>📋 Copiar</button><button class="pri" data-a="img-save" disabled>💾 Guardar PNG</button></div><div class="exp-pv"><span class="mut">Preparando escudos y tipografías…</span></div></div></div>`; ui();
+    A['gi-st'] = e => { o.style = e.dataset.v; ui(); draw(); $('[data-a=gi-st].on', ov).focus({ preventScroll: true }); }; A['img-copy'] = () => copyCv(cv); A['img-save'] = () => saveCv(cv, `gala-${s.name}-${C.tempo(s, g.s)}`);
+    await Promise.all([loadFonts(), loadCrests(C.galaDe(g).flatMap(z => z.k === 'pa' ? [z.x.h, z.x.a] : [z.x.c]))]); ok = true; draw();
+  };
   A['tv-xi-img'] = () => { const T = C.arg.T; C.exportXI({ title: T.name + ' ' + T.season, stats: T.stats || {} }); };
   A['sum-style'] = el => { const v = el.dataset.v; $(`.exp-s[data-v=${v}]`, sumSet(el, o => { o.style = v; })).focus({ preventScroll: true }); };
   A['sum-all'] = el => { const v = !!el.dataset.v; $(`[data-a=sum-all][data-v="${el.dataset.v}"]`, sumSet(el, o => { for (const k in o.show) o.show[k] = v; })).focus({ preventScroll: true }); };

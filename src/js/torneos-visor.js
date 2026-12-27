@@ -24,8 +24,8 @@
       const K = B.comps.find(k => k.id === F.k), L = B.L.filter(x => suyo(x) && (!K || (x.les ? K.teams.includes(x.c) : x.k === K.id))), am = B.am.filter(x => suyo(x) && (!K || x.k === K.id)), op = (v, l, on) => `<option value="${esc(v)}" ${on === v ? 'selected' : ''}>${esc(l)}</option>`;
       $('.md', ov).innerHTML = `<h3>🩹 Sancionados y lesionados${C.xBtn}</h3>
       <div class="nw-sel"><label>Club <select data-c="bn-c">${op('', 'Todos los clubes', F.c)}${duo ? op('duo', 'Los dos de este partido', F.c) : ''}${clubs.map(id => op(id, cn(id), F.c)).join('')}</select></label>${B.comps.length > 1 ? `<label>Competición <select data-c="bn-k">${op('', 'Todas las competiciones', F.k)}${B.comps.map(k => op(k.id, k.n, F.k)).join('')}</select></label>` : ''}</div>
-      ${L.length ? `<div class="bn-s"><table class="tbl bn-t"><thead><tr><th class="l">Jugador</th><th class="l">Club</th><th class="l">Competición</th><th class="l">Motivo</th><th>Fechas</th><th>Faltan</th></tr></thead><tbody>${L.map(x => `<tr><td class="l"><b>${esc(x.n)}</b></td><td class="l">${club(x)}</td><td class="l">${x.les ? B.comps.length > 1 ? 'Todas las competiciones' : esc(B.comps[0].n) : esc(kn(x.k))}</td><td class="l">${x.les ? '🩹' : '🟥'} ${esc(x.m)}</td><td data-l="Fechas">${x.t}</td><td data-l="Faltan"><b>${x.q}</b></td></tr>`).join('')}</tbody></table></div>` : '<p class="mut">No hay lesionados ni suspendidos.</p>'}
-      <h4 class="bn-h">🟨 A una amarilla de la suspensión</h4>${am.length ? `<div class="bn-a">${am.map(x => `<div><span>${club(x)}</span><b>${esc(x.n)}</b><span class="mut sm-t">${esc(kn(x.k))}, ${x.v} amarillas</span></div>`).join('')}</div>` : '<p class="mut">Nadie está al límite.</p>'}${B.cs.length ? `<h4 class="bn-h">🔋 Los más cansados</h4><div class="bn-a">${B.cs.filter(x => suyo(x) && (!K || K.teams.includes(x.c))).slice(0, 12).map(x => `<div><span>${club(x)}</span><b>${esc(x.n)}</b>${C.enBar(100 - x.v)}<span class="mut sm-t">Cansancio ${Math.round(x.v)} %</span></div>`).join('') || '<p class="mut">Están todos descansados.</p>'}</div>` : ''}`;
+      ${L.length ? `<div class="bn-s"><table class="tbl bn-t"><thead><tr><th class="l">Jugador</th><th class="l">Club</th><th class="l">Competición</th><th class="l">Motivo</th><th>Fechas</th><th>Faltan</th></tr></thead><tbody>${L.map(x => `<tr><td class="l"><b>${C.plBtn(x.n, x.p, x.c)}</b></td><td class="l">${club(x)}</td><td class="l">${x.les ? B.comps.length > 1 ? 'Todas las competiciones' : esc(B.comps[0].n) : esc(kn(x.k))}</td><td class="l">${x.les ? '🩹' : '🟥'} ${esc(x.m)}</td><td data-l="Fechas">${x.t}</td><td data-l="Faltan"><b>${x.q}</b></td></tr>`).join('')}</tbody></table></div>` : '<p class="mut">No hay lesionados ni suspendidos.</p>'}
+      <h4 class="bn-h">🟨 A una amarilla de la suspensión</h4>${am.length ? `<div class="bn-a">${am.map(x => `<div><span>${club(x)}</span><b>${C.plBtn(x.n, x.p, x.c)}</b><span class="mut sm-t">${esc(kn(x.k))}, ${x.v} amarillas</span></div>`).join('')}</div>` : '<p class="mut">Nadie está al límite.</p>'}${B.cs.length ? `<h4 class="bn-h">🔋 Los más cansados</h4><div class="bn-a">${B.cs.filter(x => suyo(x) && (!K || K.teams.includes(x.c))).slice(0, 12).map(x => `<div><span>${club(x)}</span><b>${C.plBtn(x.n, x.p, x.c)}</b>${C.enBar(100 - x.v)}<span class="mut sm-t">Cansancio ${Math.round(x.v)} %</span></div>`).join('') || '<p class="mut">Están todos descansados.</p>'}</div>` : ''}`;
     };
     I['bn-c'] = e => { F.c = e.value; d(); }; I['bn-k'] = e => { F.k = e.value; d(); }; d();
   };
@@ -252,11 +252,14 @@
   /** Partido de una llave: el primero sin jugar o, si ya se jugaron, la ida */
   C.tieMatch = (T, id) => { for (const st of T.stages) { if (st.type !== 'ko') continue; const t = st.rounds.flatMap(r => r.ties).find(x => x.id === id); if (t) return st.M[t.legs.find(i => !st.M[i].r) || t.legs[0]]; } };
   A['bk-tie'] = el => { const m = C.tieMatch(C.arg.T, el.dataset.tie); if (m) return A['tv-m']({ dataset: { mid: m.id } }); };
+  /** Cuántos clasifican de una tabla única */
+  function clasificanDe(T, st) { const f = T.cfg.format; return st.tag === 'ap' || st.tag === 'cl' ? 1 : f === 'playoff' || f === 'champions' ? T.cfg.qual : f === 'dividida' ? Math.ceil(st.teams.length / 2) : 0; }
+  /** Mejores terceros (o el puesto elegido) de todos los grupos, para resaltarlos */
+  function tercerosDe(T, st) { const cf = Object.assign({}, T.cfg, { hl3: Tn.hlCfg(T).hl3 }); let th = null; if (cf.hl3 && cf.hl3.on && st.groups.length > 1) { const k3 = Math.max(0, (cf.hl3.pos || ((cf.advFirst || 1) + 1)) - 1), n3 = cf.hl3.n || cf.advThirds || 0; const best = st.groups.map((g, gi) => Tn.table(st, gi)[k3]).filter(Boolean).sort((a, b) => b.pts - a.pts || b.dif - a.dif || b.gf - a.gf).slice(0, n3); th = { k: k3, ids: new Set(best.map(r => r.id)), color: cf.hl3.color || '#f1c40f' }; } return th; }
   function centerHTML(T, st) {
     const cfg = T.cfg; let h = '';
     if (st.type === 'league' || st.type === 'swiss') {
-      let qn = 0; if (cfg.format === 'playoff') qn = cfg.qual; if (cfg.format === 'champions') qn = cfg.qual; if (cfg.format === 'dividida') qn = Math.ceil(st.teams.length / 2);
-      if (st.tag === 'ap' || st.tag === 'cl') qn = 1;
+      const qn = clasificanDe(T, st);
       if (cfg.format === 'apcl' && (st.tag === 'cl' || (T.stages.length > 1 || T.done))) {
         const tabs = ['Apertura', 'Clausura', cfg.annual === false ? null : 'Tabla anual', cfg.avgT === false ? null : 'Promedios']; let tb = C.tv.tab || 0; if (!tabs[tb]) tb = 0;
         const sA = T.stages.find(s => s.tag === 'ap'), sC = T.stages.find(s => s.tag === 'cl');
@@ -273,7 +276,7 @@
       if (v === 'reg') return h + tableHTML(T, reg, Tn.table(reg), Math.ceil(reg.teams.length / 2));
     }
     if (st.type === 'groups') {
-      let extra = ''; const cf = Object.assign({}, T.cfg, { hl3: Tn.hlCfg(T).hl3 }), adv = Tn.advOf(T, st); let th = null; if (cf.hl3 && cf.hl3.on && st.groups.length > 1) { const k3 = Math.max(0, (cf.hl3.pos || ((cf.advFirst || 1) + 1)) - 1), n3 = cf.hl3.n || cf.advThirds || 0; const best = st.groups.map((g, gi) => Tn.table(st, gi)[k3]).filter(Boolean).sort((a, b) => b.pts - a.pts || b.dif - a.dif || b.gf - a.gf).slice(0, n3); th = { k: k3, ids: new Set(best.map(r => r.id)), color: cf.hl3.color || '#f1c40f' }; }
+      let extra = ''; const adv = Tn.advOf(T, st), th = tercerosDe(T, st);
       if (adv.advThirds > 0) { const k = adv.advFirst; const rows = st.groups.map((g, gi) => Tn.table(st, gi)[k]).filter(Boolean).sort((a, b) => b.pts - a.pts || b.dif - a.dif || b.gf - a.gf); extra = `<div class="card gcard" style="margin-top:14px"><div class="gname">Mejores ${k + 1}.os puestos (pasan ${adv.advThirds})</div>${tableHTML(T, st, rows, adv.advThirds, null, 'x')}</div>`; }
       return `${h}<div class="groupgrid">${st.groups.map((g, i) => `<div class="card gcard"><div class="gname">${esc(g.name)}</div>${tableHTML(T, st, Tn.table(st, i), adv.advFirst, null, null, st.tag === 'groups2' ? null : th)}</div>`).join('')}</div>${extra}`;
     }
@@ -294,7 +297,7 @@
       : !nm && (T.stages[T.si] || {}).pick ? `<div class="card c col nx" style="align-items:center"><span style="font-size:34px" aria-hidden="true">✋</span><b>Faltan los cruces del playoff</b><div class="mut sm-t">Ármalos en el panel del centro y confirmá para seguir jugando.</div></div>`
       : nm && !ro ? `<div class="card c col nx" style="align-items:center">${calT}<div class="b sm-t mut nx-h">PRÓXIMO PARTIDO · ${esc(roundNames(T, nm.st)[nm.ri])}</div><div class="nx-m"><div class="nx-t">${crest(nm.M.h, 64)}<b>${esc(cn(nm.M.h))}</b></div><span class="mut">VS</span><div class="nx-t">${crest(nm.M.a, 64)}<b>${esc(cn(nm.M.a))}</b></div></div>
         <div class="nx-c"><div class="b sm-t" style="margin-top:6px">Velocidad:</div><div class="row" style="justify-content:center">${C.speedSelect(C.curSpeed(), 'data-c="tv-spd"')}</div><button class="pri" data-a="tv-sim" style="width:100%">▶ Simular partido</button>
-        <hr style="width:100%;border:none;border-top:1px solid var(--ln)"><button class="sm" data-a="tv-round" style="width:100%">⏩ Simular fecha</button><button class="sm" data-a="tv-live" style="width:100%">📺 Simular fecha en vivo (10 s)</button>${dec.length >= 2 && !nm.ok ? `<button class="sm" data-a="tv-split" style="width:100%">🔀 Pantalla dividida: ${dec.length} partidos definen el título</button>` : ''}<button class="sm" data-a="tv-all" style="width:100%">⏭️ Simular el torneo completo</button></div></div>` : '<div class="card mut">Sin partidos pendientes.</div>';
+        <hr style="width:100%;border:none;border-top:1px solid var(--ln)"><button class="sm" data-a="tv-round" style="width:100%">⏩ Simular fecha</button><button class="sm" data-a="tv-live" style="width:100%">📺 Fecha en vivo</button>${dec.length >= 2 && !nm.ok ? `<button class="sm" data-a="tv-split" style="width:100%">🔀 Pantalla dividida: ${dec.length} partidos definen el título</button>` : ''}<button class="sm" data-a="tv-all" style="width:100%">⏭️ Simular el torneo completo</button></div></div>` : '<div class="card mut">Sin partidos pendientes.</div>';
     const stk = C.tv.stat || 'goles'; const sf = C.tv.sf = C.tv.sf || { club: '', cat: '', nat: '' };
     const natOf = x => x.nat || ((C.club(x.c) || { players: [] }).players.find(p => p.name === x.n) || {}).nat || '';
     const all = (Tn.leaders(T, 1e6)[stk] || []); const pool = Object.values(T.stats);
@@ -304,12 +307,12 @@
     const fsel = (k, ph, opts) => `<select data-i="sf" data-k="${k}"><option value="">${ph}</option>${opts.map(o => `<option value="${o[0]}" ${sf[k] === o[0] ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`;
     const statsHTML = `<div class="card" style="margin-top:16px"><div class="row" style="gap:6px;flex-wrap:wrap"><h3 style="margin:0">📊 Estadísticas</h3><span class="sp"></span>${T.intl ? '' : C.bansBtn}${rowsAll.length ? '<button class="sm" data-a="tv-st-img" title="Exportar esta tabla como imagen">🖼️ Exportar tabla</button>' : ''}<button class="sm ic" data-a="tv-hist" title="Historial de este torneo">⏱️</button></div><div class="tabs" style="margin-top:8px">${Tn.STATS.map(x => `<button class="${stk === x.k ? 'on' : ''}" data-a="tv-stat" data-k="${x.k}">${x.ic} ${x.n}</button>`).join('')}</div>
       <div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0">${fsel('club', 'Todos los clubes', clubsIn.map(id => [id, cn(id)]))}${fsel('cat', 'Todas las categorías', catsIn.map(c => [c.id, c.name]))}${fsel('nat', 'Todas las nacionalidades', natsIn.map(n => [n, C.flag(n) + ' ' + C.natName(n)]))}${C.ageCtl(sf)}${sf.club || sf.cat || sf.nat || sf.av ? '<button class="sm" data-a="sf-clear">Quitar filtros</button>' : ''}<span class="mut sm-t">${rowsAll.length} jugadores</span></div>
-      ${rowsAll.length ? `<div class="statscroll"><table class="tbl"><tr><th>#</th><th class="l">Jugador</th><th>🏳️</th><th class="l">Club</th><th>${Tn.STATS.find(x => x.k === stk).col}</th></tr>${rowsAll.map((x, i) => `<tr><td style="width:26px">${i + 1}</td><td class="l nowrap">${esc(x.n)} <span class="pill sm-t">${x.pos}</span></td><td title="${esc(C.natName(natOf(x)))}">${natOf(x) ? C.flagH(natOf(x)) : ''}</td><td class="l nowrap">${crest(x.c, 18)} ${esc(cn(x.c))}</td><td><b>${x.sub || x.v}</b></td></tr>`).join('')}</table></div>` : '<div class="mut sm-t" style="padding:10px">Sin datos aún</div>'}</div>`;
+      ${rowsAll.length ? `<div class="statscroll"><table class="tbl"><tr><th>#</th><th class="l">Jugador</th><th>🏳️</th><th class="l">Club</th><th>${Tn.STATS.find(x => x.k === stk).col}</th></tr>${rowsAll.map((x, i) => `<tr><td style="width:26px">${i + 1}</td><td class="l nowrap">${C.plBtn(x.n, x.pid, x.c)} <span class="pill sm-t">${x.pos}</span></td><td title="${esc(C.natName(natOf(x)))}">${natOf(x) ? C.flagH(natOf(x)) : ''}</td><td class="l nowrap">${crest(x.c, 18)} ${esc(cn(x.c))}</td><td><b>${x.sub || x.v}</b></td></tr>`).join('')}</table></div>` : '<div class="mut sm-t" style="padding:10px">Sin datos aún</div>'}</div>`;
     const xi = T.done ? Tn.bestXI(T) : null;
     return { cal, right, stats: statsHTML,
       stages: T.stages.length > 1 ? `<div class="tabs">${T.stages.map((s, i) => `<button class="${i === si ? 'on' : ''}" data-a="tv-stage" data-i="${i}">${esc(s.name)}</button>`).join('')}</div>` : '',
       fixtures: `<div>${fixturesHTML(T, st)}<button class="sm" data-a="tv-rd-img" title="Exportar los resultados de esta fecha como imagen" style="width:100%;margin-top:8px">🖼️ Exportar resultados</button></div>`, center: `<div class="row" style="justify-content:flex-end;margin-bottom:6px"><button class="sm" data-a="tv-zoom">${C.tv.zoom ? '🗗 Minimizar' : '🔍 Zoom'}</button></div>${centerHTML(T, st)}`,
-      xi: xi ? `<div class="card" style="margin-top:12px"><div class="row"><b>🌟 Mejor 11 del campeonato</b><span class="sp"></span><button class="sm" data-a="tv-xi-img">🖼️ Exportar</button></div><div class="grid g3" style="margin-top:8px">${C.POS.map(p => `<div><div class="mut sm-t">${p}</div>${xi[p].map(x => `<div class="row">${crest(x.c, 20)} ${esc(x.n)} <span class="mut sm-t">${(x.rt / x.rn).toFixed(1)}</span></div>`).join('')}</div>`).join('')}</div></div>` : '' };
+      xi: xi ? `<div class="card" style="margin-top:12px"><div class="row"><b>🌟 Mejor 11 del campeonato</b><span class="sp"></span><button class="sm" data-a="tv-xi-img">🖼️ Exportar</button></div><div class="grid g3" style="margin-top:8px">${C.POS.map(p => `<div><div class="mut sm-t">${p}</div>${xi[p].map(x => `<div class="row">${crest(x.c, 20)} ${C.plBtn(x.n, x.pid, x.c)} <span class="mut sm-t">${(x.rt / x.rn).toFixed(1)}</span></div>`).join('')}</div>`).join('')}</div></div>` : '' };
   };
   C.tvInit = T => { if (C.tv.tid !== T.id) C.tv = { tid: T.id, si: T.si, ri: null, tab: 0 }; };
   S.tview = arg => {
@@ -390,7 +393,7 @@
     const ov = C.modal(`<h3>⚠️ No se puede simular este partido${C.xBtn}</h3>${c ? `<p><b>${esc(c.name)}</b> tiene ${squad(id).length} jugadores y necesita al menos 7 (lo ideal son 17 o más).</p>` : `<p>Uno de los clubes de <b>${esc(T.name)}</b> fue eliminado o se volvió a importar, y el torneo ya no lo encuentra${row ? ` (jugaba ahí ${esc(row.n)})` : ''}. Elegí qué club ocupa su lugar: conserva sus puntos y resultados.</p>`}
       <div class="row" style="margin-top:12px"><span class="sp"></span>${c ? '<button data-a="bk-edit">✏️ Editar el club</button><button class="pri" data-a="bk-fill">✨ Completar con jugadores</button>' : '<button class="pri" data-a="bk-swap">Elegir club</button>'}</div>`); const { A } = C.local(ov);
     A['bk-edit'] = () => { C.close(ov); C.go('club', id); };
-    A['bk-fill'] = () => { const lists = new Set([c.players, squad(id)]), add = C.genSquad(C.clubMedia(c) || 60, [{ id: 'rio' }], C.R()); lists.forEach(L => { add.slice(0, Math.max(0, 18 - L.length)).forEach(p => L.push(L === c.players ? p : C.deep(p))); }); if (!c.players.some(p => p.pos === 'ARQ')) c.players[0].pos = 'ARQ'; c.starters = []; C.ensureLineup(c); if (s && s.sq && s.sq[id]) C.ensureLineup(Object.assign(s.sq[id], { starters: [], formation: c.formation })); C.save(); C.close(ov); C.toast('Plantel completado'); C.openT(T); };
+    A['bk-fill'] = () => { const lists = new Set([c.players, squad(id)]), add = C.genSquad(C.clubMedia(c) || 60, [s && s.cant ? { nats: C.natsDe(s.cant) } : { id: 'rio' }], C.R()); lists.forEach(L => { add.slice(0, Math.max(0, 18 - L.length)).forEach(p => L.push(L === c.players ? p : C.deep(p))); }); if (!c.players.some(p => p.pos === 'ARQ')) c.players[0].pos = 'ARQ'; c.starters = []; C.ensureLineup(c); if (s && s.sq && s.sq[id]) C.ensureLineup(Object.assign(s.sq[id], { starters: [], formation: c.formation })); C.save(); C.close(ov); C.toast('Plantel completado'); C.openT(T); };
     A['bk-swap'] = () => C.pickClubs({ title: 'Club que ocupa el lugar', exclude: s ? Tn.clubIds(s).concat(T.teams) : T.teams, onDone: ([n]) => {
       const objs = s ? C.db.tourns.filter(x => x.sys === s.id && Object.values(s.cur).includes(x.id)).concat(s) : [T]; if (T.intl) objs.push((C.db.intl.seasons || []).find(x => x.id === T.intl.y)); if (s && s.sq) delete s.sq[id]; objs.forEach(o => swapId(o, id, n)); C.save(); C.close(ov); C.toast(`${cn(n)} ocupa el lugar`); C.openT(T); } });
     return true;
@@ -398,7 +401,7 @@
   function runMatch(T, st, M) { if (C.blocked(T, [M])) return; C.go('match', { setup: Tn.prepare(T, st, M, { susp: C.curSpeed() === 'susp' }), tn: { T, st, M } }); }
   I['tv-spd'] = el => { C.db.set.speed = el.value; if (el.value !== 'susp' && el.value !== 'inst') C.db.set.lastSpd = el.value; C.save(); };
   /** Próximo partido: el del tramo del calendario si hay uno activo en este torneo */
-  const nextOf = T => { const c = C.calInfo(T); return c && c.mine ? c.nm || null : Tn.nextMatch(T); }, roundOf = (T, nm) => Tn.roundMatches(nm.st, nm.ri).filter(M => Tn.canPlay(T, nm.st, M) && (!nm.ok || nm.ok(M)));
+  const nextOf = T => { const c = C.calInfo(T); return c && c.mine ? c.nm || null : Tn.nextMatch(T); }, roundOf = (T, nm) => { const ya = new Set(); /* un partido reprogramado puede dejar a un club con dos en la misma fecha: el segundo se juega después */ return Tn.roundMatches(nm.st, nm.ri).filter(M => Tn.canPlay(T, nm.st, M) && (!nm.ok || nm.ok(M)) && !ya.has(M.h) && !ya.has(M.a) && ya.add(M.h).add(M.a)); };
   A['tv-sim'] = el => { const nm = nextOf(C.arg.T); if (nm) runMatch(C.arg.T, nm.st, nm.M); };
   const playRound = T => { const nm = nextOf(T); if (!nm || C.blocked(T, roundOf(T, nm))) return 0; const st = nm.st; let n = 0, g = 0; while (g++ < 400) { const m = roundOf(T, nm)[0]; if (!m) break; Tn.playInstant(T, st, m); n++; if (T.stages[T.si] !== st) break; } return n; };
   A['tv-round'] = () => { const n = playRound(C.arg.T); if (!n) return; C.toast(`Se simularon ${n} partido${n === 1 ? '' : 's'}`); refresh(); };
@@ -407,38 +410,58 @@
   A['tv-split'] = () => { const T = C.arg.T, dec = Tn.decisive(T), nm = Tn.nextMatch(T); if (!nm) return; if (C.blocked(T, Tn.roundMatches(nm.st, nm.ri).filter(M => Tn.canPlay(T, nm.st, M)))) return; const st = T.stages[T.si]; const others = Tn.roundMatches(st, nm.ri).filter(M => Tn.canPlay(T, st, M) && !dec.some(d => d.id === M.id)); others.forEach(M => Tn.playInstant(T, st, M)); const left = Tn.decisive(T); multiView(T, st, left.length ? left : dec.filter(M => !M.r), { live: false }); };
 
   /* ---------- Vista múltiple (jornada en vivo / pantalla dividida) ---------- */
+  const CON_TABLA = ['league', 'swiss', 'groups'];
+  /** En la Copa Intán, los grupos de Fénix y Dione y la fase de liga de Dualits la tabla no se puede ocultar */
+  C.tablaFija = (T, st) => !!T.intl && ['intan', 'fenix', 'dione', 'dualits'].includes(T.intl.t) && CON_TABLA.includes(st.type);
+  /** La fase con los resultados de este momento: lo que falta terminar cuenta como si acabara así. r = { id del partido: [goles local, goles visitante] } */
+  C.faseViva = (st, r) => { const M = Object.assign({}, st.M); for (const id in r) { const [hg, ag] = r[id]; if (M[id] && !M[id].r) M[id] = Object.assign({}, M[id], { r: { hg, ag, w: hg > ag ? 'h' : ag > hg ? 'a' : null } }); } return Object.assign({}, st, { M, viva: true }); };
+  /** Una tabla con la zona de cada puesto: [{ id, z }] */
+  C.filasViva = (T, st, gi) => { const rows = st.type === 'groups' ? Tn.table(st, gi) : Tn.table(st), th = st.type === 'groups' && st.tag !== 'groups2' ? tercerosDe(T, st) : null, qn = st.type === 'groups' ? Tn.advOf(T, st).advFirst : clasificanDe(T, st), Z = Tn.zones(T, st, { key: Tn.tableKey(T, st, rows), qn, n: rows.length, th, champ: st.type !== 'groups' || !gi }); return { rows, qn, th, L: rows.map((r, i) => { const z = Tn.zoneAt(Z, i, r.id); return { id: r.id, z: z ? z.label : '' }; }) }; };
+  /** Qué cambió entre dos momentos de una tabla: puntero nuevo y clubes que entran o salen de cada zona */
+  C.cambiosViva = (a, b) => {
+    const out = [], era = new Map(a.map(x => [x.id, x.z])); if (a[0] && b[0] && a[0].id !== b[0].id) out.push(['👑', `${cn(b[0].id)} es el nuevo puntero`]);
+    b.forEach(x => { const v = era.get(x.id); if (v === x.z || v == null) return; const mal = z => /descenso|^promoción$/i.test(z); if (x.z && x.z !== 'Campeón') out.push(mal(x.z) ? ['🔻', `${cn(x.id)} cae en zona de ${x.z.toLowerCase()}`] : ['🔼', `${cn(x.id)} se mete en ${x.z}`]); else if (v && v !== 'Campeón') out.push(mal(v) ? ['🟢', `${cn(x.id)} sale de la zona de ${v.toLowerCase()}`] : ['🔽', `${cn(x.id)} se queda afuera de ${v}`]); }); return out;
+  };
   function multiView(T, st, Ms, o) {
     const ms = Ms.filter(M => !M.r); if (!ms.length) { refresh(); return; }
-    const eng = ms.map(M => { const S0 = Tn.prepare(T, st, M, {}); S0.real = C.db.set.realism; S0.susp = false; return { M, m: new C.Match(S0), seen: 0 }; });
-    /* fase dividida: primero los partidos del grupo de arriba y después los del de abajo */
-    const gr = T.cfg.format === 'dividida' && st.type === 'groups' ? M => st.groups.findIndex(g => g.teams.includes(M.h)) : null; if (gr) eng.sort((a, b) => gr(a.M) - gr(b.M));
-    const V = { stop: false, speed: o.live ? 'live' : (['susp', 'inst'].includes(C.curSpeed()) ? (C.db.set.lastSpd || 'x3') : C.curSpeed()), done: false };
-    const msPer = () => V.speed === 'live' ? 100 : C.halfMs(V.speed);
+    const eng = ms.map(M => { const S0 = Tn.prepare(T, st, M, {}); S0.real = C.db.set.realism; S0.susp = false; return { M, m: new C.Match(S0), seen: 0, n: 0 }; });
+    const G = st.type === 'groups' ? st.groups : null, gr = M => G.findIndex(g => g.teams.includes(M.h)), dv = T.cfg.format === 'dividida', set = C.db.set; if (G) eng.sort((a, b) => gr(a.M) - gr(b.M));
+    const con = CON_TABLA.includes(st.type), fija = C.tablaFija(T, st), V = { stop: false, speed: o.live ? (C.SPD[set.mvSpd] ? set.mvSpd : 'live') : (['susp', 'inst'].includes(C.curSpeed()) ? (set.lastSpd || 'x3') : C.curSpeed()), g: G ? gr(eng[0].M) : 0, av: [], tb: fija || set.mvTab !== false };
+    const msPer = () => V.speed === 'live' ? 100 : C.halfMs(V.speed), viva = () => C.faseViva(st, Object.fromEntries(eng.filter(e => !e.M.r).map(e => [e.M.id, [e.m.sc.h, e.m.sc.a]])));
     C.go('multi', { T, title: o.live ? '📺 Fecha en vivo' : '🔀 Los partidos que definen el campeonato' });
-    C.live = { stop() { V.stop = true; } };
-    let built = false;
-    const draw = () => { const g = $('#mv'); if (!g) return;
-      if (!built || !g.children.length) { g.innerHTML = eng.map((e, k) => { const m = e.m, G = gr && (!k || gr(eng[k - 1].M) !== gr(e.M)) ? `<h3 style="grid-column:1/-1;margin:${k ? 14 : 0}px 0 0">${esc(st.groups[gr(e.M)].name)}</h3>` : ''; return `${G}<div class="mini" data-k="${k}"><div class="row" style="justify-content:center">${crest(m.T.h.club.id, 30)}<b>${esc(m.T.h.club.name)}</b></div><div class="c"><b class="score" style="font-size:34px" data-r="sc"></b><div class="minute" style="font-size:14px" data-r="mn"></div></div><div class="row" style="justify-content:center">${crest(m.T.a.club.id, 30)}<b>${esc(m.T.a.club.name)}</b></div><div data-r="gl" style="font-size:12px;margin-top:4px"></div></div>`; }).join(''); built = true; }
-      eng.forEach((e, k) => { const m = e.m, box = g.querySelector(`[data-k="${k}"]`); if (!box) return; const set = (r, t) => { const n = box.querySelector(`[data-r="${r}"]`); if (n && n.textContent !== t) n.textContent = t; };
-        set('sc', `${m.sc.h} - ${m.sc.a}`); set('mn', (m.done ? 'FIN' : (m.curLab || '')) + (m.pens ? ' · pen ' + m.pens[0] + '-' + m.pens[1] : ''));
-        const gl = box.querySelector('[data-r="gl"]'); const goals = m.log.filter(x => x.k === 'goal' && !x.annulled); if (gl && gl.dataset.n !== String(goals.length)) { gl.dataset.n = goals.length; gl.innerHTML = goals.map(x => `<div class="ev"><span class="mn">${esc(x.min)}</span>⚽ ${esc(x.scorer || '')} <span class="mut">(${esc(m.T[x.s].club.abbr)})</span></div>`).join(''); } }); };
-    A['mv-speed'] = el => { V.speed = el.dataset.k; if (!o.live) { C.db.set.speed = el.dataset.k; C.db.set.lastSpd = el.dataset.k; } $$('[data-a="mv-speed"]').forEach(b => b.classList.toggle('pri', b.dataset.k === el.dataset.k)); };
-    A['mv-skip'] = () => { V.skip = true; };
-    A['mv-end'] = () => { refresh(); };
-    $('#mvctl').innerHTML = (o.live ? '' : Object.keys(C.SPD).map(k => `<button class="sm ${V.speed === k ? 'pri' : ''}" data-a="mv-speed" data-k="${k}">${k}</button>`).join('')) + '<button class="sm" data-a="mv-skip">⏩ Terminar ya</button>';
+    C.live = { stop() { V.stop = true; } }; const raiz = $('.mv-w').parentElement, { A: LA, I: LI } = C.local(raiz);
+    /* con tabla, cada gol se compara con cómo estaba antes: de ahí salen los avisos */
+    const tablas = f => (G || [0]).map((_, i) => C.filasViva(T, f, i)); let ahora = con ? tablas(viva()) : null;
+    const pintaTabla = () => { const b = $('#mvt'); if (!b || !con) return; const x = ahora[V.g], f = viva(); C.morph(b, `${G && C.skin() ? '' : `<h3>${G ? esc(G[V.g].name) : 'Tabla en vivo'}</h3>`}${tableHTML(T, f, x.rows, x.qn, null, null, x.th)}`); };
+    const pintaAvisos = () => { const b = $('#mva'), u = $('#mvu'), z = V.av[0]; if (u) u.textContent = z ? `${z.min} ${z.ic} ${z.t}` : ''; if (b) C.morph(b, V.av.slice(0, 60).map(x => `<li class="${x.g ? 'gol' : ''}"><time>${esc(x.min)}</time><span>${x.ic}</span><span>${esc(x.t)}</span></li>`).join('') || '<li class="mut"><span></span><span>Acá salen los goles y los cambios de la tabla.</span></li>'); };
+    const arma = () => { const b = $('#mv'); if (!b) return; const L = eng.map((e, k) => [e, k]).filter(x => !G || dv || gr(x[0].M) === V.g);
+      b.innerHTML = L.map(([e, k], i) => { const m = e.m, h = dv && G && (!i || gr(L[i - 1][0].M) !== gr(e.M)) ? `<h3>${esc(G[gr(e.M)].name)}</h3>` : ''; return `${h}<div class="mv-m" data-k="${k}"><div class="mv-e">${crest(m.T.h.club.id, 28)}<b>${esc(m.T.h.club.name)}</b></div><div class="mv-r"><b data-r="sc"></b><small data-r="mn"></small></div><div class="mv-e v"><b>${esc(m.T.a.club.name)}</b>${crest(m.T.a.club.id, 28)}</div><div class="mv-g" data-r="gl"></div></div>`; }).join('');
+      const t = $('#mvg'); if (t) t.innerHTML = G && G.length > 1 ? G.map((g, i) => `<button class="${i === V.g ? 'on' : ''}" aria-pressed="${i === V.g}" data-a="mv-g" data-i="${i}">${esc(g.name)}</button>`).join('') : ''; };
+    const draw = () => { const g = $('#mv'); if (!g) return; if (!g.children.length) arma();
+      eng.forEach((e, k) => { const m = e.m, box = g.querySelector(`[data-k="${k}"]`); if (!box) return; const pon = (r, t) => { const n = box.querySelector(`[data-r="${r}"]`); if (n && n.textContent !== t) n.textContent = t; };
+        pon('sc', `${m.sc.h} - ${m.sc.a}`); pon('mn', (m.done ? 'Final' : (m.curLab || '')) + (m.pens ? ' · pen ' + m.pens[0] + '-' + m.pens[1] : ''));
+        const gl = box.querySelector('[data-r="gl"]'), goals = m.log.filter(x => x.k === 'goal' && !x.annulled); if (gl && gl.dataset.n !== String(goals.length)) { gl.dataset.n = goals.length; gl.innerHTML = goals.length ? ['h', 'a'].map(s => `<div>${goals.filter(x => x.s === s).map(x => `${esc(x.scorer || '')} ${esc(x.min)}`).join('<br>')}</div>`).join('') : ''; } }); };
+    /* lo nuevo de este minuto: goles (y goles anulados, que también mueven la tabla) */
+    const novedades = () => { let mueve = false, min = '', gol = false;
+      eng.forEach(e => { const m = e.m; m.log.slice(e.seen).forEach(x => { if (x.k !== 'goal' || x.annulled) return; gol = true; min = x.min; V.av.unshift({ g: 1, min: x.min, ic: '⚽', t: `${x.scorer || 'Gol'} para ${cn(m.T[x.s].club.id)}. ${m.T.h.club.name} ${m.sc.h}-${m.sc.a} ${m.T.a.club.name}` }); }); e.seen = m.log.length; const n = m.sc.h * 100 + m.sc.a; if (n !== e.n) { e.n = n; mueve = true; min = min || m.curLab || ''; } });
+      if (gol && !V.skip) C.Snd.sfx('goal'); if (!mueve) return; if (con) { const n = tablas(viva()); n.forEach((x, i) => C.cambiosViva(ahora[i].L, x.L).forEach(([ic, t]) => V.av.unshift({ min, ic, t: G && G.length > 1 ? `${G[i].name}: ${t}` : t }))); ahora = n; pintaTabla(); } pintaAvisos(); };
+    LI['mv-spd'] = el => { V.speed = el.value; if (o.live) set.mvSpd = el.value; else set.speed = set.lastSpd = el.value; C.save(); };
+    LA['mv-skip'] = () => { V.skip = true; }; LA['mv-end'] = () => { refresh(); }; LA['mv-g'] = el => { V.g = +el.dataset.i; arma(); draw(); pintaTabla(); };
+    const ver = v => { const w = $('.mv-w'); w.dataset.v = v; w.classList.toggle('sin', !con || !V.tb); C.$$('.mv-v button').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); const b = $('[data-a=mv-tb]'); if (b) b.textContent = V.tb ? 'Ocultar la tabla' : 'Mostrar la tabla'; }; LA['mv-v'] = el => ver(el.dataset.v); LA['mv-tb'] = () => { V.tb = set.mvTab = !V.tb; C.save(); ver('p'); };
+    $('#mvctl').innerHTML = `<label class="mv-sp">Velocidad <select data-c="mv-spd">${(o.live ? [['live', { n: 'Exprés (10 s)' }]] : []).concat(Object.entries(C.SPD)).map(([k, v]) => `<option value="${k}" ${V.speed === k ? 'selected' : ''}>${v.n}</option>`).join('')}</select></label>${con && !fija ? '<button class="sm" data-a="mv-tb"></button>' : ''}<button class="sm" data-a="mv-skip">⏩ Terminar ya</button>`; C.iconos(raiz);
+    arma(); draw(); pintaTabla(); pintaAvisos(); ver('p');
     (async () => {
       C.Snd.sfx('whistle'); let guard = 0;
       while (!V.stop && eng.some(e => !e.m.done) && guard++ < 3000) {
-        eng.forEach(e => { if (!e.m.done) { let g = 0; do { if (e.m.suspended) e.m.resume(); e.m.next(); } while (e.m.suspended && g++ < 3); } }); draw();
-        eng.forEach(e => e.m.log.slice(e.seen).forEach(x => { if (x.k === 'goal' && !x.annulled) C.Snd.sfx('goal'); })); eng.forEach(e => e.seen = e.m.log.length);
+        eng.forEach(e => { if (!e.m.done) { let g = 0; do { if (e.m.suspended) e.m.resume(); e.m.next(); } while (e.m.suspended && g++ < 3); } }); draw(); novedades();
         if (!V.skip) await wait(msPer());
       }
-      if (V.stop) return; eng.forEach(e => { e.m.runAll(); }); draw();
-      eng.forEach(e => { if (!e.M.r) Tn.apply(T, st, e.M, e.m.summary()); });
+      if (V.stop) return; eng.forEach(e => { e.m.runAll(); }); draw(); novedades();
+      eng.forEach(e => { if (!e.M.r) Tn.apply(T, st, e.M, e.m.summary()); }); if (con) { ahora = tablas(st); pintaTabla(); }
       const sc = $('#mvctl'); if (sc) sc.innerHTML = `<button class="pri" data-a="mv-end">Continuar al torneo</button>`; if (T.done && T.champion) C.serpentinas((C.club(T.champion) || {}).colors);
     })();
   }
-  S.multi = arg => ({ html: `<div class="top"><h2>${arg.title}</h2><span class="sp"></span><div class="row" id="mvctl"></div></div><div class="grid g3" id="mv"></div>`, after: () => { } });
+  S.multi = arg => ({ html: `<div class="top"><h2>${arg.title}</h2><span class="sp"></span><div class="row" id="mvctl"></div></div><div class="mv-w"><div class="seg mv-v" role="group" aria-label="Qué ver">${[['p', 'Partidos'], ['t', 'Tabla'], ['a', 'Avisos']].map(x => `<button data-a="mv-v" data-v="${x[0]}">${x[1]}</button>`).join('')}</div><p class="mv-u" id="mvu" aria-hidden="true"></p><div class="tabs mv-gs" id="mvg"></div><div class="mv-ps" id="mv"></div><section class="card mv-t" id="mvt"></section><section class="card mv-a"><h3>Avisos</h3><ul id="mva" aria-live="polite"></ul></section></div>`, after: () => { } });
 
   /* ---------- Sorteo en vivo con bolilleros ---------- */
   function drawCeremony(T) {
@@ -532,7 +555,7 @@
   };
   A['ls-trad'] = el => { C.close(el.closest('.ov')); C.go('lcreate', { sys: C.db.systems.find(s => s.id === el.dataset.id) }); }; A['ls-map'] = el => { C.close(el.closest('.ov')); C.go('lmap', { sys: C.db.systems.find(s => s.id === el.dataset.id) }); };
   A['ls-del'] = el => { const s = C.db.systems.find(x => x.id === el.dataset.id); if (s) C.confirm(`¿Eliminar “${s.name}” con sus torneos? Queda 30 días en la papelera.`, () => { C.tira('camp', s.name, () => { C.db.tourns = C.db.tourns.filter(t => t.sys !== s.id); C.db.systems = C.db.systems.filter(x => x !== s); }); C.go('lmenu'); }, 'Eliminar'); };
-  A['ls-exp'] = el => { const s = C.deep(C.db.systems.find(x => x.id === el.dataset.id)); s.comps.forEach(c => c.teams = []); s.cur = {}; s.history = []; s.season = 1; s.promo = s.promPick = null; delete s.fold; if (s.intT) s.intT.won = {}; C.download(`sistema-${s.name}.json`, { type: 'cls-system', sys: s }); };
+  A['ls-exp'] = el => { const s = C.deep(C.db.systems.find(x => x.id === el.dataset.id)); s.comps.forEach(c => c.teams = []); s.cur = {}; s.history = []; s.season = 1; s.promo = s.promPick = null; delete s.fold; delete s.ev; delete s.galas; if (s.intT) s.intT.won = {}; C.download(`sistema-${s.name}.json`, { type: 'cls-system', sys: s }); };
   A['ls-imp'] = () => C.pickFile('.json', txt => { try { const d = JSON.parse(txt); if (d.type !== 'cls-system') throw 0; const s = d.sys, m = {}; s.id = C.uid(); s.comps.forEach(c => { const o = c.id; c.id = C.uid(); m[o] = c.id; }); s.links.forEach(l => { l.from = m[l.from]; l.to = m[l.to]; if (m[l.fb]) l.fb = m[l.fb]; if (l.id) l.id = C.uid(); }); if (s.map) s.map = { pos: Object.fromEntries(Object.entries(s.map.pos || {}).filter(x => m[x[0]]).map(([k, v]) => [m[k], v])) }; Tn.fixLinks(s); s.fold = {}; C.db.systems.push(s); C.save(); C.go('lcreate', { sys: s }); } catch (e) { C.toast('Archivo inválido'); } }, true);
   const TROPHIES = C.TROPHIES = ['🏆', '🥇', '🏅', '👑', '⭐', '🎖️', '🥈', '🔱'], PRIZES = C.PRIZES = [['champ', 'Campeón'], ['p2', '2º'], ['p3', '3º'], ['base', 'Base por participar'], ['asc', 'Ascenso'], ['clas', 'Clasificar']];
   const opt = (v, cur, l) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(l)}</option>`;
@@ -626,12 +649,28 @@
       <div class="pz-h"><div><b>Premios por competencia</b><span class="mut sm-t">En millones. Vacío = automático</span></div><button data-a="pz-cal">🎯 Calibrar premios</button></div>${s.comps.map(prizeRow).join('')}` : ''}
     </div>`;
   }
+  /** País de la liga y de dónde salen los canteranos. Sin país, cada club sigue el origen de su plantel */
+  function canteraCard(s) {
+    const L = Object.entries(s.cant || {}), t = L.reduce((a, x) => a + x[1], 0);
+    return `<div class="card ct-c" style="margin-top:8px"><b>🌎 País y canteras</b>
+      <p class="mut sm-t">Los juveniles que aparezcan en este campeonato salen de los países que elijas, según el porcentaje de cada uno. Los jugadores que ya existen no cambian.</p>
+      <label for="ct-p">País de la liga</label><select id="ct-p" data-c="ct-pais" style="width:100%;max-width:340px"><option value="">Sin definir: según el plantel de cada club</option>${C.natSorted(s.pais)}</select>
+      ${L.length ? `<div class="ct-l" role="group" aria-label="Países de los canteranos">${L.map(([k, v]) => `<div class="ct-r"><select data-c="ct-n" data-k="${k}" aria-label="País de los canteranos">${C.natSorted(k)}</select><input type="number" min="1" max="100" value="${v}" data-c="ct-v" data-k="${k}" aria-label="Porcentaje de ${esc(C.natName(k))}"><span>%</span><button class="sm ic" data-a="ct-del" data-k="${k}" ${L.length > 1 ? '' : 'disabled'} aria-label="Quitar ${esc(C.natName(k))}" title="Quitar">✕</button></div>`).join('')}</div>
+      <div class="row"><button class="sm" data-a="ct-add">+ País</button><button class="sm" data-a="ct-rep">↺ Porcentajes propuestos</button><span class="sm-t ${t === 100 ? 'mut' : 'b'}" role="status">${t === 100 ? 'Suman 100 %' : `Suman ${t} %: se reparten en proporción`}</span></div>` : ''}</div>`;
+  }
+  I['ct-pais'] = el => { const s = SYS(); if (el.value) { s.pais = el.value; s.cant = C.canteraDe(s.pais); } else { delete s.pais; delete s.cant; } C.save(); C.reEd(); };
+  I['ct-v'] = el => { SYS().cant[el.dataset.k] = C.clamp(Math.round(+el.value) || 1, 1, 100); C.save(); C.reEd(); };
+  I['ct-n'] = el => { const s = SYS(), k = el.dataset.k, n = el.value; if (s.cant[n]) C.toast(`${C.natName(n)} ya está en la lista`); else s.cant = Object.fromEntries(Object.entries(s.cant).map(([q, v]) => [q === k ? n : q, v])); C.save(); C.reEd(); };
+  A['ct-del'] = el => { delete SYS().cant[el.dataset.k]; C.save(); C.reEd(); };
+  A['ct-rep'] = () => { const s = SYS(); s.cant = C.canteraDe(s.pais); C.save(); C.reEd(); };
+  A['ct-add'] = () => { const w = SYS().cant, n = ['UY', 'PY', 'CO', 'BR', 'AR', 'ES'].concat(Object.keys(C.COUNTRIES)).find(k => !w[k]); if (n) w[n] = 5; C.save(); C.reEd(); };
   S.lcreate = arg => {
     const s = arg.sys;
     return `<div class="top"><button data-a="go" data-s="lmenu">← Campeonatos</button><h2>🛡️ Crear campeonato libre</h2><span class="sp"></span><button data-a="ls-map" data-id="${s.id}">🗺️ Modo mapa</button><button class="pri" data-a="ls-save">💾 Guardar y abrir</button></div>
     <div class="card"><div class="row" style="align-items:flex-end;gap:14px"><div style="flex:1;min-width:220px;max-width:420px"><label>Nombre del campeonato</label><input data-c="ls-name" value="${esc(s.name)}" style="width:100%"></div><div><label>Año de la temporada ${s.season}</label><input type="number" min="1" max="99999" data-c="ls-year" value="${s.year || ''}" placeholder="sin año" style="width:120px"></div></div>
       <p class="mut sm-t" style="margin:6px 0 0">Con un año cargado, las temporadas se llaman por su año (2324, 2325…) y avanzan solas al cerrar cada una.</p>
       <label class="row" style="margin:8px 0 0;color:var(--tx)"><input type="checkbox" ${s.dynamic ? 'checked' : ''} data-c="ls-dyn"> Estadísticas dinámicas: cada jugador sube o baja según su temporada y la de su club. Vale para todo el campeonato; la intensidad se elige en Ajustes (ahora ${Math.round(Tn.dynK() * 100)}%)</label></div>
+    ${canteraCard(s)}
     <div class="card" style="margin-top:8px"><b>Extras del campeonato</b>
       ${chk('sx', 'market', s.market, 'Ofertas automáticas del simulador en el mercado de pases al final de la temporada')}
       ${chk('sx', 'retire', s.retire, 'Retiros al final de la temporada (reemplazo de veteranos por juveniles)')}

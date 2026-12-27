@@ -25,9 +25,9 @@ pub fn arregla(q: &V) {
     if !st.contains(&g!(q.captain)) { let l = ordenada(&pl.iter().filter(|p| st.contains(&p.id)).map(|p| (p.id.clone(), p.o)).collect::<Vec<_>>(), |a, b| b.1 - a.1); s!(q.captain = l.first().map(|x| x.0.clone())); } s!(q.starters = st);
 }
 fn cambia_titular(q: &V, sale: &V, entra: &V) { let st = g!(q.starters); if let Some(i) = st.pos(sale) { st.set(i, entra.clone()); } }
-fn sale(q: &V, p: &V) {
+fn sale(y: &V, q: &V, p: &V) {
     let (pl, pos, id) = (g!(q.players), g!(p.pos), g!(p.id)); let Some(i) = pl.pos(p) else { return arregla(q) }; let solo = pl.columnas([(k!("pos"), None)]).iter().filter(|x| x[0] == pos).count() <= if pos == "ARQ" { 1 } else { 3 };
-    if pl.len() <= 18 || solo { let b = rnd().int(6.0, 12.0); let y = suplente(&g!(p.nat), &pos, g!(p.ovr).n(), b); pl.set(i, y.clone()); cambia_titular(q, &id, &g!(y.id)); } else { pl.corta(i, 1); } arregla(q);
+    if pl.len() <= 18 || solo { let b = rnd().int(6.0, 12.0); let j = suplente(&nat_cantera(y, || g!(p.nat)), &pos, g!(p.ovr).n(), b); pl.set(i, j.clone()); cambia_titular(q, &id, &g!(j.id)); } else { pl.corta(i, 1); } arregla(q);
 }
 pub fn llega(q: &V, p: &V) { let st = g!(q.starters).lista(); let pos = g!(p.pos); let w = peor(g!(q.players).filtra(|x| x != p && g!(x.pos) == pos && st.contains(&g!(x.id)))); g!(q.players).push(p); if w.t() && g!(p.ovr).n() > g!(w.ovr).n() { cambia_titular(q, &g!(w.id), &g!(p.id)); } arregla(q); }
 fn ficha(p: &V) -> V { obj! { name: g!(p.name), pos: g!(p.pos), age: g!(p.age), ovr: g!(p.ovr), nat: g!(p.nat) } }
@@ -35,13 +35,13 @@ fn registra(y: &V, o: V) { s!(o.season = g!(y.season)); s!(o.year = g!(y.year).o
 fn quien(p: &V) -> String { format!("{} ({}, {})", g!(p.name), g!(p.pos), g!(p.ovr)) }
 /// Pase entre clubes del sistema. Devuelve falso si ya no se puede hacer
 pub fn pase(y: &V, de: &V, a: &V, pid: &V, v: f64, prestamo: bool, por: &str) -> bool {
-    let q = plantel_de(y, de); let p = por_id(&g!(q.players), pid); if !p.t() || de == a || presupuesto(y, a) < v { return false; } sale(&q, &p); if prestamo { s!(p.loan = obj! { from: de, opt: 0 }); } llega(&plantel_de(y, a), &p); paga(y, a, v); paga(y, de, -v);
+    let q = plantel_de(y, de); let p = por_id(&g!(q.players), pid); if !p.t() || de == a || presupuesto(y, a) < v { return false; } sale(y, &q, &p); if prestamo { s!(p.loan = obj! { from: de, opt: 0 }); } llega(&plantel_de(y, a), &p); paga(y, a, v); paga(y, de, -v);
     let (nd, na) = (nom(de), nom(a)); let o = ficha(&p); o.asigna(&obj! { kind: "L", from: nd, to: na, v: v, loan: prestamo }); registra(y, o);
     noticia(y, if prestamo { format!("{na} tomó a préstamo a {} de {nd}; vuelve al terminar la próxima temporada.", quien(&p)) } else { format!("{na} fichó a {} desde {nd} por {}.{}", quien(&p), plata(v), if por.is_empty() { String::new() } else { format!(" {nd} vende {por}.") }) }, "💱", U); true
 }
 /// Venta al exterior: el jugador deja el sistema
 pub fn al_exterior(y: &V, de: &V, p: &V, v: f64, por: &str, nombre: &str) {
-    sale(&plantel_de(y, de), p); paga(y, de, -v); p.borra("loan"); let nd = nom(de); let o = ficha(p); o.asigna(&obj! { kind: "S", from: nd, to: if nombre.is_empty() { "Liga extranjera" } else { nombre }, v: v }); registra(y, o);
+    sale(y, &plantel_de(y, de), p); paga(y, de, -v); p.borra("loan"); let nd = nom(de); let o = ficha(p); o.asigna(&obj! { kind: "S", from: nd, to: if nombre.is_empty() { "Liga extranjera" } else { nombre }, v: v }); registra(y, o);
     noticia(y, format!("{nd} vende a {} a {} por {}{}.", quien(p), if nombre.is_empty() { "una liga extranjera" } else { nombre }, plata(v), if por.is_empty() { String::new() } else { format!(" {por}") }), "🛫", U);
 }
 /// Pone a `nw` en el lugar de `viejo`, también como titular

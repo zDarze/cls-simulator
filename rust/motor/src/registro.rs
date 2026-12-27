@@ -14,6 +14,12 @@ pub fn registro() -> V {
     for t in ordenada(&g!(d.tourns).lista(), |a, b| g!(a.created).no(0.0) - g!(b.created).no(0.0)) { let h = g!(t.hlog); if h.t() { for x in h.lista() { let (a, b) = (x.get(0), x.get(1)); agrega(&l, &a, &b, &x.get(2), &x.get(3), 0.into(), &g!(t.name), &g!(t.season), rivalidad(&a, &b), g!(t.id)); } } } l
 }
 pub fn anota(sm: &V, tn: &V, se: &V, tid: &V) { let (h, a) = (g!(sm.hid), g!(sm.aid)); agrega(&registro(), &h, &a, &g!(sm.hg), &g!(sm.ag), g!(sm.pens), tn, se, rivalidad(&h, &a), tid.clone().o(0)); }
+/// Cambia el resultado de un partido ya anotado
+pub fn corrige(h: &V, a: &V, (vh, va): (&V, &V), (hg, ag): (f64, f64), tid: &V) {
+    let l = registro(); let de = |o: V, k: &V| { let x = o.get(k); if x.t() { x.lista() } else { vec![] } };
+    for (yo, el, v, n) in [(h, a, (vh, va), (hg, ag)), (a, h, (va, vh), (ag, hg))] { if let Some(x) = de(g!(l.form), yo).iter().find(|x| x.get(1) == *el && x.get(2) == *v.0 && x.get(3) == *v.1 && x.get(7) == *tid) { x.set(0usize, if n.0 > n.1 { "V" } else if n.0 < n.1 { "D" } else { "E" }.into()); x.set(2usize, n.0.into()); x.set(3usize, n.1.into()); } }
+    if let Some(x) = de(g!(l.vs), &h2h_clave(h, a).into()).iter().find(|x| x.get(0) == *h && x.get(1) == *vh && x.get(2) == *va && x.get(6) == *tid) { x.set(1usize, hg.into()); x.set(2usize, ag.into()); }
+}
 /// Racha anímica (puntos de probabilidad, cantidad, resultado, con clásico). Desde 4 victorias o derrotas seguidas; un clásico la activa enseguida
 pub fn racha(id: &V) -> (f64, usize, V, bool) {
     let f = g!((registro()).form).get(id); let f = if f.t() { f.lista() } else { vec![] }; let r = f.first().map_or(U, |x| x.get(0)); if !r.t() || r == "E" { return (0.0, 0, r.o(""), false); }

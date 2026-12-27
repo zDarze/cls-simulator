@@ -139,7 +139,7 @@
       ${Object.entries(raw.by).map(([k, b]) => `<label class="row" style="color:var(--tx);margin:3px 0"><input type="checkbox" data-c="ps-on" data-k="${esc(k)}" ${(p.xoff || {})[k] ? '' : 'checked'}> ${esc(b.name)} <span class="mut sm-t">PJ ${b.pj} · ⚽ ${b.g} · 🅰️ ${b.a}${b.cs ? ' · 🧤 ' + b.cs : ''}${b.pa ? ' · 🙌 ' + b.pa : ''}</span></label>`).join('') || '<div class="mut sm-t">Todavía no jugó torneos.</div>'}
       <div class="b sm-t" style="margin:10px 0 4px">Ajuste manual (se suma o resta al total)</div>
       <div class="row" style="gap:8px">${KS.map(k => `<div><label class="sm-t">${LBL[k]}</label><input type="number" data-i="ps-adj" data-k="${k}" value="${+ad[k] || 0}" style="width:64px"></div>`).join('')}</div>
-      <div class="row" style="margin-top:12px"><button class="sm" data-a="ps-idol">⭐ Guardar como ídolo</button><button class="sm dng" data-a="ps-reset">🗑️ Reiniciar stats</button></div>
+      <div class="row" style="margin-top:12px"><button class="sm" data-a="ficha" data-pid="${p.id}" data-cid="${c.id}">👤 Ficha del jugador</button><button class="sm" data-a="ps-idol">⭐ Guardar como ídolo</button><button class="sm dng" data-a="ps-reset">🗑️ Reiniciar stats</button></div>
       <div class="card" style="margin-top:10px"><div class="b sm-t">Media del jugador</div><div class="row"><input type="range" min="1" max="99" value="${p.ovr}" data-i="ps-ovr" style="flex:1"><input type="number" min="1" max="99" value="${p.ovr}" data-c="ps-ovr" style="width:70px"></div></div>`;
     }; d();
     I['ps-ovr'] = e => { p.ovr = C.clamp(Math.round(+e.value) || 1, 1, 99); e.parentNode.querySelectorAll('input').forEach(x => { x.value = p.ovr; }); C.save(); };

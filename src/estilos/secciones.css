@@ -14,7 +14,7 @@ body:has(.w-bot) #app{padding-bottom:78px}body:has(.w-bot) #toast{bottom:84px}bo
 body.th-aeri .w-bot a.on{color:#fff}
 /* ajustes: en el celular, primero la lista de categorías y después cada una */
 .ae-vl{display:none!important}.ae-cb .ae-ib{margin-left:auto}
-@media(max-width:640px){.ae-cfg{grid-template-columns:minmax(0,1fr);min-height:0}.ae-cfg:not(.en) .ae-cp,.ae-cfg.en .ae-cn,.ae-cfg.en .ae-cb>span{display:none}.ae-vl{display:inline-flex!important;margin:0!important}.ae-cp{padding:14px 12px 20px}.ae-cp .ae-one>.card{padding:14px}#app .ae-cn button{min-height:48px;font-size:16px}
+@media(max-width:640px){.ae-cfg{grid-template-columns:minmax(0,1fr);min-height:0}.ae-cfg:not(.ae-dentro) .ae-cp,.ae-cfg.ae-dentro .ae-cn,.ae-cfg.ae-dentro .ae-cb>span{display:none}.ae-vl{display:inline-flex!important;margin:0!important}.ae-cp{padding:14px 12px 20px}.ae-cp .ae-one>.card{padding:14px}#app .ae-cn button{min-height:48px;font-size:16px}
 .ae-bar{gap:6px;margin-bottom:12px}.ae-bar .sp{display:none}.ae-bar .ae-ib,.ae-bar .sc-q{min-width:42px}body.th-aeri .ae-bar .sc-q{flex:1 1 60px;padding:0 10px}.ae-bar .coins{padding:4px 10px 4px 6px}}
 /* campeonato libre: pestañas, acción del momento y torneos en renglones */
 body .tabs button{flex:none}.tv-tabs{margin-bottom:14px}@media(max-width:720px){.tv-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tv-tabs:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}.tv-tabs button{min-height:42px;padding:6px 4px}}

@@ -138,7 +138,7 @@
   const LEAD = { goles: 'Goles', asist: 'Asistencias', vallas: 'Vallas invictas', penat: 'Penales atajados', mvps: 'Figura del partido' };
   W.leaders = (T, ks, n, title) => {
     const L = Tn.leaders(T, n || 5), S = ks.filter(k => (L[k] || []).length); if (!S.length) return '';
-    return `${title ? `<h2 class="w-h2">${title}</h2>` : ''}${S.map(k => `<section class="w-ld"><h3>${LEAD[k]}</h3><ol>${L[k].map(x => `<li>${crest(x.c, 20)}<span><b>${esc(x.n)}</b><small>${esc(W.tn(x.c))}</small></span><em>${x.sub || x.v}</em></li>`).join('')}</ol><a class="w-more" data-a="web-lead" data-id="${T.id}" data-k="${k}" role="button" tabindex="0">Ver más</a></section>`).join('')}`;
+    return `${title ? `<h2 class="w-h2">${title}</h2>` : ''}${S.map(k => `<section class="w-ld"><h3>${LEAD[k]}</h3><ol>${L[k].map(x => `<li>${crest(x.c, 20)}<span><b>${C.plBtn(x.n, x.pid, x.c)}</b><small>${esc(W.tn(x.c))}</small></span><em>${x.sub || x.v}</em></li>`).join('')}</ol><a class="w-more" data-a="web-lead" data-id="${T.id}" data-k="${k}" role="button" tabindex="0">Ver más</a></section>`).join('')}`;
   };
   A['web-lead'] = el => { const T = C.db.tourns.find(t => t.id === el.dataset.id); if (!T) return; C.tvInit(T); C.tv.stat = el.dataset.k; if (T.intl) C.tv.hub = 'st'; else C.tv.sec = 'eq'; C.openT(T); window.scrollTo(0, 0); };
 
@@ -149,7 +149,7 @@
   W.roundSel = (names, ri, nm) => `<label class="w-sel"><span>${nm(names[ri])}</span>${W.ic('down', 14)}<select data-c="tv-ri" aria-label="Elegir fecha">${names.map((n, i) => `<option value="${i}" ${i === ri ? 'selected' : ''}>${nm(n)}</option>`).join('')}</select></label>`;
   W.roundBtn = (d, off, cls) => `<button class="${cls}" data-a="tv-rd" data-d="${d}" ${off ? 'disabled' : ''} aria-label="${d < 0 ? 'Fecha anterior' : 'Fecha siguiente'}">${W.ic(d < 0 ? 'left' : 'right', 16)}</button>`;
   W.nm = n => esc(String(n));
-  W.tools = T => `<div class="w-tools"><button class="sm" data-a="tv-img">🖼️ Exportar</button><button class="sm" data-a="tv-hl" title="Elegir colores y significado de las posiciones">🎨 Posiciones</button><button class="sm" data-a="tv-xi">🌟 Mejor 11</button><button class="sm" data-a="tv-power" title="Media, plantel y forma de cada club del torneo">⚡ TEAM POWER</button><button class="sm" data-a="tv-points" title="Suma de todas las temporadas">⏳ Tabla histórica</button><button class="sm" data-a="tv-hist">🕒 Historia</button>${C.web.favBtn}${C.bansBtn}</div>`;
+  W.tools = T => `<div class="w-tools"><button class="sm" data-a="tv-img">🖼️ Exportar</button><button class="sm" data-a="tv-hl" title="Elegir colores y significado de las posiciones">🎨 Posiciones</button><button class="sm" data-a="tv-xi">🌟 Mejor 11</button><button class="sm" data-a="tv-power" title="Media, plantel y forma de cada club del torneo">⚡ TEAM POWER</button><button class="sm" data-a="tv-points" title="Suma de todas las temporadas">⏳ Tabla histórica</button><button class="sm" data-a="tv-hist">🕒 Historia</button>${T.intl ? '' : '<button class="sm" data-a="adm">⚖️ Intervenciones</button>'}${C.web.favBtn}${C.bansBtn}</div>`;
   W.cal = p => p.cal && !p.cal.mine ? '<div class="card row w-cal">📅 Hay un calendario activo <button class="sm pri" data-a="cal-next">Ir al evento actual</button></div>' : '';
   W.champs = T => {
     const H = C.champRows(T.key, true), c = n => { const k = n && C.db.clubs.find(z => z.name === n); return `<span class="w-tc">${k ? C.crest(k, 20) : ''}<b>${esc(n || '—')}</b></span>`; };

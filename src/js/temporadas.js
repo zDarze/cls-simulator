@@ -28,7 +28,7 @@
   const seasonCard = (s, n) => {
     const rows = s.comps.map(c => [c, Tn.sysTourn(s, c.id)]).filter(x => x[1] && x[1].done), champs = rows.map(([c, T]) => `<div class="ssn-c">${C.trophyIcon(Tn.trophyOf(T), 34)}${Tn.multiChamp(T) ? `<div class="ssn-h">${C.champInline(T, 34)}</div>` : `${crest(T.champion, 52)}<b>${esc(cn(T.champion))}</b>`}<span class="mut sm-t">${esc(c.name)}</span>${T.runner ? `<span class="sm-t">🥈 ${esc(cn(T.runner))}</span>` : ''}</div>`).join('');
     const top = Tn.rank(Tn.mergeStats(rows.map(([c, T]) => ({ name: c.name, stats: T.stats }))), 'goles')[0];
-    C.modal(`<h3>🏁 ${esc(Tn.sysLab(s))} completa${C.xBtn}</h3><p class="mut sm-t" style="margin:0 0 12px">${plural(n, 'partido simulado', 'partidos simulados')}${top ? ` · Goleador: <b style="color:var(--tx)">${esc(top.n)}</b> (${esc(cn(top.c))}), ${top.v} goles` : ''}</p><div class="ssn-cs">${champs}</div><div class="row" style="margin-top:14px"><span class="sp"></span><button class="pri" data-a="close">Ir al cierre de temporada</button></div>`, 'w');
+    C.modal(`<h3>🏁 ${esc(Tn.sysLab(s))} completa${C.xBtn}</h3><p class="mut sm-t" style="margin:0 0 12px">${plural(n, 'partido simulado', 'partidos simulados')}${top ? ` · Goleador: <b style="color:var(--tx)">${C.plBtn(top.n, top.pid, top.c)}</b> (${esc(cn(top.c))}), ${top.v} goles` : ''}</p><div class="ssn-cs">${champs}</div><div class="row" style="margin-top:14px"><button data-a="lv-gala" data-id="${s.id}">🎖️ Ver la gala</button><span class="sp"></span><button class="pri" data-a="close">Ir al cierre de temporada</button></div>`, 'w');
   };
 
   /* ================= Gestión automática del fin de temporada ================= */
@@ -40,7 +40,7 @@
   };
   /** Panel de fin de temporada dentro del sistema */
   C.endPanel = s => {
-    const mk = s.mkt && s.mkt.season === s.season ? s.mkt : null, step = (act, ic, t, sub, ok, extra) => `<button class="end-s ${ok ? 'ok' : ''}" data-a="${act}" ${extra || ''}><span class="i">${ic}</span><span class="t"><b>${t}</b><small>${sub}</small></span>${ok ? '<span class="k">✔</span>' : ''}</button>`, auto = s.autoNow === s.season, steps = [];
+    const mk = s.mkt && s.mkt.season === s.season ? s.mkt : null, step = (act, ic, t, sub, ok, extra) => `<button class="end-s ${ok ? 'ok' : ''}" data-a="${act}" ${extra || ''}><span class="i">${ic}</span><span class="t"><b>${t}</b><small>${sub}</small></span>${ok ? '<span class="k">✔</span>' : ''}</button>`, auto = s.autoNow === s.season, steps = [step('lv-gala', '🎖️', 'Gala de la temporada', 'Los premios a los mejores', false)];
     if (s.market) { const n = mk && !mk.done ? mk.offers.filter(o => o.st === 'p').length : 0; steps.push(step('lv-mkt', '💱', 'Mercado de pases', mk && mk.done ? 'Ofertas resueltas' : mk ? plural(n, 'oferta sin responder', 'ofertas sin responder') : 'Hay ofertas para revisar', mk && mk.done)); } else steps.push(step('lv-mkt', '💱', 'Mercado de pases', 'Fichajes a mano', false));
     if (s.retire) { const ok = s.retDone === s.season, n = ok ? 0 : Tn.retireList(s).length; steps.push(step('lv-ret', '👴', 'Retiros', ok ? 'Resueltos' : plural(n, 'veterano quiere dejar', 'veteranos quieren dejar'), ok || !n)); }
     if (s.eco) {
@@ -49,7 +49,7 @@
     }
     return `<section class="card end"><div class="row"><h3 style="margin:0">🏁 Fin de temporada</h3><span class="mut sm-t">Revisá lo que quieras y después cerrá la temporada.</span></div><div class="end-g">${steps.join('')}</div><button class="end-auto" data-a="lv-auto" ${auto ? 'disabled' : ''}>🤖 ${auto ? 'El simulador ya se ocupó de esta temporada' : 'Dejar la gestión al simulador por esta temporada'}</button></section>`;
   };
-  C.evolCard = s => { const e = s.evol; if (!e || !(e.up.length || e.down.length)) return ''; const row = (x, up) => `<div class="ev-r">${crest(x.id, 20)}<span class="nowrap">${C.flagH(x.nat)} ${esc(x.n)}</span><span class="mut sm-t">${x.pos}</span><b style="color:var(--${up ? 'ok' : 'bad'})">${x.o} → ${x.v}</b></div>`; return `<div class="card" style="margin-top:12px"><b>📈 Quiénes cambiaron tras la última temporada</b><div class="grid g2" style="margin-top:8px"><div><div class="mut sm-t">Los que más subieron</div>${e.up.map(x => row(x, true)).join('')}</div><div><div class="mut sm-t">Los que más bajaron</div>${e.down.map(x => row(x, false)).join('')}</div></div></div>`; };
+  C.evolCard = s => { const e = s.evol; if (!e || !(e.up.length || e.down.length)) return ''; const row = (x, up) => `<div class="ev-r">${crest(x.id, 20)}<span class="nowrap">${C.flagH(x.nat)} ${C.plBtn(x.n, x.pid, x.id)}</span><span class="mut sm-t">${x.pos}</span><b style="color:var(--${up ? 'ok' : 'bad'})">${x.o} → ${x.v}</b></div>`; return `<div class="card" style="margin-top:12px"><b>📈 Quiénes cambiaron tras la última temporada</b><div class="grid g2" style="margin-top:8px"><div><div class="mut sm-t">Los que más subieron</div>${e.up.map(x => row(x, true)).join('')}</div><div><div class="mut sm-t">Los que más bajaron</div>${e.down.map(x => row(x, false)).join('')}</div></div></div>`; };
 
   /* ================= Historial de jugadores ================= */
   const SUMS = ['g', 'a', 'mvp', 'def', 'cs', 'pj', 'rt', 'rn', 'pa'], cache = new WeakMap();

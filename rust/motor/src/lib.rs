@@ -18,6 +18,8 @@ pub mod economia;
 pub mod mercado;
 pub mod carrera;
 pub mod temporada;
+pub mod gala;
+pub mod admin;
 pub mod internacional;
 mod puente;
 mod tabla;
