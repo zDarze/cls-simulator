@@ -1,7 +1,7 @@
-/* Reglas de la 1.0.15 escritas de nuevo, en JavaScript, sobre la 1.0.7: así los demás sorteos se siguen comparando uno por uno con el motor.
+/* Reglas de la 1.0.14 escritas de nuevo, en JavaScript, sobre la 1.0.7: así los demás sorteos se siguen comparando uno por uno con el motor.
    Cambiaron a propósito, por pedido de Darze: actitudes con ventajas y castigos (antes Posesión le ganaba a casi todas), más goles y remontadas (1,95 goles y 8 % de partidos dados vuelta),
    técnicos que leen el partido (antes sorteaban) y nadie fuera de puesto si hay quien lo cubra (1 de cada 9 veces un delantero terminaba de defensor).
-   El cansancio entre partidos y los pateadores no existían en la 1.0.7: se apagan al comparar y los prueba tests/v1015.mjs. */
+   El cansancio entre partidos y los pateadores no existían en la 1.0.7: se apagan al comparar y los prueba tests/dt.mjs. */
 (function (C) {
   'use strict';
   const sd = s => s === 'h' ? 'a' : 'h', L3 = ['DEF', 'MED', 'DEL'], IX = { ARQ: 0, DEF: 1, MED: 2, DEL: 3 }, mejor = (l, f) => { let b, v; l.forEach(x => { const y = f(x); if (b === undefined || y > v) { b = x; v = y; } }); return b; }, menor = (l, f) => mejor(l, x => -f(x)), orden = (l, f) => l.slice().sort((a, b) => f(b) - f(a));

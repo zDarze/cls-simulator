@@ -2747,7 +2747,7 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     return `<div class="intro" data-a="intro-skip"><img src="assets/ludwig.webp" alt="Ludwig Qüide"><div style="font-size:14px;color:var(--mut);letter-spacing:4px">PRESENTA</div><div class="logo">Simulador de Fútbol<small>CLS</small></div><div style="font-size:20px">Hecho por <b>Ludwig Qüide</b></div><div class="mut blink">Presiona ESPACIO para saltar</div></div>`;
   };
   /* ---------- Menú principal ---------- */
-  C.VER = '1.0.15';
+  C.VER = '1.0.14';
   C.SVG_TROPHY = s => `<svg viewBox="0 0 64 64" width="${s || 30}" height="${s || 30}" fill="#fff"><path d="M18 6h28v4h10v8c0 8-6 14-14 15-2 4-5 7-9 8v6h7v6H24v-6h7v-6c-4-1-7-4-9-8-8-1-14-7-14-15v-8h10V6zm-6 8v4c0 4 3 8 8 9V14h-8zm40 0h-8v13c5-1 8-5 8-9v-4z"/></svg>`;
   /** Botón del menú: ícono PNG y, en modo rendimiento, el emoji de siempre */
   const mBt = (s, png, emo, t, sub) => `<button class="bt" data-a="go" data-s="${s}"><span class="i"><img class="i-png" src="assets/icons/${png}.png" alt="" width="40" height="40"><span class="i-emo">${emo}</span></span><span class="t">${t}<small>${sub}</small></span></button>`;
@@ -8773,7 +8773,15 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
   'use strict';
   const A = C.A;
   const VERS = [
-    ['1.0.15', ['🔋 Cansancio entre partidos: sube con los minutos y con la intensidad de la actitud, y baja con los días de descanso que deja el calendario. Los jóvenes se recuperan antes. Un jugador cansado rinde menos y se lesiona más, y sus lesiones pueden ser más largas. Se ve en el plantel, en la formación y en «Sancionados y lesionados», y se puede apagar en cada campeonato',
+    ['1.0.14', ['🩹 Los lesionados ya no juegan: no pueden ser titulares, ir al banco ni entrar, con el DT automático, con la formación manual y con el equipo de gala. Vale para el partido en vivo, la simulación rápida, la jornada y la temporada completa',
+      '🧒 Si un club no llega a 11 disponibles, completa el equipo con juveniles de la cantera. Juegan ese partido y no pasan al plantel',
+      '🚑 Una sola lesión real: el que se lesiona en el partido queda de baja de verdad, con diagnóstico y cantidad de fechas. La gravedad depende de la jugada, la edad y el cansancio, y el que sigue jugando lesionado puede agravarse. También funciona sin economía y respeta la densidad de lesiones',
+      '🟥 Suspensiones: 1 fecha por doble amarilla, de 1 a 3 por roja directa según la gravedad y 1 cada 5 amarillas. Se cumplen en la misma competición y, si la temporada termina antes, pasan a la siguiente edición',
+      '⚙️ Cada competición tiene sus propias sanciones: cambiá los valores en su formato, o poné 0 para que no haya suspensión',
+      '📋 Nueva sección «Sancionados y lesionados» en el campeonato, en el torneo y en la previa del partido: motivo, fechas totales, fechas que faltan y quiénes están a una amarilla de la suspensión, con filtros por club y competición',
+      '🦷 Sanciones insólitas: una vez cada 100.000 partidos, un jugador muerde a otro. Se va expulsado y recibe de 8 a 12 fechas. Podés apagarlas en cada competición',
+      '📰 El Diario avisa las bajas importantes y le da una noticia propia a cada mordida',
+      '🔋 Cansancio entre partidos: sube con los minutos y con la intensidad de la actitud, y baja con los días de descanso que deja el calendario. Los jóvenes se recuperan antes. Un jugador cansado rinde menos y se lesiona más, y sus lesiones pueden ser más largas. Se ve en el plantel, en la formación y en «Sancionados y lesionados», y se puede apagar en cada campeonato',
       '🧠 Los DT ya no sortean el equipo: eligen según sus jugadores, el rival, las bajas, el cansancio, la localía y lo que se juega. Sus estrellas y su perfil siguen importando, y uno malo se equivoca más',
       '📐 Cada DT tiene una formación base y una alternativa, para que su equipo sea reconocible. Primero elige una formación que le quede bien al plantel: un delantero ya no termina de defensor si hay algún defensor o mediocampista, tampoco con los cambios durante el partido',
       '💬 En la previa, una línea por equipo explica qué decidió el DT y por qué',
@@ -8782,15 +8790,6 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
       '🔥 Más remontadas: el que pierde arriesga y se descuida atrás, el que gana puede replegarse, y descontar o empatar le da un envión al equipo. El que abre el marcador gana cerca del 67 % de las veces y pierde cerca del 13 % (antes, 75 % y 7 %)',
       '👟 Pateadores: en la formación podés fijar el orden de penales, tiros libres y córners. Si no elegís a nadie, lo decide el equipo',
       '🎯 En los torneos internacionales en vivo, cada penal se frena y elegís quién patea. En las tandas elegís a cada pateador de los dos equipos: los que ya patearon quedan bloqueados hasta que pateen todos',
-      '💾 Las partidas anteriores se abren sin perder nada y antes se guarda una copia. El cansancio empieza en cero']],
-    ['1.0.14', ['🩹 Los lesionados ya no juegan: no pueden ser titulares, ir al banco ni entrar, con el DT automático, con la formación manual y con el equipo de gala. Vale para el partido en vivo, la simulación rápida, la jornada y la temporada completa',
-      '🧒 Si un club no llega a 11 disponibles, completa el equipo con juveniles de la cantera. Juegan ese partido y no pasan al plantel',
-      '🚑 Una sola lesión real: el que se lesiona en el partido queda de baja de verdad, con diagnóstico y cantidad de fechas. La gravedad depende de la jugada y de la edad, y el que sigue jugando lesionado puede agravarse. También funciona sin economía y respeta la densidad de lesiones',
-      '🟥 Suspensiones: 1 fecha por doble amarilla, de 1 a 3 por roja directa según la gravedad y 1 cada 5 amarillas. Se cumplen en la misma competición y, si la temporada termina antes, pasan a la siguiente edición',
-      '⚙️ Cada competición tiene sus propias sanciones: cambiá los valores en su formato, o poné 0 para que no haya suspensión',
-      '📋 Nueva sección «Sancionados y lesionados» en el campeonato, en el torneo y en la previa del partido: motivo, fechas totales, fechas que faltan y quiénes están a una amarilla de la suspensión, con filtros por club y competición',
-      '🦷 Sanciones insólitas: una vez cada 100.000 partidos, un jugador muerde a otro. Se va expulsado y recibe de 8 a 12 fechas. Podés apagarlas en cada competición',
-      '📰 El Diario avisa las bajas importantes y le da una noticia propia a cada mordida',
       '💾 Las partidas anteriores se abren sin perder nada: los lesionados y expulsados que tenías pasan a la sección nueva. Antes se guarda una copia, que en el navegador se puede exportar desde Configuración, en Datos']],
     ['1.0.13', ['🛡️ Arreglado: al cerrar una temporada de un campeonato libre sincronizado, los clubes de una categoría que el sistema no usa podían irse de ella y aparecer en otra, por ejemplo los originales dentro de la categoría duplicada. Ahora un club solo cambia de categoría si asciende o desciende entre las que usa el sistema',
       '🧬 «Gestionar categorías y etiquetas» avisa si una categoría tiene clubes repetidos, y «Separar originales y copias» los devuelve a su categoría con sus etiquetas. Antes se guarda una copia de seguridad',

@@ -1,4 +1,4 @@
-// 1.0.15: cansancio entre partidos, técnicos que leen el partido, actitudes con ventajas y castigos, perfil de goles, remontadas y pateadores.
+// 1.0.14: cansancio entre partidos, técnicos que leen el partido, actitudes con ventajas y castigos, perfil de goles, remontadas y pateadores.
 import assert from 'node:assert/strict'; import { abre, nuevo, viejo } from './entorno.mjs';
 const B = await abre(nuevo(), { motor: true }), { C } = B, Tn = C.Tourn; C.save = C.toast = () => { }; const plano = x => JSON.parse(JSON.stringify(x)), prom = l => l.reduce((a, b) => a + b, 0) / l.length;
 const base = (s = 7) => { C.setDB(null); B.semilla(s); C.importLeague('arg'); C.importLeague('bra'); return C.db.clubs; };
@@ -58,4 +58,4 @@ const clon = c => { const b = { ...plano(c), id: 'gemelo', name: 'Gemelo', rival
 { const A = await abre(viejo()), V = A.C; V.save = V.toast = () => { }; V.setDB(null); A.semilla(3); V.importLeague('arg'); V.db.clubs.forEach(c => { delete c.coach.fb; delete c.coach.fa; delete c.coach.fc; }); const t = V.Tourn.create({ format: 'liga', name: 'Vieja', season: 2026, teams: V.db.clubs.slice(0, 6).map(c => c.id), double: true }); V.db.tourns.push(t); for (let i = 0; i < 7; i++) { const n = V.Tourn.nextMatch(t); V.Tourn.playInstant(t, n.st, n.M); } const antes = plano(V.db); antes.app = '1.0.7';
   C.setDB(plano(antes)); const nada = (a, b, q) => { if (a && typeof a === 'object') for (const k in a) nada(a[k], b[k], q + '.' + k); else assert.equal(b, a, q); }; nada(antes.tourns, plano(C.db.tourns), 'torneos'); nada(antes.clubs, plano(C.db.clubs), 'clubes'); const T = C.db.tourns[0]; Tn.playOut(T); assert(T.done); assert(C.db.clubs[0].coach.fb);
   const r = plano(antes); r.clubs[0].kick = { pen: 'x', tl: [1, null, 'zz'] }; r.clubs[1].kick = 5; r.tourns[0].can = { a: 'x', b: [500, 'y'] }; C.setDB(r); const U = C.db.tourns[0]; Tn.playOut(U); assert(U.done); }
-console.log('✓ 1.0.15: cansancio, técnicos, puestos, actitudes, perfil de goles, remontadas, pateadores y partidas viejas');
+console.log('✓ 1.0.14: cansancio, técnicos, puestos, actitudes, perfil de goles, remontadas, pateadores y partidas viejas');

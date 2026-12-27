@@ -15,16 +15,16 @@ const CAMBIOS = [
   ["      const kind = o.kind || R.wpick([['patada'", "      if (!victim) return; const kind = o.kind || R.wpick([['patada'"],
   /* 1.0.14: la única lesión es la del partido. Se elimina el segundo sorteo, que se hacía al terminar */
   ["  Tn.injuries = function (s, M, sm) {\n", "  Tn.injuries = function () { return;\n"],
-  /* 1.0.15: actitudes, goles, remontadas, cambios y planteo del técnico. Las reglas están en tests/reglas-1015.js, con sus motivos; acá se enganchan */
+  /* 1.0.14: actitudes, goles, remontadas, cambios y planteo del técnico. Las reglas están en tests/reglas-1014.js, con sus motivos; acá se enganchan */
   ["        T.S = (1 + this.edge[s]) *", "        T.S = (1 + this.edge[s] + (this.anim = this.anim || { h: 0, a: 0 })[s]) *"],
   ["const tempo = 0.36 * this.tempoW", "const tempo = 0.36 * Math.pow(this.kg, 0.5) * this.tempoW"], ["        T.h.st.poss += shp;", "        this.anim.h *= 0.975; this.anim.a *= 0.975; T.h.st.poss += shp;"],
   [" / (D.D * D.m.def * D.S);", " / (D.D * D.m.def * D.S) * this.empuje(s);"], ["C.clamp(0.094 * C.CAL.g * ", "C.clamp(0.094 * C.CAL.g * Math.pow(this.kg, 0.7) * "], ["      if (counts) { this.sc[s]++;", "      if (counts) { this.festeja(s, this.dif(s)); this.sc[s]++;"],
   ["const p = R.pick(T.xi.filter(x => x.sl !== 'ARQ' || R.chance(0.2)));", "const p = R.wpick(T.xi.filter(x => x.sl !== 'ARQ' || R.chance(0.2)), () => 1);"],
   ["h: C.sideSetup(hc, R), a: C.sideSetup(ac, R), venue", "h: C.sideSetup(hc, C.sitOf('h', kind, ctx, ac)), a: C.sideSetup(ac, C.sitOf('a', kind, ctx, hc)), venue"]
 ];
-const REGLAS = '<script>' + fs.readFileSync(path.join(raiz, 'tests', 'reglas-1015.js'), 'utf8') + '</script>';
+const REGLAS = '<script>' + fs.readFileSync(path.join(raiz, 'tests', 'reglas-1014.js'), 'utf8') + '</script>';
 const aProposito = t => CAMBIOS.reduce((t, [a, b]) => { if (t.split(a).length !== 2) throw new Error('La 1.0.7 no tiene: ' + a); return t.replace(a, () => b); }, t);
-/** Lo que no existía en la 1.0.7 (bajas por lesión y suspensiones, desde la 1.0.14; cansancio, desde la 1.0.15) se apaga al comparar torneos y temporadas. tests/v1014.mjs lo prueba aparte */
+/** Lo que no existía en la 1.0.7 (bajas por lesión, suspensiones y cansancio, desde la 1.0.14) se apaga al comparar torneos y temporadas. tests/v1014.mjs y tests/dt.mjs lo prueban aparte */
 export const SIN_SANCIONES = { fatiga: false, susYY: 0, susR1: 0, susR2: 0, susAm: 0, raras: false };
 export const viejo = () => { const p = path.join(raiz, 'rust', 'target', 'index-1.0.7.html'); if (!fs.existsSync(p)) { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, execFileSync('git', ['show', '2ce1402:index.html'], { cwd: raiz, maxBuffer: 1e8 })); } /* con el número de la nueva, que queda guardado en la partida */ return aProposito(fs.readFileSync(p, 'utf8')).replace("C.VER = '1.0.7'", nuevo().match(/C\.VER = '[^']+'/)[0]) + REGLAS; };
 export const nuevo = () => fs.readFileSync(path.join(raiz, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
@@ -47,5 +47,5 @@ export function dif(a, b, p = '') {
   if (typeof a === 'number' && typeof b === 'number') return a === b || (a !== a && b !== b) || Math.abs(a - b) <= 1e-7 * Math.max(1, Math.abs(a)) ? null : `${p}: ${a} ≠ ${b}`;
   if (typeof a !== 'object' || typeof b !== 'object' || !a || !b) return a === b ? null : `${p}: ${JSON.stringify(a)?.slice(0, 160)} ≠ ${JSON.stringify(b)?.slice(0, 160)}`;
   if (Array.isArray(a) !== Array.isArray(b)) return p + ': lista ≠ objeto'; const ka = Object.keys(a).filter(k => a[k] !== undefined), kb = Object.keys(b).filter(k => b[k] !== undefined);
-  for (const k of ka) { if (b[k] === undefined) return `${p}.${k}: falta en el nuevo (${JSON.stringify(a[k])?.slice(0, 120)})`; const d = dif(a[k], b[k], `${p}.${k}`); if (d) return d; } for (const k of kb) if (a[k] === undefined && !['aesth', 'pa', 'penat', 'les', 'pid', 'vic', 'disc', 'can', 'car', 'age', 'pide'].includes(k) /* Aeri, desde la 1.0.8; penales atajados, desde la 1.0.12; lesionados del partido, quién vio cada tarjeta y el registro de bajas, desde la 1.0.14; cansancio, minutos cargados y edad en la ficha, desde la 1.0.15 */) return `${p}.${k}: sobra en el nuevo (${JSON.stringify(b[k])?.slice(0, 120)})`; return null;
+  for (const k of ka) { if (b[k] === undefined) return `${p}.${k}: falta en el nuevo (${JSON.stringify(a[k])?.slice(0, 120)})`; const d = dif(a[k], b[k], `${p}.${k}`); if (d) return d; } for (const k of kb) if (a[k] === undefined && !['aesth', 'pa', 'penat', 'les', 'pid', 'vic', 'disc', 'can', 'car', 'age', 'pide'].includes(k) /* Aeri, desde la 1.0.8; penales atajados, desde la 1.0.12; lesionados del partido, quién vio cada tarjeta y el registro de bajas, desde la 1.0.14, igual que el cansancio, los minutos cargados y la edad en la ficha */) return `${p}.${k}: sobra en el nuevo (${JSON.stringify(b[k])?.slice(0, 120)})`; return null;
 }
