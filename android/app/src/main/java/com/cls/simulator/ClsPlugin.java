@@ -46,6 +46,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.TreeSet;
 
 /** Lo que en Windows hace main.js: partidas y audios en archivos propios de la app, y además exportar archivos. */
 @CapacitorPlugin(name = "Cls")
@@ -113,7 +114,7 @@ public class ClsPlugin extends Plugin {
 
     /* Copias de seguridad: <fecha y hora>-<tipo>.json, se conservan las últimas de cada tipo (4, o las que se elijan en Configuración), igual que en Windows */
 
-    private static final String BAK = "\\d{14}-[a-z]{2,10}";
+    private static final String BAK = "\\d{14}-[a-z]{2,10}(-[a-z0-9]{1,18})?";
 
     private File backupFile(String name) throws IOException {
         if (name == null || !name.matches(BAK)) throw new IOException("bad name");
@@ -161,6 +162,70 @@ public class ClsPlugin extends Plugin {
             write(f, v.getBytes(StandardCharsets.UTF_8));
             int same = 0, keep = Math.max(1, Math.min(20, call.getInt("keep", 4)));
             for (String n : backupNames()) if (n.substring(15).equals(name.substring(15)) && ++same > keep) backupFile(n).delete();
+            call.resolve();
+        } catch (IOException e) {
+            call.reject(e.getMessage(), e);
+        }
+    }
+
+    /* Partidas por partes: saves/partidas/<id> y saves/partes/<contenido>, igual que en Windows. Las arma y las lee el juego (src/js/guardado.js) */
+
+    private File loose(String path) throws IOException {
+        if (path == null || !path.matches("(partidas|partes)/[\\w-]{1,64}")) throw new IOException("bad path");
+        int i = path.indexOf('/');
+        return new File(dir("saves/" + path.substring(0, i)), path.substring(i + 1));
+    }
+
+    @PluginMethod
+    public void lista(PluginCall call) {
+        try {
+            String d = call.getString("d", "");
+            if (!d.equals("partidas") && !d.equals("partes")) throw new IOException("bad dir");
+            String[] files = dir("saves/" + d).list();
+            if (files == null) throw new IOException("no se pudo leer la carpeta");
+            // hasta Android 10, un corte a mitad de una escritura deja solo el .bak: AtomicFile lo recupera al leerlo
+            TreeSet<String> names = new TreeSet<>();
+            for (String f : files) {
+                String n = f.endsWith(".bak") ? f.substring(0, f.length() - 4) : f;
+                if (n.matches("[\\w-]{1,64}")) names.add(n);
+            }
+            JSObject r = new JSObject();
+            r.put("v", new JSArray(names));
+            call.resolve(r);
+        } catch (IOException e) {
+            call.reject(e.getMessage(), e);
+        }
+    }
+
+    @PluginMethod
+    public void lee(PluginCall call) {
+        try {
+            byte[] b = read(loose(call.getString("ruta")));
+            JSObject r = new JSObject();
+            if (b != null) r.put("v", Base64.encodeToString(b, Base64.NO_WRAP));
+            call.resolve(r);
+        } catch (IOException e) {
+            call.reject(e.getMessage(), e);
+        }
+    }
+
+    @PluginMethod
+    public void pon(PluginCall call) {
+        try {
+            String v = call.getString("v");
+            if (v == null) throw new IOException("sin datos");
+            write(loose(call.getString("ruta")), Base64.decode(v, Base64.DEFAULT));
+            call.resolve();
+        } catch (IOException e) {
+            call.reject(e.getMessage(), e);
+        }
+    }
+
+    @PluginMethod
+    public void borra(PluginCall call) {
+        try {
+            String path = call.getString("ruta", "");
+            new AtomicFile(path.startsWith("backups/") ? backupFile(path.substring(8)) : loose(path)).delete();
             call.resolve();
         } catch (IOException e) {
             call.reject(e.getMessage(), e);

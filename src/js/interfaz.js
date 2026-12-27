@@ -9,7 +9,8 @@
   C.admin = false; try { C.admin = sessionStorage.getItem('cls_admin') === '1'; } catch (e) { }
 
   /* ---------- Utilidades ---------- */
-  C.toast = function (msg, ms) { if (!C.hold && C.Snd) C.Snd.sfx('notif'); const t = document.createElement('div'); t.className = 'tt'; t.textContent = msg; $('#toast').appendChild(t); setTimeout(() => t.remove(), ms || 2600); };
+  /** Aviso breve. boton = [texto, acción], para «Deshacer» */
+  C.toast = function (msg, ms, boton) { if (!C.hold && C.Snd) C.Snd.sfx('notif'); const t = document.createElement('div'); t.className = 'tt'; t.textContent = msg; if (boton) { const b = document.createElement('button'); b.className = 'sm pri'; b.textContent = boton[0]; b.onclick = () => { t.remove(); boton[1](); }; t.classList.add('con-b'); t.append(b); } $('#toast').appendChild(t); setTimeout(() => t.remove(), ms || 2600); };
   C.crest = function (c, size) {
     size = size || 32; const cr = c && c.crest; let inner;
     if (cr && cr.t === 'img') inner = `<img src="${esc(cr.v)}" alt="" onerror="this.replaceWith(document.createTextNode('🛡️'))">`; else inner = (cr && cr.v) || (c ? C.defaultEmoji(c.name) : '❔');
@@ -71,18 +72,18 @@
 
   /* ---------- Selector de clubes (por categorías, como carpetas) ---------- */
   C.pickClubs = function (o) {
-    const sel = new Set(o.pre || []); const ex = new Set(o.exclude || []); const used = new Set(o.used || []); let q = '', hideUsed = false; const sec = {}, opn = new Map();
+    const sel = new Set((o.pre || []).filter(id => !C.oculto(C.club(id)))); const ex = new Set(o.exclude || []); const used = new Set(o.used || []); let q = '', hideUsed = false; const sec = {}, opn = new Map();
     const ov = C.modal('', 'w'), isOpen = k => q || (opn.has(k) ? opn.get(k) : o.open) ? 'open' : ''; const { A } = C.local(ov);
     const draw = () => {
       if (!q) $$('details[data-k]', ov).forEach(d => opn.set(d.dataset.k, d.open));
       const cats = C.db.cats.map(cat => {
         const two = C.tagsOf(cat, true).length > 0, s2 = two && sec[cat.id], tid = s2 ? 'tagId2' : 'tagId', known = C.tagsOf(cat, s2);
         const tags = known.map(t => {
-          const cl = C.db.clubs.filter(c => c.catId === cat.id && c[tid] === t.id && !ex.has(c.id) && !(hideUsed && used.has(c.id)) && (!q || (c.name + ' ' + c.nick + ' ' + c.abbr).toLowerCase().includes(q)));
+          const cl = C.visibles().filter(c => c.catId === cat.id && c[tid] === t.id && !ex.has(c.id) && !(hideUsed && used.has(c.id)) && (!q || (c.name + ' ' + c.nick + ' ' + c.abbr).toLowerCase().includes(q)));
           if (!cl.length) return ''; const ids = cl.map(c => c.id).join(',');
           return `<details class="tree" data-k="${t.id}" ${isOpen(t.id)}><summary>${C.icon(t)} ${esc(t.name)} <span class="mut sm-t">(${cl.length})</span>${o.multi ? `<button class="sm" data-a="pk-all" data-ids="${ids}" style="margin-left:auto">Marcar/desmarcar todos</button>` : ''}</summary><div class="lv">${cl.map(c => `<div class="it ${sel.has(c.id) ? 'sel' : ''} ${used.has(c.id) ? 'used' : ''}" data-a="pk-it" data-id="${c.id}">${C.crest(c, 24)} <span>${esc(c.name)}</span><span class="sp"></span><span class="sm-t">${C.clubMedia(c)}</span></div>`).join('')}</div></details>`;
         }).join('');
-        const orphans = C.db.clubs.filter(c => c.catId === cat.id && !known.some(t => t.id === c[tid]) && !ex.has(c.id) && !(hideUsed && used.has(c.id)) && (!q || (c.name + ' ' + c.nick + ' ' + c.abbr).toLowerCase().includes(q)));
+        const orphans = C.visibles().filter(c => c.catId === cat.id && !known.some(t => t.id === c[tid]) && !ex.has(c.id) && !(hideUsed && used.has(c.id)) && (!q || (c.name + ' ' + c.nick + ' ' + c.abbr).toLowerCase().includes(q)));
         const oh = orphans.length ? `<div class="lv">${tags.trim() ? `<div class="mut sm-t" style="padding:4px 8px">Sin etiqueta${s2 ? ' secundaria' : ''}</div>` : ''}${orphans.map(c => `<div class="it ${sel.has(c.id) ? 'sel' : ''} ${used.has(c.id) ? 'used' : ''}" data-a="pk-it" data-id="${c.id}">${C.crest(c, 24)} ${esc(c.name)}</div>`).join('')}</div>` : '';
         if (!tags.trim() && !oh) return '';
         return `<details class="tree" data-k="${cat.id}" ${isOpen(cat.id)}><summary ${two ? `data-a="pk-cat" data-id="${cat.id}" title="Toca otra vez para cambiar entre etiquetas primarias y secundarias"` : ''}>${C.icon(cat)} ${esc(cat.name)}${two ? `<span class="tagsw ${s2 ? 's' : ''}">${s2 ? 'Etiqueta secundaria' : 'Etiqueta primaria'}</span>` : ''}</summary><div class="lv">${tags}${oh}</div></details>`;
@@ -110,7 +111,7 @@
   C.clubInput = (value, attrs) => `<span class="clu"><input value="${esc(value || '')}" data-club role="combobox" aria-expanded="false" aria-autocomplete="list" autocomplete="off" ${attrs}><button type="button" class="clu-b" data-a="clu-all" tabindex="-1" aria-label="Ver todos los clubes">${C.CHEV}</button></span>`;
   /** Lista de clubes de los campos C.clubInput de una ventana: aparece al escribir (Tab o Enter ponen el marcado) o con la flecha, que muestra todos. first = ids que van arriba */
   C.clubAuto = (ov, first) => { const { A } = C.local(ov);
-    const own = new Set(first || []), all = C.db.clubs.map(c => ({ c, k: C.norm(c.name), o: own.has(c.id) ? 0 : 1 })).sort((a, b) => a.o - b.o || a.c.name.localeCompare(b.c.name)); let pop = null, inp = null, L = [], hl = -1, shown = 0;
+    const own = new Set(first || []), all = C.db.clubs.filter(c => !C.oculto(c) || own.has(c.id)).map(c => ({ c, k: C.norm(c.name), o: own.has(c.id) ? 0 : 1 })).sort((a, b) => a.o - b.o || a.c.name.localeCompare(b.c.name)); let pop = null, inp = null, L = [], hl = -1, shown = 0;
     const close = () => { if (!pop) return; pop.remove(); pop = null; inp.setAttribute('aria-expanded', 'false'); };
     const more = () => { pop.insertAdjacentHTML('beforeend', L.slice(shown, shown + 60).map((x, i) => `<div class="it" role="option" aria-selected="false" data-n="${shown + i}">${C.crest(x.c, 22)}<span>${esc(x.c.name)}</span></div>`).join('')); shown = Math.min(L.length, shown + 60); };
     const mark = i => { while (i >= shown && shown < L.length) more(); [...pop.children].forEach((e, j) => { e.classList.toggle('sel', j === i); e.setAttribute('aria-selected', j === i); }); hl = i; if (i >= 0) pop.children[i].scrollIntoView({ block: 'nearest' }); };
@@ -135,7 +136,7 @@
 
   /* ---------- Enrutador ---------- */
   C.scr = null; C.arg = null;
-  const MUSIC = { menu: 'menu', clubs: 'menu', amistoso: 'menu', gira: 'menu', config: 'menu', tmenu: 'torneo', tcreate: 'torneo', intl: 'torneo', 'intl-season': 'torneo', 'intl-q': 'torneo', 'intl-rank': 'torneo', 'intl-t': 'copa', lmenu: 'libre', lcreate: 'libre', lmap: 'libre', match: null };
+  const MUSIC = { menu: 'menu', clubs: 'menu', amistoso: 'menu', gira: 'menu', config: 'menu', partidas: 'menu', tmenu: 'torneo', tcreate: 'torneo', intl: 'torneo', 'intl-season': 'torneo', 'intl-q': 'torneo', 'intl-rank': 'torneo', 'intl-t': 'copa', lmenu: 'libre', lcreate: 'libre', lmap: 'libre', match: null };
   /* pantallas hijas: al volver a la madre se recupera la posición del scroll */
   const PARENT = { club: 'clubs', hist: 'clubs', tview: 'tmenu', lview: 'lmenu', tcreate: 'tmenu', lcreate: 'lmenu', lmap: 'lmenu' }, scrollMem = {};
   C.go = function (name, arg) {
@@ -154,7 +155,7 @@
   };
   /* Discord Rich Presence (solo en la app de escritorio): details = qué hace, state = el detalle */
   const PRES = { intro: ['En el menú principal'], menu: ['En el menú principal'], config: ['Configurando el juego', '', 'config'], clubs: ['Editando clubes'], club: ['Editando clubes'],
-    amistoso: ['Preparando un amistoso'], gira: ['Organizando una gira'], tmenu: ['En el menú de torneos', '', 'torneo'], tcreate: ['Creando un torneo', '', 'torneo'],
+    partidas: ['Eligiendo una partida'], amistoso: ['Preparando un amistoso'], gira: ['Organizando una gira'], tmenu: ['En el menú de torneos', '', 'torneo'], tcreate: ['Creando un torneo', '', 'torneo'],
     lmenu: ['En el campeonato libre', '', 'libre'], lcreate: ['Armando un campeonato libre', '', 'libre'], lmap: ['Armando un campeonato libre', '', 'libre'], intl: ['En las copas internacionales', '', 'torneo'], 'intl-season': ['En las copas internacionales', '', 'torneo'],
     'intl-q': ['En las copas internacionales', '', 'torneo'], 'intl-rank': ['En las copas internacionales', '', 'torneo'] };
   const SMALL = { partido: 'Partido', torneo: 'Torneo', libre: 'Campeonato libre', config: 'Configuración' };
@@ -190,7 +191,7 @@
   C.boot = async function () {
     await C.abreMotor(); await C.loadDB(); C.applyTheme(); C.Snd.setVol();
     C.onSaveError = () => C.toast('⚠️ No se pudo guardar (almacenamiento lleno). Exporta tus datos.', 5000);
-    C.go(C.skin() || C.loadNote ? 'menu' : 'intro');
+    const vuelve = C.alAbrir(); C.go(vuelve || C.skin() || C.loadNote ? 'menu' : 'intro');
     if (C.loadNote) C.modal(`<h3>💾 Tus partidas</h3><p>${C.esc(C.loadNote)}</p><div class="row"><span class="sp"></span><button class="pri" data-a="close">Entendido</button></div>`);
   };
   S.intro = () => {
@@ -208,7 +209,7 @@
   const mBt = (s, png, emo, t, sub) => `<button class="bt" data-a="go" data-s="${s}"><span class="i"><img class="i-png" src="assets/icons/${png}.webp" alt="" width="40" height="40"><span class="i-emo">${emo}</span></span><span class="t">${t}<small>${sub}</small></span></button>`;
   S.menu = () => C.marco() ? C.marco().home() : { html: `
     <canvas class="msp" aria-hidden="true"></canvas><div class="menu-ball">⚽</div>
-    <div class="corner">${C.coinsHTML()}<button class="ic" data-a="mute" title="Música">${C.db.set.music > 0 ? '🔊' : '🔇'}</button></div>
+    <div class="corner">${C.partidaTag()}${C.coinsHTML()}<button class="ic" data-a="mute" title="Música">${C.db.set.music > 0 ? '🔊' : '🔇'}</button></div>
     <div class="menu m3">
       <div class="logo"><small>Simulador de Fútbol</small>CLS</div>
       ${mBt('amistoso', 'amistoso', '⚽', 'Partido amistoso', 'Dos clubes, un partido')}
@@ -247,8 +248,8 @@
       <div class="card"><h3>💾 Datos</h3><div class="row"><button data-a="exp-all">Exportar todo</button><button data-a="imp-all">Importar todo</button>${window.clsFS ? '<button data-a="baks">Copias de seguridad</button>' : '<button data-a="prev-exp" title="La partida tal como estaba antes de abrirla con esta versión">Exportar la copia de la versión anterior</button>'}<button data-a="save-now">Guardar ahora</button><button class="dng" data-a="reset-all">Borrar todo</button></div>
         <label for="autoS">Guardado automático</label><select id="autoS" data-c="autoS">${[[0, 'Con cada cambio'], [1, 'Cada minuto'], [5, 'Cada 5 minutos'], [15, 'Cada 15 minutos']].map(o => `<option value="${o[0]}" ${(s.autoS || 0) === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select><p class="mut sm-t" style="margin:2px 0 8px">Al cerrar el juego siempre se guarda. Más espaciado alivia los equipos lentos, pero si se corta la luz se pierde lo último. Por defecto, con cada cambio.</p>
         ${window.clsFS ? `<label for="bakF">Frecuencia de las copias de seguridad</label><select id="bakF" data-c="bakF">${[['hora', 'Cada hora de juego'], ['dia', 'Una por día'], ['3d', 'Cada 3 días'], ['sem', 'Una por semana'], ['no', 'Sin copias periódicas']].map(o => `<option value="${o[0]}" ${(s.bakF || 'dia') === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select><p class="mut sm-t" style="margin:2px 0 8px">Las copias al cambiar de versión y antes de importar, restaurar o borrar se hacen siempre.</p>
-        <label>Versiones conservadas de cada tipo: <b id="v-bn">${C.bakKeep()}</b></label><input type="range" min="1" max="20" value="${C.bakKeep()}" data-i="bakN"><p class="mut sm-t" style="margin:2px 0 8px">Las más viejas se borran al hacer la copia siguiente. Cada copia pesa lo mismo que tu partida. Por defecto, 4.</p>` : ''}
-        <p class="mut sm-t">Todo se guarda en ${window.clsFS ? 'este equipo' : 'tu navegador'}. “Exportar todo” crea un solo archivo con tus partidas y tus audios, que sirve igual en Windows y en Android.</p></div>
+        <label>Versiones conservadas de cada tipo: <b id="v-bn">${C.bakKeep()}</b></label><input type="range" min="1" max="20" value="${C.bakKeep()}" data-i="bakN"><p class="mut sm-t" style="margin:2px 0 8px">Las más viejas se borran al hacer la copia siguiente. Las copias van enteras y sin comprimir, así que pesan más que tu partida. Por defecto, 4.</p>` : ''}
+        <p class="mut sm-t">Todo se guarda en ${window.clsFS ? 'este equipo' : 'tu navegador'}. “Exportar todo” crea un solo archivo con todas tus partidas y sus audios, que sirve igual en Windows y en Android. Para exportar una sola, entrá a “Partidas”.</p></div>
     </div>
     ${C.shopHTML()}`;
     return { html, after: () => { C.sumCfg(); if (C.db.aesth === 'aeri') C.AERI.cfg(); } };
@@ -265,35 +266,19 @@
     if (C.saveLock) throw new Error(C.loadNote);
     if (d && d.v > C.FMT) throw new Error('Estos datos son de una versión más nueva del juego. Actualiza el juego y vuelve a intentarlo');
     try { await C.backup('antes'); } catch (e) { throw new Error('no se pudo guardar una copia de seguridad, así que no se cambió nada'); }
-    const prev = C.db; try { C.setDB(d); } catch (e) { C.db = prev; throw new Error('el archivo no se puede leer, así que no se cambió nada'); }
+    const prev = C.db; try { C.setDB(d && C.junta(d)); } catch (e) { C.db = prev; throw new Error('el archivo no se puede leer, así que no se cambió nada'); }
     C.save(true); C.applyTheme(); C.go('config'); C.toast(msg);
   };
-  const dataURL = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
-  const unURL = s => new Blob([Uint8Array.from(atob(s.slice(s.indexOf(',') + 1)), c => c.charCodeAt(0))], { type: s.slice(5, s.indexOf(';')) });
-  A['exp-all'] = async () => {
-    const audios = {}; let miss = 0;
-    for (const a of [C.db.set.gaud, ...C.db.clubs.map(c => c.aud)].flat()) if (a && !audios[a.id]) { const b = await C.songGet(a.id).catch(() => null); if (b) audios[a.id] = await dataURL(b); else miss++; }
-    C.download('simulador-cls-datos.json', Object.assign({}, C.db, { audios })); if (miss) C.toast(`No se encontraron ${miss} audios: no van en el archivo`, 5000);
-  };
-  A['imp-all'] = () => C.pickFile('.json', txt => {
-    let d; try { d = JSON.parse(txt); } catch (e) { } if (!d || !Array.isArray(d.clubs) || !Array.isArray(d.cats)) { C.toast('Archivo inválido'); return; }
-    const aud = Object.entries(d.audios || {}); delete d.audios;
-    C.confirm(`¿Reemplazar todos tus datos por los del archivo (${d.clubs.length} clubes, ${(d.tourns || []).length} torneos)?${window.clsFS ? ' Antes se guarda una copia de los actuales.' : ''}`, async () => {
-      try { await C.replaceDB(d, 'Datos importados'); } catch (e) { C.oops(e); return; }
-      let bad = 0; for (const [id, s] of aud) try { await C.songPut(id, unURL(s)); } catch (e) { bad++; }
-      if (bad) C.toast(`No se pudieron importar ${bad} de ${aud.length} audios`, 5000);
-    }, 'Reemplazar');
-  }, true);
   A['prev-exp'] = async () => { const d = await C.previa().catch(() => null); if (d) C.download(`cls_copia_${d.app || 'anterior'}.json`, d); else C.toast('Todavía no hay una copia: se guarda sola cuando abrís la partida con una versión nueva'); };
-  A['reset-all'] = () => C.confirm('¿Borrar TODOS los datos (clubes, torneos y monedas)?', () => C.replaceDB(null, 'Datos borrados').catch(C.oops), 'Borrar todo');
-  const BAK = { dia: 'Copia periódica', version: 'Al abrir una versión nueva', antes: 'Antes de importar, restaurar o borrar', rota: 'Archivo dañado' };
+  A['reset-all'] = () => C.confirm(`¿Borrar TODOS los datos de esta partida (clubes, torneos e historia) y tus monedas, estéticas y preferencias?${C.Partidas.lista().length > 1 ? ' Las otras partidas no se tocan.' : ''}`, () => C.replaceDB(null, 'Datos borrados').catch(C.oops), 'Borrar todo');
+  const BAK = { dia: 'Copia periódica', version: 'Al abrir una versión nueva', antes: 'Antes de importar, restaurar o borrar', rota: 'Archivo dañado', borrada: 'Partida eliminada' };
   A.baks = async () => {
-    const L = await window.clsFS.backups();
-    C.modal(`<h3>💾 Copias de seguridad${C.xBtn}</h3><p class="mut sm-t">El juego guarda ${{ hora: 'una por hora de juego', dia: 'una por día', '3d': 'una cada 3 días', sem: 'una por semana' }[C.db.set.bakF || 'dia'] || 'ninguna periódica'}, una al abrir una versión nueva y una antes de importar, restaurar o borrar. Conserva ${C.bakKeep() === 1 ? 'la última' : `las ${C.bakKeep()} últimas`} de cada tipo. Los audios no van en estas copias.</p>
-      ${L.map(n => { const t = n.split('-')[1]; return `<div class="row" style="margin-top:8px"><span class="sp"><b>${C.bakDate(n)}</b><br><span class="mut sm-t">${BAK[t] || t}</span></span><button class="sm" data-a="bak-exp" data-n="${n}">Exportar</button>${t === 'rota' ? '' : `<button class="sm pri" data-a="bak-ok" data-n="${n}">Restaurar</button>`}</div>`; }).join('') || '<p>Todavía no hay copias.</p>'}`);
+    const L = await C.baks();
+    C.modal(`<h3>💾 Copias de seguridad${C.xBtn}</h3><p class="mut sm-t">El juego guarda ${{ hora: 'una por hora de juego', dia: 'una por día', '3d': 'una cada 3 días', sem: 'una por semana' }[C.db.set.bakF || 'dia'] || 'ninguna periódica'}, una al abrir una versión nueva y una antes de importar, restaurar o borrar. Son de la partida abierta. Conserva ${C.bakKeep() === 1 ? 'la última' : `las ${C.bakKeep()} últimas`} de cada tipo. Los audios no van en estas copias.</p>
+      ${L.map(n => { const t = C.bakTipo(n); return `<div class="row" style="margin-top:8px"><span class="sp"><b>${C.bakDate(n)}</b><br><span class="mut sm-t">${BAK[t] || t}</span></span><button class="sm" data-a="bak-exp" data-n="${n}">Exportar</button>${t === 'rota' ? '' : `<button class="sm pri" data-a="bak-ok" data-n="${n}">Restaurar</button>`}</div>`; }).join('') || '<p>Todavía no hay copias.</p>'}`);
   };
   A['bak-exp'] = async b => C.download(`cls-copia-${b.dataset.n}.json`, await window.clsFS.readBackup(b.dataset.n));
-  A['bak-ok'] = b => C.confirm(`¿Volver a la copia del ${C.bakDate(b.dataset.n)}? Antes se guarda una copia de los datos actuales.`, async () => { let d; try { d = JSON.parse(await window.clsFS.readBackup(b.dataset.n)); if (!d.clubs) throw 0; } catch (e) { C.toast('Esa copia no se puede leer'); return; } await C.replaceDB(d, 'Copia restaurada').catch(C.oops); }, 'Restaurar');
+  A['bak-ok'] = b => C.bakTipo(b.dataset.n) === 'borrada' ? window.clsFS.readBackup(b.dataset.n).then(async t => { const d = JSON.parse(t), n = C.freeName(C.Partidas.lista().map(M => ({ name: M.n })), d.partida || 'Partida recuperada'); await C.Partidas.nueva(n, C.junta(d)); document.querySelectorAll('#modals .ov').forEach(o => C.close(o)); C.go('partidas'); C.toast(`“${n}” volvió a tus partidas`); }) : C.confirm(`¿Volver a la copia del ${C.bakDate(b.dataset.n)}? Antes se guarda una copia de los datos actuales.`, async () => { let d; try { d = JSON.parse(await window.clsFS.readBackup(b.dataset.n)); if (!d.clubs) throw 0; } catch (e) { C.toast('Esa copia no se puede leer'); return; } await C.replaceDB(d, 'Copia restaurada').catch(C.oops); }, 'Restaurar');
 
   /* ---------- Menú DEV (admin) ---------- */
   A.dev = () => {

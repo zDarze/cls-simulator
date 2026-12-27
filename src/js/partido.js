@@ -22,7 +22,7 @@
     S0.fixedFor = fs.h + fs.a; fs.S = S0;
   }
   S.amistoso = () => {
-    const fs = C.fs; fs.susp = C.curSpeed() === 'susp'; if (fs.h && !C.club(fs.h)) fs.h = null; if (fs.a && !C.club(fs.a)) fs.a = null; if (!fs.S || fs.dirty) { rebuild(); fs.dirty = false; }
+    const fs = C.fs; fs.susp = C.curSpeed() === 'susp'; if (fs.h && !C.elegible(fs.h)) fs.h = null; if (fs.a && !C.elegible(fs.a)) fs.a = null; if (!fs.S || fs.dirty) { rebuild(); fs.dirty = false; }
     const Sx = fs.S, ok = fs.h && fs.a && fs.h !== fs.a; let iss = [];
     if (ok) [fs.h, fs.a].forEach(id => C.clubIssues(C.club(id)).forEach(m => iss.push(C.club(id).name + ': ' + m)));
     const ref = Sx ? C.REFS.find(r => r.id === Sx.ref) : null; const stds = C.allStadiums();

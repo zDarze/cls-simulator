@@ -10,7 +10,7 @@
     "app": "node scripts/build-app.js",
     "dist": "npm run motor && npm run app && npm run instalador",
     "instalador": "electron-builder --win --prepackaged dist/app --publish never",
-    "test": "node tests/partidos.mjs && node tests/torneos.mjs && node tests/gestion.mjs && node tests/temporadas.mjs 4 && node tests/mercado.mjs && node tests/aeri.mjs && node tests/historial.mjs && node tests/ajustes.mjs && node tests/v1010.mjs && node tests/v1011.mjs && node tests/v1012.mjs && node tests/v1013.mjs && node tests/v1014.mjs && node tests/dt.mjs",
+    "test": "node tests/partidos.mjs && node tests/torneos.mjs && node tests/gestion.mjs && node tests/temporadas.mjs 4 && node tests/mercado.mjs && node tests/aeri.mjs && node tests/historial.mjs && node tests/ajustes.mjs && node tests/v1010.mjs && node tests/v1011.mjs && node tests/v1012.mjs && node tests/v1013.mjs && node tests/v1014.mjs && node tests/dt.mjs && node tests/partidas.mjs",
     "recorrido": "node tests/pantallas.mjs corto",
     "recorrido:completo": "node tests/pantallas.mjs completo",
     "www": "node scripts/build-www.js",

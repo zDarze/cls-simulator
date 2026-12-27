@@ -4,7 +4,7 @@
   const A = C.A, I = C.I, $ = C.$, esc = C.esc, Tn = C.Tourn, W = C.web, crest = W.crest, ic = W.ic, tn = W.tn;
   const S = { view: 'all', feat: 0, side: 'all', shut: {}, odds: new Map(), vote: {} };
   const TOP = [['menu', 'Resultados'], ['tmenu', 'Torneos'], ['lmenu', 'Ligas'], ['intl', 'Internacional']], SUB = [['amistoso', 'Amistoso'], ['gira', 'Gira'], ['clubs', 'Clubes'], ['config', 'Configuración']];
-  const PARENT = { tview: 'tmenu', tcreate: 'tmenu', lview: 'lmenu', lcreate: 'lmenu', lmap: 'lmenu', club: 'clubs', 'intl-season': 'intl', 'intl-t': 'intl', 'intl-q': 'intl', 'intl-rank': 'intl' };
+  const PARENT = { partidas: 'config', tview: 'tmenu', tcreate: 'tmenu', lview: 'lmenu', lcreate: 'lmenu', lmap: 'lmenu', club: 'clubs', 'intl-season': 'intl', 'intl-t': 'intl', 'intl-q': 'intl', 'intl-rank': 'intl' };
   const LOGO = '<svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><path d="M3 3h22v5H8v4h17v13H3v-5h17v-4H3z" fill="currentColor"/></svg>';
 
   /* ================= Marco ================= */
@@ -24,7 +24,7 @@
     const hit = (L, f) => L.filter(x => f(x).some(s => plain(s).includes(q))).sort((a, b) => plain(f(b)[0]).startsWith(q) - plain(f(a)[0]).startsWith(q));
     const T = hit(C.db.tourns.slice().reverse(), t => [t.name]).slice(0, 5).map(t => `<a data-a="pm-t" data-id="${t.id}" role="button" tabindex="0">${W.tIcon(t, 22)}<span><b>${esc(t.name)}</b><small>Torneo · ${esc(t.season)}</small></span></a>`),
       L = hit(C.db.systems, s => [s.name]).slice(0, 3).map(s => `<a data-a="ls-open" data-id="${s.id}" role="button" tabindex="0"><span style="font-size:18px">🛡️</span><span><b>${esc(s.name)}</b><small>Campeonato libre</small></span></a>`),
-      K = hit(C.db.clubs, c => [c.name, c.nick, c.abbr]).slice(0, 7).map(c => `<a data-a="cl-edit" data-id="${c.id}" role="button" tabindex="0">${C.crest(c, 22)}<span><b>${esc(c.name)}</b><small>Club · media ${C.clubMedia(c)}</small></span></a>`);
+      K = hit(C.visibles(), c => [c.name, c.nick, c.abbr]).slice(0, 7).map(c => `<a data-a="cl-edit" data-id="${c.id}" role="button" tabindex="0">${C.crest(c, 22)}<span><b>${esc(c.name)}</b><small>Club · media ${C.clubMedia(c)}</small></span></a>`);
     box.innerHTML = T.concat(L, K).join('') || '<p>Sin resultados</p>';
   };
   document.addEventListener('keydown', e => {

@@ -49,13 +49,17 @@ En el juego, el aviso muestra la versión instalada, la nueva y los cambios:
 
 ## Partidas y copias de seguridad
 
-Igual en Windows (`rust/datos`) y Android (`ClsPlugin.java`): `saves/db.json`, `saves/audio/` y `saves/backups/`.
+Igual en Windows (`rust/datos`) y Android (`ClsPlugin.java`): `saves/partidas/`, `saves/partes/`, `saves/audio/` y `saves/backups/`. El navegador usa lo mismo en IndexedDB (`cls_partidas`). El código está en `src/js/guardado.js`.
 
-- Se guarda una copia por día, una al abrir otra versión del juego y una antes de importar, restaurar o borrar. Quedan las 4 últimas de cada tipo, en Configuración → Copias de seguridad. Las copias no incluyen los audios.
-- Si `db.json` está dañado, el juego lo aparta en `backups/…-rota.json` y abre la copia más nueva que sirva. Si no se puede leer ni apartar, no guarda nada encima.
-- “Exportar todo” crea un solo archivo con partidas y audios. Sirve para pasar de Windows a Android y al revés.
+- Cada partida es una ficha con la lista de sus partes. Las partes se llaman según su contenido, van comprimidas y se comparten entre partidas. Primero se escriben las partes nuevas, después la ficha y al final se borran las que ya no usa nadie: un corte deja la partida anterior entera.
+- `partidas/comun` tiene lo que es de todas: monedas, estéticas compradas y preferencias.
+- El `saves/db.json` de antes de la 1.0.14 se copia en `backups/…-version.json`, se convierte, se vuelve a leer y se compara. Recién entonces deja de usarse.
+- Se guarda una copia por día, una al abrir otra versión del juego y una antes de importar, restaurar o borrar. Quedan las 4 últimas de cada tipo y partida, en Configuración → Copias de seguridad. Las copias no incluyen los audios.
+- Al eliminar una partida queda una copia `…-borrada.json`.
+- Si una partida está dañada, queda apartada en “Partidas” y su copia más nueva que sirva se abre como otra. Un `db.json` de antes dañado se aparta en `backups/…-rota.json`. Si no se puede leer ni apartar, no guarda nada encima.
+- “Exportar todo” crea un solo archivo con todas las partidas y los audios. Sirve para pasar de Windows a Android y al revés.
 - `C.FMT` es el número de formato. Subirlo solo cuando una versión anterior ya no podría leer los datos: esa versión se niega a abrirlos en vez de dañarlos. Los datos de versiones anteriores se completan en `fixDB`.
-- `node tests/guardado.mjs` prueba todo esto en la app de PC; `GameTest.damagedSave`, en Android.
+- `node tests/partidas.mjs` prueba cortes, daños, partidas y papelera con un disco simulado; `node tests/guardado.mjs`, la app de PC; `GameTest.damagedSave`, en Android.
 
 ## Pantalla completa, tamaño y modo juego
 
