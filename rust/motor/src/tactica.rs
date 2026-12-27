@@ -62,8 +62,8 @@ impl Tac {
 /// Cada control da algo y saca algo: en equipos iguales ninguno gana solo y lo que conviene depende del rival (lo mide tests/tactica.mjs)
 pub fn aplica(a: &Act, t: &Tac, r: &Tac, arq: f64) -> Act {
     let [lin, pos, rit, anc, pre, int, men] = t.x; let [rlin, _, rrit, ranc, rpre, ..] = r.x; let mas = |x: f64| mx(0.0, x); let con = entre(t.con + arq, -1.0, 1.0); let (corto, largo) = (mas(-con), mas(con)); let directo = mn(1.0, largo * 0.7 + mas(-pos) * 0.5);
-    let att = 1.0 + 0.115 * men + 0.035 * rit + 0.02 * pre - 0.11 * pos + 0.035 * largo + 0.015 * anc + 0.18 * mas(rlin) * directo + 0.055 * mas(rit) * mas(rpre) - 0.06 * mas(rpre) * corto + 0.05 * mas(anc) * mas(-ranc) - 0.04 * mas(-anc) * mas(-ranc);
-    let ctl = 1.0 + 0.07 * pos - 0.018 * rit + 0.035 * pre + 0.015 * int + 0.03 * corto - 0.01 * largo + 0.012 * lin - 0.01 * men;
+    let att = 1.0 + 0.115 * men + 0.035 * rit + 0.02 * pre - 0.11 * pos + 0.035 * largo + 0.015 * anc + 0.24 * mas(rlin) * directo + 0.055 * mas(rit) * mas(rpre) - 0.06 * mas(rpre) * corto + 0.05 * mas(anc) * mas(-ranc) - 0.04 * mas(-anc) * mas(-ranc);
+    let ctl = 1.0 + 0.07 * pos - 0.018 * rit + 0.035 * pre + 0.015 * int + 0.005 * corto + 0.012 * lin - 0.01 * men;
     let def = 1.0 - 0.105 * men - 0.055 * lin + 0.025 * int - 0.025 * anc + 0.035 * t.mar - 0.05 * mas(t.mar) * mas(rrit) - 0.045 * pre;
     Act { att: a.att * att, ctl: a.ctl * ctl, def: a.def * def, fat: a.fat * (1.0 + 0.08 * pre + 0.09 * int + 0.04 * rit + 0.05 * t.mar - 0.03 * pos), tempo: a.tempo * (1.0 + 0.04 * rit + 0.08 * men - 0.03 * pos), head: a.head * (1.0 + 0.25 * largo + 0.15 * anc - 0.15 * corto), foul: a.foul * (1.0 + 0.12 * int + 0.08 * pre + 0.08 * t.mar), offp: mx(-0.04, 0.035 * lin), inj: 1.0 + 0.15 * int + 0.08 * pre, ..*a }
 }
