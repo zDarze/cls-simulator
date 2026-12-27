@@ -36,13 +36,16 @@ fn archivo(r: &Request<Vec<u8>>) -> Resp {
 /// Aviso del sistema: solo para lo que impide abrir el juego
 fn avisa(t: &str) { #[link(name = "user32")] extern "system" { fn MessageBoxW(h: *mut u8, t: *const u16, c: *const u16, k: u32) -> i32; } let w = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<u16>>(); unsafe { MessageBoxW(std::ptr::null_mut(), w(t).as_ptr(), w("CLS Simulator").as_ptr(), 0x10); } }
 
+/// Compilada con CLS_PRUEBA: versión de prueba, con otra carpeta de datos y sin buscar actualizaciones. Convive con la instalada
+const PRUEBA: bool = option_env!("CLS_PRUEBA").is_some();
+
 fn main() {
     // las mismas carpetas de siempre. CLS_DATOS abre el juego con otra carpeta: lo usan las pruebas para no tocar las partidas reales
-    let aparte = std::env::var_os("CLS_DATOS").map(PathBuf::from); let casa = aparte.clone().or_else(|| Some(PathBuf::from(std::env::var_os("APPDATA")?).join("CLS Simulator"))).expect("APPDATA");
+    let aparte = std::env::var_os("CLS_DATOS").map(PathBuf::from); let casa = aparte.clone().or_else(|| Some(PathBuf::from(std::env::var_os("APPDATA")?).join(if PRUEBA { "CLS Simulator Prueba" } else { "CLS Simulator" }))).expect("APPDATA");
     let datos = match Datos::abre(casa.join("saves")) { Ok(d) => d, Err(e) => return avisa(&format!("No se puede usar la carpeta de tus partidas:\n{}\n\n{e}", casa.display())) };
     let bucle = EventLoopBuilder::<Suceso>::with_user_event().build(); let (a, b) = (bucle.create_proxy(), bucle.create_proxy());
     let version = Version::nueva(casa.join("actualizacion"), move |x| { let _ = a.send_event(Suceso::Version(x)); }); let c = Arc::new(Casa { datos, discord: Mutex::new(discord::Discord::nuevo(std::env::var_os("CLS_SIN_DISCORD").is_none())), version });
-    let ventana = WindowBuilder::new().with_title("Simulador de Fútbol CLS").with_inner_size(LogicalSize::new(1280.0, 800.0)).with_maximized(true).with_visible(false).with_background_color((0, 0, 0, 255)).with_window_icon(Icon::from_resource(1, None).ok()).build(&bucle).expect("ventana");
+    let ventana = WindowBuilder::new().with_title(if PRUEBA { "Simulador de Fútbol CLS (prueba)" } else { "Simulador de Fútbol CLS" }).with_inner_size(LogicalSize::new(1280.0, 800.0)).with_maximized(true).with_visible(false).with_background_color((0, 0, 0, 255)).with_window_icon(Icon::from_resource(1, None).ok()).build(&bucle).expect("ventana");
     // solo en las pruebas (con CLS_DATOS): WebView2 no lee su propia variable si el proceso es de administrador, como en GitHub
     let depura = std::env::var("CLS_DEPURA").ok().filter(|_| aparte.is_some()).and_then(|p| p.parse::<u16>().ok()).map_or(String::new(), |p| format!(" --remote-debugging-port={p}"));
     let mut ctx = WebContext::new(Some(casa.join("webview"))); let cc = c.clone(); let titulo = b.clone(); let hwnd = ventana.hwnd() as _;
@@ -55,7 +58,7 @@ fn main() {
         .with_navigation_handler(|u| u.starts_with("http://cls.localhost/") || u.starts_with("blob:")).with_hotkeys_zoom(false).with_browser_accelerator_keys(false).with_default_context_menus(false)
         .with_additional_browser_args(format!("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required{depura}")).with_url("cls://localhost/").build(&ventana);
     let web = match web { Ok(w) => w, Err(e) => return avisa(&format!("Falta un componente de Windows que el juego necesita: Microsoft Edge WebView2.\nInstálalo desde https://go.microsoft.com/fwlink/p/?LinkId=2124703 y vuelve a abrir el juego.\n\n{e}")) };
-    if aparte.is_none() || std::env::var_os("CLS_ACTUALIZA").is_some() { c.version.busca(); }
+    if aparte.is_none() && !PRUEBA || std::env::var_os("CLS_ACTUALIZA").is_some() { c.version.busca(); }
     let mut memoria = memoria::Memoria::nueva(&web); let avisa = bucle.create_proxy();
     let (mut limite, mut instala): (Option<Instant>, bool) = (None, false);
     bucle.run(move |ev, _, flujo| {
