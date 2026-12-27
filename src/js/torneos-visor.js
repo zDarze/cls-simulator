@@ -18,7 +18,7 @@
     return { comps, L, am, cs };
   };
   A.bans = () => {
-    const tn = C.scr === 'match' ? C.arg.tn : null, T = tn ? tn.T : C.arg.T, s = T ? (T.sys ? Tn.sysOf(T) : null) : C.arg.sys, B = C.bansOf(s, T), duo = tn ? [tn.M.h, tn.M.a] : null, F = { c: duo ? 'duo' : '', k: s && T && T.comp || '' }, kn = id => (B.comps.find(k => k.id === id) || {}).n || '—', ov = C.modal('', 'xl');
+    const tn = C.scr === 'match' ? C.arg.tn : null, T = tn ? tn.T : C.arg.T, s = T ? (T.sys ? Tn.sysOf(T) : null) : C.arg.sys, B = C.bansOf(s, T), duo = tn ? [tn.M.h, tn.M.a] : null, F = { c: duo ? 'duo' : '', k: s && T && T.comp || '' }, kn = id => (B.comps.find(k => k.id === id) || {}).n || '—', ov = C.modal('', 'xl'); const { I } = C.local(ov);
     const clubs = [...new Set(B.L.concat(B.am, B.cs).map(x => x.c))].filter(id => C.club(id)).sort((a, b) => cn(a).localeCompare(cn(b))), suyo = x => !F.c || (F.c === 'duo' ? duo.includes(x.c) : x.c === F.c), club = x => `${C.crest(C.club(x.c), 20)} ${esc(cn(x.c))}`;
     const d = () => {
       const K = B.comps.find(k => k.id === F.k), L = B.L.filter(x => suyo(x) && (!K || (x.les ? K.teams.includes(x.c) : x.k === K.id))), am = B.am.filter(x => suyo(x) && (!K || x.k === K.id)), op = (v, l, on) => `<option value="${esc(v)}" ${on === v ? 'selected' : ''}>${esc(l)}</option>`;
@@ -143,7 +143,7 @@
   C.reEd = () => C.scr === 'lmap' ? C.mapa.dibuja() : C.go('lcreate', C.arg);
   const tvGo = () => C.scr === 'lmap' ? C.reEd() : C.go(C.scr, C.arg);
   A['tm-open'] = el => C.go('tview', { T: C.db.tourns.find(t => t.id === el.dataset.id) });
-  A['tm-del'] = el => { const T = C.db.tourns.find(t => t.id === el.dataset.id); if (!T) return; const n = (T.hlog || []).length; const ov = C.modal(`<h3>🗑️ Eliminar torneo${C.xBtn}</h3><p>¿Eliminar <b>${esc(T.name)} ${esc(T.season)}</b>?</p>${n ? `<label class="row" style="color:var(--tx)"><input type="checkbox" id="del-h"> Eliminar también sus ${n} partidos de los historiales</label>` : ''}<div class="row" style="margin-top:10px"><button class="dng" data-a="tm-del-go">Eliminar</button><button data-a="close-ov">Cancelar</button></div>`);
+  A['tm-del'] = el => { const T = C.db.tourns.find(t => t.id === el.dataset.id); if (!T) return; const n = (T.hlog || []).length; const ov = C.modal(`<h3>🗑️ Eliminar torneo${C.xBtn}</h3><p>¿Eliminar <b>${esc(T.name)} ${esc(T.season)}</b>?</p>${n ? `<label class="row" style="color:var(--tx)"><input type="checkbox" id="del-h"> Eliminar también sus ${n} partidos de los historiales</label>` : ''}<div class="row" style="margin-top:10px"><button class="dng" data-a="tm-del-go">Eliminar</button><button data-a="close-ov">Cancelar</button></div>`); const { A } = C.local(ov);
     A['tm-del-go'] = () => { const h = $('#del-h', ov); if (h && h.checked) { Tn.purgeHistory(T); C.unlogTourn(T.id); } C.db.tourns = C.db.tourns.filter(t => t.id !== T.id); C.save(); C.close(ov); C.go('tmenu'); };
     A['close-ov'] = () => C.close(ov); };
   A['tm-exp'] = el => { const t = C.db.tourns.find(x => x.id === el.dataset.id); C.download(`formato-${t.name}.json`, { type: 'cls-format', cfg: Object.assign({}, t.cfg, { teams: [] }) }); };
@@ -316,7 +316,7 @@
     return { cal, right, stats: statsHTML,
       stages: T.stages.length > 1 ? `<div class="tabs">${T.stages.map((s, i) => `<button class="${i === si ? 'on' : ''}" data-a="tv-stage" data-i="${i}">${esc(s.name)}</button>`).join('')}</div>` : '',
       fixtures: `<div>${fixturesHTML(T, st)}<button class="sm" data-a="tv-rd-img" title="Exportar los resultados de esta fecha como imagen" style="width:100%;margin-top:8px">🖼️ Exportar resultados</button></div>`, center: `<div class="row" style="justify-content:flex-end;margin-bottom:6px"><button class="sm" data-a="tv-zoom">${C.tv.zoom ? '🗗 Minimizar' : '🔍 Zoom'}</button></div>${centerHTML(T, st)}`,
-      xi: xi ? `<div class="card" style="margin-top:12px"><div class="row"><b>🌟 Mejor 11 del campeonato</b><span class="sp"></span><button class="sm" data-a="tv-xi-img">🖼️ Exportar</button></div><div class="grid g3" style="margin-top:8px">${['ARQ', 'DEF', 'MED', 'DEL'].map(p => `<div><div class="mut sm-t">${p}</div>${xi[p].map(x => `<div class="row">${crest(x.c, 20)} ${esc(x.n)} <span class="mut sm-t">${(x.rt / x.rn).toFixed(1)}</span></div>`).join('')}</div>`).join('')}</div></div>` : '' };
+      xi: xi ? `<div class="card" style="margin-top:12px"><div class="row"><b>🌟 Mejor 11 del campeonato</b><span class="sp"></span><button class="sm" data-a="tv-xi-img">🖼️ Exportar</button></div><div class="grid g3" style="margin-top:8px">${C.POS.map(p => `<div><div class="mut sm-t">${p}</div>${xi[p].map(x => `<div class="row">${crest(x.c, 20)} ${esc(x.n)} <span class="mut sm-t">${(x.rt / x.rn).toFixed(1)}</span></div>`).join('')}</div>`).join('')}</div></div>` : '' };
   };
   C.tvInit = T => { if (C.tv.tid !== T.id) C.tv = { tid: T.id, si: T.si, ri: null, tab: 0 }; };
   S.tview = arg => {
@@ -344,7 +344,7 @@
       <label class="row" style="color:var(--tx)"><input type="checkbox" id="nx-pow" checked> Mantener la media de TEAM POWER (la de la temporada que terminó)</label>
       <label class="row" style="color:var(--tx)"><input type="checkbox" id="nx-dyn" ${T.cfg.dynamic ? 'checked' : ''}> Aplicar las estadísticas dinámicas acumuladas (suben o bajan la media según los resultados)</label>
       ${canRe ? `<label class="row" style="color:var(--tx)"><input type="checkbox" id="nx-re" ${T.cfg.reDraw ? 'checked' : ''}> Re-sortear ${f === 'copa' ? 'los cruces' : f === 'playoff' ? 'las zonas' : 'los grupos'} (si no, se repiten los de la temporada anterior)</label>` : ''}
-      <div class="row" style="margin-top:10px"><button class="pri" data-a="nx-go">Crear temporada</button></div>`);
+      <div class="row" style="margin-top:10px"><button class="pri" data-a="nx-go">Crear temporada</button></div>`); const { A } = C.local(ov);
     A['nx-same'] = () => { teams = T.teams.slice(); $('#nx-t', ov).textContent = 'Se usan los mismos clubes.'; };
     A['nx-pick'] = () => C.pickClubs({ title: 'Clubes de la nueva temporada', multi: true, pre: teams, open: true, onDone: ids => { teams = ids; const t = $('#nx-t', ov); if (t) t.textContent = ids.length + ' clubes elegidos.'; } });
     A['nx-go'] = () => {
@@ -364,7 +364,7 @@
   };
   /* ---------- TEAM POWER ---------- */
   A['tv-power'] = () => {
-    const T = C.arg.T; const ov = C.modal('', 'w');
+    const T = C.arg.T; const ov = C.modal('', 'w'); const { A, I } = C.local(ov);
     const other = id => C.db.tourns.filter(t => t.id !== T.id && t.teams.includes(id));
     const draw = () => {
       $('.md', ov).innerHTML = `<h3>⚡ TEAM POWER — ${esc(T.name)}${C.xBtn}</h3><p class="mut sm-t">Edita la media con la que cada club juega <b>este torneo</b> (no cambia al club del editor). Puedes escribir un valor, traer la media del editor o la de otro torneo.</p>
@@ -397,7 +397,7 @@
     if (!Ms.length) return true; if (C.needVenue(T, Ms[0])) return true; const s = Tn.sysOf(T), squad = id => ((s && s.sq && s.sq[id]) || C.club(id)).players;
     const id = Ms.flatMap(M => [M.h, M.a]).find(x => !C.club(x) || squad(x).length < 7); if (!id) return false; const c = C.club(id), row = Object.values(T.stats).find(x => x.c === id);
     const ov = C.modal(`<h3>⚠️ No se puede simular este partido${C.xBtn}</h3>${c ? `<p><b>${esc(c.name)}</b> tiene ${squad(id).length} jugadores y necesita al menos 7 (lo ideal son 17 o más).</p>` : `<p>Uno de los clubes de <b>${esc(T.name)}</b> fue eliminado o se volvió a importar, y el torneo ya no lo encuentra${row ? ` (jugaba ahí ${esc(row.n)})` : ''}. Elige qué club ocupa su lugar: conserva sus puntos y resultados.</p>`}
-      <div class="row" style="margin-top:12px"><span class="sp"></span>${c ? '<button data-a="bk-edit">✏️ Editar el club</button><button class="pri" data-a="bk-fill">✨ Completar con jugadores</button>' : '<button class="pri" data-a="bk-swap">Elegir club</button>'}</div>`);
+      <div class="row" style="margin-top:12px"><span class="sp"></span>${c ? '<button data-a="bk-edit">✏️ Editar el club</button><button class="pri" data-a="bk-fill">✨ Completar con jugadores</button>' : '<button class="pri" data-a="bk-swap">Elegir club</button>'}</div>`); const { A } = C.local(ov);
     A['bk-edit'] = () => { C.close(ov); C.go('club', id); };
     A['bk-fill'] = () => { const lists = new Set([c.players, squad(id)]), add = C.genSquad(C.clubMedia(c) || 60, [{ id: 'rio' }], C.R()); lists.forEach(L => { add.slice(0, Math.max(0, 18 - L.length)).forEach(p => L.push(L === c.players ? p : C.deep(p))); }); if (!c.players.some(p => p.pos === 'ARQ')) c.players[0].pos = 'ARQ'; c.starters = []; C.ensureLineup(c); if (s && s.sq && s.sq[id]) C.ensureLineup(Object.assign(s.sq[id], { starters: [], formation: c.formation })); C.save(); C.close(ov); C.toast('Plantel completado'); C.openT(T); };
     A['bk-swap'] = () => C.pickClubs({ title: 'Club que ocupa el lugar', exclude: s ? Tn.clubIds(s).concat(T.teams) : T.teams, onDone: ([n]) => {
@@ -509,7 +509,7 @@
   const setOrd = e => { const H = C.db.hist[e.dataset.k]; if (e.value) H.ord = e.value; else delete H.ord; C.save(); }; I['hist-ord'] = e => { setOrd(e); C.go(C.scr, C.arg); };
   const cByName = nm => { const c = C.db.clubs.find(x => x.name === nm); return c ? c.id : null; };
   function histPanel(T) {
-    const key = T.key, name = T.name, s = Tn.sysOf(T), own = s ? [...Tn.clubIds(s)] : T.teams, cr = (id, z) => C.club(id) ? crest(id, z) : ''; let tab = 0, dirty = false; const H = C.db.hist[key] = C.db.hist[key] || { champs: [], mvps: [] }, tro = Tn.trophyByKey(key); const ov = C.modal('', 'w', () => { if (dirty && C.scr === 'tview') C.go(C.scr, C.arg); }), save = () => { dirty = true; C.save(); };
+    const key = T.key, name = T.name, s = Tn.sysOf(T), own = s ? [...Tn.clubIds(s)] : T.teams, cr = (id, z) => C.club(id) ? crest(id, z) : ''; let tab = 0, dirty = false; const H = C.db.hist[key] = C.db.hist[key] || { champs: [], mvps: [] }, tro = Tn.trophyByKey(key); const ov = C.modal('', 'w', () => { if (dirty && C.scr === 'tview') C.go(C.scr, C.arg); }), save = () => { dirty = true; C.save(); }; const { A, I } = C.local(ov);
     const d = () => {
       let body = '';
       if (tab === 0) body = `${C.champOrd(key, 'hc-ord')}<table class="tbl"><tr><th>Temporada</th><th class="l">Campeón</th><th class="l">Subcampeón</th><th class="l">Tercero</th><th></th></tr>${C.champRows(key).map(({ x, i }) => `<tr>${['season', 'champ', 'runner', 'third'].map(k => { const at = `data-c="hc" data-i="${i}" data-k="${k}" style="width:100%"`; return `<td class="c">${k === 'season' ? `<div>${C.trophyIcon(tro, 22)}</div><input value="${esc(x[k] || '')}" ${at}>` : `<span class="hc-cr">${cr(k === 'champ' && x.cid || cByName(x[k]), 22)}</span>${k === 'champ' && x.kind ? `<div class="mut sm-t">${esc(x.kind)}</div>` : ''}${C.clubInput(x[k], at + ` aria-label="${{ champ: 'Campeón', runner: 'Subcampeón', third: 'Tercero' }[k]}"`)}`}</td>`; }).join('')}<td><button class="sm dng" data-a="hc-del" data-i="${i}">✕</button></td></tr>`).join('') || '<tr><td colspan="5" class="mut">Sin campeones registrados.</td></tr>'}</table><button class="sm pri" data-a="hc-add" style="margin-top:8px">+ Agregar torneo pasado</button><p class="mut sm-t" style="margin:8px 0 0">Al escribir un club aparece la lista: con Tab o Enter se pone el marcado, y con la flecha ves todos. Si no existe, queda el nombre que escribiste, sin escudo.</p>`;

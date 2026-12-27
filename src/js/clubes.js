@@ -87,7 +87,7 @@
   };
   A['cat-nat'] = () => {
     const cat = C.cat(C.cs.cat), all = C.db.clubs.filter(c => c.catId === cat.id), T = [cat.tags.map(t => ['tagId', t]), C.tagsOf(cat, true).map(t => ['tagId2', t])], exc = new Set(); if (!all.length) { C.toast('Esta categoría todavía no tiene clubes'); return; }
-    let on = new Set(C.cs.tag ? [C.cs.tag] : []), nat = 'AR'; const ov = C.modal('', 'w'), clubs = () => on.size ? all.filter(c => on.has(c.tagId) || on.has(c.tagId2)) : all;
+    let on = new Set(C.cs.tag ? [C.cs.tag] : []), nat = 'AR'; const ov = C.modal('', 'w'), clubs = () => on.size ? all.filter(c => on.has(c.tagId) || on.has(c.tagId2)) : all; const { A, I } = C.local(ov);
     const d = () => {
       const L = clubs(), cnt = {}; L.forEach(c => c.players.forEach(p => { cnt[p.nat] = (cnt[p.nat] || 0) + 1; })); const tot = L.reduce((n, c) => n + c.players.filter(p => p.nat !== nat && !exc.has(p.nat)).length, 0), sis = $('#cn-s', ov);
       $('.md', ov).innerHTML = `<h3>🌍 Cambiar la nacionalidad de “${esc(cat.name)}”${C.xBtn}</h3>
@@ -116,7 +116,7 @@
     C.pickClubs({ title: 'Clubes con la etiqueta “' + t.name + '”', multi: true, open: true, pre: mine.filter(c => c.tagId2 === t.id).map(c => c.id), exclude: C.db.clubs.filter(c => c.catId !== cat.id).map(c => c.id), onDone: ids => { const on = new Set(ids); mine.forEach(c => { if (on.has(c.id)) c.tagId2 = t.id; else if (c.tagId2 === t.id) c.tagId2 = null; }); C.save(); catMgr(); } }); };
   A['cat-dup'] = el => {
     const cat = C.cat(el.dataset.id), L = C.db.clubs.filter(c => c.catId === cat.id);
-    const ov = C.modal(`<h3>⧉ Duplicar “${esc(cat.name)}”${C.xBtn}</h3><label>Nombre de la copia</label><input id="cd-n" value="${esc(C.freeName(C.db.cats, cat.name))}" style="width:100%"><label class="row" style="color:var(--tx);margin:12px 0 4px"><input type="checkbox" id="cd-c" ${L.length ? 'checked' : 'disabled'}> Duplicar también sus ${L.length} clubes</label><p class="mut sm-t" style="margin:0">Se copian planteles, estadios, técnicos y las rivalidades entre ellos. Los originales no se tocan.</p><div class="row" style="margin-top:12px"><span class="sp"></span><button data-a="close">Cancelar</button><button class="pri" data-a="cd-go">Duplicar</button></div>`);
+    const ov = C.modal(`<h3>⧉ Duplicar “${esc(cat.name)}”${C.xBtn}</h3><label>Nombre de la copia</label><input id="cd-n" value="${esc(C.freeName(C.db.cats, cat.name))}" style="width:100%"><label class="row" style="color:var(--tx);margin:12px 0 4px"><input type="checkbox" id="cd-c" ${L.length ? 'checked' : 'disabled'}> Duplicar también sus ${L.length} clubes</label><p class="mut sm-t" style="margin:0">Se copian planteles, estadios, técnicos y las rivalidades entre ellos. Los originales no se tocan.</p><div class="row" style="margin-top:12px"><span class="sp"></span><button data-a="close">Cancelar</button><button class="pri" data-a="cd-go">Duplicar</button></div>`); const { A } = C.local(ov);
     A['cd-go'] = () => {
       const inc = $('#cd-c', ov).checked, n = C.deep(cat), tm = {}, cm = {}; n.id = C.uid(); n.name = C.freeName(C.db.cats, $('#cd-n', ov).value.trim() || cat.name); n.tags.concat(C.tagsOf(n, true)).forEach(t => { const o = t.id; t.id = C.uid(); tm[o] = t.id; }); C.db.cats.splice(C.db.cats.indexOf(cat) + 1, 0, n);
       if (inc) { const made = L.map(c => { const k = C.cloneClub(c); cm[c.id] = k.id; k.catId = n.id; k.tagId = tm[c.tagId] || null; k.tagId2 = tm[c.tagId2] || null; return k; }); made.forEach(k => { k.rivals = k.rivals.filter(r => cm[r.id]).map(r => ({ id: cm[r.id], lv: r.lv })); (k.aud || []).forEach(a => { if (cm[a.vs]) a.vs = cm[a.vs]; }); }); C.db.clubs.push(...made); }
@@ -160,19 +160,19 @@
     const cat = C.cat(el.dataset.id), L = C.repes(cat).a, base = n => n.replace(/ \(copia(?: \d+)?\)$/, ''), others = C.db.cats.filter(c => c !== cat); if (!L.length) return; if (!others.length) { C.toast('Primero crea la categoría adonde los quieres llevar'); return; }
     const old = cat.name !== base(cat.name), dest = others.find(c => old ? c.name === base(cat.name) : base(c.name) === cat.name) || others[0], up = el.closest('.ov');
     const ov = C.modal(`<h3>🧬 Separar originales y copias${C.xBtn}</h3><p>En “${esc(cat.name)}” hay ${L.length} club${L.length > 1 ? 'es' : ''} dos veces: el más antiguo es el original y el más nuevo, la copia.</p><div class="row" style="gap:4px;margin-bottom:10px">${L.slice(0, 14).map(c => C.crest(c, 24)).join('')}${L.length > 14 ? `<span class="mut sm-t">+${L.length - 14}</span>` : ''}</div>
-      <label>Sacar de “${esc(cat.name)}”</label><select id="cs-w" style="width:100%"><option value="a" ${old ? 'selected' : ''}>Los originales</option><option value="b" ${old ? '' : 'selected'}>Las copias</option></select><label>Llevarlos a</label>${catSel('cs-to', cat)}<p class="mut sm-t">Cada uno toma las etiquetas que se llamen igual en esa categoría. Antes se guarda una copia de seguridad.</p><div class="row" style="margin-top:12px"><span class="sp"></span><button data-a="close">Cancelar</button><button class="pri" data-a="cs-go">Separar</button></div>`);
+      <label>Sacar de “${esc(cat.name)}”</label><select id="cs-w" style="width:100%"><option value="a" ${old ? 'selected' : ''}>Los originales</option><option value="b" ${old ? '' : 'selected'}>Las copias</option></select><label>Llevarlos a</label>${catSel('cs-to', cat)}<p class="mut sm-t">Cada uno toma las etiquetas que se llamen igual en esa categoría. Antes se guarda una copia de seguridad.</p><div class="row" style="margin-top:12px"><span class="sp"></span><button data-a="close">Cancelar</button><button class="pri" data-a="cs-go">Separar</button></div>`); const { A } = C.local(ov);
     $('#cs-to', ov).value = dest.id;
     A['cs-go'] = async b => { b.disabled = true; try { await C.backup('antes'); } catch (e) { b.disabled = false; C.toast('No se pudo guardar una copia de seguridad, así que no se cambió nada'); return; } const to = C.cat($('#cs-to', ov).value), n = C.splitCat(cat, to, $('#cs-w', ov).value === 'a'); C.save(); C.close(ov); if (up && !up.querySelector('#catmgr')) C.close(up); C.toast(`${n} club${n > 1 ? 'es pasaron' : ' pasó'} a “${to.name}”`); catMgr(); };
   };
   const catSel = (id, not) => `<select id="${id}" aria-label="Categoría de destino" style="width:100%">${C.db.cats.filter(c => c !== not).map(c => `<option value="${c.id}">${esc(c.icon)} ${esc(c.name)}</option>`).join('')}</select>`;
   A['cat-join'] = el => {
     const cat = C.cat(el.dataset.id), n = C.db.clubs.filter(c => c.catId === cat.id).length;
-    const ov = C.modal(`<h3>🔗 Fusionar “${esc(cat.name)}”${C.xBtn}</h3><label>Fusionar con</label>${catSel('cj-to', cat)}<p class="mut sm-t">Sus ${n} clubes y sus ${cat.tags.length + C.tagsOf(cat, true).length} etiquetas (primarias y secundarias) pasan a la categoría elegida, y “${esc(cat.name)}” desaparece. Los sistemas de campeonato libre que la usaban siguen vinculados.</p><label class="row" style="color:var(--tx);margin:8px 0"><input type="checkbox" id="cj-j" checked> Unir las etiquetas que se llaman igual</label><div class="row" style="margin-top:12px"><span class="sp"></span><button data-a="close">Cancelar</button><button class="pri" data-a="cj-go">Fusionar</button></div>`);
+    const ov = C.modal(`<h3>🔗 Fusionar “${esc(cat.name)}”${C.xBtn}</h3><label>Fusionar con</label>${catSel('cj-to', cat)}<p class="mut sm-t">Sus ${n} clubes y sus ${cat.tags.length + C.tagsOf(cat, true).length} etiquetas (primarias y secundarias) pasan a la categoría elegida, y “${esc(cat.name)}” desaparece. Los sistemas de campeonato libre que la usaban siguen vinculados.</p><label class="row" style="color:var(--tx);margin:8px 0"><input type="checkbox" id="cj-j" checked> Unir las etiquetas que se llaman igual</label><div class="row" style="margin-top:12px"><span class="sp"></span><button data-a="close">Cancelar</button><button class="pri" data-a="cj-go">Fusionar</button></div>`); const { A } = C.local(ov);
     A['cj-go'] = async b => { const to = C.cat($('#cj-to', ov).value), j = $('#cj-j', ov).checked; b.disabled = true; try { await C.backup('antes'); } catch (e) { b.disabled = false; C.toast('No se pudo guardar una copia de seguridad, así que no se cambió nada'); return; } C.mergeCats(cat, to, j); C.save(); C.close(ov); C.toast(`“${cat.name}” se fusionó con “${to.name}”`); catMgr(); };
   };
   A['tag-move'] = el => {
     const cat = C.cat(el.dataset.cat), t = C.tag(cat.id, el.dataset.id), n = C.db.clubs.filter(c => c.catId === cat.id && (c.tagId === t.id || c.tagId2 === t.id)).length;
-    const ov = C.modal(`<h3>↪️ Mover “${esc(t.name)}”${C.xBtn}</h3><label>Mover de “${esc(cat.name)}” a</label>${catSel('tm-to', cat)}<label class="row" style="color:var(--tx);margin:12px 0 4px"><input type="checkbox" id="tm-c" ${n ? 'checked' : 'disabled'}> Mover también sus ${n} clubes</label><p class="mut sm-t" style="margin:0">Si no los mueves, se quedan en “${esc(cat.name)}” sin esta etiqueta. Si en la otra categoría ya hay una etiqueta con el mismo nombre, se unen.</p><div class="row" style="margin-top:12px"><span class="sp"></span><button data-a="close">Cancelar</button><button class="pri" data-a="tmv-go">Mover</button></div>`);
+    const ov = C.modal(`<h3>↪️ Mover “${esc(t.name)}”${C.xBtn}</h3><label>Mover de “${esc(cat.name)}” a</label>${catSel('tm-to', cat)}<label class="row" style="color:var(--tx);margin:12px 0 4px"><input type="checkbox" id="tm-c" ${n ? 'checked' : 'disabled'}> Mover también sus ${n} clubes</label><p class="mut sm-t" style="margin:0">Si no los mueves, se quedan en “${esc(cat.name)}” sin esta etiqueta. Si en la otra categoría ya hay una etiqueta con el mismo nombre, se unen.</p><div class="row" style="margin-top:12px"><span class="sp"></span><button data-a="close">Cancelar</button><button class="pri" data-a="tmv-go">Mover</button></div>`); const { A } = C.local(ov);
     A['tmv-go'] = () => { const to = C.cat($('#tm-to', ov).value); C.moveTag(cat, t.id, to, $('#tm-c', ov).checked); C.save(); C.close(ov); C.toast(`“${t.name}” pasó a “${to.name}”`); catMgr(); };
   };
   A['cat-add'] = () => { C.db.cats.push({ id: C.uid(), name: 'Nueva categoría', icon: '🏆', iconImg: null, tags: [{ id: C.uid(), name: 'Primera división', icon: '🏅', iconImg: null }], tags2: [] }); C.save(); catMgr(); };
@@ -183,7 +183,7 @@
   /* elimina los clubes de una categoría; la categoría y sus etiquetas quedan */
   A['cat-empty'] = el => {
     const cat = C.cat(el.dataset.id), L = C.db.clubs.filter(c => c.catId === cat.id), n = L.length, t = n > 1 ? `los ${n} clubes` : 'el único club'; if (!n) return;
-    const ov = C.modal(`<h3>🧹 Eliminar ${t} de “${esc(cat.name)}”${C.xBtn}</h3><p>Se borran con sus planteles, estadios y canciones. La categoría y sus etiquetas quedan como están.</p><div class="row" style="gap:4px;margin-bottom:10px">${L.slice(0, 14).map(c => C.crest(c, 24)).join('')}${n > 14 ? `<span class="mut sm-t">+${n - 14}</span>` : ''}</div>${busyCard(busyOf(new Set(L.map(c => c.id))))}${repCard(cat)}<div class="row"><span class="sp"></span><button data-a="close">Cancelar</button><button class="pri dng" data-a="cemp-go">Eliminar ${t}</button></div>`);
+    const ov = C.modal(`<h3>🧹 Eliminar ${t} de “${esc(cat.name)}”${C.xBtn}</h3><p>Se borran con sus planteles, estadios y canciones. La categoría y sus etiquetas quedan como están.</p><div class="row" style="gap:4px;margin-bottom:10px">${L.slice(0, 14).map(c => C.crest(c, 24)).join('')}${n > 14 ? `<span class="mut sm-t">+${n - 14}</span>` : ''}</div>${busyCard(busyOf(new Set(L.map(c => c.id))))}${repCard(cat)}<div class="row"><span class="sp"></span><button data-a="close">Cancelar</button><button class="pri dng" data-a="cemp-go">Eliminar ${t}</button></div>`); const { A } = C.local(ov);
     A['cemp-go'] = async b => { b.disabled = true; try { await C.backup('antes'); } catch (e) { b.disabled = false; C.toast('No se pudo guardar una copia de seguridad, así que no se borró nada'); return; } C.dropClubs(L.map(c => c.id)); C.save(); C.close(ov); C.toast(n > 1 ? `Se eliminaron ${n} clubes` : 'Se eliminó 1 club'); catMgr(); };
   };
   /* al borrar una categoría se elige el destino de sus clubes: se van con ella o pasan a otra */
@@ -191,7 +191,7 @@
     const cat = C.cat(el.dataset.id), L = C.db.clubs.filter(c => c.catId === cat.id), ids = new Set(L.map(c => c.id)), others = C.db.cats.filter(c => c !== cat);
     const ov = C.modal(`<h3>🗑️ Eliminar “${esc(cat.name)}”${C.xBtn}</h3>${L.length ? `<p>Esta categoría tiene <b>${L.length} club${L.length > 1 ? 'es' : ''}</b>. ¿Qué hacemos con ${L.length > 1 ? 'ellos' : 'él'}?</p><div class="row" style="gap:4px;margin-bottom:10px">${L.slice(0, 14).map(c => C.crest(c, 24)).join('')}${L.length > 14 ? `<span class="mut sm-t">+${L.length - 14}</span>` : ''}</div>${busyCard(busyOf(ids))}${repCard(cat)}
       <label class="row" style="color:var(--tx);margin:0 0 10px"><input type="checkbox" id="cdel-h"> Eliminar también de los historiales los partidos disputados en esta categoría</label>
-      <button class="pri dng" style="width:100%" data-a="cdel-all">Eliminar la categoría y ${L.length > 1 ? `sus ${L.length} clubes` : 'su club'}</button>${others.length ? `<div class="row" style="margin-top:12px"><select id="cdel-to" aria-label="Categoría de destino" style="flex:1;min-width:140px">${others.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select><button data-a="cdel-move">Mover los clubes ahí y eliminarla</button></div>` : ''}` : '<p>No tiene clubes.</p><div class="row"><span class="sp"></span><button data-a="close">Cancelar</button><button class="pri dng" data-a="cdel-all">Eliminar</button></div>'}`);
+      <button class="pri dng" style="width:100%" data-a="cdel-all">Eliminar la categoría y ${L.length > 1 ? `sus ${L.length} clubes` : 'su club'}</button>${others.length ? `<div class="row" style="margin-top:12px"><select id="cdel-to" aria-label="Categoría de destino" style="flex:1;min-width:140px">${others.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select><button data-a="cdel-move">Mover los clubes ahí y eliminarla</button></div>` : ''}` : '<p>No tiene clubes.</p><div class="row"><span class="sp"></span><button data-a="close">Cancelar</button><button class="pri dng" data-a="cdel-all">Eliminar</button></div>'}`); const { A } = C.local(ov);
     /* con los clubes eliminados se van todos sus partidos; si pasan a otra categoría, solo los que jugaron entre ellos */
     const wipe = async all => { if (!L.length) return true; try { await C.backup('antes'); } catch (e) { C.toast('No se pudo guardar una copia de seguridad, así que no se borró nada'); return false; } const k = $('#cdel-h', ov); if (k && k.checked) C.wipeHistory((a, b) => all ? ids.has(a) || ids.has(b) : ids.has(a) && ids.has(b)); return true; };
     const end = t => { C.db.cats = C.db.cats.filter(c => c !== cat); C.ensureDefaultCat(); if (!C.cat(C.cs.cat)) C.cs = { cat: null, tag: null, sec: false }; C.save(); C.close(ov); C.toast(t); catMgr(); };
@@ -258,7 +258,7 @@
     return `<div class="pl ${c.captain === p.id ? 'cap' : ''}" data-row="${p.id}"><span class="cpb ${c.captain === p.id ? 'on' : ''}" data-a="cap" data-pid="${p.id}" title="Capitán">C</span>
       <input data-c="pl" data-f="name" data-pid="${p.id}" value="${esc(p.name)}"${C.isVet(p) ? ' style="color:#ff9f1a;font-weight:700" title="Veterano: está pensando en el retiro"' : ''}><input type="number" min="1" max="99" data-c="pl" data-f="num" data-pid="${p.id}" value="${p.num || ''}" placeholder="Nº" title="Dorsal"><input type="number" min="15" max="45" data-c="pl" data-f="age" data-pid="${p.id}" value="${p.age}">
       <span>${C.flagH(p.nat)}</span><select data-c="pl" data-f="nat" data-pid="${p.id}">${C.natOpts(p.nat)}</select>
-      <select data-c="pl" data-f="pos" data-pid="${p.id}">${['ARQ', 'DEF', 'MED', 'DEL'].map(x => `<option ${x === p.pos ? 'selected' : ''}>${x}</option>`).join('')}</select>
+      <select data-c="pl" data-f="pos" data-pid="${p.id}">${C.POS.map(x => `<option ${x === p.pos ? 'selected' : ''}>${x}</option>`).join('')}</select>
       <span class="row" style="gap:4px;flex-wrap:nowrap"><input type="number" min="1" max="99" data-c="pl" data-f="ovr" data-pid="${p.id}" value="${p.ovr}" style="width:56px"${tip}>${inj}${can ? C.enBar(100 - (can[p.id] || 0)) : ''}</span>${starsHTML(p)}<span class="row" style="gap:2px;flex-wrap:nowrap"><button class="sm" data-a="pl-stats" data-pid="${p.id}" title="Estadísticas históricas" style="padding:3px 5px">📊</button><button class="sm dng" data-a="pl-del" data-pid="${p.id}" style="padding:3px 6px">✕</button></span></div>`;
   }
   function squadHTML(c) {
@@ -295,13 +295,13 @@
 
   A['sq-force'] = () => {
     const c = C.club(C.arg), v = C.clubMedia(c) || 60;
-    const ov = C.modal(`<h3>Forzar media del club${C.xBtn}</h3><p class="mut sm-t">Se ajusta la calidad de todos los jugadores (titulares y suplentes).</p><div class="row"><input type="range" min="1" max="100" value="${v}" id="fm-r" style="flex:1"><input type="number" min="1" max="99" value="${v}" id="fm-n" style="width:76px"></div><div class="row" style="margin-top:10px"><button class="pri" data-a="fm-go">Aplicar</button></div>`);
+    const ov = C.modal(`<h3>Forzar media del club${C.xBtn}</h3><p class="mut sm-t">Se ajusta la calidad de todos los jugadores (titulares y suplentes).</p><div class="row"><input type="range" min="1" max="100" value="${v}" id="fm-r" style="flex:1"><input type="number" min="1" max="99" value="${v}" id="fm-n" style="width:76px"></div><div class="row" style="margin-top:10px"><button class="pri" data-a="fm-go">Aplicar</button></div>`); const { A } = C.local(ov);
     const r = $('#fm-r', ov), n = $('#fm-n', ov); r.oninput = () => { n.value = r.value; }; n.oninput = () => { r.value = n.value; };
     A['fm-go'] = () => { C.forceMedia(c, +n.value); C.save(); C.close(ov); C.go('club', C.arg); C.toast('Media del club: ' + C.clubMedia(c)); };
   };
   A['sq-auto'] = () => {
     const sel = new Set(['rio']); const nats = {}; const c = C.club(C.arg), ST = () => Object.assign({}, C.NAME_STYLES, C.myStyles()); let fija = '';
-    const ov = C.modal('', 'w'); const draw = () => {
+    const ov = C.modal('', 'w'); const { A, I } = C.local(ov); const draw = () => {
       const union = [...new Set([...sel].flatMap(s => ST()[s].nats))];
       union.forEach(n => { if (nats[n] === undefined) nats[n] = true; });
       $('.md', ov).innerHTML = `<h3>✨ Autocompletar plantel${C.xBtn}</h3><p class="mut sm-t">Genera 18 jugadores (11 titulares + 7 suplentes) con nombres de la estética elegida, les pone dorsales según su posición y asigna al capitán al azar entre los titulares.</p>
@@ -337,7 +337,7 @@
       <div class="grid g2"><div><label for="mn-f">Lista de nombres</label><textarea id="mn-f" rows="9" placeholder="Uno por renglón o separados por comas" style="width:100%">${esc(v.f.join('\n'))}</textarea></div><div><label for="mn-l">Lista de apellidos</label><textarea id="mn-l" rows="9" placeholder="Uno por renglón o separados por comas" style="width:100%">${esc(v.l.join('\n'))}</textarea></div></div>
       <label class="row" style="color:var(--tx);margin:8px 0 2px"><input type="checkbox" id="mn-df" ${v.df ? 'checked' : ''}> Nombres dobles</label><label class="row" style="color:var(--tx);margin:2px 0"><input type="checkbox" id="mn-dl" ${v.dl ? 'checked' : ''}> Apellidos dobles</label><p class="mut sm-t" style="margin:2px 0 8px">Marcadas, más o menos la mitad de los jugadores combina dos de tu lista. Sin marcar, todos llevan uno solo.</p>
       <label for="mn-nat">Nacionalidad de estos jugadores</label><select id="mn-nat" style="width:100%">${C.natSorted(v.nat || 'AR')}</select>
-      <div class="row" style="margin-top:14px">${x ? '<button class="dng" data-a="mn-del">🗑️ Eliminar</button>' : ''}<span class="sp"></span><button data-a="close">Cancelar</button><button class="pri" data-a="mn-ok">Guardar</button></div>`, 'w');
+      <div class="row" style="margin-top:14px">${x ? '<button class="dng" data-a="mn-del">🗑️ Eliminar</button>' : ''}<span class="sp"></span><button data-a="close">Cancelar</button><button class="pri" data-a="mn-ok">Guardar</button></div>`, 'w'); const { A } = C.local(ov);
     A['mn-ok'] = () => {
       const n = $('#mn-n', ov).value.trim(), f = lista($('#mn-f', ov).value), l = lista($('#mn-l', ov).value); if (!n) { C.toast('Ponle un nombre al estilo'); $('#mn-n', ov).focus(); return; } if (!f.length || !l.length) { C.toast('Escribe al menos un nombre y un apellido'); return; }
       const o = { id: x ? x.id : 'my:' + C.uid(), n, f, l, df: $('#mn-df', ov).checked, dl: $('#mn-dl', ov).checked, nat: $('#mn-nat', ov).value }; if (x) Object.assign(x, o); else (C.db.myNames = C.db.myNames || []).push(o); C.save(); C.close(ov); C.toast('Estilo guardado'); done(o.id);
@@ -348,7 +348,7 @@
   /* ===================== DT ===================== */
   A.coach = el => {
     const c = C.club(el.dataset.id); if (!c.coach) c.coach = C.genCoach(c.players.length ? C.clubMedia(c) : 55, [{ id: 'rio' }]);
-    const ov = C.modal('', ''); const d = () => { const k = c.coach; $('.md', ov).innerHTML = `<h3>👔 Director técnico${C.xBtn}</h3>
+    const ov = C.modal('', ''); const { A, I } = C.local(ov); const d = () => { const k = c.coach; $('.md', ov).innerHTML = `<h3>👔 Director técnico${C.xBtn}</h3>
       <label>Nombre</label><input data-c="co" data-f="name" value="${esc(k.name)}" style="width:100%"><div class="row"><div style="flex:1"><label>Edad</label><input type="number" min="25" max="90" data-c="co" data-f="age" value="${k.age}" style="width:100%"></div><div style="flex:2"><label>Nacionalidad</label><select data-c="co" data-f="nat" style="width:100%">${C.natOpts(k.nat)}</select></div></div>
       <label>Nivel de experiencia</label><select data-c="co" data-f="exp" style="width:100%">${[5, 4, 3, 2, 1].map(i => `<option value="${i}" ${k.exp === i ? 'selected' : ''}>${'★'.repeat(i)} ${i} · ${EXP[i]}</option>`).join('')}</select>
       <label>Perfil táctico</label><select data-c="co" data-f="prof" style="width:100%">${['ofensivo', 'equilibrado', 'defensivo'].map(x => `<option ${k.prof === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
@@ -360,7 +360,7 @@
 
   /* ===================== Palmarés ===================== */
   A.trophies = el => {
-    const c = C.club(el.dataset.id); const ov = C.modal('', 'w'); const d = () => {
+    const c = C.club(el.dataset.id); const ov = C.modal('', 'w'); const { A, I } = C.local(ov); const d = () => {
       $('.md', ov).innerHTML = `<h3>🏆 Palmarés de ${esc(c.name)}${C.xBtn}</h3><p class="mut sm-t">Si un torneo se llama igual que un trofeo (sin importar mayúsculas) y activas “asociar al palmarés” al crearlo, el campeón sumará el título automáticamente.</p>
       ${c.trophies.map((t, i) => `<div class="row" style="margin-bottom:6px"><button class="tro-b" data-a="tr-img" data-i="${i}" title="${t.img ? 'Cambiar la imagen del trofeo' : 'Cargar una imagen del trofeo'}">${C.trophyIcon(t, 34)}</button>${t.img ? `<button class="sm" data-a="tr-noimg" data-i="${i}" title="Quitar la imagen y usar un emoji">😀</button>` : `<input value="${esc(t.emoji)}" style="width:54px" data-c="tr" data-i="${i}" data-f="emoji" title="Emoji">`}<input value="${esc(t.name)}" style="flex:2" data-c="tr" data-i="${i}" data-f="name"><input type="number" min="0" value="${t.n}" style="width:70px" data-c="tr" data-i="${i}" data-f="n" title="Cantidad"><input value="${esc(t.years || '')}" placeholder="Años (opcional)" style="flex:2" data-c="tr" data-i="${i}" data-f="years"><button class="sm dng" data-a="tr-del" data-i="${i}">✕</button></div>`).join('') || '<div class="mut">Sin títulos todavía.</div>'}
       <div class="row" style="margin-top:12px"><button class="pri" data-a="tr-add">+ Añadir título</button><select id="tr-tpl"><option value="">Plantilla de copas…</option>${C.TROPHY_TEMPLATES.map((t, i) => `<option value="${i}">${t.emoji} ${esc(t.name)}</option>`).join('')}</select><button class="sm" data-a="tr-tpl">Agregar plantilla</button></div>`;
@@ -374,7 +374,7 @@
 
   /* ===================== VS: clásicos e historiales ===================== */
   A.vs = el => {
-    const c = C.club(el.dataset.id); let tab = 'riv', kind = 'all'; let grp = 'all'; I['vs-grp'] = e => { grp = e.value; d(); }; const shown = new Set(); const ov = C.modal('', 'w');
+    const c = C.club(el.dataset.id); let tab = 'riv', kind = 'all'; let grp = 'all'; const shown = new Set(); const ov = C.modal('', 'w'); const { A, I } = C.local(ov); I['vs-grp'] = e => { grp = e.value; d(); };
     const rec = (b) => { const o = C.h2hGet(c.id, b, 'o'), f = C.h2hGet(c.id, b, 'f'); return kind === 'o' ? o : kind === 'f' ? f : o.map((x, i) => x + f[i]); };
     const d = () => {
       let body = '';
@@ -408,7 +408,7 @@
   C.canOf = c => { const s = (C.db.systems || []).find(s => s.can && s.fatiga !== false && (s.sq && s.sq[c.id] || s.comps.some(k => (k.teams || []).includes(c.id)))); return s ? C.Tourn.fatigue({ sys: s.id }, (s.sq && s.sq[c.id] || c).players) : null; };
   /** Barrita de energía de un jugador (100 = entero). Sin dato no se muestra */
   C.enBar = en => { if (en == null) return ''; const v = Math.round(C.clamp(en, 0, 100)); return `<span class="en ${v < 55 ? 'mal' : v < 75 ? 'med' : ''}" role="img" title="Cansancio ${100 - v} %" aria-label="Cansancio ${100 - v} %"><i style="width:${v}%"></i></span>`; };
-  C.lineupPanel = function (ad, host) {
+  C.lineupPanel = function (ad, host) { const { A, I } = C.local(host);
     let selTok = null, selBn = null;
     const render = () => {
       const g = ad.get(); const rows = C.FORMS[g.form]; const n = rows.length; let idx = 0; const toks = [];
@@ -428,7 +428,7 @@
     render(); return host._lu;
   };
   A['club-form'] = el => {
-    const c = C.club(el.dataset.id); C.ensureLineup(c); const ov = C.modal('<h3>📋 Formación de ' + esc(c.name) + C.xBtn + '</h3><div id="lu-h"></div><div id="lu-k"></div>', 'xl', () => { if (C.scr === 'club') C.go('club', c.id); });
+    const c = C.club(el.dataset.id); C.ensureLineup(c); const ov = C.modal('<h3>📋 Formación de ' + esc(c.name) + C.xBtn + '</h3><div id="lu-h"></div><div id="lu-k"></div>', 'xl', () => { if (C.scr === 'club') C.go('club', c.id); }); const { A, I } = C.local(ov);
     const byId = id => c.players.find(p => p.id === id), can = C.canOf(c), en = p => can ? 100 - (can[p.id] || 0) : null; let dtNote = '';
     A['lu-dt'] = () => {
       if (c.players.length < 11) { C.toast('El plantel necesita al menos 11 jugadores'); return; } const was = new Set(c.starters), p = C.coachPlan(c); c.formation = p.form; c.attitude = p.att; c.starters = p.xi; c.captain = p.captain; C.save();

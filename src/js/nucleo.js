@@ -93,7 +93,7 @@ globalThis.CLS = globalThis.CLS || {};
   C.fixClub = function (c) {
     const st = c.stadium = Object.assign(C.newStadium(c.name || ''), c.stadium || {}); if (!(st.cap > 0)) st.cap = 20000;
     ['players', 'starters', 'rivals', 'trophies'].forEach(k => { if (!Array.isArray(c[k])) c[k] = []; }); c.players = c.players.filter(p => p && p.id); ['rivals', 'trophies'].forEach(k => { c[k] = c[k].filter(isO); });
-    c.players.forEach(p => { if (!['ARQ', 'DEF', 'MED', 'DEL'].includes(p.pos)) p.pos = 'MED'; if (!(p.ovr > 0)) p.ovr = 50; if (!(p.age > 0)) p.age = 25; if (typeof p.nat !== 'string') p.nat = 'AR'; p.name = String(p.name || 'Jugador'); });
+    c.players.forEach(p => { if (!C.POS.includes(p.pos)) p.pos = 'MED'; if (!(p.ovr > 0)) p.ovr = 50; if (!(p.age > 0)) p.age = 25; if (typeof p.nat !== 'string') p.nat = 'AR'; p.name = String(p.name || 'Jugador'); });
     if (!Array.isArray(c.colors) || !c.colors.length) c.colors = ['#c1121f', '#ffffff']; if (!(c.members >= 0)) c.members = 20000; if (!C.FORMS[c.formation]) c.formation = '4-3-3'; if (!C.ATT[c.attitude]) c.attitude = 'posesion';
     need(c, ['idols', 'moves'], ['eco', 'acad', 'coach', 'crest', 'movOff', 'gala', 'kick']); if (c.kick) need(c.kick, ['pen', 'tl', 'co'], []); if (c.coach && !(C.FORMS[c.coach.fb] && C.FORMS[c.coach.fa])) delete c.coach.fc; if (c.gala && (!Array.isArray(c.gala.xi) || c.gala.xi.length !== 11 || !C.FORMS[c.gala.form] || !C.ATT[c.gala.att])) delete c.gala; if (c.eco && (!Number.isFinite(c.eco.cash) || !Array.isArray(c.eco.sponsors))) delete c.eco; if (c.acad && (!Array.isArray(c.acad.youth) || !Array.isArray(c.acad.scouts))) delete c.acad; if (c.crest && typeof c.crest.v !== 'string') c.crest = null;
     c.name = String(c.name || 'Club'); c.abbr = String(c.abbr || c.name.slice(0, 3).toUpperCase()); if (c.kit && !Array.isArray(c.kit.cols)) delete c.kit;
@@ -185,33 +185,17 @@ globalThis.CLS = globalThis.CLS || {};
   C.tierOf = ovr => C.TIERS.find(t => ovr <= t.max) || C.TIERS[8];
   C.tierIdx = ovr => C.TIERS.indexOf(C.tierOf(ovr));
 
-  /* ---------- Formaciones ---------- */
-  // filas de atrás hacia adelante: [posición, cantidad]
-  C.FORMS = {
-    '4-3-3': [['ARQ', 1], ['DEF', 4], ['MED', 3], ['DEL', 3]],
-    '4-4-2': [['ARQ', 1], ['DEF', 4], ['MED', 4], ['DEL', 2]],
-    '4-2-3-1': [['ARQ', 1], ['DEF', 4], ['MED', 2], ['MED', 3], ['DEL', 1]],
-    '4-2-4': [['ARQ', 1], ['DEF', 4], ['MED', 2], ['DEL', 4]],
-    '3-5-2': [['ARQ', 1], ['DEF', 3], ['MED', 5], ['DEL', 2]],
-    '5-3-2': [['ARQ', 1], ['DEF', 5], ['MED', 3], ['DEL', 2]],
-    '4-5-1': [['ARQ', 1], ['DEF', 4], ['MED', 5], ['DEL', 1]],
-    '3-4-3': [['ARQ', 1], ['DEF', 3], ['MED', 4], ['DEL', 3]]
-  };
-  /** Cuánto rinde un jugador fuera de su puesto: más lejos, mucho menos. Un delantero de 70 en el arco queda en 13 */
-  const PI = { ARQ: 0, DEF: 1, MED: 2, DEL: 3 };
-  C.posMul = (pos, sl) => { if (!sl || !pos || pos === sl) return 1; const d = Math.abs(PI[pos] - PI[sl]); return pos === 'ARQ' || sl === 'ARQ' ? [1, 0.32, 0.25, 0.19][d] : [1, 0.82, 0.62][d]; };
-  C.posOvr = (p, sl) => Math.round(p.ovr * C.posMul(p.pos, sl));
-  C.slotsOf = f => { const o = []; C.FORMS[f].forEach(r => { for (let i = 0; i < r[1]; i++) o.push(r[0]); }); return o; };
+  /* Puestos, formaciones, rivalidades y qué actitud le gana a cuál los pone el motor (C.abreMotor). Acá quedan los textos */
   C.ATT = {
-    directo: { n: 'Juego directo', i: '🚀', d: 'Pelotazos y balones largos hacia los delanteros.', gana: ['presion', 'offside'], por: 'La pelota larga salta la presión y encuentra espacio a la espalda.' },
-    posesion: { n: 'Posesión', i: '🔁', d: 'Mucho toqueteo.', gana: ['repliegue', 'zonal'], por: 'Mueve la pelota hasta abrir a los que se encierran.' },
-    contra: { n: 'Contraataque', i: '⚡', d: 'Transiciones rápidas tras recuperar la pelota.', gana: ['presion', 'offside'], por: 'Sale rápido cuando el rival se adelanta.' },
-    presion: { n: 'Presión alta', i: '🔥', d: 'Asediar al rival en su campo para robar cerca del área.', gana: ['posesion', 'zonal'], por: 'No deja salir jugando.' },
-    superp: { n: 'Superposición', i: '↗️', d: 'Laterales que suben por las bandas para generar amplitud y centros.', gana: ['bajo', 'repliegue'], por: 'Ensancha la cancha y encuentra huecos por afuera.' },
-    repliegue: { n: 'Repliegue', i: '🛡️', d: 'Los jugadores se posicionan detrás del balón a defender.', gana: ['contra', 'directo'], por: 'No regala espacios para correr.' },
-    zonal: { n: 'Marcaje zonal', i: '🧱', d: 'Seguir a un jugador o defender en zona.', gana: ['superp', 'directo'], por: 'Cubre las bandas y gana de arriba.' },
-    bajo: { n: 'Bloque bajo', i: '🏰', d: 'Equipo replegado esperando al rival.', gana: ['posesion', 'contra'], por: 'Cierra los caminos por el medio.' },
-    offside: { n: 'Fuera de juego', i: '🚩', d: 'Defensa adelantada para dejar aislados a los delanteros rivales.', gana: ['superp', 'bajo'], por: 'Achica la cancha y lo encierra lejos del arco.' }
+    directo: { i: '🚀', d: 'Pelotazos y balones largos hacia los delanteros.', por: 'La pelota larga salta la presión y encuentra espacio a la espalda.' },
+    posesion: { i: '🔁', d: 'Mucho toqueteo.', por: 'Mueve la pelota hasta abrir a los que se encierran.' },
+    contra: { i: '⚡', d: 'Transiciones rápidas tras recuperar la pelota.', por: 'Sale rápido cuando el rival se adelanta.' },
+    presion: { i: '🔥', d: 'Asediar al rival en su campo para robar cerca del área.', por: 'No deja salir jugando.' },
+    superp: { i: '↗️', d: 'Laterales que suben por las bandas para generar amplitud y centros.', por: 'Ensancha la cancha y encuentra huecos por afuera.' },
+    repliegue: { i: '🛡️', d: 'Los jugadores se posicionan detrás del balón a defender.', por: 'No regala espacios para correr.' },
+    zonal: { i: '🧱', d: 'Seguir a un jugador o defender en zona.', por: 'Cubre las bandas y gana de arriba.' },
+    bajo: { i: '🏰', d: 'Equipo replegado esperando al rival.', por: 'Cierra los caminos por el medio.' },
+    offside: { i: '🚩', d: 'Defensa adelantada para dejar aislados a los delanteros rivales.', por: 'Achica la cancha y lo encierra lejos del arco.' }
   };
   /** Contra qué actitudes saca ventaja cada una y cuáles la castigan. Los números están en el motor (partido.rs) */
   C.attVs = k => { const n = l => l.map(x => C.ATT[x].n).join(' y '); return `<div class="at-v"><span class="ok">▲ Le conviene contra ${n(C.ATT[k].gana)}</span><span class="mal">▼ La castigan ${n(Object.keys(C.ATT).filter(x => C.ATT[x].gana.includes(k)))}</span></div>`; };
@@ -236,5 +220,4 @@ globalThis.CLS = globalThis.CLS || {};
   C.h2hAdd = (a, b, kind, ga, gb, sign) => {
     const d = sign || 1; const v = C.h2hGet(a, b, kind); const i = ga > gb ? 0 : ga === gb ? 1 : 2; v[i] = Math.max(0, v[i] + d); C.h2hSet(a, b, kind, v);
   };
-  C.rivalry = (a, b) => { const ca = C.club(a), cb = C.club(b); let l = 0; if (ca) (ca.rivals || []).forEach(r => { if (r.id === b) l = Math.max(l, r.lv); }); if (cb) (cb.rivals || []).forEach(r => { if (r.id === a) l = Math.max(l, r.lv); }); return l; };
 })(globalThis.CLS);

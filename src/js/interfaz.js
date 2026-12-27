@@ -55,6 +55,8 @@
     ov.addEventListener('mousedown', e => { if (e.target === ov && !ov._lock) C.close(ov); });
     $('#modals').appendChild(ov); return ov;
   };
+  /** Acciones propias de una ventana o de una parte de ella: const { A, I } = C.local(ov). No pisan a las de otra y se van con ella al cerrarla. Las que no define son las del juego */
+  C.local = el => el._h = el._h || { A: Object.create(A), I: Object.create(I) };
   C.close = function (ov) { ov = ov || $('#modals').lastElementChild; if (!ov) return; ov.remove(); if (ov._close) ov._close(); };
   A.close = el => C.close(el.closest('.ov'));
   C.xBtn = '<button class="x ic sm" data-a="close">✕</button>';
@@ -70,7 +72,7 @@
   /* ---------- Selector de clubes (por categorías, como carpetas) ---------- */
   C.pickClubs = function (o) {
     const sel = new Set(o.pre || []); const ex = new Set(o.exclude || []); const used = new Set(o.used || []); let q = '', hideUsed = false; const sec = {}, opn = new Map();
-    const ov = C.modal('', 'w'), isOpen = k => q || (opn.has(k) ? opn.get(k) : o.open) ? 'open' : '';
+    const ov = C.modal('', 'w'), isOpen = k => q || (opn.has(k) ? opn.get(k) : o.open) ? 'open' : ''; const { A } = C.local(ov);
     const draw = () => {
       if (!q) $$('details[data-k]', ov).forEach(d => opn.set(d.dataset.k, d.open));
       const cats = C.db.cats.map(cat => {
@@ -107,7 +109,7 @@
   /** Campo para escribir un club: C.clubAuto(ventana) le agrega la lista. attrs = atributos del input */
   C.clubInput = (value, attrs) => `<span class="clu"><input value="${esc(value || '')}" data-club role="combobox" aria-expanded="false" aria-autocomplete="list" autocomplete="off" ${attrs}><button type="button" class="clu-b" data-a="clu-all" tabindex="-1" aria-label="Ver todos los clubes">${C.CHEV}</button></span>`;
   /** Lista de clubes de los campos C.clubInput de una ventana: aparece al escribir (Tab o Enter ponen el marcado) o con la flecha, que muestra todos. first = ids que van arriba */
-  C.clubAuto = (ov, first) => {
+  C.clubAuto = (ov, first) => { const { A } = C.local(ov);
     const own = new Set(first || []), all = C.db.clubs.map(c => ({ c, k: C.norm(c.name), o: own.has(c.id) ? 0 : 1 })).sort((a, b) => a.o - b.o || a.c.name.localeCompare(b.c.name)); let pop = null, inp = null, L = [], hl = -1, shown = 0;
     const close = () => { if (!pop) return; pop.remove(); pop = null; inp.setAttribute('aria-expanded', 'false'); };
     const more = () => { pop.insertAdjacentHTML('beforeend', L.slice(shown, shown + 60).map((x, i) => `<div class="it" role="option" aria-selected="false" data-n="${shown + i}">${C.crest(x.c, 22)}<span>${esc(x.c.name)}</span></div>`).join('')); shown = Math.min(L.length, shown + 60); };
@@ -174,9 +176,10 @@
   /* si una acción falla, se avisa: un botón nunca queda mudo */
   C.oops = e => { console.error(e); C.toast('⚠️ Algo falló: ' + (e && e.message || e), 7000); };
   const run = (f, t, e) => { try { const r = f(t, e); if (r && r.catch) r.catch(C.oops); } catch (x) { C.oops(x); } };
-  document.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (!t || !A[t.dataset.a]) return; run(A[t.dataset.a], t, e); });
-  document.addEventListener('change', e => { const t = e.target.closest('[data-c]'); if (t && I[t.dataset.c]) run(I[t.dataset.c], t, e); });
-  document.addEventListener('input', e => { const t = e.target.closest('[data-i]'); if (t && I[t.dataset.i]) run(I[t.dataset.i], t, e); });
+  /** Acción de un botón o campo: primero las de su ventana y después las del juego */
+  C.accion = (t, k, n) => { for (let e = t; e; e = e.parentElement) if (e._h && Object.keys(e._h[k]).includes(n)) return e._h[k][n]; return C[k][n]; };
+  const oye = (ev, d, k) => document.addEventListener(ev, e => { const t = e.target.closest(`[data-${d}]`), f = t && C.accion(t, k, t.dataset[d]); if (f) run(f, t, e); });
+  oye('click', 'a', 'A'); oye('change', 'c', 'I'); oye('input', 'i', 'I');
   A.back = () => C.go('menu');
   A.go = el => {
     const go = () => C.go(el.dataset.s, el.dataset.arg ? JSON.parse(el.dataset.arg) : undefined), mc = C.mc;

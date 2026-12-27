@@ -19,7 +19,7 @@
     const c = C.club(C.arg);
     const ov = C.modal(`<h3>📋 Cargar plantel${C.xBtn}</h3><p class="mut sm-t">Una línea por jugador, con este formato:<br><code>* C, Lisandro López, 1, 26, AR, ARQ, 81</code><br>Capitán (C o cualquier otra letra, por ejemplo X para no capitán), nombre, dorsal, edad, nacionalidad (sigla o nombre), posición (ARQ, DEF, MED, DEL) y media. Los primeros 11 son titulares.</p>
       <textarea id="sq-txt" rows="14" style="width:100%;font-family:monospace" placeholder="* C, Lisandro López, 1, 26, AR, ARQ, 81&#10;* X, Nombre Apellido, 4, 24, UY, DEF, 74"></textarea>
-      <div class="row" style="margin-top:8px"><button class="pri" data-a="sq-load-go" data-m="r">Reemplazar plantel</button><button data-a="sq-load-go" data-m="a">Agregar al plantel</button></div><div id="sq-err" class="sm-t" style="color:var(--bad);margin-top:6px"></div>`, 'w');
+      <div class="row" style="margin-top:8px"><button class="pri" data-a="sq-load-go" data-m="r">Reemplazar plantel</button><button data-a="sq-load-go" data-m="a">Agregar al plantel</button></div><div id="sq-err" class="sm-t" style="color:var(--bad);margin-top:6px"></div>`, 'w'); const { A } = C.local(ov);
     A['sq-load-go'] = el => {
       const r = C.parseSquad($('#sq-txt', ov).value); if (r.errs.length) { $('#sq-err', ov).innerHTML = r.errs.slice(0, 8).map(esc).join('<br>'); return; } if (!r.list.length) { $('#sq-err', ov).textContent = 'No hay jugadores para cargar.'; return; }
       const was = new Set(c.players.map(p => p.id)); C.applySquad(c, r.list, el.dataset.m === 'r'); C.toast(`${r.list.length} jugadores cargados`); if (el.dataset.m === 'a') C.lateAdd(c, c.players.filter(p => !was.has(p.id))); C.save(); C.close(ov); C.go('club', C.arg);
@@ -32,12 +32,12 @@
   A['sq-timp'] = () => {
     const c = C.club(C.arg); const ts = C.db.tourns.filter(t => t.teams.includes(c.id));
     const ov = C.modal(`<h3>📈 Importar stats de un torneo${C.xBtn}</h3><p class="mut sm-t">La media actual del editor es <b>${C.clubMedia(c)}</b>. Elige un torneo y se ajustará la calidad de todos los jugadores a la media que ${esc(c.name)} tiene allí (TEAM POWER).</p>
-      ${ts.map(t => `<div class="row" style="margin:4px 0"><span class="nowrap" style="flex:1">${esc(t.name)} ${esc(t.season)}</span><b>${Math.round(Tn.power(t, c.id))}</b><button class="sm pri" data-a="sq-timp-go" data-id="${t.id}">Importar</button></div>`).join('') || '<div class="mut">Este club no está en ningún torneo creado.</div>'}`);
+      ${ts.map(t => `<div class="row" style="margin:4px 0"><span class="nowrap" style="flex:1">${esc(t.name)} ${esc(t.season)}</span><b>${Math.round(Tn.power(t, c.id))}</b><button class="sm pri" data-a="sq-timp-go" data-id="${t.id}">Importar</button></div>`).join('') || '<div class="mut">Este club no está en ningún torneo creado.</div>'}`); const { A } = C.local(ov);
     A['sq-timp-go'] = el => { const t = C.db.tourns.find(x => x.id === el.dataset.id); C.forceMedia(c, Math.round(Tn.power(t, c.id))); C.save(); C.close(ov); C.toast('Media importada: ' + C.clubMedia(c)); C.go('club', C.arg); };
   };
   /* ---------- Bendiciones (solo menú DEV) ---------- */
   const TG = { champion: 'Campeón', runner: 'Subcampeón', semi: 'Semifinalista', quarter: 'Cuartos de final', r16: 'Octavos de final', out: 'Eliminado en grupos / primera ronda' };
-  C.devBless = function (ov) {
+  C.devBless = function (ov) { const { A } = C.local(ov);
     if (!C.admin) return; const host = $('#dv-bl', ov); let pick = null;
     const draw = () => {
       C.db.bless = C.db.bless || [];

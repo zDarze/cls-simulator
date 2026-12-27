@@ -2,11 +2,11 @@
 (function (C) {
   'use strict';
   const M = globalThis.clsMotor, E = C.E = M.llama, H = M.anfitrion;
-  C.abreMotor = async () => { await M.listo; E('raiz', C); };
+  C.abreMotor = async () => { await M.listo; E('raiz', C); const { pos, formas, act } = E('reglas'); C.POS = pos; C.FORMS = formas; act.forEach(({ id, n, gana }) => Object.assign(C.ATT[id], { n, gana })); };
   H.save = () => C.save(); H.club = id => C.club(id);
   /** Funciones que resuelve el motor con el mismo nombre y los mismos datos */
   C.enMotor = (o, ...ns) => ns.forEach(n => { o[n] = (...a) => E(n, ...a); });
-  C.enMotor(C, 'forceMedia', 'genSquad', 'genCoach', 'nameFor', 'ensureLineup', 'coachPlan', 'rollWeather', 'rollRef', 'prepareSetup', 'quickSim', 'streak');
+  C.enMotor(C, 'forceMedia', 'genSquad', 'genCoach', 'nameFor', 'ensureLineup', 'coachPlan', 'rollWeather', 'rollRef', 'prepareSetup', 'quickSim', 'streak', 'slotsOf', 'posOvr', 'rivalry');
   const suelta = new FinalizationRegistry(h => E('m_suelta', h));
   /** Partido en vivo: el estado se lee de este objeto, que el motor actualiza después de cada paso */
   C.Match = class Match {

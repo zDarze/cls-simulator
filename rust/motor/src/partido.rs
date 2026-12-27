@@ -494,7 +494,7 @@ impl Partido {
     pub fn permuta(&mut self, s: usize, i: usize, j: usize) -> bool { let n = self.t[s].xi.len(); if i >= n || j >= n { return false; } let (a, b) = (self.t[s].xi[i], self.t[s].xi[j]); let x = self.pl[a].sl; self.pl[a].sl = self.pl[b].sl; self.pl[b].sl = x; self.t[s].xi.swap(i, j); self.recalc(); true }
     pub fn actitud(&mut self, s: usize, a: &V) { self.t[s].prox = act_de(a); self.recalc(); }
     pub fn formacion(&mut self, s: usize, form: &V) {
-        if !g!((raiz()).FORMS).get(form).t() { return; } let xi = self.t[s].xi.clone(); let mut us = vec![]; let mut nx = vec![]; for sl in puestos(form).into_iter().take(xi.len()) { let l: Vec<usize> = xi.iter().copied().filter(|i| !us.contains(i)).collect(); if let Some(c) = self.mayor(l, |i| self.pl[i].ovr - 1000.0 * lejos(self.pl[i].pos, sl) as f64) { us.push(c); self.pl[c].sl = Some(sl); nx.push(c); } }
+        if forma(form).is_none() { return; } let xi = self.t[s].xi.clone(); let mut us = vec![]; let mut nx = vec![]; for sl in puestos(form).into_iter().take(xi.len()) { let l: Vec<usize> = xi.iter().copied().filter(|i| !us.contains(i)).collect(); if let Some(c) = self.mayor(l, |i| self.pl[i].ovr - 1000.0 * lejos(self.pl[i].pos, sl) as f64) { us.push(c); self.pl[c].sl = Some(sl); nx.push(c); } }
         self.t[s].xi = nx; self.t[s].form = form.clone(); self.recalc();
     }
     /* ---------- Resumen y reflejo en la interfaz ---------- */

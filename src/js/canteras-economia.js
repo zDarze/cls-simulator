@@ -25,7 +25,7 @@
   C.acadWait = (s, id) => { const u = (s.acadRen || {})[id]; return u ? Math.max(0, u + C.ACAD_GAP - s.season) : 0; };
   C.academyModal = (c, s, after, libre) => {
     const a = acadOf(c); if (!a.youth.length) fillAcad(c, a);
-    const ov = C.modal('', 'w', after); const d = () => {
+    const ov = C.modal('', 'w', after); const { A, I } = C.local(ov); const d = () => {
       const e = bestScout(a), E = C.ecoOf(c), cost = Tn.acadCost(a.lv);
       $('.md', ov).innerHTML = `<h3>🧒 Cantera · ${esc(c.name)}${C.xBtn}</h3>
       <div class="row" style="gap:8px;flex-wrap:wrap"><div style="flex:2;min-width:180px"><label>Nombre del predio</label><input data-c="ac-name" value="${esc(a.name)}" style="width:100%"></div><div style="flex:1;min-width:150px"><label>Nivel (1-15): <b>${a.lv}</b> · ${TIERN(a.lv)}</label><input type="range" min="1" max="15" value="${a.lv}" data-i="ac-lv" style="width:100%"></div></div>
@@ -52,7 +52,7 @@
   const spons = c => ((C.ecoOf(c).sponsors) || []);
   A['eco-open'] = () => {
     const c = C.club(C.arg), s = C.ecoSys(c), e = C.ecoOf(c); let tab = 'res';
-    const ov = C.modal('', 'w'); const d = () => {
+    const ov = C.modal('', 'w'); const { A, I } = C.local(ov); const d = () => {
       const L = e.last, tabs = [['res', '💰 Resumen'], ['pl', '👥 Valores'], ['sp', '🤝 Sponsors'], ['pr', '🏛️ Presidente']];
       let body = '';
       if (tab === 'res') body = `<div class="grid g2"><div class="card"><div class="b sm-t">Dinero disponible</div><div style="font-size:24px;font-weight:800;color:${e.cash < 0 ? 'var(--bad)' : 'var(--ok)'}">${money(e.cash)}</div><div class="mut sm-t">Deudas: <b>${money(e.debt)}</b></div></div>
@@ -98,7 +98,7 @@
   /** Media del mejor jugador que se paga con esa plata (en millones) */
   const buys = v => { let o = 1; while (o < 99 && C.pBase(o + 1) <= v * 1e6) o++; return o; };
   A['pz-cal'] = () => {
-    const s = C.arg.sys, K = Tn.calibrate(s), L = s.comps.filter(c => K[c.id]); if (!L.length) { C.toast('Primero elige los clubes de cada competición'); return; } const ov = C.modal('', 'xl'), same = c => C.PRIZES.every(([k]) => (c.prize || {})[k] === K[c.id].v[k]), M = v => '$' + String(v).replace('.', ',') + ' M';
+    const s = C.arg.sys, K = Tn.calibrate(s), L = s.comps.filter(c => K[c.id]); if (!L.length) { C.toast('Primero elige los clubes de cada competición'); return; } const ov = C.modal('', 'xl'), same = c => C.PRIZES.every(([k]) => (c.prize || {})[k] === K[c.id].v[k]), M = v => '$' + String(v).replace('.', ',') + ' M'; const { A } = C.local(ov);
     const d = () => { $('.md', ov).innerHTML = `<h3>🎯 Premios recomendados${C.xBtn}</h3><p class="mut sm-t" style="max-width:75ch">Salen del nivel de los clubes de cada torneo y de su importancia. Están pensados para que los grandes puedan ir por figuras: lo que gana el campeón paga buena parte de un jugador mejor que los que ya tiene.</p>
       <div class="statscroll pz-w"><table class="tbl pz-t"><tr><th class="l">Competición</th>${C.PRIZES.map(([, l]) => `<th>${l}</th>`).join('')}<th class="l">El campeón puede fichar</th><th></th></tr>${L.map(c => { const x = K[c.id], cash = wageRef(x.m) * 0.6 / 1e6; return `<tr><td class="l"><span class="fv-t">${C.compBadge(c, 28)}<span class="cmp-n"><b>${esc(c.name)}</b><small>Importancia ${c.imp || 5} · media de los mejores ${Math.round(x.m)}</small></span></span></td>${C.PRIZES.map(([k]) => { const now = (c.prize || {})[k]; return `<td><b>${M(x.v[k])}</b>${now != null && now !== x.v[k] ? `<small>ahora ${M(now)}</small>` : ''}</td>`; }).join('')}<td class="l"><b>Media ${buys(x.v.champ)}</b><small>Con su caja habitual, hasta ${buys(x.v.champ + cash)}</small></td><td>${same(c) ? '<span class="pz-ok">✓ En uso</span>' : `<button class="sm" data-a="pz-use" data-id="${c.id}">Usar</button>`}</td></tr>`; }).join('')}</table></div>
       <div class="row" style="margin-top:14px"><button data-a="pz-auto" ${s.comps.some(c => Object.keys(c.prize || {}).length) ? '' : 'disabled'}>↺ Volver a los automáticos</button><span class="sp"></span><button class="pri" data-a="pz-use" ${L.every(same) ? 'disabled' : ''}>Usar todos estos valores</button></div>`; }; d();
@@ -111,7 +111,7 @@
   C.askBankrupt = function (s, auto) {
     const bk = (s.bank || []).filter(id => C.club(id)); s.bank = []; if (!bk.length) return;
     if (auto) { bk.forEach(id => E('bankrupt', s, id, 0)); return; }
-    const ov = C.modal(`<h3>🏚️ Quiebra${C.xBtn}</h3><p class="mut sm-t">Estos clubes están en bancarrota. Elige su destino.</p>${bk.map(id => `<div class="card" style="margin:6px 0"><div class="row">${crest(id, 28)}<b style="flex:1">${esc(cn(id))}</b><span class="pill">Deuda ${money(C.ecoOf(C.club(id)).debt)}</span></div><div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="sm" data-a="bk-1" data-id="${id}">1 · Colecta de hinchas</button><button class="sm" data-a="bk-2" data-id="${id}">2 · Se vuelve SAD</button><button class="sm dng" data-a="bk-3" data-id="${id}">3 · Desafiliación</button></div></div>`).join('')}`);
+    const ov = C.modal(`<h3>🏚️ Quiebra${C.xBtn}</h3><p class="mut sm-t">Estos clubes están en bancarrota. Elige su destino.</p>${bk.map(id => `<div class="card" style="margin:6px 0"><div class="row">${crest(id, 28)}<b style="flex:1">${esc(cn(id))}</b><span class="pill">Deuda ${money(C.ecoOf(C.club(id)).debt)}</span></div><div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="sm" data-a="bk-1" data-id="${id}">1 · Colecta de hinchas</button><button class="sm" data-a="bk-2" data-id="${id}">2 · Se vuelve SAD</button><button class="sm dng" data-a="bk-3" data-id="${id}">3 · Desafiliación</button></div></div>`).join('')}`); const { A } = C.local(ov);
     const done = e => { e.closest('.card').remove(); C.save(); if (!ov.querySelector('.card')) { C.close(ov); C.go('lview', C.arg); } };
     [1, 2, 3].forEach(n => { A['bk-' + n] = e => { E('bankrupt', s, e.dataset.id, n); done(e); }; });
   };
@@ -120,7 +120,7 @@
   A['lv-eco'] = el => {
     const s = C.arg.sys; const ids = clubIds(s); ids.forEach(id => { const c = C.club(id), a = acadOf(c); C.ecoOf(c); if (!a.youth.length) fillAcad(c, a); }); s.free = s.free || []; let tab = (el && el.dataset.t) || 'fin', div = (Tn.divs(s)[0] || {}).id, sel = { b: ids[0], s: ids[1] || ids[0], p: null, type: 'buy' };
     const inDiv = id => Tn.inDiv(s, div, id), here = () => ids.filter(inDiv), chk = (k, l) => `<label class="row" style="margin:0 0 8px;color:var(--tx)"><input type="checkbox" data-c="eco-auto" data-k="${k}" ${s[k] ? 'checked' : ''}> ${l}</label>`;
-    const ov = C.modal('', 'xl', () => { if (C.scr === 'lview') C.go('lview', C.arg); }); const d = () => {
+    const ov = C.modal('', 'xl', () => { if (C.scr === 'lview') C.go('lview', C.arg); }); const { A, I } = C.local(ov); const d = () => {
       const keep = (ov.querySelector('.eco-scr') || {}).scrollTop || 0;
       const tabs = [['fin', '💰 Finanzas'], ['man', '🤝 Fichajes manuales'], ['free', '🆓 Libres'], ['sp', '🏷️ Contratos con marcas'], ['inj', '🩹 Lesionados'], ['ca', '🧒 Canteras']]; let body = '';
       if (tab === 'fin') body = `${C.divBar(s, div, 'eco-div')}<div class="eco-scr" style="max-height:56vh;overflow:auto"><table class="tbl eco-t"><tr><th class="l">Club</th><th>Caja</th><th>Deuda</th><th>Balance anual</th><th>Presidente</th><th>Estado</th></tr>${here().map(id => { const e = C.ecoOf(C.club(id)); return `<tr><td class="l">${crest(id, 18)} ${esc(cn(id))}</td><td>${money(e.cash)}</td><td>${money(e.debt)}</td><td>${e.last ? money(e.last.bal) : '—'}</td><td>${'★'.repeat(e.pres.q)}</td><td>${e.status === 'ok' ? '✅' : e.status === 'warn' ? '⚠️' : '🔴 ' + esc(e.msg || '')}</td></tr>`; }).join('')}</table></div>`;

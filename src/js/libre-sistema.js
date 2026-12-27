@@ -25,7 +25,7 @@
   /* ---------- Retiros ---------- */
   A['lv-ret'] = () => {
     const s = SYS(); const ids = clubIds(s); let div = (Tn.divs(s)[0] || {}).id; const seen = id => Tn.inDiv(s, div, id);
-    const ov = C.modal('', 'w', () => { if (C.scr === 'lview') C.go('lview', C.arg); }); const d = () => { const all = Tn.retireList(s), L = all.filter(x => seen(x.id));
+    const ov = C.modal('', 'w', () => { if (C.scr === 'lview') C.go('lview', C.arg); }); const { A, I } = C.local(ov); const d = () => { const all = Tn.retireList(s), L = all.filter(x => seen(x.id));
       $('.md', ov).innerHTML = `<h3>👴 Retiros — ${Tn.sysLab(s).toLowerCase()}${C.xBtn}</h3><p class="mut sm-t">Jugadores veteranos de baja media que quieren retirarse. Elige a quién reemplazar por un juvenil.</p>${C.divBar(s, div, 'rt-div', t => all.filter(x => t.includes(x.id)).length)}
       <div class="row" style="gap:6px"><button class="sm pri" data-a="rt-all" ${L.length ? '' : 'disabled'}>Reemplazar a ${div === '*' ? 'todos' : 'los de esta división'} (${L.length})</button><button class="sm" data-a="rt-none">Terminar: los demás siguen jugando</button></div>
       ${s.eco ? `<div class="card" style="margin-top:8px"><div class="b sm-t">🧒 Clubes que buscan juveniles en su cantera (si no, se genera uno)</div><div style="max-height:18vh;overflow:auto">${ids.filter(seen).map(id => { const a = C.club(id).acad; return `<label class="row" style="color:var(--tx);margin:2px 0"><input type="checkbox" data-c="rt-ac" data-id="${id}" ${(s.useAcad || {})[id] === false ? '' : 'checked'}> ${esc(cn(id))} <span class="mut sm-t">${a ? a.youth.length + ' juveniles' : 'sin cantera'}</span></label>`; }).join('')}</div></div>` : ''}<div style="max-height:56vh;overflow:auto;margin-top:8px">${L.map(x => `<div class="row" style="gap:8px;margin:3px 0">${crest(x.id, 20)}<span class="nowrap" style="width:150px">${esc(cn(x.id))}</span><b style="flex:1">${C.flagH(x.p.nat)} ${esc(x.p.name)}</b><span class="pill">${x.p.pos} · ${x.p.age} años · ${x.p.ovr}</span><button class="sm" data-a="rt-one" data-c="${x.id}" data-p="${x.p.id}">Reemplazar</button></div>`).join('') || '<div class="mut" style="padding:10px 0">Nadie quiere retirarse en esta división.</div>'}</div>`; }; d();
@@ -37,7 +37,7 @@
   };
   A['lv-sq'] = () => {
     const s = SYS(); const ids = Object.keys(s.sq || {}).filter(id => C.club(id));
-    C.modal(`<h3>📥 Importar plantel del sistema${C.xBtn}</h3><p class="mut sm-t">Copia el plantel que tiene el club dentro de este sistema a “Clubes y categorías” (reemplaza el plantel guardado).</p>${ids.map(id => `<div class="row" style="gap:8px;margin:4px 0">${crest(id, 22)}<b style="flex:1">${esc(cn(id))}</b><span class="mut sm-t">media ${Math.round(C.avg(s.sq[id].players.map(p => p.ovr)))}</span><button class="sm" data-a="sq-imp" data-id="${id}">Importar</button></div>`).join('') || '<div class="mut">Todavía no hay cambios de plantel en este sistema.</div>'}`, 'w');
+    const { A } = C.local(C.modal(`<h3>📥 Importar plantel del sistema${C.xBtn}</h3><p class="mut sm-t">Copia el plantel que tiene el club dentro de este sistema a “Clubes y categorías” (reemplaza el plantel guardado).</p>${ids.map(id => `<div class="row" style="gap:8px;margin:4px 0">${crest(id, 22)}<b style="flex:1">${esc(cn(id))}</b><span class="mut sm-t">media ${Math.round(C.avg(s.sq[id].players.map(p => p.ovr)))}</span><button class="sm" data-a="sq-imp" data-id="${id}">Importar</button></div>`).join('') || '<div class="mut">Todavía no hay cambios de plantel en este sistema.</div>'}`, 'w'));
     A['sq-imp'] = e => C.confirm('¿Reemplazar el plantel guardado de este club por el del sistema?', () => { const c = C.club(e.dataset.id), o = s.sq[c.id]; c.players = C.deep(o.players); c.starters = o.starters.slice(); c.captain = o.captain; C.save(); C.toast('Plantel importado'); }, 'Importar');
   };
 
@@ -56,7 +56,7 @@
     const end = Tn.sysReady(s), { Z } = Tn.direct(s), name = id => (s.comps.find(c => c.id === id) || { name: '?' }).name;
     const B = s.links.filter(l => l.type === 'prom').map(l => ({ l, li: s.links.indexOf(l), U: Z.up(l).reverse(), W: Z.low(l) })), fill = () => { const z = Tn.direct(Object.assign({}, s, { promPick: null })).Z; B.forEach(b => { b.P = z.prom(b.l); }); };
     fill(); if (s.promPick) B.forEach(b => { const p = s.promPick[b.li], ok = p && p.filter(([a, c]) => b.U.includes(a) && b.W.includes(c)).map(x => x.slice()); if (p && (ok.length || !p.length)) b.P = ok; });
-    const used = () => new Set(B.flatMap(b => b.P.flat())), ov = C.modal('', 'w');
+    const used = () => new Set(B.flatMap(b => b.P.flat())), ov = C.modal('', 'w'); const { A, I } = C.local(ov);
     const sel = (b, bi, i, k) => { const U = used(), v = b.P[i][k]; return `<select data-c="pe" data-b="${bi}" data-i="${i}" data-k="${k}" aria-label="Club de ${esc(name(k ? b.l.to : b.l.from))}, cruce ${i + 1}">${(k ? b.W : b.U).map(id => `<option value="${id}" ${id === v ? 'selected' : ''}>${esc(cn(id))}${U.has(id) && id !== v ? ' (ya juega)' : ''}</option>`).join('')}</select>`; };
     const d = () => { const U = used(); $('.md', ov).innerHTML = `<h3>🔀 Clubes de la promoción${C.xBtn}</h3><p class="mut sm-t">${end ? 'Empieza con los que salen de las tablas. Cambia los que quieras: no aparecen los que ya ascendieron, descendieron o juegan un reducido.' : 'La temporada sigue en juego: las tablas pueden cambiar. Si un club que elegiste termina ascendiendo o descendiendo directo, te vamos a pedir que revises el cruce.'}</p>
       ${B.map((b, bi) => { const room = b.U.some(x => !U.has(x)) && b.W.some(x => !U.has(x)); return `<div class="mini pre"><div class="pe-h"><b>${esc(name(b.l.from))}</b><span class="mut sm-t">defiende la categoría</span><b>${esc(name(b.l.to))}</b><span class="mut sm-t">quiere ascender</span></div>${b.P.map((p, i) => `<div class="pre-r pe-r">${crest(p[0], 24)}${sel(b, bi, i, 0)}<b>vs</b>${sel(b, bi, i, 1)}${crest(p[1], 24)}<button class="sm" data-a="pe-del" data-b="${bi}" data-i="${i}" aria-label="Quitar el cruce ${i + 1}" title="Quitar cruce">✕</button></div>`).join('') || '<div class="mut sm-t" style="padding:8px 0">Sin cruces: esta temporada no se juega esta promoción.</div>'}<button class="sm" data-a="pe-add" data-b="${bi}" ${room ? '' : 'disabled'}>+ Cruce</button></div>`; }).join('')}
@@ -119,7 +119,7 @@
     const n = w => { const v = C.seasonN(w.lab); return v == null ? Infinity : v; }; return Object.values(R).map(r => { r.won.sort((a, b) => n(a) === n(b) ? 0 : n(a) - n(b)); return r; }).sort((a, b) => b.tot - a.tot); };
   A['tt-img'] = () => C.exportCount(SYS(), 'tot');
   A['lv-ttl'] = () => {
-    const s = SYS(); s.titleOff = s.titleOff || {}; const ov = C.modal('', 'w'); const d = () => {
+    const s = SYS(); s.titleOff = s.titleOff || {}; const ov = C.modal('', 'w'); const { A, I } = C.local(ov); const d = () => {
       const rows = Tn.titleCount(s).map(r => [r, r.won.map(w => ({ t: [w.lab, w.c.name].filter(Boolean).join(' · '), ic: C.trophyIcon({ img: w.c.trophyImg, emoji: w.c.trophy }, 20) }))]);
       $('.md', ov).innerHTML = `<h3>🏆 Contador de títulos${C.xBtn}</h3><div class="cnt-b"><b>Torneos que cuentan</b><span class="sp"></span><button data-a="tt-img" ${rows.length ? '' : 'disabled'}>🖼️ Exportar</button><button data-a="ix-open">🌍 Añadir títulos internacionales</button></div>${Tn.titleComps(s).map(c => `<label class="row" style="color:var(--tx);margin:3px 0"><input type="checkbox" data-c="tt-on" data-id="${c.id}" ${s.titleOff[c.id] ? '' : 'checked'}> ${esc(c.name)}<span class="sp"></span>${s.comps.includes(c) ? `<button class="sm" data-a="tl-open" data-id="${c.id}">✏️ Editar títulos</button>` : ''}</label>`).join('')}
       <table class="tbl" style="margin-top:8px"><tr><th class="l">Club</th><th class="r">Títulos</th></tr>${rows.map(([r, ys]) => `<tr><td class="l">${r.nom ? '' : crest(r.id, 22)} <b>${esc(r.nom || cn(r.id))}</b></td><td class="r"><span class="trophies" tabindex="0">${ys.slice(-12).map(y => y.ic).join('')} <b>${ys.length}</b><span class="tip">${ys.map(y => esc(y.t)).join('<br>')}</span></span></td></tr>`).join('') || '<tr><td class="mut" colspan="2">Todavía no hay títulos: cierra una temporada, carga campeones a mano en la historia de un torneo o añade títulos internacionales.</td></tr>'}</table>`; }; d();
@@ -128,7 +128,7 @@
   };
   /** Títulos de una competición del sistema: corregir los que registró el juego (s.titleEd guarda la corrección y no toca el torneo) y cargar, editar o quitar los que se agregaron a mano */
   const localTitles = (s, c, done) => {
-    const ov = C.modal('', 'w', done), own = [...Tn.clubIds(s)], key = c.name.toLowerCase().trim();
+    const ov = C.modal('', 'w', done), own = [...Tn.clubIds(s)], key = c.name.toLowerCase().trim(); const { A, I } = C.local(ov);
     const d = () => {
       const G = s.history.flatMap(h => wonIn(s, h, c)).reverse(), M = manual(s, c);
       const row = (se, champ, id, act, x) => `<tr><td>${x}</td><td class="l"><span class="hc-cr">${id ? crest(id, 22) : ''}</span>${C.clubInput(champ, act)}</td>`;
@@ -147,7 +147,7 @@
   };
   /** Títulos internacionales de los clubes: elegir la copa (o crear una) y cargar quién la ganó, cuántas veces y en qué años */
   const intlTitles = (s, done) => {
-    const ov = C.modal('', 'w', done), D = () => { const q = s.intT = s.intT || {}; q.cups = q.cups || []; q.won = q.won || {}; return q; }, cup = () => Tn.intlCups(s).find(c => c.id === cur), ic = (c, z) => C.trophyIcon({ img: c.trophyImg, emoji: c.trophy }, z); let cur = null, form = null;
+    const ov = C.modal('', 'w', done), D = () => { const q = s.intT = s.intT || {}; q.cups = q.cups || []; q.won = q.won || {}; return q; }, cup = () => Tn.intlCups(s).find(c => c.id === cur), ic = (c, z) => C.trophyIcon({ img: c.trophyImg, emoji: c.trophy }, z); const { A, I } = C.local(ov); let cur = null, form = null;
     const list = () => `<h3>🌍 Títulos internacionales${C.xBtn}</h3><p class="mut sm-t">Elige una copa para cargar qué clubes la ganaron. Se suman al contador de títulos de ${esc(s.name)}.</p>
       <div class="ix-g">${Tn.intlCups(s).map(c => { const n = wonOf(s, c.id).reduce((t, [, w]) => t + w.n, 0); return `<button class="ix-c" data-a="ix-cup" data-id="${esc(c.id)}">${ic(c, 60)}<b>${esc(c.name)}</b><small>${n ? `${n} título${n === 1 ? '' : 's'}` : 'Sin títulos'}</small></button>`; }).join('')}<button class="ix-c new" data-a="ix-new"><span class="ix-p" aria-hidden="true">+</span><b>Crear torneo internacional</b></button></div>`;
     const one = c => { const W = wonOf(s, c.id).sort((a, b) => b[1].n - a[1].n || cn(a[0]).localeCompare(cn(b[0]))); return `<h3><button class="sm" data-a="ix-back">← Copas</button> ${ic(c, 34)} ${esc(c.name)}${C.xBtn}</h3>
@@ -174,7 +174,7 @@
   /** Vuelve a apuntar al primer tramo sin jugar (después de mover, agregar o quitar tramos) */
   const calSeek = Tn.calSeek;
   A['lv-cal'] = () => {
-    const s = SYS(); s.cal = s.cal || []; s.cal.forEach(e => Tn.calFix(s, e)); const ov = C.modal('', 'xl', () => { if (C.scr === 'lview') C.go('lview', C.arg); }), on = Tn.sysStarted(s), hasProm = s.links.some(l => l.type === 'prom' || l.type === 'redu'); if (s.cal.length) calSeek(s);
+    const s = SYS(); s.cal = s.cal || []; s.cal.forEach(e => Tn.calFix(s, e)); const ov = C.modal('', 'xl', () => { if (C.scr === 'lview') C.go('lview', C.arg); }), on = Tn.sysStarted(s), hasProm = s.links.some(l => l.type === 'prom' || l.type === 'redu'); const { A, I } = C.local(ov); if (s.cal.length) calSeek(s);
     const opts = (L, cur) => L.map(([v, t]) => `<option value="${v}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(t)}</option>`).join('');
     const item = (e, i) => {
       const promo = e.cid === '__promo', z = promo ? null : Tn.calSpan(s, e), c = z && z.c, dt = z && !z.p.keys, num = L => L.map(o => [o[0], nm(o[1])]), done = i < (s.calI || 0), now = on && i === (s.calI || 0), nm = t => dt ? t.replace('Fecha ', '') : t, at = (k, v, L, al) => `<select data-c="cal-f" data-i="${i}" data-k="${k}" aria-label="${al}">${opts(L, v)}</select>`;
@@ -220,7 +220,7 @@
   A['lv-seasons'] = () => {
     const s = SYS(), cur = C.arg.past || s.season, ov = C.modal(`<h3>🗓️ Temporadas de ${esc(s.name)}${C.xBtn}</h3><div class="sn-l">
       <div class="sn-r ${cur === s.season ? 'on' : ''}"><button data-a="lv-past" data-n=""><b>${esc(Tn.sysLab(s))}</b><span>${Tn.sysStarted(s) ? 'En juego' : 'Sin comenzar'}</span></button><button class="sm" data-a="lv-year">✏️ Cambiar el año</button></div>
-      ${s.history.slice().reverse().map(h => `<div class="sn-r ${cur === h.season ? 'on' : ''}"><button data-a="lv-past" data-n="${h.season}"><b>${esc(Tn.sysLab(h))}</b><span class="sn-c">${s.comps.map(c => { const r = h.res[c.id]; return r ? `<i title="${esc(c.name)}: ${esc(r.champ)}">${C.trophyIcon({ img: c.trophyImg, emoji: c.trophy }, 16)}${r.cid ? crest(r.cid, 24) : ''}</i>` : ''; }).join('')}</span></button></div>`).join('')}</div>${s.history.length ? '' : '<p class="mut sm-t">Cuando cierres esta temporada va a quedar acá, con sus torneos y posiciones.</p>'}`);
+      ${s.history.slice().reverse().map(h => `<div class="sn-r ${cur === h.season ? 'on' : ''}"><button data-a="lv-past" data-n="${h.season}"><b>${esc(Tn.sysLab(h))}</b><span class="sn-c">${s.comps.map(c => { const r = h.res[c.id]; return r ? `<i title="${esc(c.name)}: ${esc(r.champ)}">${C.trophyIcon({ img: c.trophyImg, emoji: c.trophy }, 16)}${r.cid ? crest(r.cid, 24) : ''}</i>` : ''; }).join('')}</span></button></div>`).join('')}</div>${s.history.length ? '' : '<p class="mut sm-t">Cuando cierres esta temporada va a quedar acá, con sus torneos y posiciones.</p>'}`); const { A } = C.local(ov);
     A['lv-past'] = el => { C.close(ov); C.go('lview', { sys: s, past: +el.dataset.n || undefined }); };
   };
   A['lv-back-now'] = () => C.go('lview', { sys: SYS() });
@@ -292,5 +292,5 @@
     const go = ids => { const T = Tn.sysConfirmQual(s, c.id, ids); C.save(); C.go('lview', C.arg); if (!T && (s.pend[c.id] || {}).pre) A['lv-pre'](el); else if (el.dataset.go) A['lv-season'](); };
     if (!X.length) { go(ids0); return; } const us = esc(C.catsDe(X.map(x => x.tw)));
     const ov = C.modal(`<h3>⚠ Revisa los clubes elegidos${C.xBtn}</h3><p>${X.length} ${X.length > 1 ? 'son' : 'es'} de ${esc(C.catsDe(X.map(x => x.id)))}, pero este sistema usa ${us}, donde hay ${X.length > 1 ? 'otros iguales' : 'otro igual'}.</p><div class="row" style="gap:4px">${X.slice(0, 14).map(x => C.crest(C.club(x.id), 26)).join('')}</div><div class="row" style="margin-top:12px"><span class="sp"></span><button data-a="tw-no">Dejar los que elegí</button><button class="pri" data-a="tw-si">Usar los de ${us}</button></div>`);
-    A['tw-si'] = () => { C.close(ov); go(C.cambiaAjenos(s, ids0)); }; A['tw-no'] = () => { C.close(ov); go(ids0); }; } }); };
+    C.local(ov).A['tw-si'] = () => { C.close(ov); go(C.cambiaAjenos(s, ids0)); }; C.local(ov).A['tw-no'] = () => { C.close(ov); go(ids0); }; } }); };
 })(globalThis.CLS);

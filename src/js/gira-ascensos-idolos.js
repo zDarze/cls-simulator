@@ -28,7 +28,7 @@
   /** c.movAdj[k] = { up, down }: lo que el usuario sumó o restó a mano a cada contador ('' = fuera de los campeonatos libres) */
   const movCount = (c, k) => { const r = { up: 0, down: 0 }, off = c.movOff || {}; (c.moves || []).forEach(m => { if (!off[m.k] && (k == null || m.k === k)) r[m.t]++; }); Object.entries(c.movAdj || {}).forEach(([j, a]) => { if (!off[j] && (k == null || j === k)) { r.up += a.up || 0; r.down += a.down || 0; } }); return r; };
   A.moves = el => {
-    const c = C.club(el.dataset.id); const ov = C.modal('', 'w'); const d = () => {
+    const c = C.club(el.dataset.id); const ov = C.modal('', 'w'); const { I } = C.local(ov); const d = () => {
       const ks = {}; (c.moves || []).forEach(m => (ks[m.k] = ks[m.k] || { kn: m.kn })); Object.keys(c.movAdj || {}).forEach(k => { if (k && !ks[k]) ks[k] = { kn: (C.db.systems.find(x => x.id === k.split('|')[0]) || {}).name || 'Campeonato libre' }; });
       const num = (k, t, v) => `<label class="mv-n" title="${t === 'up' ? 'Ascensos' : 'Descensos'}">${t === 'up' ? '⬆️' : '⬇️'} <input type="number" min="0" step="1" value="${v}" data-c="mv-n" data-k="${esc(k)}" data-t="${t}" aria-label="${t === 'up' ? 'Ascensos' : 'Descensos'}"></label>`;
       const tot = movCount(c);
@@ -64,7 +64,7 @@
     const k = s.id + '|man', A0 = c.movAdj = c.movAdj || {}, a = A0[k] = A0[k] || {}; a[t] = (a[t] || 0) + dv; if (!a.up && !a.down) delete A0[k];
   };
   A['lv-cnt'] = el => {
-    const s = C.db.systems.find(x => x.id === el.dataset.id), top = Tn.topDivs(s).map(c => c.name).join(' o '), ov = C.modal('', 'w'); let k = 'down', ed = false, all = Tn.moveCount(s), order = null;
+    const s = C.db.systems.find(x => x.id === el.dataset.id), top = Tn.topDivs(s).map(c => c.name).join(' o '), ov = C.modal('', 'w'); const { A, I } = C.local(ov); let k = 'down', ed = false, all = Tn.moveCount(s), order = null;
     const d = () => { const V = Tn.CNT[k], rows = ed && order ? order.map(id => all.find(r => r.id === id)).filter(Boolean) : V.f(all.slice()), th = (x, l) => `<th class="${x === k ? 'on' : ''}">${l}</th>`, cell = (r, x) => ed ? `<td class="${x === k ? 'on' : ''}"><input class="cnt-in" type="number" min="0" step="1" inputmode="numeric" value="${r[x] || 0}" data-c="cnt-n" data-id="${r.id}" data-t="${x}" aria-label="${{ up: 'Ascensos', down: 'Descensos', top: 'Temporadas en primera' }[x]} de ${esc(cn(r.id))}"></td>` : `<td class="${x === k ? 'on' : ''}">${r[x] || '–'}</td>`;
       $('.md', ov).innerHTML = `<h3>↕️ Ascensos y descensos de ${esc(s.name)}${C.xBtn}</h3><div class="cnt-b"><div class="seg" role="tablist">${Object.entries(Tn.CNT).map(([x, v]) => `<button role="tab" aria-selected="${x === k}" class="${x === k ? 'on' : ''}" data-a="cnt-k" data-k="${x}">${v.n}</button>`).join('')}</div><span class="sp"></span><button class="${ed ? 'pri' : ''}" data-a="cnt-ed" aria-pressed="${ed}">${ed ? '✔ Listo' : '✏️ Editar números'}</button><button data-a="cnt-img" ${rows.length && !ed ? '' : 'disabled'}>🖼️ Exportar</button></div>
       ${ed ? `<p class="cnt-hint">Escribe la cantidad que quieras en cada casilla: se guarda sola y vale solo para este sistema. Mientras editas se ven todos los clubes y el orden se actualiza al tocar <b>Listo</b>.</p>` : k === 'top' ? `<p class="mut sm-t">Clubes que jugaron en ${esc(top || 'primera')} y no descendieron ni una vez en este sistema.</p>` : ''}${rows.length ? `<div class="statscroll" style="max-height:62vh"><table class="tbl cnt ${ed ? 'ed' : ''}"><tr><th>#</th><th class="l">Club</th>${th('up', 'Ascensos')}${th('down', 'Descensos')}${th('top', 'Temporadas en 1.ª')}</tr>${rows.map((r, i) => `<tr><td>${i + 1}</td><td class="l"><span class="fv-t">${crest(r.id, 24)}<b>${esc(cn(r.id))}</b></span></td>${['up', 'down', 'top'].map(x => cell(r, x)).join('')}</tr>`).join('')}</table></div>` : `<p class="mut">${k === 'top' ? 'Ningún club cumple las dos condiciones: todos los que pasaron por primera descendieron alguna vez.' : 'Este sistema todavía no tiene clubes.'}</p>`}`; }; d();
@@ -101,7 +101,7 @@
     ps = ps.filter(p => C.hasStats(p)); if (!ps.length) return;
     const one = ps.length === 1, big = p => isBig(C.pStats(p));
     const ov = C.modal(`<h3>📊 Estadísticas históricas${C.xBtn}</h3><p>${esc(why || 'Cambió la identidad del jugador')}: ${one ? `<b>${esc(ps[0].name)}</b> (${esc(statsLine(ps[0].pos, C.pStats(ps[0])))})` : `<b>${ps.length} jugadores</b> de ${esc(c.name)} tienen estadísticas guardadas`}. ¿Qué hacemos con ellas?</p>
-      <div class="col" style="gap:8px"><button class="pri" data-a="sa-keep">✅ Conservarlas</button><button data-a="sa-idol">⭐ Guardar ${one ? 'al jugador' : 'a los destacados (' + ps.filter(big).length + ')'} como ídolo y reiniciar ${one ? 'sus stats' : 'las stats'}</button><button class="dng" data-a="sa-lose">🗑️ Perderlas (reiniciar a cero)</button></div>`, 'w');
+      <div class="col" style="gap:8px"><button class="pri" data-a="sa-keep">✅ Conservarlas</button><button data-a="sa-idol">⭐ Guardar ${one ? 'al jugador' : 'a los destacados (' + ps.filter(big).length + ')'} como ídolo y reiniciar ${one ? 'sus stats' : 'las stats'}</button><button class="dng" data-a="sa-lose">🗑️ Perderlas (reiniciar a cero)</button></div>`, 'w'); const { A } = C.local(ov);
     A['sa-keep'] = () => C.close(ov);
     A['sa-lose'] = () => { ps.forEach(resetStats); C.save(); C.close(ov); C.toast('Estadísticas reiniciadas'); };
     A['sa-idol'] = () => { let n = 0, full = false; ps.filter(p => one || big(p)).forEach(p => { if (mkIdol(c, p, C.pStats(p))) { resetStats(p); n++; } else full = true; }); C.save(); C.close(ov); C.toast(n + ' ídolo(s) guardado(s)' + (full ? ' · lista llena (100)' : '')); };
@@ -117,20 +117,20 @@
   };
   function batchAsk(byC) {
     const tot = [...byC.values()].reduce((a, x) => a + x.length, 0);
-    const ov = C.modal(`<h3>📊 Estadísticas históricas${C.xBtn}</h3><p>Los planteles envejecieron un año. <b>${tot} jugadores</b> de ${byC.size} clubes tienen estadísticas guardadas. ¿Qué hacemos con ellas?</p><div class="col" style="gap:8px"><button class="pri" data-a="sb-keep">✅ Conservarlas todas</button><button data-a="sb-idol">⭐ Guardar a los destacados como ídolos y reiniciar</button><button class="dng" data-a="sb-lose">🗑️ Perderlas todas</button></div>`, 'w');
+    const ov = C.modal(`<h3>📊 Estadísticas históricas${C.xBtn}</h3><p>Los planteles envejecieron un año. <b>${tot} jugadores</b> de ${byC.size} clubes tienen estadísticas guardadas. ¿Qué hacemos con ellas?</p><div class="col" style="gap:8px"><button class="pri" data-a="sb-keep">✅ Conservarlas todas</button><button data-a="sb-idol">⭐ Guardar a los destacados como ídolos y reiniciar</button><button class="dng" data-a="sb-lose">🗑️ Perderlas todas</button></div>`, 'w'); const { A } = C.local(ov);
     const big = p => isBig(C.pStats(p));
     A['sb-keep'] = () => C.close(ov); A['sb-lose'] = () => { byC.forEach(ps => ps.forEach(resetStats)); C.save(); C.close(ov); };
     A['sb-idol'] = () => { byC.forEach((ps, c) => ps.filter(big).forEach(p => { if (mkIdol(c, p, C.pStats(p))) resetStats(p); })); C.save(); C.close(ov); C.toast('Ídolos guardados'); };
   }
   // Refrescar plantel: ofrecer guardar a los veteranos como ídolos antes de que se vayan
   C.askVetIdols = (c, vets) => setTimeout(() => {
-    const ov = C.modal(`<h3>⭐ Veteranos retirados${C.xBtn}</h3><p>${vets.length} veterano(s) con estadísticas históricas dejaron el plantel de <b>${esc(c.name)}</b>. ¿Los guardamos como ídolos?</p><div class="col" style="gap:8px"><button class="pri" data-a="rv-all">⭐ Guardar a todos</button><button data-a="rv-big">⭐ Solo los destacados</button><button data-a="rv-no">No guardar</button></div>`, 'w');
+    const ov = C.modal(`<h3>⭐ Veteranos retirados${C.xBtn}</h3><p>${vets.length} veterano(s) con estadísticas históricas dejaron el plantel de <b>${esc(c.name)}</b>. ¿Los guardamos como ídolos?</p><div class="col" style="gap:8px"><button class="pri" data-a="rv-all">⭐ Guardar a todos</button><button data-a="rv-big">⭐ Solo los destacados</button><button data-a="rv-no">No guardar</button></div>`, 'w'); const { A } = C.local(ov);
     const sv = f => { let n = 0; vets.filter(v => f(v.st)).forEach(v => { if (mkIdol(c, v.p, v.st)) n++; }); C.save(); C.close(ov); C.toast(n + ' ídolo(s) guardado(s)'); };
     A['rv-all'] = () => sv(() => true); A['rv-big'] = () => sv(isBig); A['rv-no'] = () => C.close(ov);
   }, 120);
 
   A['pl-stats'] = el => {
-    const c = C.club(C.arg), p = c.players.find(x => x.id === el.dataset.pid); if (!p) return; const ov = C.modal('', 'w');
+    const c = C.club(C.arg), p = c.players.find(x => x.id === el.dataset.pid); if (!p) return; const ov = C.modal('', 'w'); const { A, I } = C.local(ov);
     const d = () => {
       const raw = C.pStatsRaw(p), st = C.pStats(p), ad = p.adj || {};
       $('.md', ov).innerHTML = `<h3>📊 ${esc(p.name)} <span class="mut sm-t">${C.flagH(p.nat)} ${p.pos} · ${p.age} años · media ${p.ovr} · potencial ${C.potOf(p)}</span>${C.xBtn}</h3>
@@ -149,10 +149,10 @@
     A['ps-reset'] = () => { resetStats(p); C.save(); d(); };
   };
   A.idols = el => {
-    const c = C.club(el.dataset.id); c.idols = c.idols || []; const ov = C.modal('', 'w'); const d = () => {
+    const c = C.club(el.dataset.id); c.idols = c.idols || []; const ov = C.modal('', 'w'); const { A, I } = C.local(ov); const d = () => {
       $('.md', ov).innerHTML = `<h3>⭐ Ídolos de ${esc(c.name)} <span class="pill">${c.idols.length}/100</span>${C.xBtn}</h3>
       <p class="mut sm-t">Los jugadores se guardan desde el botón 📊 de cada jugador o al envejecer el plantel. Los que siguen en actividad suman cada partido en tiempo real. Puedes editar todo a mano.</p>
-      ${c.idols.map((x, i) => `<div class="card" style="margin:6px 0"><div class="row" style="gap:6px"><input value="${esc(x.name)}" data-c="id-f" data-i="${i}" data-f="name" style="flex:2"><select data-c="id-f" data-i="${i}" data-f="pos">${['ARQ', 'DEF', 'MED', 'DEL'].map(q => `<option ${q === x.pos ? 'selected' : ''}>${q}</option>`).join('')}</select><input value="${esc(x.years || '')}" placeholder="Años en el club" data-c="id-f" data-i="${i}" data-f="years" style="flex:1"><button class="sm dng" data-a="id-del" data-i="${i}">✕</button></div>
+      ${c.idols.map((x, i) => `<div class="card" style="margin:6px 0"><div class="row" style="gap:6px"><input value="${esc(x.name)}" data-c="id-f" data-i="${i}" data-f="name" style="flex:2"><select data-c="id-f" data-i="${i}" data-f="pos">${C.POS.map(q => `<option ${q === x.pos ? 'selected' : ''}>${q}</option>`).join('')}</select><input value="${esc(x.years || '')}" placeholder="Años en el club" data-c="id-f" data-i="${i}" data-f="years" style="flex:1"><button class="sm dng" data-a="id-del" data-i="${i}">✕</button></div>
         <div class="row" style="gap:8px;margin-top:6px">${activeIn(c, x) ? '<span class="pill live-p"><i></i>En actividad</span>' : ''}<span class="mut sm-t">${esc(statsLine(x.pos, x.st))}</span></div>
         <div class="row" style="gap:6px;margin-top:4px">${(x.pos === 'ARQ' ? ['pj', 'cs', 'pa', 'mvp'] : x.pos === 'DEF' ? ['pj', 'g', 'a', 'def', 'mvp'] : ['pj', 'g', 'a', 'mvp']).map(k => `<div><label class="sm-t">${LBL[k]}</label><input type="number" data-c="id-s" data-i="${i}" data-k="${k}" value="${x.st[k] || 0}" style="width:62px"></div>`).join('')}</div></div>`).join('') || '<div class="mut">Aún no hay ídolos.</div>'}
       <button class="sm pri" data-a="id-add" style="margin-top:8px">+ Añadir ídolo a mano</button>`;

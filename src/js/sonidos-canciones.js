@@ -141,7 +141,7 @@
       <p class="mut sm-t">${a.k === 'goal' ? 'El gol suena como máximo 4 segundos: arrastra la ventana hasta el momento justo. Cuando vuelvas a entrar, vas a poder recortar dentro de esos 4 segundos con más precisión.' : 'Arrastra los bordes para elegir qué parte suena. Arrastrando el centro mueves toda la selección.'}</p>
       <div class="tr-w"><canvas class="tr-cv"></canvas></div>
       <div class="tr-t"><label>Inicio (s)<input type="number" min="0" max="${D.toFixed(2)}" step="0.01" data-i="tr-a"></label><div class="tr-l"><b></b><small></small></div><label>Fin (s)<input type="number" min="0" max="${D.toFixed(2)}" step="0.01" data-i="tr-b"></label></div>
-      <div class="row tr-act"><button data-a="tr-play">▶ Escuchar</button><span class="mut sm-t">${a.k === 'goal' ? 'Con fundido de salida' : 'Con fundido de entrada y de salida'}</span><span class="sp"></span><button data-a="close">Cancelar</button><button class="pri" data-a="tr-ok">Guardar fragmento</button></div>`, 'w tr-md', () => { pvStop(); cancelAnimationFrame(raf); ro.disconnect(); });
+      <div class="row tr-act"><button data-a="tr-play">▶ Escuchar</button><span class="mut sm-t">${a.k === 'goal' ? 'Con fundido de salida' : 'Con fundido de entrada y de salida'}</span><span class="sp"></span><button data-a="close">Cancelar</button><button class="pri" data-a="tr-ok">Guardar fragmento</button></div>`, 'w tr-md', () => { pvStop(); cancelAnimationFrame(raf); ro.disconnect(); }); const { A, I } = C.local(ov);
     const cv = $('.tr-cv', ov), md = $('.md', ov);
     cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Forma de onda del audio con la selección marcada');
     const draw = () => {
@@ -172,7 +172,7 @@
   /* ---- menú de audios de un club (o de los generales, id 'gen') ---- */
   A.song = el => {
     const O = ownerOf(el.dataset.id); if (!O) return; if (!Array.isArray(O.aud)) O.aud = []; let playing = null;
-    const ov = C.modal('', 'w aud-md', () => pvStop()), by = id => O.aud.find(x => x.id === id);
+    const ov = C.modal('', 'w aud-md', () => pvStop()), by = id => O.aud.find(x => x.id === id); const { A, I } = C.local(ov);
     const row = a => `<li class="au-r au-${a.k}"><span class="au-ic" aria-hidden="true">${ICON[a.k]}</span>
       <div class="au-m"><input class="au-n" value="${esc(a.n)}" maxlength="40" data-c="au-name" data-id="${a.id}" aria-label="Nombre del audio"><small>${a.miss ? '⚠️ No se encontró el archivo en este navegador' : `${tf(a.d)} · ${kb(a.sz)}${a.k === 'crowd' ? ` · <span class="au-vs">${a.vs ? 'contra ' + esc(C.clubName(a.vs)) : 'contra todos'}</span>` : ''}`}</small></div>
       <div class="au-b">${a.miss ? '' : `<button class="sm au-pl" data-a="au-play" data-id="${a.id}" aria-label="${playing === a.id ? 'Detener' : 'Escuchar'}">${playing === a.id ? '■' : '▶'}</button><button class="sm" data-a="au-cut" data-id="${a.id}">✂️ Seleccionar fragmento</button>`}${a.k === 'crowd' && !a.miss ? `<button class="sm" data-a="au-vs" data-id="${a.id}" title="Que suene solo contra un club">🎯</button>${a.vs ? `<button class="sm" data-a="au-vsall" data-id="${a.id}" title="Que suene contra todos">✕</button>` : ''}` : ''}<button class="sm dng" data-a="au-del" data-id="${a.id}" aria-label="Quitar audio">🗑️</button></div></li>`;

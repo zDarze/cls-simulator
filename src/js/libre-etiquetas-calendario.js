@@ -8,7 +8,7 @@
   /* ---------- Exportar / importar estadísticas históricas ---------- */
   A['st-exp'] = () => {
     const cats = C.db.cats; const ov = C.modal(`<h3>📤 Exportar estadísticas históricas${C.xBtn}</h3><p class="mut sm-t">Se guardan las estadísticas totales (torneos que cuentan + giras + ajustes) de los jugadores de los clubes elegidos. Quien importe el archivo las suma a las que ya tiene.</p>
-      <select id="se-c" style="width:100%"><option value="">Todos los clubes</option>${cats.map(c => `<option value="${c.id}" ${C.cs.cat === c.id ? 'selected' : ''}>Categoría: ${esc(c.name)}</option>`).join('')}</select><div class="row" style="margin-top:10px"><button class="pri" data-a="st-exp-go">Exportar</button></div>`);
+      <select id="se-c" style="width:100%"><option value="">Todos los clubes</option>${cats.map(c => `<option value="${c.id}" ${C.cs.cat === c.id ? 'selected' : ''}>Categoría: ${esc(c.name)}</option>`).join('')}</select><div class="row" style="margin-top:10px"><button class="pri" data-a="st-exp-go">Exportar</button></div>`); const { A } = C.local(ov);
     A['st-exp-go'] = () => {
       const cid = $('#se-c', ov).value; const cl = C.db.clubs.filter(c => !cid || c.catId === cid); const out = [];
       cl.forEach(c => c.players.forEach(p => { const s = C.pStats(p); if (KS.some(k => s[k] > 0)) out.push({ club: c.name, abbr: c.abbr, name: p.name, nat: p.nat, pos: p.pos, s }); }));
@@ -65,7 +65,7 @@
     const cfg = C.tc, n = (cfg.teams || []).length; const nP = cfg.format === 'champions' || cfg.swissPots ? (cfg.swissPots || 4) : Math.max(1, Math.ceil(n / Math.max(1, cfg.groups || 1)));
     const auto = Tn.potsOf(cfg.teams || [], nP, Object.assign({}, cfg, { potsManualOn: false })); const cur = {}; auto.forEach((p, i) => p.forEach(t => cur[t] = i + 1));
     cfg.potsManual = cfg.potsManual || {}; (cfg.teams || []).forEach(t => { if (!cfg.potsManual[t]) cfg.potsManual[t] = cur[t] || 1; }); let sel = null;
-    const ov = C.modal('', 'w'); const d = () => {
+    const ov = C.modal('', 'w'); const { A } = C.local(ov); const d = () => {
       const cols = Array.from({ length: nP }, (_, i) => i + 1);
       $('.md', ov).innerHTML = `<h3>🎱 Bombos${C.xBtn}</h3><p class="mut sm-t">Toca un club (se pone azul) y luego toca el bombo al que quieres moverlo. Por defecto están ordenados por nivel.</p>
       <div class="pots" style="display:grid;grid-template-columns:repeat(${Math.min(nP, 4)},minmax(0,1fr));gap:8px">${cols.map(b => `<div class="card pot-col" data-a="pot-to" data-b="${b}" style="padding:8px"><div class="b c" style="margin-bottom:6px">Bombo ${b}</div>${(cfg.teams || []).filter(t => cfg.potsManual[t] === b).sort((x, y) => C.clubMedia(C.club(y)) - C.clubMedia(C.club(x))).map(t => `<div class="it ${sel === t ? 'sel' : ''}" data-a="pot-pick" data-id="${t}" style="${sel === t ? 'background:#1e6bd6;color:#fff;' : ''}gap:6px;padding:4px 6px">${crest(t, 18)}<span class="nowrap" style="flex:1">${esc(cn(t))}</span><span class="mut sm-t">${C.clubMedia(C.club(t))}</span></div>`).join('')}</div>`).join('')}</div>

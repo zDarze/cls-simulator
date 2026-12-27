@@ -57,7 +57,7 @@
   I.big = el => { const c = C.club(C.arg); if (c) { c.big = +el.value; C.save(); } };
   A['kit-open'] = el => {
     const c = C.club(el.dataset.id); const k = c.kit = c.kit || { on: false, cols: [(c.colors || [])[0] || '#c1121f', (c.colors || [])[1] || '#ffffff', (c.colors || [])[2] || (c.colors || [])[0] || '#000000'], ang: 90, n: 2 };
-    const ov = C.modal('', ''); const prev = () => { k.on = true; const ck = $('[data-c="kit-on"]', ov); if (ck) ck.checked = true; const e = $('#kit-pv', ov); if (e) e.style.background = C.kitBg(Object.assign({}, k, { cols: k.cols.slice(0, k.n) })); };
+    const ov = C.modal('', ''); const { I } = C.local(ov); const prev = () => { k.on = true; const ck = $('[data-c="kit-on"]', ov); if (ck) ck.checked = true; const e = $('#kit-pv', ov); if (e) e.style.background = C.kitBg(Object.assign({}, k, { cols: k.cols.slice(0, k.n) })); };
     const d = () => { $('.md', ov).innerHTML = `<h3>👕 Camiseta · ${esc(c.name)}${C.xBtn}</h3>
       <label class="it"><input type="checkbox" data-c="kit-on" ${k.on ? 'checked' : ''}> Usar este diseño en las formaciones y el mejor 11</label>
       <label>Cantidad de colores (franjas): <select data-c="kit-n"><option ${k.n === 1 ? 'selected' : ''} value="1">1 (lisa)</option><option ${k.n === 2 ? 'selected' : ''} value="2">2</option><option ${k.n === 3 ? 'selected' : ''} value="3">3</option></select></label>
@@ -74,7 +74,7 @@
   /* ===== importancia de la competición y refuerzos por grandeza ===== */
   I['cx-imp'] = el => { const s = C.arg.sys, c = s && s.comps.find(x => x.id === el.dataset.id); if (c) { c.imp = +el.value; C.save(); } };
 
-  A['lv-coach'] = () => { const s = C.arg.sys; const ov = C.modal('', 'w'); const d = () => { const ids = [...new Set(s.comps.flatMap(c => (Tn.sysTourn(s, c.id) || { teams: c.teams || [] }).teams))].filter(id => C.club(id));
+  A['lv-coach'] = () => { const s = C.arg.sys; const ov = C.modal('', 'w'); const { I } = C.local(ov); const d = () => { const ids = [...new Set(s.comps.flatMap(c => (Tn.sysTourn(s, c.id) || { teams: c.teams || [] }).teams))].filter(id => C.club(id));
     $('.md', ov).innerHTML = `<h3>👔 Técnicos${C.xBtn}</h3><label class="it"><input type="checkbox" data-c="coach-auto" ${s.coachAuto ? 'checked' : ''}> Cambiar técnicos automáticamente (suben o bajan de estrellas según sus campañas y pueden ser despedidos)</label>
       <table class="tbl"><tr><th class="l">Club</th><th class="l">Técnico</th><th>Estrellas</th></tr>${ids.map(id => { const co = (s.coaches && s.coaches[id]) || C.club(id).coach; return `<tr><td class="l">${C.crest(C.club(id), 18)} ${esc(cn(id))}</td><td class="l">${co ? esc(co.name) : '—'}</td><td>${co ? '★'.repeat(co.exp || 3) : ''}</td></tr>`; }).join('')}</table>`; }; d(); I['coach-auto'] = e => { s.coachAuto = e.checked; C.save(); }; };
 
@@ -82,7 +82,7 @@
   const COL = ['#f1c40f', '#3498db', '#e74c3c', '#2ecc71', '#9b59b6'];
   /** Pestañas del editor de posiciones resaltadas según el formato */
   const HL_TABS = { apcl: [['ap', 'Apertura'], ['cl', 'Clausura'], ['an', 'Tabla anual'], ['av', 'Promedios']], dividida: [['reg', 'Fase regular'], ['split', 'Grupo campeonato'], ['split2', 'Grupo inferior']] };
-  const hlEd = (H, fmt, after) => { const ov = C.modal('', 'w', after), tabs = HL_TABS[fmt]; let key = tabs ? tabs[0][0] : null;
+  const hlEd = (H, fmt, after) => { const ov = C.modal('', 'w', after), tabs = HL_TABS[fmt]; const { A, I } = C.local(ov); let key = tabs ? tabs[0][0] : null;
     const get = () => key ? ((H.hl4 = H.hl4 || {})[key] = H.hl4[key] || (tabs && key === tabs[0][0] && H.hl ? H.hl.map(x => Object.assign({}, x)) : [])) : (H.hl = H.hl || []);
     const d = () => { const L = get(), t3 = H.hl3 = H.hl3 || { on: false, color: '#f1c40f', pos: 0, n: 0 };
       $('.md', ov).innerHTML = `<h3>🎨 Resaltar posiciones${C.xBtn}</h3>${tabs ? `<div class="tabs">${tabs.map(x => `<button class="${key === x[0] ? 'on' : ''}" data-a="hl8-tab" data-k="${x[0]}">${x[1]}</button>`).join('')}</div>` : ''}
@@ -124,7 +124,7 @@
     const s = C.arg.sys, comps = seasonComps(s), past = C.db.tourns.some(T => T.sys === s.id && T.played); if (!comps.length && !past) { C.toast('Todavía no hay torneos en juego'); return; }
     if (SS.sid !== s.id) { SS.off = {}; SS.sid = s.id; SS.club = ''; } SS.hist = !comps.length;
     const on = () => comps.filter(x => !SS.off[x.id]), merged = () => Tn.mergeStats(on().flatMap(x => x.Ts.map(T => ({ name: x.name, stats: T.stats })))), LIMIT = 100;
-    const ov = C.modal('', 'xl'), tabs = Tn.STATS.map(x => [x.k, `${x.ic} ${x.n}`]).concat([['xi', '🌟 Mejor 11']]);
+    const ov = C.modal('', 'xl'), tabs = Tn.STATS.map(x => [x.k, `${x.ic} ${x.n}`]).concat([['xi', '🌟 Mejor 11']]); const { A, I } = C.local(ov);
     const histTable = stats => {
       const D = Tn.STATS.find(x => x.k === SS.tab), all = Tn.rank(stats, D.k); if (!all.length) return '<div class="mut" style="padding:14px">Sin datos todavía.</div>';
       return `<table class="tbl"><tr><th>#</th><th class="l">Jugador</th><th class="l">${SS.club ? 'Club' : 'Clubes'}</th><th title="Temporadas jugadas">Temp.</th><th>PJ</th><th title="Puntuación media">Nota</th><th>${D.col}</th></tr>${all.slice(0, 1000).map((x, i) => `<tr><td>${i + 1}</td><td class="l nowrap">${x.nat ? C.flagH(x.nat) : ''} ${esc(x.n)} <span class="pill sm-t">${x.pos}</span></td><td class="l nowrap">${x.s.clubs.slice(-4).map(id => `<span title="${esc(cn(id))}">${C.crest(C.club(id), 18)}</span>`).join('')} <span class="ss-w">${esc(cn(x.c))}</span></td><td>${x.s.tm}</td><td>${x.s.pj}</td><td>${Tn.avgRt(x.s).toFixed(2).replace('.', ',')}</td><td><b>${x.sub || x.v}</b></td></tr>`).join('')}</table>${all.length > 1000 ? `<div class="mut sm-t" style="padding:8px">Se muestran los primeros 1000 de ${all.length} jugadores.</div>` : ''}`;
@@ -148,7 +148,7 @@
   /* ===== adaptar varios planteles a las ideas de su DT ===== */
   /** Elige categorías, etiquetas o clubes sueltos; cada DT arma formación, actitud, once y capitán como en el panel de formación de un club */
   A['dt-all'] = () => {
-    const ok = c => c.players && c.players.length >= 11, view = C.viewClubs().filter(ok), sel = new Set((view.length ? view : C.db.clubs.filter(ok)).map(c => c.id)), ov = C.modal('', 'w dt-md'); let res = null, q = '', sc = '';
+    const ok = c => c.players && c.players.length >= 11, view = C.viewClubs().filter(ok), sel = new Set((view.length ? view : C.db.clubs.filter(ok)).map(c => c.id)), ov = C.modal('', 'w dt-md'); const { A, I } = C.local(ov); let res = null, q = '', sc = '';
     const scopes = [['', 'Todos los clubes']].concat(...C.db.cats.filter(k => C.db.clubs.some(c => c.catId === k.id && ok(c))).map(k => [['c:' + k.id, k.name]].concat(C.tagsOf(k).map(t => ['t:' + t.id, k.name + ' · ' + t.name]), C.tagsOf(k, true).map(t => ['t:' + t.id, k.name + ' · ' + t.name + ' (secundaria)']))));
     const inScope = (c, v) => !v || (v[0] === 'c' ? c.catId === v.slice(2) : c.tagId === v.slice(2) || c.tagId2 === v.slice(2));
     const co = c => c.coach || {}, line = c => `${esc(c.formation)} · ${esc((C.ATT[c.attitude] || { n: c.attitude }).n)}`;

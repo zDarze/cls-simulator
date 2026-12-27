@@ -17,7 +17,7 @@
   A['lv-season'] = async () => {
     const s = SYS(); if (!Tn.sysStarted(s)) { A['lv-start'](); if (!Tn.sysStarted(s)) return; } if (Tn.sysReady(s) && !Tn.promoPending(s).length && (s.promo || !s.links.some(l => l.type === 'prom' || l.type === 'redu'))) { C.toast('Esta temporada ya se jugó completa'); return; }
     let stop = false; const ov = C.modal(`<h3>⏩ Simulando ${esc(Tn.sysLab(s).toLowerCase())}</h3><div id="ssn"></div><div class="row" style="margin-top:14px"><span class="mut sm-t" id="ssn-n"></span><span class="sp"></span><button data-a="ssn-stop">Detener</button></div>`); ov._lock = true;
-    A['ssn-stop'] = () => { stop = true; }; const draw = n => { const b = $('#ssn', ov), k = $('#ssn-n', ov); if (b) b.innerHTML = compRows(s); if (k) k.textContent = plural(n, 'partido jugado', 'partidos jugados'); }; draw(0);
+    C.local(ov).A['ssn-stop'] = () => { stop = true; }; const draw = n => { const b = $('#ssn', ov), k = $('#ssn-n', ov); if (b) b.innerHTML = compRows(s); if (k) k.textContent = plural(n, 'partido jugado', 'partidos jugados'); }; draw(0);
     const run = Tn.seasonRun(s); let n = 0, r = null; C.hold = { coins: 0 }; await new Promise(x => setTimeout(x, 60));
     try { for (;;) { const t0 = performance.now(); while (performance.now() - t0 < 45 && !stop) { r = run.next(); if (r.done) break; n++; } draw(n); if (stop || (r && r.done)) break; await new Promise(x => setTimeout(x, 0)); } }
     finally { const h = C.hold; C.hold = null; if (h.coins) C.addCoins(h.coins); C.save(); C.close(ov); }
@@ -70,7 +70,7 @@
   const histRows = c => { const m = c.adj(); return Tn.allTimeTable(c.Ts).map(r => Object.assign(r, { sim: r.pts, pts: r.pts + (+m[r.id] || 0) })).sort((a, b) => b.pts - a.pts || (b.gf - b.gc) - (a.gf - a.gc) || b.gf - a.gf); };
   /** comps = [{ id, name, Ts, tro, adj, setAdj }] */
   const pointsModal = (title, comps, cur) => {
-    comps = comps.filter(c => c.Ts.some(T => T.played)); if (!comps.length) { C.toast('Todavía no se jugó ningún partido'); return; } let sel = comps.some(c => c.id === cur) ? cur : comps[0].id, sort = 'pts', edit = false; const ov = C.modal('', 'xl');
+    comps = comps.filter(c => c.Ts.some(T => T.played)); if (!comps.length) { C.toast('Todavía no se jugó ningún partido'); return; } let sel = comps.some(c => c.id === cur) ? cur : comps[0].id, sort = 'pts', edit = false; const ov = C.modal('', 'xl'); const { A, I } = C.local(ov);
     const COLS = [['pts', 'PTS', r => r.pts], ['tm', 'Temp.', r => r.tm], ['ti', 'Títulos', r => r.ti], ['pj', 'PJ', r => r.pj], ['pg', 'PG', r => r.pg], ['pe', 'PE', r => r.pe], ['pp', 'PP', r => r.pp], ['gf', 'GF', r => r.gf], ['gc', 'GC', r => r.gc], ['dif', 'DIF', r => r.gf - r.gc], ['avg', 'Pts/PJ', r => r.pj ? r.pts / r.pj : 0]];
     const d = () => { const c = comps.find(x => x.id === sel), f = COLS.find(x => x[0] === sort)[2], rows = histRows(c).sort((a, b) => f(b) - f(a) || b.pts - a.pts), any = rows.some(r => r.pts !== r.sim);
       $('.md', ov).innerHTML = `<h3>⏳ Tabla histórica · ${esc(title)} <button class="sm ${edit ? 'pri' : ''}" data-a="pt-edit" aria-pressed="${edit}">${edit ? '✔ Listo' : '✏️ Editar puntos'}</button> ${edit && any ? '<button class="sm" data-a="pt-reset">↺ Volver a los del simulador</button> ' : ''}<button class="sm" data-a="pt-img" title="Exportar la tabla histórica como imagen">🖼️ Exportar imagen</button>${C.xBtn}</h3>${comps.length > 1 ? `<div class="seg" role="tablist">${comps.map(x => `<button role="tab" aria-selected="${x.id === sel}" class="${x.id === sel ? 'on' : ''}" data-a="pt-c" data-id="${x.id}">${esc(x.name)}</button>`).join('')}</div>` : ''}<p class="mut sm-t" style="margin:4px 0 8px">${plural(c.Ts.filter(T => T.played).length, 'temporada', 'temporadas')} de ${esc(c.name)}. ${edit ? 'Escribe los puntos que tiene cada club. Lo que sumen en las próximas temporadas se agrega a ese número.' : `Suma todos los partidos, 3 puntos por victoria. Toca una columna para ordenar.${any ? ' Los puntos con * fueron editados a mano.' : ''}`}</p>
@@ -90,7 +90,7 @@
 
   /* ================= Fase previa a mano ================= */
   A['lv-pre'] = el => {
-    const s = SYS(), c = s.comps.find(x => x.id === el.dataset.id), p = s.pend[c.id]; if (!p) return; const teams = p.cand, tmp = C.ppTmp = { prePairs: Tn.preDefault(teams) }, ov = C.modal('', 'w');
+    const s = SYS(), c = s.comps.find(x => x.id === el.dataset.id), p = s.pend[c.id]; if (!p) return; const teams = p.cand, tmp = C.ppTmp = { prePairs: Tn.preDefault(teams) }, ov = C.modal('', 'w'); const { A } = C.local(ov);
     const d = () => { $('.md', ov).innerHTML = `<h3>⏮️ Fase previa de ${esc(c.name)}${C.xBtn}</h3><p class="mut sm-t">Clasificaron ${teams.length} clubes y hay que llegar a ${1 << Math.floor(Math.log2(teams.length))}. Elige quiénes juegan la fase previa; los demás pasan directo a la ronda siguiente.</p>${C.preHTML(tmp, teams, 'tmp')}<div class="row" style="margin-top:12px"><span class="sp"></span><button class="pri" data-a="pre-ok">Confirmar y sortear</button></div>`; }; d(); C.ppDraw = d;
     A['pre-ok'] = () => { Tn.sysConfirmQual(s, c.id, teams, tmp.prePairs); C.save(); C.close(ov); C.go('lview', C.arg); if (el.dataset.go) A['lv-season'](); };
   };

@@ -71,7 +71,7 @@
     };
   }
   function setupPanel(S0) {
-    let side = 'h'; const ov = C.modal('<div id="sp-t"></div><div id="lu-h"></div>', 'xl', () => { if (C.scr === 'amistoso') C.go('amistoso'); });
+    let side = 'h'; const ov = C.modal('<div id="sp-t"></div><div id="lu-h"></div>', 'xl', () => { if (C.scr === 'amistoso') C.go('amistoso'); }); const { A } = C.local(ov);
     const draw = () => { $('#sp-t', ov).innerHTML = `<h3>⇄ Cambios y formación${C.xBtn}</h3><div class="tabs">${['h', 'a'].map(s => { const k = C.club(S0[s].clubId); return `<button class="${side === s ? 'on' : ''}" data-a="sp-side" data-s="${s}">${C.crest(k, 20)} ${esc(k.name)}</button>`; }).join('')}</div>`; C.lineupPanel(setupAdapter(S0, side), $('#lu-h', ov)); };
     A['sp-side'] = el => { side = el.dataset.s; draw(); }; draw();
   }
@@ -204,7 +204,7 @@
   /* ---- pateadores a elección (torneos internacionales oficiales) ---- */
   const elegir = MC => new Promise(res => {
     const m = MC.m, q = m.pide, T = m.T[q.s], G = m.T[q.s === 'h' ? 'a' : 'h'], de = id => T.xi.concat(T.out).find(p => p.id === id), tanda = q.k === 'tanda', au = de(q.auto), b = (id, ya) => { const p = de(id); return `<button class="pk-p" data-a="mc-pk" data-id="${id}" ${ya ? 'disabled' : ''}>${C.ovrChip(p.ovr)}<span><b>${esc(p.name)}</b><small>${p.sl || p.pos}${ya ? ' · ya pateó' : p.inj ? ' · lesionado' : ''}</small></span></button>`; };
-    const orden = l => l.slice().sort((x, y) => de(y).ovr - de(x).ovr), ov = C.modal(`<h3>${tanda ? '🎯 Tanda de penales' : '🚨 Penal'}: elegí quién patea${C.xBtn}</h3><div class="pk-t">${C.crest(T.club, 34)}<b>${esc(T.club.name)}</b>${tanda ? `<span class="score" style="font-size:24px">${m.pens[0]} - ${m.pens[1]}</span>` : ''}<span class="mut sm-t">Ataja ${esc((G.xi.find(p => p.sl === 'ARQ') || G.xi[0]).name)}</span></div><div class="pk-l">${orden(q.l).map(id => b(id)).join('')}${orden(q.ya).map(id => b(id, 1)).join('')}</div>${q.ya.length ? '<p class="mut sm-t">Los que ya patearon vuelven a estar disponibles cuando hayan pateado todos.</p>' : ''}<div class="row" style="margin-top:10px;justify-content:center"><button data-a="mc-pk" data-id="">Que patee ${esc(au.name)}, el elegido del DT</button></div>`, 'w', () => res());
+    const orden = l => l.slice().sort((x, y) => de(y).ovr - de(x).ovr), ov = C.modal(`<h3>${tanda ? '🎯 Tanda de penales' : '🚨 Penal'}: elegí quién patea${C.xBtn}</h3><div class="pk-t">${C.crest(T.club, 34)}<b>${esc(T.club.name)}</b>${tanda ? `<span class="score" style="font-size:24px">${m.pens[0]} - ${m.pens[1]}</span>` : ''}<span class="mut sm-t">Ataja ${esc((G.xi.find(p => p.sl === 'ARQ') || G.xi[0]).name)}</span></div><div class="pk-l">${orden(q.l).map(id => b(id)).join('')}${orden(q.ya).map(id => b(id, 1)).join('')}</div>${q.ya.length ? '<p class="mut sm-t">Los que ya patearon vuelven a estar disponibles cuando hayan pateado todos.</p>' : ''}<div class="row" style="margin-top:10px;justify-content:center"><button data-a="mc-pk" data-id="">Que patee ${esc(au.name)}, el elegido del DT</button></div>`, 'w', () => res()); const { A } = C.local(ov);
     A['mc-pk'] = e => { if (e.dataset.id) m.pick(e.dataset.id); C.close(ov); };
   });
   /* ---- bucle de reproducción ---- */
@@ -252,7 +252,7 @@
   /* ---- cambios en vivo ---- */
   A['mc-subs'] = btn => {
     const MC = C.mc, m = MC.m, gs = galaSys(MC); MC.paused++; let side = btn && btn.dataset.s || galaPend(MC)[0] || 'h';
-    const ov = C.modal('<div id="sp-t"></div><div id="lu-h"></div><div id="lu-g"></div>', 'xl', () => { if (gs && !MC.started) galaDraw(MC); MC.paused = Math.max(0, MC.paused - 1); drawLog(MC); refreshHead(MC); const lu = $('#mlu'); if (lu && pre()) lu.innerHTML = C.lineupsHTML(m); }), pre = () => m.state === 'ko' && !MC.started;
+    const ov = C.modal('<div id="sp-t"></div><div id="lu-h"></div><div id="lu-g"></div>', 'xl', () => { if (gs && !MC.started) galaDraw(MC); MC.paused = Math.max(0, MC.paused - 1); drawLog(MC); refreshHead(MC); const lu = $('#mlu'); if (lu && pre()) lu.innerHTML = C.lineupsHTML(m); }), pre = () => m.state === 'ko' && !MC.started; const { A, I } = C.local(ov);
     const lates = k => { const L = gs && (gs.late || {})[k.id], c = C.club(k.id); return L && c ? c.players.filter(p => L[p.id] && !k.players.some(x => x.id === p.id)).map(p => ({ id: p.id, name: p.name, pos: p.pos, ovr: p.ovr, late: true })) : []; }, ad = s => { const T = m.T[s], en = p => pre() ? (MC.arg.setup[s].can ? 100 - (MC.arg.setup[s].can[p.id] || 0) : null) : p.energy; return {
       get() { return { form: T.form, att: T.att, cols: T.club.colors, kit: C.kitOf(T.club), xi: T.xi.map(p => ({ id: p.id, name: p.name, pos: p.pos, ovr: p.ovr, sl: p.sl, cap: T.capId === p.id, en: en(p) })), bench: T.bench.map(p => ({ id: p.id, name: p.name, pos: p.pos, ovr: p.ovr, en: en(p) })).concat(T.out.filter(p => p.gone).map(p => ({ id: p.id, name: p.name, pos: p.pos, ovr: p.ovr, gone: true })), lates(T.club)), note: pre() ? '✔ El partido no empezó: arma el once que quieras, no gasta cambios.' : `Cambios: ${T.subs}/${T.maxSubs}${T.auto ? '' : ' · gestión manual'}` }; },
       swap(i, j) { m.swapSlots(s, i, j); }, sub(i, bid) { if (pre()) return m.swapBefore(s, T.xi[i].id, bid); if (T.subs >= T.maxSubs) { C.toast('No quedan cambios'); return false; } const ok = m.manualSub(s, T.xi[i].id, bid); drawLog(MC); refreshHead(MC); return ok; },
