@@ -1,4 +1,5 @@
 // Reglas de la 1.0.14 sobre la temporada: país y canteras, ficha, gala, jornada simultánea, intervenciones y sonido.
+import fs from 'node:fs';
 import assert from 'node:assert'; import { abre, nuevo, dif } from './entorno.mjs';
 const B = await abre(nuevo(), { motor: true }), C = B.C; for (const f of ['gala', 'noteOvr']) C.Tourn[f] = (...a) => C.E(f, ...a); // la comparación con la 1.0.7 las apaga
 const Tn = C.Tourn, copia = x => JSON.parse(JSON.stringify(x)), ok = t => console.log('✓ ' + t);
@@ -54,7 +55,7 @@ const corre = s => { for (const g = Tn.seasonRun(s); !g.next().done;); }, juega 
 }
 /* ===== Sonido genérico ===== */
 {
-  base(3); const [a, b] = C.db.clubs, ge = C.GENERICOS, S = C.db.set, p = k => copia(C.audPool(a, b, k).L.map(x => x.id)); assert.equal(ge.length ? 1 : C.genRows().length, ge.length ? 1 : 0); C.GENERICOS = [{ id: 'g1', k: 'goal', src: 'x', n: 'Grito', autor: 'A', lic: 'CC0' }, { id: 'g2', k: 'crowd', src: 'y', n: 'Tribuna', autor: 'A', lic: 'CC0' }];
+  base(3); const [a, b] = C.db.clubs, ge = C.GENERICOS, S = C.db.set, p = k => copia(C.audPool(a, b, k).L.map(x => x.id)); for (const k of ['goal', 'crowd']) assert(ge.some(x => x.k === k)); for (const x of ge) { assert(fs.statSync(new URL('../' + x.src, import.meta.url)).size > 1e5); assert(x.lic && C.genRows().includes(x.autor)); } C.GENERICOS = [{ id: 'g1', k: 'goal', src: 'x', n: 'Grito', autor: 'A', lic: 'CC0' }, { id: 'g2', k: 'crowd', src: 'y', n: 'Tribuna', autor: 'A', lic: 'CC0' }];
   assert.deepEqual([p('goal'), p('crowd')], [['g1'], ['g2']]); S.gaud = [{ id: 'm', k: 'goal' }]; assert.deepEqual([p('goal'), p('crowd')], [['m'], ['g2']]); a.aud = [{ id: 'c', k: 'crowd' }]; assert.deepEqual(p('crowd'), ['c']); S.gaud = []; a.aud = []; S.genOff = true; assert.deepEqual([p('goal'), p('crowd')], [[], []]); C.GENERICOS = ge; delete S.genOff; ok('sonido: los genéricos suenan solo si no hay audios del club ni generales, y se pueden apagar');
 }
 /* ===== Partida anterior a la 1.0.14 ===== */

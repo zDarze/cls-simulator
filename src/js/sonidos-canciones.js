@@ -67,10 +67,13 @@
   const ownerOf = id => id === 'gen' ? { id: 'gen', gen: 1, name: 'Sonidos generales', aud: set().gaud = set().gaud || [] } : C.club(id);
   /** Audios que pueden sonar para un club contra un rival; si el club no tiene propios de ese tipo, los generales */
   const pool = C.audPool = (c, rv, k) => { const ok = a => a.k === k && (!a.vs || a.vs === (rv && rv.id)), own = ((c && c.aud) || []).filter(ok); if (own.length) return { L: own, own: 1 }; const L = (set().gaud || []).filter(ok); return { L: L.length ? L : genOff() ? [] : C.GENERICOS.filter(ok), own: 0 }; };
-  /** Audios que trae el juego: { id, k: 'goal' | 'crowd', src: archivo en assets, n, autor, lic }. Suenan si el club y los sonidos generales no tienen de ese tipo. Mientras no haya ninguno, sus controles no se muestran */
-  C.GENERICOS = [];
+  /** Audios que trae el juego: { id, k: 'goal' | 'crowd', src: archivo en assets, n, autor, lic }. Suenan si el club y los sonidos generales no tienen de ese tipo */
+  C.GENERICOS = [ // los dos son CC0: freesound.org/s/397434 y freesound.org/s/324756, con el volumen emparejado
+    { id: 'gen-gol', k: 'goal', src: 'assets/sonidos/grito-gol.mp3', n: 'Crowd Cheer', autor: 'FoolBoyMedia', lic: 'CC0' },
+    { id: 'gen-hin', k: 'crowd', src: 'assets/sonidos/hinchada.mp3', n: 'Sports Crowd Various Sounds', autor: 'FlatHill', lic: 'CC0' }
+  ];
   const genOff = () => !!set().genOff, genVol = () => C.clamp(Number.isFinite(set().genVol) ? set().genVol : 1, 0, 1), fuerza = a => a && a.src ? genVol() : 1;
-  C.genRows = () => !C.GENERICOS.length ? '' : `<div class="gen-s"><label class="it"><input type="checkbox" data-c="gen-on" ${genOff() ? '' : 'checked'}> Sonidos genéricos: grito de gol y ambiente para los clubes sin audios propios</label><label>Volumen de los genéricos: <b class="v-ge">${Math.round(genVol() * 100)}%</b></label><input type="range" min="0" max="100" value="${Math.round(genVol() * 100)}" data-i="gen-v" aria-label="Volumen de los sonidos genéricos" ${genOff() ? 'disabled' : ''}><p class="mut sm-t">${C.GENERICOS.map(a => `${esc(a.n)}, de ${esc(a.autor)} (${esc(a.lic)})`).join('. ')}.</p></div>`;
+  C.genRows = () => `<div class="gen-s"><label class="it"><input type="checkbox" data-c="gen-on" ${genOff() ? '' : 'checked'}> Sonidos genéricos: grito de gol y ambiente para los clubes sin audios propios</label><label>Volumen de los genéricos: <b class="v-ge">${Math.round(genVol() * 100)}%</b></label><input type="range" min="0" max="100" value="${Math.round(genVol() * 100)}" data-i="gen-v" aria-label="Volumen de los sonidos genéricos" ${genOff() ? 'disabled' : ''}><p class="mut sm-t">${C.GENERICOS.map(a => `${esc(a.n)}, de ${esc(a.autor)} (${esc(a.lic)})`).join('. ')}.</p></div>`;
   I['gen-on'] = el => { if (el.checked) delete set().genOff; else set().genOff = true; C.save(); const r = el.closest('.gen-s').querySelector('[type=range]'); r.disabled = !el.checked; if (P.on) { C.Snd.ambient(false); C.Snd.ambient(true); } };
   I['gen-v'] = el => { set().genVol = +el.value / 100; el.closest('.gen-s').querySelector('.v-ge').textContent = el.value + '%'; C.save(); C.songVol(); };
 
