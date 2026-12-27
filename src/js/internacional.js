@@ -31,7 +31,7 @@
 
   /* ---------- Ligas (sueltas o enlazadas) ---------- */
   const cats = s => s.ro ? s.ext.cats : C.db.cats;
-  const clubsIn = (s, e) => (s.ro ? Object.values(s.ext.clubs) : C.db.clubs).filter(c => e.cats.includes(c.catId));
+  const clubsIn = (s, e) => (s.ro ? Object.values(s.ext.clubs) : C.db.clubs.filter(c => !C.oculto(c) || s.q[c.id])).filter(c => e.cats.includes(c.catId));
   const leagues = s => {
     const L = cats(s), used = new Set(s.links.flatMap(l => l.cats));
     return s.links.map(l => ({ id: l.id, name: l.name, link: l, cats: l.cats, logo: l.logo ? { iconImg: l.logo } : L.find(c => l.cats.includes(c.id) && c.iconImg) || L.find(c => l.cats.includes(c.id)) || { icon: '🔗' } }))
@@ -80,8 +80,8 @@
     C.ask('Nueva temporada', [{ l: 'Año de la temporada', type: 'number', v: def, min: 1 }], v => { const y = Math.round(+v[0]); if (!y) { C.toast('Año inválido'); return false; } if (ss.some(s => s.year === y)) { C.toast('Esa temporada ya existe'); return false; }
       const last = ss.slice().sort((a, b) => b.year - a.year)[0], s = { id: 's' + y, year: y, q: {}, du: {}, cups: {}, links: last ? C.deep(last.links) : [] }; C.db.intl.seasons.push(s); C.save(); C.go('intl-season', s.id); }, 'Crear');
   };
-  A['intl-del'] = el => { const s = seas(el.dataset.y); if (!s || !(C.intlOk || s.ro)) return; C.confirm(`¿Borrar la temporada ${s.year}${s.ro ? ' importada' : ' y todas sus copas'}? Los títulos ya ganados quedan en el palmarés.`, () => {
-    C.db.tourns = C.db.tourns.filter(T => { const mine = T.intl && T.intl.y === s.id; if (mine) C.unlogTourn(T.id); return !mine; }); C.db.intl.seasons = seasons().filter(x => x !== s); C.save(); C.go('intl'); }, 'Borrar'); };
+  A['intl-del'] = el => { const s = seas(el.dataset.y); if (!s || !(C.intlOk || s.ro)) return; C.confirm(`¿Borrar la temporada ${s.year}${s.ro ? ' importada' : ' y todas sus copas'}? Los títulos ya ganados quedan en el palmarés. Queda 30 días en la papelera.`, () => {
+    C.tira('intl', `Temporada ${s.year}`, () => { C.db.tourns = C.db.tourns.filter(T => { const mine = T.intl && T.intl.y === s.id; if (mine) C.unlogTourn(T.id); return !mine; }); C.db.intl.seasons = seasons().filter(x => x !== s); }); C.go('intl'); }, 'Borrar'); };
   A['intl-season'] = el => C.go('intl-season', el.dataset.y);
   S['intl-season'] = id => {
     const s = seas(id); if (!s) return S.intl();

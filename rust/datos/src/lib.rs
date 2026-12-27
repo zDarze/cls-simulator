@@ -1,5 +1,7 @@
 //! Partidas, copias de seguridad y audios en el disco. Usa las mismas carpetas, nombres y formato que las versiones hechas con Electron.
-//!   saves/db.json                         la partida
+//!   saves/partidas/<id> y comun           la ficha de cada partida (qué partes la forman) y lo que es de todas
+//!   saves/partes/<contenido>              las partes, comprimidas. Las arma y las lee el juego (src/js/guardado.js)
+//!   saves/db.json                         la partida de las versiones anteriores a la 1.0.14
 //!   saves/backups/<fecha y hora>-<tipo>.json   copias: se conservan las últimas de cada tipo (4, o las que se elijan en Configuración)
 //!   saves/audio/<id> y <id>.type          cada audio y su tipo
 use std::{fs, io::{self, Error, ErrorKind, Write}, path::PathBuf};
@@ -10,8 +12,9 @@ pub struct Datos { dir: PathBuf }
 fn malo(que: &str) -> Error { Error::new(ErrorKind::InvalidInput, que) }
 /// Si el archivo todavía no existe no es un error: no hay nada guardado
 fn quiza<T>(r: io::Result<T>) -> io::Result<Option<T>> { match r { Ok(x) => Ok(Some(x)), Err(e) if e.kind() == ErrorKind::NotFound => Ok(None), Err(e) => Err(e) } }
-/// `20261222180049-dia`
-fn es_copia(n: &str) -> bool { let b = n.as_bytes(); b.len() >= 17 && b.len() <= 25 && b[..14].iter().all(u8::is_ascii_digit) && b[14] == b'-' && b[15..].iter().all(u8::is_ascii_lowercase) }
+/// `20261222180049-dia`, o con el id de la partida: `20261222180049-dia-k3x9`
+fn es_copia(n: &str) -> bool { let b = n.as_bytes(); b.len() >= 17 && b.len() <= 45 && b[..14].iter().all(u8::is_ascii_digit) && b[14] == b'-' && b[15..17].iter().all(u8::is_ascii_lowercase) && b[17..].iter().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || *c == b'-') }
+fn es_id(id: &str) -> bool { !id.is_empty() && id.len() <= 64 && id.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_' || c == b'-') }
 
 impl Datos {
     pub fn abre(dir: PathBuf) -> io::Result<Datos> { fs::create_dir_all(dir.join("audio"))?; Ok(Datos { dir }) }
@@ -29,7 +32,14 @@ impl Datos {
     /// `n` puede traer al final cuántas conservar de ese tipo: `20261222180049-dia.7`
     pub fn copia(&self, n: &str, x: &[u8]) -> io::Result<()> { let (n, quedan) = match n.split_once('.') { Some((n, q)) => (n, q.parse::<usize>().ok().filter(|q| (1..=20).contains(q)).ok_or_else(|| malo("cantidad de copias"))?), None => (n, COPIAS) }; let f = self.copia_en(n)?; fs::create_dir_all(self.dir.join("backups"))?; self.escribe(f, x)?; for v in self.copias().iter().filter(|v| v[15..] == n[15..]).skip(quedan) { let _ = fs::remove_file(self.copia_en(v)?); } Ok(()) }
 
-    fn audio_en(&self, id: &str) -> io::Result<(PathBuf, PathBuf)> { if id.is_empty() || id.len() > 64 || !id.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_' || c == b'-') { return Err(malo("nombre de audio")); } let d = self.dir.join("audio"); Ok((d.join(id), d.join(format!("{id}.type")))) }
+    /// `partidas/<id>`, `partes/<contenido>` y, solo para borrar, `backups/<copia>`
+    fn suelto(&self, ruta: &str) -> io::Result<PathBuf> { match ruta.split_once('/') { Some((d @ ("partidas" | "partes"), n)) if es_id(n) => Ok(self.dir.join(d).join(n)), _ => Err(malo("nombre de archivo")) } }
+    pub fn lista(&self, d: &str) -> io::Result<Vec<String>> { if d != "partidas" && d != "partes" { return Err(malo("carpeta")); } let d = self.dir.join(d); fs::create_dir_all(&d)?; Ok(fs::read_dir(d)?.collect::<io::Result<Vec<_>>>()?.into_iter().filter_map(|f| f.file_name().into_string().ok()).filter(|n| es_id(n)).collect()) }
+    pub fn lee(&self, ruta: &str) -> io::Result<Option<Vec<u8>>> { quiza(fs::read(self.suelto(ruta)?)) }
+    pub fn pon(&self, ruta: &str, x: &[u8]) -> io::Result<()> { self.escribe(self.suelto(ruta)?, x) }
+    pub fn borra(&self, ruta: &str) -> io::Result<()> { let f = match ruta.strip_prefix("backups/") { Some(n) => self.copia_en(n)?, None => self.suelto(ruta)? }; quiza(fs::remove_file(f))?; Ok(()) }
+
+    fn audio_en(&self, id: &str) -> io::Result<(PathBuf, PathBuf)> { if !es_id(id) { return Err(malo("nombre de audio")); } let d = self.dir.join("audio"); Ok((d.join(id), d.join(format!("{id}.type")))) }
     /// El audio y su tipo (`audio/mpeg`)
     pub fn audio(&self, id: &str) -> io::Result<Option<(Vec<u8>, String)>> { let (f, t) = self.audio_en(id)?; let Some(x) = quiza(fs::read(f))? else { return Ok(None) }; Ok(quiza(fs::read_to_string(t))?.map(|t| (x, t))) }
     pub fn pon_audio(&self, id: &str, x: &[u8], tipo: &str) -> io::Result<()> { let (f, t) = self.audio_en(id)?; self.escribe(f, x)?; fs::write(t, tipo) }
@@ -50,6 +60,12 @@ mod pruebas {
         assert_eq!(d.copias(), ["20261222180046-dia", "20261222180045-dia", "20261222180044-dia", "20261222180043-dia", "20261222180040-version"]); assert_eq!(d.lee_copia("20261222180046-dia").unwrap(), b"{\"i\":6}");
         d.copia("20261222180047-dia.2", b"{}").unwrap(); assert_eq!(d.copias(), ["20261222180047-dia", "20261222180046-dia", "20261222180040-version"]); for q in ["0", "21", "x", ""] { assert!(d.copia(&format!("20261222180048-dia.{q}"), b"{}").is_err()); }
         for n in ["../db", "2026-dia", "20261222180046-DIA", "20261222180046-", "20261222180046-dia/../x"] { assert!(d.lee_copia(n).is_err() && d.copia(n, b"{}").is_err()); } fs::remove_dir_all(p).unwrap();
+    }
+    #[test] fn partes() {
+        let (d, p) = nuevo("partes"); for c in ["partidas", "partes"] { assert!(d.lista(c).unwrap().is_empty()); } d.pon("partes/a_1", &[0, 255]).unwrap(); d.pon("partidas/k3x9", b"{}").unwrap(); fs::write(p.join("partes").join("b.tmp"), "x").unwrap();
+        assert_eq!((d.lista("partes").unwrap(), d.lista("partidas").unwrap()), (vec!["a_1".to_string()], vec!["k3x9".to_string()])); assert_eq!(d.lee("partes/a_1").unwrap().unwrap(), [0, 255]); assert!(d.lee("partes/no").unwrap().is_none());
+        d.borra("partes/a_1").unwrap(); d.borra("partes/a_1").unwrap(); assert!(d.lista("partes").unwrap().is_empty()); d.copia("20261222180046-dia-k3x9", b"{}").unwrap(); d.copia("20261222180047-dia.1", b"{}").unwrap(); assert_eq!(d.copias().len(), 2, "cada partida conserva las suyas"); d.borra("backups/20261222180046-dia-k3x9").unwrap(); assert_eq!(d.copias(), ["20261222180047-dia"]);
+        for r in ["db.json", "partes/../db", "partes/", "audio/x", "backups/../db", ""] { assert!(d.borra(r).is_err() && d.pon(r, b"x").is_err() && d.lee(r).is_err(), "{r}"); } assert!(d.lista("audio").is_err()); fs::remove_dir_all(p).unwrap();
     }
     #[test] fn audios() {
         let (d, p) = nuevo("audios"); assert!(d.audio("a_1-B").unwrap().is_none()); d.pon_audio("a_1-B", &[0, 255, 7], "audio/mpeg").unwrap(); assert_eq!(d.audio("a_1-B").unwrap().unwrap(), (vec![0, 255, 7], "audio/mpeg".into()));

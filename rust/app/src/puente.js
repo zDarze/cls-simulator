@@ -17,6 +17,8 @@
   window.clsFS = {
     readDB: () => lee('partida').catch(() => texto(pide('partida'))), writeDB: json => graba('partida', json).catch(async () => { await pide('partida', json); }),
     backups: async () => (await pide('copias')).json(), readBackup: n => lee('copia/' + n).catch(() => texto(pide('copia/' + id(n)))), backup: (n, json, quedan) => { const r = 'copia/' + n + (quedan ? '.' + quedan : ''); return graba(r, json).catch(async () => { await pide(r, json); }); },
+    // las partes de cada partida son chicas y van comprimidas: alcanza con un pedido común
+    lista: async d => (await pide('lista/' + d)).json(), lee: async r => { const x = await pide('archivo/' + id(r)); return x && new Uint8Array(await x.arrayBuffer()); }, pon: async (r, b) => { await pide('archivo/' + id(r), b); }, borra: async r => { await pide('borra/' + id(r), ''); }, mientras: cuenta,
     audGet: async i => { const r = await pide('audio/' + id(i)); return r && { data: new Uint8Array(await r.arrayBuffer()), type: r.headers.get('x-tipo') || '' }; },
     audPut: async (i, bytes, tipo) => { await pide('audio/' + id(i) + '?' + id(tipo || ''), bytes); }, audDel: async i => { await pide('borra-audio/' + id(i), ''); },
   };

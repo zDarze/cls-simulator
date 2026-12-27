@@ -39,10 +39,9 @@ globalThis.CLS = globalThis.CLS || {};
   C.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   C.deep = o => JSON.parse(JSON.stringify(o));
 
-  /* ---------- Base de datos (IndexedDB, con el almacenamiento local como respaldo) ---------- */
-  const KEY = 'cls_db_v1';
+  /* ---------- Datos de la partida abierta (se leen y se escriben en guardado.js) ---------- */
   C.defaultDB = () => ({
-    v: 1, cats: [], clubs: [], h2h: {}, tourns: [], systems: [], hist: {}, avgHist: {},
+    v: 1, cats: [], clubs: [], h2h: {}, tourns: [], systems: [], hist: {}, avgHist: {}, papel: [],
     coins: 0, owned: ['default'], theme: 'default',
     set: { music: 0.6, amb: 0.6, muteAmb: false, realism: 40, speed: 'normal' },
     dev: { rare: 1 }, activeTourn: null
@@ -68,11 +67,11 @@ globalThis.CLS = globalThis.CLS || {};
     Object.entries(x.gala || {}).forEach(([c, g]) => { const l = x.comps.find(k => k.teams.includes(c)); (Array.isArray(g.exp) && l ? g.exp : []).forEach(p => { const n = nom(c, p); if (n) sus.push({ p, c, n, k: l.id, m: 'expulsión', t: 1, q: 1 }); }); delete g.exp; }); x.disc = { les, sus, juv: {} };
   };
   function fixDB(db, def) {
-    need(db, ['bless', 'friendLog', 'myNames', 'giraT'], ['giraStats', 'statImports', 'intlStats', 'intl', 'matchLog', 'histPts']); ['cats', 'clubs', 'tourns', 'systems', 'owned'].forEach(k => { if (!Array.isArray(db[k])) db[k] = def[k]; }); ['h2h', 'hist', 'avgHist', 'dev'].forEach(k => { if (!isO(db[k])) db[k] = def[k]; });
+    need(db, ['bless', 'friendLog', 'myNames', 'giraT', 'papel'], ['giraStats', 'statImports', 'intlStats', 'intl', 'matchLog', 'histPts']); ['cats', 'clubs', 'tourns', 'systems', 'owned', 'papel'].forEach(k => { if (!Array.isArray(db[k])) db[k] = def[k]; }); ['h2h', 'hist', 'avgHist', 'dev'].forEach(k => { if (!isO(db[k])) db[k] = def[k]; });
     db.cats = db.cats.filter(isO); db.cats.forEach(c => { if (!Array.isArray(c.tags)) c.tags = []; if (!Array.isArray(c.tags2)) c.tags2 = []; }); db.clubs = db.clubs.filter(c => isO(c) && c.id); if (!(db.coins >= 0)) db.coins = 0;
     Object.keys(db.hist).forEach(k => { const h = db.hist[k]; if (!isO(h)) delete db.hist[k]; else ['champs', 'mvps'].forEach(x => { if (!Array.isArray(h[x])) h[x] = []; }); });
     const s = db.set; ['music', 'amb', 'realism'].forEach(k => { if (!Number.isFinite(s[k])) s[k] = def.set[k]; }); need(s, ['fav'], ['mu', 'mfilt', 'exp', 'web', 'webCol', 'sum']); s.gaud = (Array.isArray(s.gaud) ? s.gaud : []).filter(a => isO(a) && a.id && (a.k === 'goal' || a.k === 'crowd')).slice(0, 5); if (!Number.isFinite(s.gdist)) s.gdist = 50; if (s.exp) need(s.exp, ['ord', 'sord'], ['cols', 'scols', 'bg']);
-    const only = (o, ks) => ks.forEach(k => { if (Array.isArray(o[k])) o[k] = o[k].filter(isO); }); only(db, ['bless', 'myNames', 'giraT']); if (db.myNames) db.myNames = db.myNames.filter(x => x.id && Array.isArray(x.f) && x.f.length && Array.isArray(x.l) && x.l.length); if (db.giraT) db.giraT = db.giraT.filter(x => x.id && isO(x.cfg) && Array.isArray(x.teams));
+    const only = (o, ks) => ks.forEach(k => { if (Array.isArray(o[k])) o[k] = o[k].filter(isO); }); only(db, ['bless', 'myNames', 'giraT', 'papel']); db.papel = db.papel.filter(e => e.id && isO(e.q)); if (db.myNames) db.myNames = db.myNames.filter(x => x.id && Array.isArray(x.f) && x.f.length && Array.isArray(x.l) && x.l.length); if (db.giraT) db.giraT = db.giraT.filter(x => x.id && isO(x.cfg) && Array.isArray(x.teams));
     const okS = x => isO(x) && isO(x.M) && Array.isArray(x.teams) && Object.values(x.M).every(m => isO(m) && m.id) && (x.type === 'de' ? Array.isArray(x.nodes) && x.nodes.every(isO) : Array.isArray(x.rounds) && x.rounds.length > 0 && x.rounds.every(r => isO(r) && (x.type === 'ko' ? Array.isArray(r.ties) && r.ties.every(t => isO(t) && Array.isArray(t.legs) && t.legs.every(i => x.M[i])) : Array.isArray(r.ms) && r.ms.every(i => x.M[i])))) && (x.type !== 'groups' || (Array.isArray(x.groups) && x.groups.every(g => isO(g) && Array.isArray(g.teams))));
     const okT = T => isO(T) && T.id && isO(T.cfg) && Array.isArray(T.teams) && Array.isArray(T.stages) && T.stages.length > 0 && T.stages.every(okS);
     const fixT = T => { if (!isO(T.stats)) T.stats = {}; need(T, ['hlog', 'bless', 'titles'], ['power', 'dyn', 'venue', 'intl', 'draw', 'disc', 'am', 'can']); fixDisc(T); fixCan(T); T.hlog = (T.hlog || []).filter(Array.isArray); if (!T.bless) T.bless = []; only(T, ['bless', 'titles']); Object.keys(T.stats).forEach(k => { const x = T.stats[k]; if (!isO(x)) delete T.stats[k]; else if (x.nat != null && typeof x.nat !== 'string') delete x.nat; }); if (!T.titles) T.titles = []; T.si = C.clamp(T.si | 0, 0, T.stages.length - 1); T.name = String(T.name || 'Torneo'); T.key = T.key || T.name.toLowerCase().trim(); };
@@ -101,55 +100,6 @@ globalThis.CLS = globalThis.CLS || {};
     if (!Array.isArray(c.aud)) c.aud = c.song ? [{ id: c.id, k: 'crowd', n: c.songName || 'Canción de hinchada', vs: '' }] : []; delete c.song; delete c.songName;
     c.aud = c.aud.filter(a => isO(a) && a.id && (a.k === 'goal' || a.k === 'crowd')).slice(0, 5); return c;
   };
-  let idb = null, idbOk = true, saveT = null, dirty = false, writing = false;
-  const openDB = () => idb ? Promise.resolve(idb) : new Promise((res, rej) => { try { const q = indexedDB.open('cls_main', 1); q.onupgradeneeded = () => q.result.createObjectStore('kv'); q.onsuccess = () => { idb = q.result; res(idb); }; q.onerror = () => rej(q.error); q.onblocked = () => rej(new Error('blocked')); } catch (e) { rej(e); } });
-  const kv = (mode, f) => openDB().then(d => new Promise((res, rej) => { const t = d.transaction('kv', mode), r = f(t.objectStore('kv')); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }));
-  const readLocal = () => { try { const s = localStorage.getItem(KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; } };
-  const FS = window.clsFS; /* app de escritorio: guarda en un archivo .json en disco */
-  /* Copias de seguridad, solo con archivos en disco: una cada tanto según Configuración (dia), una al abrir otra versión (version), una antes de importar, restaurar o borrar (antes)
-     y el archivo tal como estaba si no se puede leer (rota). El anfitrión conserva las últimas de cada tipo (C.bakKeep) */
-  const BAKF = { hora: 1, dia: 24, '3d': 72, sem: 168 }; let bakN = null, bakOn = false; /* bakN: última copia periódica (nombre) */
-  C.bakKeep = () => { const n = Math.round(+C.db.set.bakN); return n >= 1 ? Math.min(n, 20) : 4; };
-  const bakT = n => Date.UTC(+n.slice(0, 4), n.slice(4, 6) - 1, +n.slice(6, 8), +n.slice(8, 10), +n.slice(10, 12), +n.slice(12, 14));
-  /** ¿Toca la copia periódica? La de cada hora mira el reloj; las demás, los días del calendario */
-  C.bakDue = (last, now) => { const f = C.db.set.bakF || 'dia'; if (!(f in BAKF)) return false; if (!last) return true; const D = 864e5, d = bakT(now) - bakT(last); return f === 'hora' ? d >= 36e5 || d < 0 : Math.floor(bakT(now) / D) - Math.floor(bakT(last) / D) >= BAKF[f] / 24 || d < -D; };
-  const bakAuto = async txt => { if (!FS || bakOn || C.saveLock) return; bakOn = true; try { if (bakN == null) bakN = (await FS.backups()).find(n => n.endsWith('-dia')) || ''; if (C.bakDue(bakN, stamp())) { const n = stamp() + '-dia'; await FS.backup(n, txt, C.bakKeep()); bakN = n; } } catch (e) { console.warn('copia de seguridad', e); } finally { bakOn = false; } };
-  const stamp = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().replace(/\D/g, '').slice(0, 14);
-  C.backup = async (tag, txt) => { if (FS) await FS.backup(stamp() + '-' + tag, txt == null ? JSON.stringify(C.db) : txt, C.db ? C.bakKeep() : 4); };
-  const readFS = async () => { for (let i = 0; ; i++) try { return await FS.readDB(); } catch (e) { if (i > 3) throw e; await new Promise(r => setTimeout(r, 300)); } };
-  /** Abre la partida del disco. Si está dañada, la aparta y usa la copia más nueva que sirva; si no se puede leer ni apartar, no se guarda nada encima (C.saveLock) */
-  const loadFS = async () => {
-    let txt, d = null; try { txt = await readFS(); } catch (e) { C.saveLock = true; C.loadNote = 'No se pudo leer el archivo de tus partidas. Cierra el juego y vuelve a abrirlo. Mientras tanto no se guardará nada, para no pisar lo que tenías.'; C.setDB(null); return true; }
-    if (txt == null) return false;
-    try { d = JSON.parse(txt); if (!d.clubs) throw 0; if (!(d.v > C.FMT)) C.setDB(d); } catch (e) { d = null; }
-    if (d && d.v > C.FMT) { C.saveLock = true; C.loadNote = 'Tus partidas se guardaron con una versión más nueva del juego. Actualiza el juego para abrirlas. Mientras tanto no se guardará nada, para no dañarlas.'; C.setDB(null); return true; }
-    if (d) { try { if (d.app !== C.VER) await C.backup('version', txt); else await bakAuto(txt); } catch (e) { console.warn('copia de seguridad', e); } return true; }
-    try { await C.backup('rota', txt); } catch (e) { C.saveLock = true; }
-    const lock = C.saveLock ? ' No hay espacio para apartar el archivo dañado, así que por ahora no se guardará nada: libera espacio y vuelve a abrir el juego.' : ' El archivo dañado quedó apartado en Configuración → Copias de seguridad.';
-    for (const n of await FS.backups().catch(() => [])) { if (n.endsWith('-rota')) continue; try { const b = JSON.parse(await FS.readBackup(n)); if (!b.clubs || b.v > C.FMT) continue; C.setDB(b); C.loadNote = `El archivo de tus partidas estaba dañado. Se recuperó la copia del ${C.bakDate(n)}.` + lock; return true; } catch (e) { } }
-    C.loadNote = 'El archivo de tus partidas estaba dañado y no había ninguna copia para recuperar.' + lock; return false;
-  };
-  C.bakDate = n => n.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d).*$/, '$3/$2/$1 a las $4:$5');
-  C.loadDB = async function () { let d = null; if (FS && await loadFS()) return; try { d = await kv('readonly', s => s.get('db')); } catch (e) { idbOk = false; } d = d && d.clubs ? d : readLocal(); if (d && idbOk && d.app !== C.VER) await kv('readwrite', s => s.put(d, 'previa')).catch(e => console.warn('copia de seguridad', e)); C.setDB(d); };
-  /** En el navegador no hay archivos: la partida tal como estaba antes de abrirla con esta versión queda guardada aparte */
-  C.previa = () => kv('readonly', s => s.get('previa'));
-  const saveFail = e => { C.saveErr = true; if (C.onSaveError) C.onSaveError(e); };
-  const writeLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(C.db)); return null; } catch (e) { return e; } };
-  const write = () => {
-    if (C.saveLock) return;
-    if (!idbOk && !FS) { /* en la app de escritorio el disco no depende de IndexedDB */ const e = writeLocal(); if (e) saveFail(e); else C.saveErr = false; return; }
-    if (writing) { dirty = true; return; } writing = true; dirty = false;
-    if (FS) { const txt = JSON.stringify(C.db); FS.writeDB(txt).then(() => { C.saveErr = false; C.savedAt = Date.now(); bakAuto(txt); }).catch(saveFail).finally(() => { writing = false; if (dirty) write(); }); return; }
-    kv('readwrite', s => s.put(C.db, 'db')).then(() => { C.saveErr = false; C.savedAt = Date.now(); try { if (localStorage.getItem(KEY)) localStorage.removeItem(KEY); } catch (e) { } })
-      .catch(e => { saveFail(e); writeLocal(); }).finally(() => { writing = false; if (dirty) write(); });
-  };
-  /* mientras se simula una temporada (C.hold) no se guarda partido por partido: se guarda una vez al final */
-  C.save = function (now) {
-    if (C.hold) return;
-    if (now) { clearTimeout(saveT); saveT = null; write(); } else if (!saveT) saveT = setTimeout(() => { saveT = null; write(); }, C.db.set.autoS > 0 ? Math.min(C.db.set.autoS, 30) * 6e4 : C.db.set.perf ? 2500 : 400);
-  };
-  const flush = () => { if (saveT) C.save(true); };
-  addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
   C.ensureDefaultCat = function () {
     if (!C.db.cats.length) C.db.cats.push({ id: C.uid(), name: 'General', icon: '🏆', iconImg: null, tags: [{ id: C.uid(), name: 'Sin división', icon: '🏅', iconImg: null }], tags2: [] });
   };
@@ -164,9 +114,9 @@ globalThis.CLS = globalThis.CLS || {};
   C.cloneClub = club => { const c = C.deep(club), m = {}; c.id = C.uid(); c.players.forEach(p => { const o = p.id; p.id = C.uid(); m[o] = p.id; }); c.starters = c.starters.map(i => m[i]); c.captain = m[c.captain] || null; (c.idols || []).forEach(x => { if (x.pid) x.pid = m[x.pid]; }); if (c.gala) c.gala.xi = c.gala.xi.map(i => m[i]); if (c.acad) (c.acad.youth || []).forEach(p => { p.id = C.uid(); }); delete c.song; delete c.songName; return c; };
   /** Nombre que todavía no usa nadie de la lista: “X (copia)”, “X (copia 2)”… */
   C.freeName = (L, n) => { const has = x => L.some(o => o.name === x), base = n.replace(/ \(copia(?: \d+)?\)$/, ''); if (!has(n)) return n; for (let i = 1; ; i++) { const x = `${base} (copia${i > 1 ? ' ' + i : ''})`; if (!has(x)) return x; } };
-  /** Borra clubes y limpia lo que los nombra: rivalidades, canciones y los sistemas que todavía no los pusieron a jugar */
+  /** Borra clubes y limpia lo que los nombra: rivalidades y los sistemas que todavía no los pusieron a jugar */
   C.dropClubs = ids => {
-    const S = new Set(ids); C.db.clubs.forEach(c => { if (S.has(c.id) && c.song && C.songDel) C.songDel(c.id).catch(() => { }); }); C.db.clubs = C.db.clubs.filter(c => !S.has(c.id)); C.db.clubs.forEach(c => { c.rivals = c.rivals.filter(r => !S.has(r.id)); });
+    const S = new Set(ids); C.db.clubs = C.db.clubs.filter(c => !S.has(c.id)); C.db.clubs.forEach(c => { c.rivals = c.rivals.filter(r => !S.has(r.id)); });
     C.db.systems.forEach(s => { if (!Object.keys(s.cur || {}).length) s.comps.forEach(c => { c.teams = c.teams.filter(id => !S.has(id)); }); });
   };
 

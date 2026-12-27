@@ -19,7 +19,7 @@
     });
     return `<div class="top"><button data-a="back">← Menú</button><h2>🏆 Torneos</h2><span class="sp"></span>${C.coinsHTML()}<button class="pri" data-a="go" data-s="tcreate">+ Crear torneo</button></div>
     <div class="grid g2">${cards.join('') || '<div class="card mut">No tienes torneos guardados. ¡Crea el primero!</div>'}</div>
-    <div class="row" style="margin-top:12px"><button class="sm" data-a="tm-imp">⬇️ Importar formato de torneo</button></div>`;
+    <div class="row" style="margin-top:12px"><button class="sm" data-a="tm-imp">⬇️ Importar formato de torneo</button>${C.papelBtn()}</div>`;
   };
   I['tg-sel'] = el => { C.tgSel[el.dataset.k] = el.value; C.go('tmenu'); };
   A['tg-pal'] = el => { const T = C.db.tourns.find(t => t.id === el.dataset.id); const prev = C.arg; C.arg = { T }; A['tv-hist'](); C.arg = prev; };
@@ -174,9 +174,9 @@
       <div class="row"><button class="sm pri" data-a="${live ? 'fr-see' : 'fr-play'}" data-id="${live ? live.id : x.id}">${live ? '▶ Continuar' : '▶ Jugar'}</button><button class="sm" data-a="fr-edit" data-id="${x.id}">✏️ Editar</button><span class="sp"></span><button class="sm dng" data-a="fr-del" data-id="${x.id}" aria-label="Eliminar ${esc(x.name)}">🗑️</button></div></div>`; }).join('')}</div>` : '<p class="mut" style="margin:8px 0 0">Arma un torneo de pretemporada con el nombre, el formato y el diseño que quieras. Queda guardado para volver a jugarlo.</p>'}</div>`; };
   A['fr-new'] = () => C.frOpen(); A['fr-edit'] = el => C.frOpen(el.dataset.id); A['fr-see'] = el => { const T = C.db.tourns.find(t => t.id === el.dataset.id); if (T) C.openT(T); };
   A['fr-play'] = el => { const x = C.db.giraT.find(t => t.id === el.dataset.id), T = C.frPlay(x); if (T) C.go('tview', { T }); };
-  A['fr-del'] = el => { const x = C.db.giraT.find(t => t.id === el.dataset.id), E = C.db.tourns.filter(T => T.fr === x.id); C.confirm(`¿Eliminar “${x.name}”${E.length ? ` y sus ${E.length === 1 ? 'partidos jugados' : E.length + ' ediciones jugadas'}` : ''}?`, () => { C.db.giraT = C.db.giraT.filter(t => t !== x); C.db.tourns = C.db.tourns.filter(T => T.fr !== x.id); C.save(); C.go('gira'); }, 'Eliminar'); };
+  A['fr-del'] = el => { const x = C.db.giraT.find(t => t.id === el.dataset.id), E = C.db.tourns.filter(T => T.fr === x.id); C.confirm(`¿Eliminar “${x.name}”${E.length ? ` y sus ${E.length === 1 ? 'partidos jugados' : E.length + ' ediciones jugadas'}` : ''}? Queda 30 días en la papelera.`, () => { C.tira('gira', x.name, () => { C.db.giraT = C.db.giraT.filter(t => t !== x); C.db.tourns = C.db.tourns.filter(T => T.fr !== x.id); }); C.go('gira'); }, 'Eliminar'); };
   S.gira = () => {
-    const g = GR(); if (g.club && !C.club(g.club)) g.club = null; g.rivals = g.rivals.filter(r => C.club(r.id));
+    const g = GR(); if (g.club && !C.elegible(g.club)) g.club = null; g.rivals = g.rivals.filter(r => C.elegible(r.id));
     const tot = { pj: 0, pg: 0, pe: 0, pp: 0, gf: 0, gc: 0 }; g.rivals.forEach((r, i) => { const x = g.res[i]; if (!x) return; tot.pj++; tot.gf += x[0]; tot.gc += x[1]; x[0] > x[1] ? tot.pg++ : x[0] === x[1] ? tot.pe++ : tot.pp++; });
     return `<div class="top"><button data-a="back">← Menú</button><h2>🚌 Gira</h2><span class="sp"></span>${C.coinsHTML()}</div>
     <p class="mut">Un club recorre una serie de rivales como visitante. Son amistosos: se vende menos entrada, salvo que se crucen dos clubes muy populares.</p>

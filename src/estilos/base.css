@@ -105,3 +105,9 @@ label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
 .bn{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:8px;background:var(--pn);border:2px solid transparent;cursor:pointer;margin-bottom:5px;font-size:13px}
 .bn.sel{border-color:#2f8cff}.bn.late{filter:grayscale(1);opacity:.5}.bn.late::after{content:"Próxima temporada";font-size:11px;color:var(--mut)}.bn.gone{opacity:.35;filter:grayscale(1);cursor:not-allowed}
 .ovr{display:inline-block;min-width:28px;text-align:center;padding:1px 5px;border-radius:6px;font-weight:800;color:#000;font-size:12px}
+
+/* partidas, papelera y archivo */
+.tt.con-b{display:flex;align-items:center;gap:12px;pointer-events:auto}#toast{max-width:calc(100vw - 24px);width:max-content}
+.pts{align-items:start}.pt{display:flex;flex-direction:column;gap:8px;min-width:0}.pt h3{margin:0;overflow-wrap:anywhere}.pt.on{border-color:var(--ac)}.pt-po{position:relative;height:112px;border-radius:10px;overflow:hidden;background:var(--pn2);display:flex;align-items:center;justify-content:center}.pt-po>img{width:100%;height:100%;object-fit:cover}.pt-po .pill{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.72)!important;color:#fff!important;border-color:transparent}.pt-b{flex-wrap:wrap;gap:6px}
+.pt-it{padding:8px 0;border-bottom:1px solid var(--ln);flex-wrap:nowrap}.pt-ic{font-size:22px;min-width:32px;text-align:center}.pn-m{border:0;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px}.pn-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px;max-height:34vh;overflow:auto;margin-top:8px}.uso{border-color:#ffb347;margin:10px 0}.uso ul{margin:0 0 8px;padding:0;list-style:none;display:grid;gap:4px}.uso p{margin:0}
+.pt-tag{max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:700px){.pt-tag{display:none}}

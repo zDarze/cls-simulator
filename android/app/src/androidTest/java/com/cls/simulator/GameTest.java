@@ -74,6 +74,13 @@ public class GameTest {
                 "const b=new Uint8Array(300001).map((_,i)=>i*7);await clsFS.audPut('prueba',b,'audio/mpeg');const r=await clsFS.audGet('prueba');" +
                 "await clsFS.audDel('prueba');const g=await clsFS.audGet('prueba');return r.type==='audio/mpeg'&&r.data.length===b.length&&r.data.every((v,i)=>v===b[i])&&g===null?'ok':'distinto'"));
             assertTrue(run(s, "await clsFS.audGet('../db.json');return 'permitido'").startsWith("ERR"));
+            // las partes del guardado
+            assertEquals("ok", run(s,
+                "const b=new Uint8Array(200001).map((_,i)=>i*7);await clsFS.pon('partes/prueba',b);const r=await clsFS.lee('partes/prueba'),l=await clsFS.lista('partes');" +
+                "await clsFS.borra('partes/prueba');const g=await clsFS.lee('partes/prueba'),m=await clsFS.lista('partes');" +
+                "return r.length===b.length&&r.every((v,i)=>v===b[i])&&l.includes('prueba')&&!m.includes('prueba')&&g===null?'ok':'distinto'"));
+            assertTrue(run(s, "await clsFS.lee('partes/../db.json');return 'permitido'").startsWith("ERR"));
+            assertTrue(run(s, "await clsFS.borra('audio/prueba');return 'permitido'").startsWith("ERR"));
 
             assertEquals("true", run(s, "const f=await document.fonts.load('700 20px Montserrat');return f.length>0"));
             System.out.println("CLS h264 " + run(s, "return window.VideoEncoder?(await VideoEncoder.isConfigSupported({codec:'avc1.640028',width:1280,height:720,bitrate:4e6})).supported:'sin VideoEncoder'"));
@@ -150,7 +157,8 @@ public class GameTest {
         try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
             waitFor(s, READY);
             // saveLock: que el guardado al salir no pise el archivo que prepara la prueba
-            assertEquals("ok", run(s, "CLS.saveLock=true;await new Promise(r=>setTimeout(r,500));CLS.db.coins=8765;await CLS.backup('antes');await clsFS.writeDB('{\"clubs\":[{');return 'ok'"));
+            assertEquals("ok", run(s, "CLS.saveLock=true;await new Promise(r=>setTimeout(r,500));CLS.db.coins=8765;await CLS.backup('antes');" +
+                "for(const id of await clsFS.lista('partidas'))await clsFS.borra('partidas/'+id);await clsFS.writeDB('{\"clubs\":[{');return 'ok'"));
         }
         try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
             waitFor(s, READY);

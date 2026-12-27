@@ -38,14 +38,15 @@
   I.mu = el => { if (el.checked) setTimeout(() => C.Snd.sfx(el.dataset.k)); const mu = set().mu = set().mu || {}; mu[el.dataset.k] = !el.checked; C.save(); if (el.dataset.k === 'crowd' && document.querySelector('.mscreen') && C.mc && !C.mc.m.done) { C.Snd.ambient(false); C.Snd.ambient(true); } if (el.dataset.k === 'goal' && mu.goal) C.Aud.cutGoal(); };
 
   /* ===== audios de hinchada y de gol (0.10.1) =====
-     Cada club, y la configuración general, guarda hasta 5 audios: { id, k: 'goal' | 'crowd', n: nombre, vs: id del rival ('' = contra todos), d: segundos, sz: bytes }.
-     Los archivos viven en IndexedDB con su id. El gol dura como máximo 4 s y se apaga al final; la hinchada entra y sale con fundido. */
+     Cada club, y la configuración general, guarda hasta 5 audios: { id, f: archivo (si no está, es el id), k: 'goal' | 'crowd', n: nombre, vs: id del rival ('' = contra todos), d: segundos, sz: bytes }.
+     El nombre del archivo sale de su contenido: el mismo audio en varios clubes o partidas se guarda una sola vez. El gol dura como máximo 4 s y se apaga al final; la hinchada entra y sale con fundido. */
   const DBN = 'cls_songs'; let idb = null;
   const open = () => idb ? Promise.resolve(idb) : new Promise((res, rej) => { try { const q = indexedDB.open(DBN, 1); q.onupgradeneeded = () => q.result.createObjectStore('s'); q.onsuccess = () => { idb = q.result; res(idb); }; q.onerror = () => rej(q.error); } catch (e) { rej(e); } });
   const tx = (mode, f) => open().then(d => new Promise((res, rej) => { const t = d.transaction('s', mode), r = f(t.objectStore('s')); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); }));
   const FS = window.clsFS; /* app de escritorio: cada audio es un archivo en disco; si no está, se busca en IndexedDB (datos anteriores) */
   C.songGet = id => FS ? FS.audGet(id).then(r => r ? new Blob([r.data], { type: r.type }) : tx('readonly', s => s.get(id))) : tx('readonly', s => s.get(id));
   C.songDel = id => FS ? FS.audDel(id).then(() => tx('readwrite', s => s.delete(id)).catch(() => { })) : tx('readwrite', s => s.delete(id));
+  const arch = a => a.f || a.id;
   const putA = C.songPut = async (id, b) => FS ? FS.audPut(id, new Uint8Array(await b.arrayBuffer()), b.type) : tx('readwrite', s => s.put(b, id));
   const loadLame = () => window.lamejs ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'assets/lib/lame.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
   const MAXA = 5, GMAX = 4, DUCK = 0.5, FIN = 1.6, FOUT = 1.6, GOUT = 0.7, ICON = { goal: '⚽', crowd: '📣' }, KN = { goal: 'Audio de gol', crowd: 'Audio de hinchada' };
@@ -80,7 +81,7 @@
 
   /* ---- reproductor del partido ---- */
   const P = { on: false, tok: 0, voices: [], goal: null, els: {}, iv: null };
-  const elOf = async a => { if (P.els[a.id]) return P.els[a.id]; const b = await C.songGet(a.id); if (!b || !P.on) return null; if (P.els[a.id]) return P.els[a.id]; const el = new Audio(URL.createObjectURL(b)); el.preload = 'auto'; return (P.els[a.id] = el); };
+  const elOf = async a => { if (P.els[a.id]) return P.els[a.id]; const b = await C.songGet(arch(a)); if (!b || !P.on) return null; if (P.els[a.id]) return P.els[a.id]; const el = new Audio(URL.createObjectURL(b)); el.preload = 'auto'; return (P.els[a.id] = el); };
   /** Clima de la tribuna según el partido: 0 es lo normal; sube con clásicos, finales, cancha llena, finales parejos y goles recientes, y baja con goleadas o estadio vacío */
   C.crowdHeat = (m, gol) => { if (!m || !m.sc) return 0; const c = m.ctx || {}, a = m.att || {}, d = Math.abs(m.sc.h - m.sc.a), t = m.mm || 0;
     return C.clamp(-0.1 + Math.min(c.classic || 0, 5) * 0.06 + (c.final ? 0.25 : c.decider ? 0.15 : 0) + (a.cap > 0 ? (a.tot / a.cap - 0.6) * 0.4 : 0) + (t > 75 && d <= 1 ? 0.25 : 0) - (d >= 3 ? 0.25 : 0) + (gol ? 0.35 : 0), -0.45, 0.8); };
@@ -184,10 +185,9 @@
       <div class="row" style="margin-top:12px"><span class="mut sm-t">${full ? 'Llegaste al máximo de 5 audios.' : 'MP3, WAV u OGG de hasta 15 MB. Se comprimen al guardarlos.'}</span><span class="sp"></span><button data-a="close">Cerrar</button></div>`; };
     d();
     /* audios de versiones anteriores: se mide su duración y su peso al abrir */
-    O.aud.filter(a => a.d == null && !a.miss).forEach(a => C.songGet(a.id).then(b => { if (!b) { a.miss = 1; return; } a.sz = b.size; return decode(b).then(buf => { a.d = buf.duration; }); }).catch(() => { }).finally(() => { C.save(); if (ov.isConnected) d(); }));
-    /* un club duplicado usa el mismo archivo que el original: al recortarlo se guarda aparte y al quitarlo solo se borra si nadie más lo usa */
-    const usos = id => [set().gaud, ...C.db.clubs.map(c => c.aud)].flat().filter(a => a && a.id === id).length;
-    const store = a => async (blob, sec) => { const id = usos(a.id) > 1 ? C.uid() : a.id; await putA(id, blob); a.id = id; a.d = sec; a.sz = blob.size; delete a.miss; if (!O.aud.includes(a)) O.aud.push(a); C.save(); if (ov.isConnected) d(); };
+    O.aud.filter(a => a.d == null && !a.miss).forEach(a => C.songGet(arch(a)).then(b => { if (!b) { a.miss = 1; return; } a.sz = b.size; return decode(b).then(buf => { a.d = buf.duration; }); }).catch(() => { }).finally(() => { C.save(); if (ov.isConnected) d(); }));
+    /* al recortar o quitar un audio, su archivo se borra solo si ya no lo usa nadie */
+    const store = a => async (blob, sec) => { const f = 'a_' + C.huella(new TextDecoder('latin1').decode(await blob.arrayBuffer())), era = O.aud.includes(a) && arch(a); await putA(f, blob); a.f = f; a.d = sec; a.sz = blob.size; delete a.miss; if (!O.aud.includes(a)) O.aud.push(a); C.save(); if (era) C.Partidas.audLibre(era); if (ov.isConnected) d(); };
     A['au-add'] = b => { const k = b.dataset.k; if (O.aud.length >= MAXA) { C.toast('Máximo 5 audios'); return; } C.pickFile('audio/*', async f => {
       if (f.type && !f.type.startsWith('audio/')) { C.toast('El archivo no es un audio'); return; }
       if (f.size > 15 * 1048576) { C.toast(`El audio pesa ${(f.size / 1048576).toFixed(1)} MB: el máximo es 15 MB`); return; }
@@ -199,11 +199,11 @@
         await store(a)(blob, buf.duration); C.toast('🎵 Audio guardado');
       } catch (e) { console.error(e); C.toast('No se pudo guardar el audio en este navegador'); }
     }); };
-    A['au-play'] = async b => { const a = by(b.dataset.id); if (!a) return; if (playing === a.id) { pvStop(); playing = null; d(); return; } const blob = await C.songGet(a.id); if (!blob) return; const buf = await decode(blob); playing = a.id; pvPlay(buf, 0, buf.duration, a.k, () => { playing = null; if (ov.isConnected) d(); }); d(); };
-    A['au-cut'] = async b => { const a = by(b.dataset.id); if (!a) return; pvStop(); playing = null; const blob = await C.songGet(a.id); if (!blob) { C.toast('No se encontró el archivo'); return; } trim(await decode(blob), a, store(a)); };
+    A['au-play'] = async b => { const a = by(b.dataset.id); if (!a) return; if (playing === a.id) { pvStop(); playing = null; d(); return; } const blob = await C.songGet(arch(a)); if (!blob) return; const buf = await decode(blob); playing = a.id; pvPlay(buf, 0, buf.duration, a.k, () => { playing = null; if (ov.isConnected) d(); }); d(); };
+    A['au-cut'] = async b => { const a = by(b.dataset.id); if (!a) return; pvStop(); playing = null; const blob = await C.songGet(arch(a)); if (!blob) { C.toast('No se encontró el archivo'); return; } trim(await decode(blob), a, store(a)); };
     A['au-vs'] = b => { const a = by(b.dataset.id); if (a) C.pickClubs({ title: `¿Contra qué club suena “${a.n}”?`, exclude: O.gen ? [] : [O.id], onDone: ids => { a.vs = ids[0] || ''; C.save(); d(); } }); };
     A['au-vsall'] = b => { const a = by(b.dataset.id); if (a) { a.vs = ''; C.save(); d(); } };
-    A['au-del'] = b => { const a = by(b.dataset.id); if (a) C.confirm(`¿Quitar “${a.n}”?`, () => { pvStop(); playing = null; O.aud.splice(O.aud.indexOf(a), 1); C.save(); d(); if (!usos(a.id)) C.songDel(a.id).catch(() => { }); }, 'Quitar'); };
+    A['au-del'] = b => { const a = by(b.dataset.id); if (a) C.confirm(`¿Quitar “${a.n}”?`, () => { pvStop(); playing = null; O.aud.splice(O.aud.indexOf(a), 1); C.save(); d(); C.Partidas.audLibre(arch(a)); }, 'Quitar'); };
     I['au-name'] = e => { const a = by(e.dataset.id); if (a) { a.n = e.value.trim().slice(0, 40) || KN[a.k]; C.save(); } };
   };
   C.audCount = id => ((ownerOf(id) || {}).aud || []).length;

@@ -58,4 +58,4 @@ Las pruebas nunca usan las partidas reales: abren la aplicación con otra carpet
 
 ## Dónde quedan los datos
 
-En `%APPDATA%\CLS Simulator`, como siempre: `saves/db.json`, `saves/backups/` y `saves/audio/`. La carpeta `webview/` es de trabajo del navegador y `actualizacion/` guarda el último instalador descargado.
+En `%APPDATA%\CLS Simulator`, como siempre: `saves/partidas/` (una ficha por partida y `comun`), `saves/partes/` (los datos comprimidos), `saves/backups/` y `saves/audio/`. `saves/db.json` es el archivo de antes de la 1.0.14: queda solo para que una versión anterior avise que hay que actualizar. La carpeta `webview/` es de trabajo del navegador y `actualizacion/` guarda el último instalador descargado.

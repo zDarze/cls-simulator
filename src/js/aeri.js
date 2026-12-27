@@ -2,7 +2,7 @@
 (function (C) {
   'use strict';
   const A = C.A, I = C.I, $ = C.$, $$ = C.$$, esc = C.esc, Tn = C.Tourn, W = C.web, ic = W.ic;
-  const PARENT = { tview: 'tmenu', tcreate: 'tmenu', lview: 'lmenu', lcreate: 'lmenu', lmap: 'lmenu', club: 'clubs', 'intl-season': 'intl', 'intl-t': 'intl', 'intl-q': 'intl', 'intl-rank': 'intl' };
+  const PARENT = { partidas: 'config', tview: 'tmenu', tcreate: 'tmenu', lview: 'lmenu', lcreate: 'lmenu', lmap: 'lmenu', club: 'clubs', 'intl-season': 'intl', 'intl-t': 'intl', 'intl-q': 'intl', 'intl-rank': 'intl' };
 
   /* ================= Fondo ================= */
   const PAL = { violeta: ['#5a2a9c', '#a8327f', '#24164f'], borgona: ['#8f2050', '#c24a6e', '#3a1030'], azul: ['#2a4fb0', '#6a3fc0', '#141d4c'], oro: ['#a8741a', '#c2571f', '#3c2410'], gris: ['#5b6070', '#75607f', '#23252d'], verde: ['#157a66', '#2f8f5b', '#0c3440'] };
@@ -54,7 +54,7 @@
       ${NAV.map(([t, L]) => (t ? `<h4>${t}</h4>` : '') + L.map(n => link(n, cur)).join('')).join('')}
       ${rec.length ? `<div class="ae-rec"><h4>Tus campeonatos</h4>${rec.map(x => x.s ? sis(x) : `<a class="ae-a" ${x.at} role="button" tabindex="0" title="${esc(x.n)}"><span class="t-i">${icono(x, 20)}</span><span>${esc(x.n)}</span></a>`).join('')}</div>` : ''}
       <div class="ae-end">${link(['config', 'Ajustes y tienda', 'Ajustes'], cur)}</div></nav>`}
-    <main class="ae-main s-${name} ${full ? 'full' : ''} ${nueva ? 'in' : ''}">${full ? '' : `<div class="ae-bar"><div class="sc-q">${ic('search', 19)}<input id="wq-i" data-i="web-q" placeholder="Buscar torneos, ligas y clubes" autocomplete="off" aria-label="Buscar torneos, ligas y clubes"><div id="wq" class="sc-qr"></div></div><span class="sp"></span>${C.coinsHTML()}${W.fullBtn('ae-ib')}${W.muteBtn('ae-ib')}</div>`}<div class="ae-cont">${html}</div></main>`;
+    <main class="ae-main s-${name} ${full ? 'full' : ''} ${nueva ? 'in' : ''}">${full ? '' : `<div class="ae-bar"><div class="sc-q">${ic('search', 19)}<input id="wq-i" data-i="web-q" placeholder="Buscar torneos, ligas y clubes" autocomplete="off" aria-label="Buscar torneos, ligas y clubes"><div id="wq" class="sc-qr"></div></div><span class="sp"></span>${C.partidaTag()}${C.coinsHTML()}${W.fullBtn('ae-ib')}${W.muteBtn('ae-ib')}</div>`}<div class="ae-cont">${html}</div></main>`;
   };
 
   /* ================= Inicio ================= */
@@ -74,7 +74,7 @@
 
   /* ================= Configuración =================
      Reordena la pantalla de siempre en una ventana con categorías: mueve sus tarjetas, no las vuelve a escribir, así cada opción sigue funcionando igual */
-  const GRUPOS = [['Aspecto', /estética|estilos|interfaz|pantalla completa/i, 'pal'], ['Partidos', /realismo|factores|tarjetas|goles|alargue|formaci|resumen|densidad|eventos/i, 'ball'], ['Sonido', /sonido/i, 'sound'], ['Juego', /./, 'gear']], ult = 'Datos';
+  const GRUPOS = [['Aspecto', /estética|estilos|interfaz|pantalla completa/i, 'pal'], ['Partidos', /realismo|factores|tarjetas|goles|alargue|formaci|resumen|densidad|eventos/i, 'ball'], ['Sonido', /sonido/i, 'sound'], ['Juego', /./, 'gear']], ult = ['Partidas', 'Datos'];
   let abierta = 0;
   const cfg = () => {
     const box = $('.ae-cont'), top = $('.top', box), P = []; let cur; if (!top) return;
@@ -82,7 +82,7 @@
       if (n === top) continue; if (n.matches('.grid.g2')) { P.pop().L.forEach(x => { x.hidden = true; }); [...n.children].forEach(c => P.push({ t: ($('h3', c) || c).textContent.trim(), L: [c], one: true })); cur = null; continue; }
       const h = n.matches('h2') ? n : n.querySelector(':scope>h2'); if ((h && !n.matches('#aes-mas')) || !cur) P.push(cur = { t: (h || n).childNodes[0].textContent.trim(), L: [] }); cur.L.push(n);
     }
-    P.forEach(p => { p.n = p.t.replace(/^[^\p{L}¿¡]+/u, ''); p.g = p.n === ult ? 9 : GRUPOS.findIndex(g => g[1].test(p.n)); }); P.sort((a, b) => a.g - b.g);
+    P.forEach(p => { p.n = p.t.replace(/^[^\p{L}¿¡]+/u, ''); p.g = ult.includes(p.n) ? 9 : GRUPOS.findIndex(g => g[1].test(p.n)); }); P.sort((a, b) => a.g - b.g);
     const win = document.createElement('div'), nav = document.createElement('nav'), pane = document.createElement('div'), B = []; win.className = 'ae-cfg'; nav.className = 'ae-cn'; nav.setAttribute('aria-label', 'Categorías de ajustes'); pane.className = 'ae-cp';
     nav.innerHTML = '<input type="search" placeholder="Buscar ajustes" aria-label="Buscar ajustes">'; pane.innerHTML = '<div class="ae-cb"><span>Ajustes</span><span>›</span><b></b><button class="ae-ib" data-a="back" aria-label="Volver al inicio" title="Volver al inicio">✕</button></div>';
     let g; P.forEach((p, i) => { const s = document.createElement('section'); if (p.one) s.className = 'ae-one'; s.append(...p.L); pane.append(s); p.s = s; if (p.g !== g) { g = p.g; const h = document.createElement('h4'); h.textContent = g === 9 ? 'Tus datos' : GRUPOS[g][0]; nav.append(h); } const b = document.createElement('button'); b.innerHTML = ic(p.g === 9 ? 'lock' : GRUPOS[p.g][2], 19); b.append(p.n); b.onclick = () => { ver(i); scrollTo(0, 0); }; nav.append(b); B.push(b); });

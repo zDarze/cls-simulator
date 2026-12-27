@@ -23,6 +23,7 @@ fn pedido(c: &Casa, r: &Request<Vec<u8>>) -> std::io::Result<Resp> {
     Ok(match (que, escribe) {
         ("partida", false) => d.partida()?.map_or_else(|| hecho(()), |x| responde(200, J, x)), ("partida", true) => hecho(d.guarda(x)?),
         ("copias", false) => json(d.copias().into()), ("copia", false) => responde(200, J, d.lee_copia(&id)?), ("copia", true) => hecho(d.copia(&id, x)?),
+        ("lista", false) => json(d.lista(&id)?.into()), ("archivo", false) => d.lee(&id)?.map_or_else(|| hecho(()), |x| responde(200, "application/octet-stream", x)), ("archivo", true) => hecho(d.pon(&id, x)?), ("borra", true) => hecho(d.borra(&id)?),
         ("audio", false) => match d.audio(&id)? { Some((x, t)) => { let mut r = responde(200, "application/octet-stream", x); if let Ok(v) = t.trim().parse() { r.headers_mut().insert("x-tipo", v); } r } None => hecho(()) }, ("audio", true) => hecho(d.pon_audio(&id, x, &descifra(r.uri().query().unwrap_or("")))?), ("borra-audio", true) => hecho(d.borra_audio(&id)?),
         ("discord", true) => { c.discord.lock().unwrap().pone(serde_json::from_slice(x).unwrap_or(Value::Null)); hecho(()) } ("version", false) => json(c.version.estado()), ("instala", true) => { c.version.instala(); hecho(()) } _ => responde(404, "text/plain", &b"?"[..]),
     })
