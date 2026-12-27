@@ -230,11 +230,16 @@ public class GameTest {
             assertEquals("true", eval(s, "document.querySelector('#modals').textContent.includes('Cambio dos')"));
             shot("actualizacion-aviso");
             InstrumentationRegistry.getInstrumentation().getUiAutomation().executeShellCommand("appops set " + app.getPackageName() + " REQUEST_INSTALL_PACKAGES allow").close();
+            // el permiso se aplica en otro proceso: si se toca antes, Android abre sus ajustes en lugar del instalador
+            for (int i = 0; !app.getPackageManager().canRequestPackageInstalls(); i++) {
+                if (i > 60) throw new AssertionError("Android no aplicó el permiso para instalar");
+                Thread.sleep(250);
+            }
             eval(s, "document.querySelector('[data-a=upd-ok]').click()");
             for (int i = 0; ; i++) {
                 AccessibilityNodeInfo w = InstrumentationRegistry.getInstrumentation().getUiAutomation().getRootInActiveWindow();
                 if (w != null && String.valueOf(w.getPackageName()).contains("packageinstaller")) break;
-                if (i > 60) throw new AssertionError("no abrió el instalador: " + eval(s, "clsUpd.get().then(u=>window.__u=JSON.stringify(u)),window.__u"));
+                if (i > 60) throw new AssertionError("no abrió el instalador, se ve " + (w == null ? "nada" : w.getPackageName()) + ": " + eval(s, "clsUpd.get().then(u=>window.__u=JSON.stringify(u)),window.__u"));
                 Thread.sleep(500);
             }
             shot("actualizacion-instalador");
