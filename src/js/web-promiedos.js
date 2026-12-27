@@ -11,25 +11,26 @@
   const tIcon = (T, s) => { const sy = Tn.sysOf(T), c = sy && sy.comps.find(x => x.id === T.comp), im = (c && c.logo) || (T.cfg && T.cfg.trophyImg); return im ? `<img src="${esc(im)}" width="${s}" height="${s}" alt="" style="object-fit:contain">` : `<span style="font-size:${Math.round(s * 0.85)}px">${(c && c.trophy) || '🏆'}</span>`; };
 
   /* ================= Marco: cabecera y barra lateral ================= */
-  const NAV = [['menu', 'Partidos de hoy'], ['amistoso', 'Partido amistoso'], ['gira', 'Gira'], ['tmenu', 'Torneos'], ['lmenu', 'Campeonato libre'], ['intl', 'Campeonato Internacional'], ['clubs', 'Clubes y categorías'], ['config', 'Configuración y tienda']];
+  /** Secciones del juego: [pantalla, nombre, nombre corto]. Son las mismas en todas las estéticas */
+  const NAV = [['menu', 'Inicio', 'Inicio'], ['amistoso', 'Partido amistoso', 'Amistoso'], ['gira', 'Gira', 'Gira'], ['tmenu', 'Torneos', 'Torneos'], ['lmenu', 'Campeonato libre', 'Campeonatos'], ['intl', 'Internacional', 'Internacional'], ['clubs', 'Clubes y categorías', 'Clubes'], ['config', 'Ajustes y tienda', 'Ajustes']];
   const group = (k, title, icon, items) => items.length ? `<details class="pm-g" data-pmk="${esc(k)}" ${pm.open[k] ? 'open' : ''}><summary>${icon ? `<span class="pm-fl">${icon}</span>` : ''}<span>${esc(title)}</span>${CH}</summary><ul>${items.join('')}</ul></details>` : '';
   const li = (txt, at, on) => `<li><a ${at} class="${on ? 'on' : ''}" tabindex="0" role="button">${esc(txt)}</a></li>`;
   /** Competencias y clubes del usuario, para las barras laterales: [{ k, n, icon, items: [{ n, at, T }] }] */
   const sections = () => {
     const byKey = {}, item = (n, at, T) => ({ n, at, T }); C.db.tourns.filter(t => !t.sys && !t.intl).forEach(t => { byKey[t.key] = t; });
     return [{ k: 't', n: 'Mis torneos', icon: '🏆', items: Object.values(byKey).reverse().slice(0, 30).map(t => item(t.name + ' ' + t.season, `data-a="pm-t" data-id="${t.id}"`, t)) }]
-      .concat(C.db.systems.map(s => ({ k: 's' + s.id, n: s.name, icon: '🛡️', items: [item('Ver el sistema', `data-a="ls-open" data-id="${s.id}"`)].concat(s.comps.filter(c => Tn.sysTourn(s, c.id)).map(c => item(c.name, `data-a="pm-t" data-id="${s.cur[c.id]}"`, Tn.sysTourn(s, c.id)))) })),
+      .concat(C.db.systems.map(s => ({ k: 's' + s.id, n: s.name, icon: '🛡️', items: [item('Ver el campeonato', `data-a="ls-open" data-id="${s.id}"`)].concat(s.comps.filter(c => Tn.sysTourn(s, c.id)).map(c => item(c.name, `data-a="pm-t" data-id="${s.cur[c.id]}"`, Tn.sysTourn(s, c.id)))) })),
         { k: 'i', n: 'Internacional', icon: '🌐', items: ((C.db.intl || {}).seasons || []).slice().sort((a, b) => b.year - a.year).map(s => item('Temporada ' + s.year, `data-a="intl-season" data-y="${s.id || 's' + s.year}"`)) },
         C.db.cats.filter(c => C.db.clubs.some(k => k.catId === c.id)).map(c => ({ k: 'c' + c.id, n: c.name, icon: C.icon(c, 16), items: c.tags.map(t => item(t.name, `data-a="cl-tag" data-cat="${c.id}" data-id="${t.id}"`)) })))
       .filter(g => g.items.length);
   };
-  const aside = name => group('dest', 'Destacado', '', NAV.map(n => li(n[1], `data-a="go" data-s="${n[0]}"`, n[0] === name))) + sections().map(g => group(g.k, g.n, g.icon, g.items.map(x => li(x.n, x.at)))).join('');
+  const aside = name => group('dest', 'Destacado', '', NAV.map(n => li(n[1], `data-a="go" data-s="${n[0]}"`, n[0] === C.seccion(name)))) + sections().map(g => group(g.k, g.n, g.icon, g.items.map(x => li(x.n, x.at)))).join('');
   /** Envuelve cualquier pantalla con la cabecera y la barra lateral */
   const shell = (name, html) => {
     const full = name === 'match' || name === 'multi'; pm.menu = false;
     return `<header class="pm-head"><div class="pm-w"><button class="pm-burger" data-a="pm-menu" aria-label="Menú">☰</button><a class="pm-logo" data-a="go" data-s="menu" role="button" tabindex="0" aria-label="Inicio">SIMULAD${BALL}R <b>CLS</b></a><span class="sp"></span>${C.coinsHTML()}<button class="ic" data-a="mute" title="Música">${C.muteIcon()}</button></div></header>
     <div class="pm-w pm-body ${full ? 'full' : ''}">${full ? '' : `<aside class="pm-aside ${pm.menu ? 'show' : ''}">${aside(name)}</aside>`}<main class="pm-main">${html}</main></div>
-    <footer class="pm-foot"><div class="pm-w">Simulador de Fútbol CLS · Versión ${C.VER} · Hecho por <b>Ludwig Qüide</b>, con aportes de Poland, Darzee y Jerenic <span class="sp"></span><button class="sm" data-a="upd-log">Novedades</button><button class="sm" data-a="dev" title="DEV">🔒</button></div></footer>`;
+    <footer class="pm-foot"><div class="pm-w">Simulador de Fútbol CLS · Versión ${C.VER} · Hecho por <b>Ludwig Qüide</b>, con aportes de Poland, Darzee y Jerenic <span class="sp"></span><button class="sm" data-a="upd-log">Novedades</button></div></footer>`;
   };
   document.addEventListener('toggle', e => { const d = e.target, k = d.dataset && d.dataset.pmk; if (k) pm.open[k] = d.open; const c = d.dataset && d.dataset.pmc; if (c) pm.shut[c] = !d.open; }, true);
   A['pm-menu'] = () => { pm.menu = !pm.menu; document.querySelectorAll('.pm-aside,[data-aside]').forEach(x => x.classList.toggle('show', pm.menu)); document.querySelector('[data-a=pm-menu]')?.setAttribute('aria-expanded', pm.menu); };
@@ -60,14 +61,14 @@
     const show = cards.map(c => Object.assign({}, c, { L: c.L.filter(M => pm.tab === 'all' || (pm.tab === 'pend') === !M.r) })).filter(c => c.L.length);
     return { all, cards, show, pend };
   };
-  const roundName = (st, ri) => (st.type === 'de' ? Tn.deRounds(st)[ri].name : st.rounds[ri].name).replace(/^Jornada/, 'Fecha');
+  const roundName = (st, ri) => (st.type === 'de' ? Tn.deRounds(st)[ri].name : st.rounds[ri].name);
   const home = () => {
     const { all, show, pend } = dayData();
     return `<section class="pm-day"><div class="pm-nav"><button data-a="pm-off" data-d="-1" aria-label="Fecha anterior">‹</button><h1>${DAY(pm.off)}</h1><button data-a="pm-off" data-d="1" aria-label="Fecha siguiente">›</button></div>
       <div class="pm-tabs">${[['all', 'Todos'], ['pend', `Por jugar (${pend})`], ['fin', 'Finalizados']].map(t => `<button class="${pm.tab === t[0] ? 'on' : ''}" data-a="pm-tab" data-v="${t[0]}">${t[1]}</button>`).join('')}<span class="sp"></span><button class="pm-btn" data-a="go" data-s="amistoso">⚽ Amistoso</button><button class="pm-btn g" data-a="go" data-s="tcreate">+ Torneo</button></div></section>
     <p class="pm-seo">Resultados, tablas de posiciones y copas de tus ligas simuladas</p>
     ${show.map(c => `<details class="pm-lg" data-pmc="${c.T.id}" ${pm.shut[c.T.id] ? '' : 'open'}><summary>${tIcon(c.T, 16)}<span>${esc(c.T.name)}</span><small>${esc(c.T.season)} · ${esc(roundName(c.st, c.ri))}</small><span class="sp"></span>${CH}</summary>${c.L.slice(0, 40).map(M => row(c.T, c.st, M, true)).join('')}<a class="pm-more" data-a="pm-t" data-id="${c.T.id}" role="button" tabindex="0">Sección de ${esc(c.T.name)} ›</a></details>`).join('')
-      || `<div class="pm-lg pm-empty"><h2>${all.length ? 'No hay partidos para mostrar acá' : '¡Bienvenido!'}</h2><p>${all.length ? 'Prueba con otra fecha o con la pestaña “Todos”.' : 'Todavía no hay torneos. Importa o crea clubes, arma un torneo y sus partidos van a aparecer en esta portada.'}</p><div class="row" style="justify-content:center"><button data-a="go" data-s="clubs">Clubes y categorías</button><button class="pri" data-a="go" data-s="tcreate">Crear un torneo</button></div></div>`}`;
+      || `<div class="pm-lg pm-empty"><h2>${all.length ? 'No hay partidos para mostrar acá' : '¡Bienvenido!'}</h2><p>${all.length ? 'Probá con otra fecha o con la pestaña “Todos”.' : 'Todavía no hay torneos. Importá o creá clubes, armá un torneo y sus partidos van a aparecer en esta portada.'}</p><div class="row" style="justify-content:center"><button data-a="go" data-s="clubs">Clubes y categorías</button><button class="pri" data-a="go" data-s="tcreate">Crear un torneo</button></div></div>`}`;
   };
   A['pm-off'] = el => { pm.off = C.clamp(pm.off + +el.dataset.d, -60, 60); C.go('menu'); }; A['pm-tab'] = el => { pm.tab = el.dataset.v; C.go('menu'); };
 
@@ -89,7 +90,7 @@
 
   /* ================= Fixture por fecha ================= */
   const fixture = (T, st, ri, names) => {
-    const nm = n => esc(n.replace(/^Jornada/, 'Fecha')), L = Tn.roundMatches(st, ri).filter(Boolean); let body = '';
+    const nm = n => esc(n), L = Tn.roundMatches(st, ri).filter(Boolean); let body = '';
     if (st.type === 'groups') st.groups.forEach((g, gi) => { const X = L.filter(M => M.g === gi); if (X.length) body += `<div class="pm-dv">${esc(g.name)}</div>` + X.map(M => row(T, st, M)).join(''); });
     else if (st.type === 'ko' && L.some(M => M.leg === 2)) [[1, 'Partidos de ida'], [2, 'Partidos de vuelta']].forEach(([k, t]) => { body += `<div class="pm-dv">${t}</div>` + L.filter(M => M.leg === k).map(M => row(T, st, M)).join(''); });
     else body = L.map(M => row(T, st, M)).join('') || '<div class="pm-dv">Por definir</div>';
@@ -117,12 +118,12 @@
     const p = C.tvParts(T), sec = C.tv.sec || 'fix', st = T.stages[Math.min(C.tv.si, T.stages.length - 1)], ko = st.type === 'ko' || st.type === 'de', H = C.champRows(T.key, true);
     const body = {
       fix: () => `${p.stages}<div class="${ko ? 'pm-col' : 'pm-2'}"><div class="pm-p ${C.tv.zoom ? 'zoomed' : ''}">${p.center}</div><div class="${ko ? 'pm-2 e' : 'pm-col'}"><div class="pm-p">${p.fixtures}</div>${p.right}</div></div>`,
-      eq: () => p.stats + p.xi,
+      eq: () => p.stats + p.xi, tool: () => `<div class="pm-p"><h3>Herramientas</h3>${C.web.tools(T)}</div>`,
       camp: () => `${C.champOrd(T.key)}<div class="pm-p"><div class="pm-tb"><div class="pm-tt">Campeones</div><div class="pm-tw"><table><thead><tr><th>Temp.</th><th class="l">Campeón</th><th class="l">Subcampeón</th><th class="l">Tercero</th></tr></thead><tbody>${H.map(({ x }) => { const c = n => { const k = C.db.clubs.find(z => z.name === n); return `<span>${k ? C.crest(k, 16) : ''}<b>${esc(n || '—')}</b></span>`; }; return `<tr><td class="n">${esc(x.season)}</td><td class="l">${c(x.champ)}</td><td class="l">${c(x.runner)}</td><td class="l">${c(x.third)}</td></tr>`; }).join('') || '<tr><td colspan="4">Todavía no hay campeones.</td></tr>'}</tbody></table></div></div><button class="sm" data-a="tv-hist" style="margin-top:10px">✏️ Historial completo</button></div>`
     };
     return `<div class="pm-title">${tIcon(T, 24)}<h1>${esc(T.name)}</h1><small>${esc(T.season)}</small></div>
-    <div class="pm-sec">${[['fix', 'Fixture y tablas'], ['eq', 'Equipos y estadísticas'], ['camp', 'Campeones']].map(x => `<button class="${sec === x[0] ? 'on' : ''}" data-a="pm-sec" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
-    <div class="row pm-tools">${T.sys ? `<button class="sm" data-a="tv-back-sys" data-id="${T.sys}">← Sistema</button>` : T.fr ? '<button class="sm" data-a="go" data-s="gira">← Giras</button>' : '<button class="sm" data-a="go" data-s="tmenu">← Torneos</button>'}<span class="sp"></span><button class="sm" data-a="tv-img">🖼️ Exportar</button><button class="sm" data-a="tv-hl" title="Elegir colores y significado de las posiciones">🎨 Posiciones</button><button class="sm" data-a="tv-xi">🌟 Mejor 11</button><button class="sm" data-a="tv-power">⚡ Team Power</button><button class="sm" data-a="tv-points" title="Suma de todas las temporadas">⏳ Tabla histórica</button>${C.web.favBtn}${C.bansBtn}</div>
+    <div class="pm-sec">${C.web.secs(T).map(x => `<button class="${sec === x[0] ? 'on' : ''}" data-a="pm-sec" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
+    <div class="row pm-tools">${T.sys ? `<button class="sm" data-a="tv-back-sys" data-id="${T.sys}">← Campeonato</button>` : T.fr ? '<button class="sm" data-a="go" data-s="gira">← Giras</button>' : '<button class="sm" data-a="go" data-s="tmenu">← Torneos</button>'}</div>
     ${p.cal && !p.cal.mine ? '<div class="card row" style="gap:8px;margin-bottom:12px">📅 Hay un calendario activo <button class="sm pri" data-a="cal-next">Ir al evento actual</button></div>' : ''}${(body[sec] || body.fix)()}`;
   };
   A['pm-sec'] = el => { C.tv.sec = el.dataset.v; C.go(C.scr, C.arg); };

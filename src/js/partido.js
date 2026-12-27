@@ -26,9 +26,9 @@
     const Sx = fs.S, ok = fs.h && fs.a && fs.h !== fs.a; let iss = [];
     if (ok) [fs.h, fs.a].forEach(id => C.clubIssues(C.club(id)).forEach(m => iss.push(C.club(id).name + ': ' + m)));
     const ref = Sx ? C.REFS.find(r => r.id === Sx.ref) : null; const stds = C.allStadiums();
-    return `<div class="top"><button data-a="back">← Menú</button><h2>⚽ Partido amistoso</h2><span class="sp"></span>${C.coinsHTML()}</div>
+    return `<div class="top"><button data-a="back">← Inicio</button><h2>⚽ Partido amistoso</h2><span class="sp"></span>${C.coinsHTML()}</div>
     <div class="grid" style="grid-template-columns:1fr auto 1fr;align-items:center">${clubCard(fs.h, 'h')}<div class="c"><div style="font-size:34px;font-weight:900">VS</div><button class="sm" data-a="fs-swap" title="Intercambiar">⇄</button></div>${clubCard(fs.a, 'a')}</div>
-    ${!ok ? '<p class="mut c" style="margin-top:12px">Elige dos clubes distintos para preparar el partido. Si no tienes clubes, créalos o importa una plantilla en “Clubes y categorías”.</p>' : `
+    ${!ok ? '<p class="mut c" style="margin-top:12px">Elegí dos clubes distintos para preparar el partido. Si no tenés clubes, crealos o importá una plantilla en “Clubes y categorías”.</p>' : `
     ${iss.length ? `<div class="card" style="border-color:#ffb347;margin:12px 0">⚠ ${iss.map(esc).join(' · ')}</div>` : ''}
     <div class="grid g2" style="margin-top:12px;align-items:start">
       <div class="card"><h3>🏟️ Estadio</h3><div class="tabs">${[['home', 'Local: izquierda'], ['neutral', 'Cancha neutral'], ['away', 'Local: derecha']].map(k => `<button class="${fs.kind === k[0] ? 'on' : ''}" data-a="fs-kind" data-k="${k[0]}">${k[1]}</button>`).join('')}</div>
@@ -50,12 +50,12 @@
   I['fs-rule'] = el => { C.fs.rule = el.value; };
   I['fs-spd'] = el => { C.db.set.speed = el.value; if (el.value !== 'susp' && el.value !== 'inst') C.db.set.lastSpd = el.value; C.fs.susp = el.value === 'susp'; if (C.fs.S) C.fs.S.susp = C.fs.susp; C.save(); };
   A['fs-weather'] = () => {
-    C.modal(`<h3>☁️ Clima del partido${C.xBtn}</h3><p class="mut sm-t">Por defecto se sortea según el entorno del estadio (${C.ENVS[C.fs.S.venue.st.env]}). Puedes cambiarlo antes de arrancar.</p><div class="grid g3">${Object.entries(C.WEATHER).map(([k, w]) => `<button style="font-size:18px;padding:16px" data-a="fs-w" data-k="${k}">${w.i} ${w.n}</button>`).join('')}</div><div class="row" style="margin-top:10px"><button class="sm" data-a="fs-w" data-k="">🎲 Al azar según estadio</button></div>`);
+    C.modal(`<h3>☁️ Clima del partido${C.xBtn}</h3><p class="mut sm-t">Por defecto se sortea según el entorno del estadio (${C.ENVS[C.fs.S.venue.st.env]}). Podés cambiarlo antes de arrancar.</p><div class="grid g3">${Object.entries(C.WEATHER).map(([k, w]) => `<button style="font-size:18px;padding:16px" data-a="fs-w" data-k="${k}">${w.i} ${w.n}</button>`).join('')}</div><div class="row" style="margin-top:10px"><button class="sm" data-a="fs-w" data-k="">🎲 Al azar según estadio</button></div>`);
   };
   A['fs-w'] = el => { const k = el.dataset.k; C.fs.manual.weather = k || null; C.fs.S.weather = k || C.rollWeather(C.fs.S.venue.st.env); C.close(el.closest('.ov')); C.go('amistoso'); };
   A['fs-lineup'] = () => setupPanel(C.fs.S);
   A['fs-start'] = () => {
-    const f = C.fs; const iss = [f.h, f.a].flatMap(id => C.clubIssues(C.club(id)).map(m => C.club(id).name + ': ' + m)); if (f.h === f.a) { C.toast('Elige dos clubes distintos'); return; }
+    const f = C.fs; const iss = [f.h, f.a].flatMap(id => C.clubIssues(C.club(id)).map(m => C.club(id).name + ': ' + m)); if (f.h === f.a) { C.toast('Elegí dos clubes distintos'); return; }
     if (iss.length) { C.toast('⚠ ' + iss[0], 4000); return; }
     f.S.susp = f.susp; f.S.ctx = f.S.ctx || {}; C.applyRule(f.S.ctx, f.rule || (f.pen ? 'pens' : 'reg')); C.go('match', { setup: f.S, friendly: true });
   };
@@ -87,7 +87,7 @@
   /** Lados cuyo equipo de gala tiene bajas y todavía no se reconfiguraron */
   const galaPend = MC => galaSys(MC) ? ['h', 'a'].filter(s => ((MC.arg.setup[s] || {}).faltan || []).length && !(MC.galaOk || {})[s]) : [];
   const galaWhy = (MC, s) => { const D = galaSys(MC).disc || { les: [], sus: [] }, en = (l, id) => l.some(e => e.p === id && e.q > 0), P = MC.m.T[s].club.players; return MC.arg.setup[s].faltan.map(id => { const p = P.find(x => x.id === id) || (C.club(MC.m.T[s].club.id).players || []).find(x => x.id === id); return `${esc(p ? p.name : 'Un jugador')} (${en(D.les, id) ? 'lesionado' : en(D.sus, id) ? 'suspendido' : 'ya no está en el plantel'})`; }).join(', '); };
-  const galaWarn = MC => galaPend(MC).map(s => `<div class="gala-w" role="alert"><b>⛔ ${esc(MC.m.T[s].club.name)} no puede poner a su equipo de gala</b><span>No están disponibles: ${galaWhy(MC, s)}. Tienes que reconfigurar el plantel para jugar.</span><button class="sm pri" data-a="mc-subs" data-s="${s}">Reconfigurar el plantel</button></div>`).join('');
+  const galaWarn = MC => galaPend(MC).map(s => `<div class="gala-w" role="alert"><b>⛔ ${esc(MC.m.T[s].club.name)} no puede poner a su equipo de gala</b><span>No están disponibles: ${galaWhy(MC, s)}. Tenés que reconfigurar el plantel para jugar.</span><button class="sm pri" data-a="mc-subs" data-s="${s}">Reconfigurar el plantel</button></div>`).join('');
   const galaDraw = MC => { const b = $('#mgala'), st = $('#mstart'); if (b) b.innerHTML = galaWarn(MC); if (st) st.disabled = !!galaPend(MC).length; };
   /** Al empezar el partido queda guardado el once de los lados con la casilla marcada */
   const galaSave = MC => { const s = galaSys(MC), G = MC.gala; if (!s || !G) return; ['h', 'a'].forEach(k => { if (G[k] == null) return; const T = MC.m.T[k]; C.Tourn.setGala(s, T.club.id, G[k] ? { form: T.form, att: T.att, xi: T.xi.map(p => p.id), cap: T.capId } : null); }); };
@@ -254,13 +254,13 @@
     const MC = C.mc, m = MC.m, gs = galaSys(MC); MC.paused++; let side = btn && btn.dataset.s || galaPend(MC)[0] || 'h';
     const ov = C.modal('<div id="sp-t"></div><div id="lu-h"></div><div id="lu-g"></div>', 'xl', () => { if (gs && !MC.started) galaDraw(MC); MC.paused = Math.max(0, MC.paused - 1); drawLog(MC); refreshHead(MC); const lu = $('#mlu'); if (lu && pre()) lu.innerHTML = C.lineupsHTML(m); }), pre = () => m.state === 'ko' && !MC.started; const { A, I } = C.local(ov);
     const lates = k => { const L = gs && (gs.late || {})[k.id], c = C.club(k.id); return L && c ? c.players.filter(p => L[p.id] && !k.players.some(x => x.id === p.id)).map(p => ({ id: p.id, name: p.name, pos: p.pos, ovr: p.ovr, late: true })) : []; }, ad = s => { const T = m.T[s], en = p => pre() ? (MC.arg.setup[s].can ? 100 - (MC.arg.setup[s].can[p.id] || 0) : null) : p.energy; return {
-      get() { return { form: T.form, att: T.att, cols: T.club.colors, kit: C.kitOf(T.club), xi: T.xi.map(p => ({ id: p.id, name: p.name, pos: p.pos, ovr: p.ovr, sl: p.sl, cap: T.capId === p.id, en: en(p) })), bench: T.bench.map(p => ({ id: p.id, name: p.name, pos: p.pos, ovr: p.ovr, en: en(p) })).concat(T.out.filter(p => p.gone).map(p => ({ id: p.id, name: p.name, pos: p.pos, ovr: p.ovr, gone: true })), lates(T.club)), note: pre() ? '✔ El partido no empezó: arma el once que quieras, no gasta cambios.' : `Cambios: ${T.subs}/${T.maxSubs}${T.auto ? '' : ' · gestión manual'}` }; },
+      get() { return { form: T.form, att: T.att, cols: T.club.colors, kit: C.kitOf(T.club), xi: T.xi.map(p => ({ id: p.id, name: p.name, pos: p.pos, ovr: p.ovr, sl: p.sl, cap: T.capId === p.id, en: en(p) })), bench: T.bench.map(p => ({ id: p.id, name: p.name, pos: p.pos, ovr: p.ovr, en: en(p) })).concat(T.out.filter(p => p.gone).map(p => ({ id: p.id, name: p.name, pos: p.pos, ovr: p.ovr, gone: true })), lates(T.club)), note: pre() ? '✔ El partido no empezó: armá el once que quieras, no gasta cambios.' : `Cambios: ${T.subs}/${T.maxSubs}${T.auto ? '' : ' · gestión manual'}` }; },
       swap(i, j) { m.swapSlots(s, i, j); }, sub(i, bid) { if (pre()) return m.swapBefore(s, T.xi[i].id, bid); if (T.subs >= T.maxSubs) { C.toast('No quedan cambios'); return false; } const ok = m.manualSub(s, T.xi[i].id, bid); drawLog(MC); refreshHead(MC); return ok; },
       form(f) { m.setFormation(s, f); }, att(a) { m.setAttitude(s, a); }
     }; };
     const draw = () => { $('#sp-t', ov).innerHTML = `<h3>${pre() ? '📋 Formaciones iniciales' : `⇄ Cambios y formación · minuto ${esc(m.curLab || "0'")}`}${C.xBtn}</h3><div class="tabs">${['h', 'a'].map(s => `<button class="${side === s ? 'on' : ''}" data-a="sp-side2" data-s="${s}">${C.crest(m.T[s].club, 20)} ${esc(m.T[s].club.name)}</button>`).join('')}</div>`; C.lineupPanel(ad(side), $('#lu-h', ov));
       const id = m.T[side].club.id, had = !!((gs || {}).gala || {})[id], bajas = (MC.arg.setup[side].faltan || []).length, G = MC.gala = MC.gala || {}; if (gs && pre()) { if (bajas) (MC.galaOk = MC.galaOk || {})[side] = true; const on = G[side] != null ? G[side] : had && !bajas; if (on) G[side] = true;
-        $('#lu-g', ov).innerHTML = `<label class="gala-c"><input type="checkbox" data-c="lu-fix" ${on ? 'checked' : ''}><span><b>🎩 Fijar equipo de gala</b><small>${bajas ? 'Tu equipo de gala sigue guardado y vuelve cuando estén todos. Márcala solo si quieres reemplazarlo por este once.' : `Los próximos partidos de ${esc(m.T[side].club.name)} en ${esc(gs.name)} arrancan con esta formación y este once.`}</small></span></label>`; } else $('#lu-g', ov).innerHTML = ''; };
+        $('#lu-g', ov).innerHTML = `<label class="gala-c"><input type="checkbox" data-c="lu-fix" ${on ? 'checked' : ''}><span><b>🎩 Fijar equipo de gala</b><small>${bajas ? 'Tu equipo de gala sigue guardado y vuelve cuando estén todos. Marcala solo si querés reemplazarlo por este once.' : `Los próximos partidos de ${esc(m.T[side].club.name)} en ${esc(gs.name)} arrancan con esta formación y este once.`}</small></span></label>`; } else $('#lu-g', ov).innerHTML = ''; };
     I['lu-fix'] = e => { MC.gala[side] = e.checked ? true : (MC.arg.setup[side].faltan || []).length ? null : false; };
     A['sp-side2'] = el => { side = el.dataset.s; draw(); }; draw();
   };

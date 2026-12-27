@@ -135,7 +135,7 @@
   const ultimaCopia = async mia => { for (const n of await FS.backups().catch(() => [])) { if (!mia(n) || C.bakTipo(n) === 'rota') continue; try { const b = JSON.parse(await FS.readBackup(n)); if (b.clubs && !(b.v > C.FMT)) { C.setDB(b); return [b, n]; } } catch (e) { } } return null; };
 
   /* ---------- Abrir ---------- */
-  const NUEVA = 'Tus partidas se guardaron con una versión más nueva del juego. Actualiza el juego para abrirlas. Mientras tanto no se guardará nada, para no dañarlas.', ILEGIBLE = 'No se pudo leer el archivo de tus partidas. Cierra el juego y vuelve a abrirlo. Mientras tanto no se guardará nada, para no pisar lo que tenías.';
+  const NUEVA = 'Tus partidas se guardaron con una versión más nueva del juego. Actualizá el juego para abrirlas. Mientras tanto no se guardará nada, para no dañarlas.', ILEGIBLE = 'No se pudo leer el archivo de tus partidas. Cerrá el juego y volvé a abrirlo. Mientras tanto no se guardará nada, para no pisar lo que tenías.';
   const traba = nota => { C.saveLock = true; C.loadNote = nota; C.setDB(null); };
   /* La partida de antes de la 1.0.14: un solo saves/db.json o un solo registro de IndexedDB. Da true si había una */
   const kv = (mode, f) => tx(vieja, 'kv', mode, f);
@@ -148,7 +148,7 @@
     if (d && d.v > C.FMT) { traba(NUEVA); return true; }
     if (d) { try { await C.backup('version', txt); } catch (e) { C.sinCopia = true; console.warn('copia de seguridad', e); } return true; }
     try { await C.backup('rota', txt); } catch (e) { C.saveLock = true; }
-    const lock = C.saveLock ? ' No hay espacio para apartar el archivo dañado, así que por ahora no se guardará nada: libera espacio y vuelve a abrir el juego.' : ' El archivo dañado quedó apartado en Configuración → Copias de seguridad.', b = await ultimaCopia(dePartida(null));
+    const lock = C.saveLock ? ' No hay espacio para apartar el archivo dañado, así que por ahora no se guardará nada: liberá espacio y volvé a abrir el juego.' : ' El archivo dañado quedó apartado en Ajustes → Copias de seguridad.', b = await ultimaCopia(dePartida(null));
     if (b) { C.loadNote = `El archivo de tus partidas estaba dañado. Se recuperó la copia del ${C.bakDate(b[1])}.` + lock; return true; }
     C.loadNote = 'El archivo de tus partidas estaba dañado y no había ninguna copia para recuperar.' + lock; return false;
   };
@@ -161,7 +161,7 @@
   const convierte = async () => {
     act = C.uid(); fichas[act] = { id: act, n: 'Mi partida', creada: Date.now(), vieja: 1 };
     try { const antes = textos(separa(C.db).d), M = await graba(act, ahora), ya = textos(await lee(M)); if (antes.length !== ya.length || antes.some((x, i) => x[1] !== ya[i][1])) throw new Error('no quedó idéntica'); }
-    catch (e) { console.error('conversión', e); await ALM.graba({}, new Map(), [act]).catch(() => { }); fichas = {}; C.saveLock = true; C.loadNote = 'No se pudo preparar el guardado nuevo de tus partidas' + (e && e.message ? ` (${e.message})` : '') + '. Tus datos siguen como estaban. Libera espacio y vuelve a abrir el juego: mientras tanto no se guardará nada.'; return; }
+    catch (e) { console.error('conversión', e); await ALM.graba({}, new Map(), [act]).catch(() => { }); fichas = {}; C.saveLock = true; C.loadNote = 'No se pudo preparar el guardado nuevo de tus partidas' + (e && e.message ? ` (${e.message})` : '') + '. Tus datos siguen como estaban. Liberá espacio y volvé a abrir el juego: mientras tanto no se guardará nada.'; return; }
     /* una versión anterior que encuentre esto avisa que hay que actualizar, en vez de seguir con una partida vieja */
     if (FS && !C.sinCopia) await FS.writeDB('{"v":99,"partes":1,"clubs":[]}').catch(() => { });
   };

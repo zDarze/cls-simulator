@@ -17,7 +17,7 @@
   const applyF = C.applyMatchFilter = () => { const sc = document.querySelector('.mscreen'); if (!sc) return; const f = set().mfilt || {}; FIL.forEach(x => sc.classList.toggle('hf-' + x[0], !!f[x[0]])); };
   A['mc-filt'] = () => {
     const f = set().mfilt = set().mfilt || {};
-    C.modal(`<h3>🔍 Filtrar acciones${C.xBtn}</h3><p class="mut sm-t">Marca lo que quieres ver en el relato. Los goles (y los penales, el inicio y el final) siempre se muestran.</p>
+    C.modal(`<h3>🔍 Filtrar acciones${C.xBtn}</h3><p class="mut sm-t">Marcá lo que querés ver en el relato. Los goles (y los penales, el inicio y el final) siempre se muestran.</p>
       ${FIL.map(x => `<label class="it"><input type="checkbox" data-c="mf" data-k="${x[0]}" ${f[x[0]] ? '' : 'checked'}> ${x[1]}</label>`).join('')}
       <div class="row" style="margin-top:10px"><button class="sm" data-a="mf-all" data-v="1">Mostrar todo</button><button class="sm" data-a="mf-all" data-v="0">Ocultar todo</button><span class="sp"></span><button class="pri" data-a="close">Listo</button></div>`);
   };
@@ -139,10 +139,10 @@
     let top = 0; for (const v of pk) if (v > top) top = v; top = top || 1;
     const ov = C.modal(`<h3>✂️ Seleccionar fragmento${C.xBtn}</h3>
       <p class="tr-sub"><b>${esc(a.n)}</b><span>${ICON[a.k]} ${KN[a.k]} · dura ${tf(D)}</span></p>
-      <p class="mut sm-t">${a.k === 'goal' ? 'El gol suena como máximo 4 segundos: arrastra la ventana hasta el momento justo. Cuando vuelvas a entrar, vas a poder recortar dentro de esos 4 segundos con más precisión.' : 'Arrastra los bordes para elegir qué parte suena. Arrastrando el centro mueves toda la selección.'}</p>
+      <p class="mut sm-t">${a.k === 'goal' ? 'El gol suena como máximo 4 segundos: arrastrá la ventana hasta el momento justo. Cuando vuelvas a entrar, vas a poder recortar dentro de esos 4 segundos con más precisión.' : 'Arrastrá los bordes para elegir qué parte suena. Arrastrando el centro movés toda la selección.'}</p>
       <div class="tr-w"><canvas class="tr-cv"></canvas></div>
       <div class="tr-t"><label>Inicio (s)<input type="number" min="0" max="${D.toFixed(2)}" step="0.01" data-i="tr-a"></label><div class="tr-l"><b></b><small></small></div><label>Fin (s)<input type="number" min="0" max="${D.toFixed(2)}" step="0.01" data-i="tr-b"></label></div>
-      <div class="row tr-act"><button data-a="tr-play">▶ Escuchar</button><span class="mut sm-t">${a.k === 'goal' ? 'Con fundido de salida' : 'Con fundido de entrada y de salida'}</span><span class="sp"></span><button data-a="close">Cancelar</button><button class="pri" data-a="tr-ok">Guardar fragmento</button></div>`, 'w tr-md', () => { pvStop(); cancelAnimationFrame(raf); ro.disconnect(); }); const { A, I } = C.local(ov);
+      <div class="row tr-act"><button data-a="tr-play">▶ Escuchar</button><span class="mut sm-t">${a.k === 'goal' ? 'Con fundido de salida' : 'Con fundido de entrada y de salida'}</span><span class="sp"></span><button data-a="close">Cancelar</button><button class="pri" data-a="tr-ok" data-guarda>Guardar fragmento</button></div>`, 'w tr-md', () => { pvStop(); cancelAnimationFrame(raf); ro.disconnect(); }); const { A, I } = C.local(ov);
     const cv = $('.tr-cv', ov), md = $('.md', ov);
     cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Forma de onda del audio con la selección marcada');
     const draw = () => {
@@ -158,8 +158,8 @@
     const fix = (k, v) => { if (k === 'a') { s0 = C.clamp(v, 0, Math.max(0, D - MIN)); if (s1 < s0 + MIN) s1 = Math.min(D, s0 + MIN); if (s1 - s0 > max) s1 = s0 + max; } else { s1 = C.clamp(v, MIN, D); if (s0 > s1 - MIN) s0 = Math.max(0, s1 - MIN); if (s1 - s0 > max) s0 = s1 - max; } };
     const upd = () => { [['tr-a', s0], ['tr-b', s1]].forEach(([k, v]) => { const i = $(`[data-i=${k}]`, ov); if (i !== document.activeElement) i.value = v.toFixed(2); }); $('.tr-l b', ov).textContent = (s1 - s0).toFixed(2).replace('.', ',') + ' s'; $('.tr-l small', ov).textContent = `≈ ${kb((s1 - s0) * 8000 + 400)}${a.sz ? ' · ahora ' + kb(a.sz) : ''}`; draw(); };
     const tAt = e => { const r = cv.getBoundingClientRect(); return C.clamp((e.clientX - r.left) / r.width, 0, 1) * D; }, near = e => D / cv.getBoundingClientRect().width * 12;
-    const mode = e => { const t = tAt(e), px = near(e); return Math.abs(t - s0) < px ? 'a' : Math.abs(t - s1) < px ? 'b' : t > s0 && t < s1 ? 'm' : 'n'; };
-    cv.addEventListener('pointerdown', e => { const t = tAt(e), k = mode(e); if (k === 'n') { const L = s1 - s0; s0 = C.clamp(t, 0, D - L); s1 = s0 + L; } drag = k === 'a' || k === 'b' ? k : { m: t - s0 }; cv.setPointerCapture(e.pointerId); cv.style.cursor = typeof drag === 'string' ? 'ew-resize' : 'grabbing'; upd(); });
+    ov._sucio = false; const mode = e => { const t = tAt(e), px = near(e); return Math.abs(t - s0) < px ? 'a' : Math.abs(t - s1) < px ? 'b' : t > s0 && t < s1 ? 'm' : 'n'; };
+    cv.addEventListener('pointerdown', e => { ov._sucio = true; const t = tAt(e), k = mode(e); if (k === 'n') { const L = s1 - s0; s0 = C.clamp(t, 0, D - L); s1 = s0 + L; } drag = k === 'a' || k === 'b' ? k : { m: t - s0 }; cv.setPointerCapture(e.pointerId); cv.style.cursor = typeof drag === 'string' ? 'ew-resize' : 'grabbing'; upd(); });
     cv.addEventListener('pointermove', e => { if (!drag) { const k = mode(e); cv.style.cursor = k === 'a' || k === 'b' ? 'ew-resize' : k === 'm' ? 'grab' : 'pointer'; return; } const t = tAt(e); if (typeof drag === 'string') fix(drag, t); else { const L = s1 - s0; s0 = C.clamp(t - drag.m, 0, D - L); s1 = s0 + L; } upd(); });
     cv.addEventListener('pointerup', () => { drag = null; cv.style.cursor = ''; }); cv.addEventListener('pointercancel', () => { drag = null; });
     const ro = new ResizeObserver(() => draw()); ro.observe(cv);
@@ -177,9 +177,9 @@
     const row = a => `<li class="au-r au-${a.k}"><span class="au-ic" aria-hidden="true">${ICON[a.k]}</span>
       <div class="au-m"><input class="au-n" value="${esc(a.n)}" maxlength="40" data-c="au-name" data-id="${a.id}" aria-label="Nombre del audio"><small>${a.miss ? '⚠️ No se encontró el archivo en este navegador' : `${tf(a.d)} · ${kb(a.sz)}${a.k === 'crowd' ? ` · <span class="au-vs">${a.vs ? 'contra ' + esc(C.clubName(a.vs)) : 'contra todos'}</span>` : ''}`}</small></div>
       <div class="au-b">${a.miss ? '' : `<button class="sm au-pl" data-a="au-play" data-id="${a.id}" aria-label="${playing === a.id ? 'Detener' : 'Escuchar'}">${playing === a.id ? '■' : '▶'}</button><button class="sm" data-a="au-cut" data-id="${a.id}">✂️ Seleccionar fragmento</button>`}${a.k === 'crowd' && !a.miss ? `<button class="sm" data-a="au-vs" data-id="${a.id}" title="Que suene solo contra un club">🎯</button>${a.vs ? `<button class="sm" data-a="au-vsall" data-id="${a.id}" title="Que suene contra todos">✕</button>` : ''}` : ''}<button class="sm dng" data-a="au-del" data-id="${a.id}" aria-label="Quitar audio">🗑️</button></div></li>`;
-    const sec = (k, t, why) => { const L = O.aud.filter(a => a.k === k); return `<section class="au-sec"><h4>${ICON[k]} ${t} <small>${why}</small></h4>${L.length ? `<ul class="au-l">${L.map(row).join('')}</ul>` : `<p class="au-emp">${k === 'goal' ? 'Sin audio de gol' : 'Sin audios de hinchada'}${O.gen ? '' : ': suenan los generales de Configuración'}.</p>`}</section>`; };
+    const sec = (k, t, why) => { const L = O.aud.filter(a => a.k === k); return `<section class="au-sec"><h4>${ICON[k]} ${t} <small>${why}</small></h4>${L.length ? `<ul class="au-l">${L.map(row).join('')}</ul>` : `<p class="au-emp">${k === 'goal' ? 'Sin audio de gol' : 'Sin audios de hinchada'}${O.gen ? '' : ': suenan los generales de Ajustes'}.</p>`}</section>`; };
     const d = () => { const n = O.aud.length, full = n >= MAXA; $('.md', ov).innerHTML = `<h3>🎵 Audios · ${O.gen ? '' : C.crest(O, 26) + ' '}${esc(O.name)}${C.xBtn}</h3>
-      <p class="mut sm-t">${O.gen ? 'Suenan en los partidos de los clubes que no tienen audios propios.' : `Suenan en los partidos de ${esc(O.name)}. Si le falta algún tipo, se usan los sonidos generales de Configuración.`} Solo suenan los audios importados.</p>
+      <p class="mut sm-t">${O.gen ? 'Suenan en los partidos de los clubes que no tienen audios propios.' : `Suenan en los partidos de ${esc(O.name)}. Si le falta algún tipo, se usan los sonidos generales de Ajustes.`} Solo suenan los audios importados.</p>
       <div class="au-top"><span class="au-cnt" aria-label="${n} de ${MAXA} audios"><b>${n}</b>/${MAXA}</span><span class="au-bar" aria-hidden="true">${Array.from({ length: MAXA }, (_, i) => `<i class="${i < n ? (O.aud[i].k === 'goal' ? 'g' : 'c') : ''}"></i>`).join('')}</span><span class="sp"></span><button class="sm" data-a="au-add" data-k="goal" ${full ? 'disabled' : ''}>＋ Audio de gol</button><button class="sm pri" data-a="au-add" data-k="crowd" ${full ? 'disabled' : ''}>＋ Audio de hinchada</button></div>
       ${sec('goal', 'Gol', 'Suena cuando convierte, máx. 4 s, por encima de la hinchada')}${sec('crowd', 'Hinchada', 'De fondo, de a uno y al azar; con el gol bajan el volumen y siguen sonando')}
       <div class="row" style="margin-top:12px"><span class="mut sm-t">${full ? 'Llegaste al máximo de 5 audios.' : 'MP3, WAV u OGG de hasta 15 MB. Se comprimen al guardarlos.'}</span><span class="sp"></span><button data-a="close">Cerrar</button></div>`; };
@@ -194,7 +194,7 @@
       C.toast('⏳ Leyendo el audio…', 1400); let buf; try { buf = await decode(f); } catch (e) { C.toast('No se pudo leer ese audio'); return; }
       const a = { id: C.uid(), k, n: f.name.replace(/\.[^.]+$/, '').slice(0, 40) || KN[k], vs: '' };
       try {
-        if (k === 'goal' && buf.duration > GMAX + 0.02) { C.toast('El audio de gol dura como máximo 4 segundos: elige el fragmento', 3200); trim(buf, a, store(a)); return; }
+        if (k === 'goal' && buf.duration > GMAX + 0.02) { C.toast('El audio de gol dura como máximo 4 segundos: elegí el fragmento', 3200); trim(buf, a, store(a)); return; }
         let blob = f; if (set().songComp !== false && f.size > 400 * 1024) { try { const e = await encode(buf, 0, buf.duration); if (e.size < f.size) blob = e; } catch (e) { } }
         await store(a)(blob, buf.duration); C.toast('🎵 Audio guardado');
       } catch (e) { console.error(e); C.toast('No se pudo guardar el audio en este navegador'); }

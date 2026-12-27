@@ -22,14 +22,14 @@
     };
     step();
   }
-  const tbl = rows => !rows ? '<p class="mut sm-t">Necesitas al menos 2 clubes con plantel para ver la tabla.</p>' :
+  const tbl = rows => !rows ? '<p class="mut sm-t">Necesitás al menos 2 clubes con plantel para ver la tabla.</p>' :
     `<table class="rtbl"><tr><th>Dif. de media</th><th>Gana el mejor</th><th>Empate</th><th>Gana el peor</th><th></th></tr>${rows.map(r => `<tr><td>+${r[0]}</td><td><b>${r[1]}%</b></td><td>${r[2]}%</td><td>${r[3]}%</td><td><div class="rbar"><i style="width:${r[1]}%;background:#4caf50"></i><i style="width:${r[2]}%;background:#9e9e9e"></i><i style="width:${r[3]}%;background:#e55353"></i></div></td></tr>`).join('')}</table><p class="mut sm-t">Estimado con partidos simulados reales en cancha neutral (hay ±5 puntos de ruido).</p>`;
   const refresh = () => { clearTimeout(rtTimer); const box = $('#rt-box'); if (!box) return; box.innerHTML = '<p class="mut sm-t">Calculando…</p>'; rtTimer = setTimeout(() => calc(C.realDraft, r => { const b = $('#rt-box'); if (b) b.innerHTML = tbl(r); }), 260); };
   C.cfgCards.push(s => {
     if (C.realDraft == null) C.realDraft = s.realism; setTimeout(refresh, 0);
     return `<div class="card" style="grid-column:1/-1"><h3>🎲 Realismo de los partidos</h3>
       <label>Nivel de azar: <b id="v3">${C.realDraft}%</b> <span class="mut sm-t">(actual: ${s.realism}% · por defecto 40%)</span></label><input type="range" min="0" max="100" value="${C.realDraft}" data-i="real-d">
-      <p class="mut sm-t">Más bajo = más realista. Mueve la barra para ver cómo cambian las probabilidades según la diferencia de media y pulsa “Establecer” para aplicarlo.</p>
+      <p class="mut sm-t">Más bajo = más realista. Mové la barra para ver cómo cambian las probabilidades según la diferencia de media y pulsá “Establecer” para aplicarlo.</p>
       <div id="rt-box"></div><div class="row" style="margin-top:8px"><button class="pri" data-a="real-set">✅ Establecer</button><button class="sm" data-a="real-def">Volver al 40%</button></div>
       <label style="margin-top:10px">Límite de ajuste por estadísticas dinámicas (±): <input type="number" min="3" max="30" value="${s.dynCap || 10}" data-c="dyn-cap" style="width:70px"></label>
       <p class="mut sm-t">Ganarle a un equipo fuerte suma más y perder con uno débil resta más. El ajuste máximo respecto a la media base de cada club (por defecto 10).</p></div>
@@ -58,7 +58,7 @@
   A['sm-all'] = el => el.closest('.ov').querySelectorAll('.sm-ck').forEach(k => { k.checked = el.dataset.v === '1'; });
   A['sm-go'] = el => {
     const ov = el.closest('.ov'); let lo = C.clamp(+$('#sm-min', ov).value || 1, 1, 99), hi = C.clamp(+$('#sm-max', ov).value || 99, 1, 99); if (lo > hi) [lo, hi] = [hi, lo];
-    const ids = [...ov.querySelectorAll('.sm-ck:checked')].map(k => k.value); if (!ids.length) { C.toast('Marca al menos un club'); return; }
+    const ids = [...ov.querySelectorAll('.sm-ck:checked')].map(k => k.value); if (!ids.length) { C.toast('Marcá al menos un club'); return; }
     ids.forEach(id => { const c = C.club(id); if (c) C.forceMedia(c, C.rnd.int(lo, hi)); }); C.save(); C.close(ov); C.toast(`🎲 Medias sorteadas en ${ids.length} club(es) (${lo}–${hi})`); C.go(C.scr, C.arg);
   };
 

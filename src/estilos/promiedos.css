@@ -4,7 +4,7 @@ body.th-pm{--k1:#10472d;--k2:#0f4530;--k3:#0a2b1d;--k4:#167a37;--k5:#82bd66;--k6
 background:var(--k1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.02 .12' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 .1 0 0 0 0 .05 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23n)'/%3E%3C/svg%3E")!important;color:#fff!important;font-family:Roboto,"Segoe UI",Arial,sans-serif}
 body.th-pm #bg{display:none}html:has(body.th-pm){scrollbar-color:#6faa54 #fff}
 body.th-pm #app{max-width:none;padding:0;min-height:100vh;display:flex;flex-direction:column}
-.pm-w{width:100%;max-width:1224px;margin:0 auto;padding:0 16px}
+.pm-w{width:100%;max-width:1560px;margin:0 auto;padding:0 16px}
 .pm-head{background:repeating-linear-gradient(112deg,rgba(255,255,255,.035) 0 2px,transparent 2px 13px),var(--k2)}.pm-head .pm-w{display:flex;align-items:center;gap:10px;height:57px}
 .pm-logo{font:400 29px/1 "Lilita One","Arial Black",sans-serif;letter-spacing:.5px;color:#fff;display:inline-flex;align-items:center;cursor:pointer;gap:1px}.pm-logo b{font-weight:400;color:var(--pmg);margin-left:8px}.pm-ball{width:26px;height:26px}
 .pm-burger{display:none!important;font-size:20px;padding:4px 10px!important}

@@ -23,7 +23,7 @@
       d.players.forEach(x => { const c = C.db.clubs.find(k => norm(k.name) === norm(x.club)) || C.db.clubs.find(k => norm(k.abbr) === norm(x.abbr) && x.abbr); const p = c && c.players.find(q => norm(q.name) === norm(x.name)); if (!p) { miss++; return; } p.adj = p.adj || {}; KS.forEach(k => { p.adj[k] = Math.round(((+p.adj[k] || 0) + (+x.s[k] || 0)) * 10) / 10; }); ok++; });
       (C.db.statImports = C.db.statImports || {})[d.xid] = Date.now(); C.save(); C.toast(`Estadísticas sumadas a ${ok} jugadores` + (miss ? ` · ${miss} sin coincidencia` : ''), 5000);
     };
-    if ((C.db.statImports || {})[d.xid]) C.confirm('Este archivo ya se importó antes. ¿Sumarlo de nuevo (se duplicarían las estadísticas)?', run, 'Sumar igual'); else run();
+    if ((C.db.statImports || {})[d.xid]) C.confirm('Este archivo ya se importó antes. ¿Sumarlo de nuevo (se duplicarían las estadísticas)?', run, 'Sumar igual', true); else run();
   });
 
   /* ---------- Sistema: vínculos con el editor, economía, etiquetas ---------- */
@@ -52,7 +52,7 @@
     if (e.cid === '__promo') { C.go('lview', { sys: s }); setTimeout(A['lv-prom'], 50); return; }
     const T = Tn.sysTourn(s, e.cid); const nm = Tn.calState(s, e).nm; C.tv = { tid: T.id, si: nm ? T.stages.indexOf(nm.st) : T.si, ri: nm ? nm.ri : null, tab: 0 }; C.openT(T);
   };
-  A['lv-calgo'] = () => { const s = SYS(); if (!(s.cal || []).length) { C.toast('Primero arma el calendario'); return; } cgo(s); };
+  A['lv-calgo'] = () => { const s = SYS(); if (!(s.cal || []).length) { C.toast('Primero armá el calendario'); return; } cgo(s); };
   A['cal-next'] = () => { const s = C.db.systems.find(x => x.id === C.arg.T.sys); const st = calEv(s) && evState(s, calEv(s)); if (st && st.done) s.calI = (s.calI || 0) + 1; cgo(s); };
   /** Estado del calendario visto desde un torneo (null si no hay calendario activo) */
   C.calInfo = T => {
@@ -67,7 +67,7 @@
     cfg.potsManual = cfg.potsManual || {}; (cfg.teams || []).forEach(t => { if (!cfg.potsManual[t]) cfg.potsManual[t] = cur[t] || 1; }); let sel = null;
     const ov = C.modal('', 'w'); const { A } = C.local(ov); const d = () => {
       const cols = Array.from({ length: nP }, (_, i) => i + 1);
-      $('.md', ov).innerHTML = `<h3>🎱 Bombos${C.xBtn}</h3><p class="mut sm-t">Toca un club (se pone azul) y luego toca el bombo al que quieres moverlo. Por defecto están ordenados por nivel.</p>
+      $('.md', ov).innerHTML = `<h3>🎱 Bombos${C.xBtn}</h3><p class="mut sm-t">Tocá un club (se pone azul) y luego tocá el bombo al que querés moverlo. Por defecto están ordenados por nivel.</p>
       <div class="pots" style="display:grid;grid-template-columns:repeat(${Math.min(nP, 4)},minmax(0,1fr));gap:8px">${cols.map(b => `<div class="card pot-col" data-a="pot-to" data-b="${b}" style="padding:8px"><div class="b c" style="margin-bottom:6px">Bombo ${b}</div>${(cfg.teams || []).filter(t => cfg.potsManual[t] === b).sort((x, y) => C.clubMedia(C.club(y)) - C.clubMedia(C.club(x))).map(t => `<div class="it ${sel === t ? 'sel' : ''}" data-a="pot-pick" data-id="${t}" style="${sel === t ? 'background:#1e6bd6;color:#fff;' : ''}gap:6px;padding:4px 6px">${crest(t, 18)}<span class="nowrap" style="flex:1">${esc(cn(t))}</span><span class="mut sm-t">${C.clubMedia(C.club(t))}</span></div>`).join('')}</div>`).join('')}</div>
       <div class="row" style="margin-top:10px"><button class="sm" data-a="pot-auto">↺ Ordenar por nivel</button><span class="sp"></span><button class="pri" data-a="pot-ok">Listo</button></div>`; }; d();
     A['pot-pick'] = e => { e.stopPropagation && e.stopPropagation(); sel = sel === e.dataset.id ? null : e.dataset.id; d(); };

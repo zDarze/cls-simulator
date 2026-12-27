@@ -31,7 +31,7 @@
   /* ---------- Importar stats de un torneo ---------- */
   A['sq-timp'] = () => {
     const c = C.club(C.arg); const ts = C.db.tourns.filter(t => t.teams.includes(c.id));
-    const ov = C.modal(`<h3>📈 Importar stats de un torneo${C.xBtn}</h3><p class="mut sm-t">La media actual del editor es <b>${C.clubMedia(c)}</b>. Elige un torneo y se ajustará la calidad de todos los jugadores a la media que ${esc(c.name)} tiene allí (TEAM POWER).</p>
+    const ov = C.modal(`<h3>📈 Importar stats de un torneo${C.xBtn}</h3><p class="mut sm-t">La media actual del editor es <b>${C.clubMedia(c)}</b>. Elegí un torneo y se ajustará la calidad de todos los jugadores a la media que ${esc(c.name)} tiene allí (TEAM POWER).</p>
       ${ts.map(t => `<div class="row" style="margin:4px 0"><span class="nowrap" style="flex:1">${esc(t.name)} ${esc(t.season)}</span><b>${Math.round(Tn.power(t, c.id))}</b><button class="sm pri" data-a="sq-timp-go" data-id="${t.id}">Importar</button></div>`).join('') || '<div class="mut">Este club no está en ningún torneo creado.</div>'}`); const { A } = C.local(ov);
     A['sq-timp-go'] = el => { const t = C.db.tourns.find(x => x.id === el.dataset.id); C.forceMedia(c, Math.round(Tn.power(t, c.id))); C.save(); C.close(ov); C.toast('Media importada: ' + C.clubMedia(c)); C.go('club', C.arg); };
   };
@@ -46,10 +46,10 @@
       <div class="grid g2" style="margin-top:6px"><div><label>En copas / eliminatorias llega hasta</label><select id="bl-t">${Object.entries(TG).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>
       <div><label>En ligas / tablas termina en el puesto</label><input id="bl-p" type="number" min="1" value="1" style="width:100%"><label class="row" style="margin:2px 0;color:var(--tx)"><input type="checkbox" id="bl-last"> Último puesto</label></div></div>
       <div class="row" style="margin-top:6px"><label style="margin:0">Duración (torneos)</label><input id="bl-n" type="number" min="1" max="99" value="1" style="width:80px"><button class="pri" data-a="bl-ok">Bendecir</button></div>
-      <div style="margin-top:8px">${C.db.bless.map(b => `<div class="row" style="gap:6px">${C.crest(C.club(b.cid), 18)} <b>${esc(C.clubName(b.cid))}</b> <span class="sm-t">${TG[b.target]} · liga: ${b.pos === 'last' ? 'último' : 'puesto ' + b.pos} · quedan ${b.left} torneo${b.left > 1 ? 's' : ''}</span><span class="sp"></span><button class="sm" data-a="bl-rm" data-id="${b.id}">✕</button></div>`).join('') || '<div class="mut sm-t">Sin bendiciones activas.</div>'}</div>`;
+      <div style="margin-top:8px">${C.db.bless.map(b => `<div class="row" style="gap:6px">${C.crest(C.club(b.cid), 18)} <b>${esc(C.clubName(b.cid))}</b> <span class="sm-t">${TG[b.target]} · liga: ${b.pos === 'last' ? 'último' : 'puesto ' + b.pos} · quedan ${b.left} torneo${b.left > 1 ? 's' : ''}</span><span class="sp"></span><button class="sm" data-a="bl-rm" data-id="${b.id}">✕</button></div>`).join('') || '<div class="mut sm-t">Sin bendiciones activás.</div>'}</div>`;
     }; draw();
     A['bl-pick'] = () => C.pickClubs({ title: 'Club a bendecir', onDone: ids => { pick = ids[0]; draw(); } });
-    A['bl-ok'] = () => { if (!C.admin) return; if (!pick) { C.toast('Elige un club'); return; }
+    A['bl-ok'] = () => { if (!C.admin) return; if (!pick) { C.toast('Elegí un club'); return; }
       const b = { id: C.uid(), cid: pick, target: $('#bl-t', host).value, pos: $('#bl-last', host).checked ? 'last' : Math.max(1, +$('#bl-p', host).value || 1), left: Math.max(1, +$('#bl-n', host).value || 1) };
       C.db.bless = C.db.bless.filter(x => x.cid !== pick).concat(b);
       // adjuntar a torneos en curso donde juegue

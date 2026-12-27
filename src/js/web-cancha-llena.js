@@ -7,14 +7,14 @@
   const it = (html, at, cls, on) => `<li><a class="${cls || ''} ${on ? 'on' : ''}" ${at} role="button" tabindex="0" ${on ? 'aria-current="page"' : ''}>${html}</a></li>`;
   const aside = name => {
     const G = W.sections(), tid = C.arg && C.arg.T && C.arg.T.id, li = x => it(`${x.T ? W.tIcon(x.T, 20) : ic('right', 14)}<span>${esc(x.n)}</span>`, x.at, '', x.T && x.T.id === tid), F = W.favTourns();
-    return `<h3>Destacados</h3><ul>${W.NAV.filter(n => n[0] !== 'intl').concat(W.NAV.filter(n => n[0] === 'intl')).map(n => it(`${ic(W.NAVI[n[0]], 20)}<span>${n[0] === 'intl' ? 'Internacional' : n[1]}</span>`, `data-a="go" data-s="${n[0]}"`, n[0] === 'intl' ? 'red' : '', n[0] === name)).join('')}</ul>
+    return `<h3>Destacados</h3><ul>${W.NAV.filter(n => n[0] !== 'intl').concat(W.NAV.filter(n => n[0] === 'intl')).map(n => it(`${ic(W.NAVI[n[0]], 20)}<span>${n[1]}</span>`, `data-a="go" data-s="${n[0]}"`, n[0] === 'intl' ? 'red' : '', n[0] === C.seccion(name))).join('')}</ul>
       ${F.length ? `<h3>Favoritos</h3><ul>${F.map(T => li({ T, n: T.name, at: `data-a="pm-t" data-id="${T.id}"` })).join('')}</ul>` : ''}${G.filter(g => g.k[0] !== 'c').map(g => `<h3>${esc(g.n)}</h3><ul>${g.items.map(li).join('')}</ul>`).join('')}
       ${G.some(g => g.k[0] === 'c') ? `<h3>Clubes</h3>${G.filter(g => g.k[0] === 'c').map(g => `<details data-pmk="${esc(g.k)}" ${W.day.open[g.k] ? 'open' : ''}><summary><span class="cl-fl">${g.icon}</span><span>${esc(g.n)}</span>${ic('down', 14)}</summary><ul>${g.items.map(li).join('')}</ul></details>`).join('')}` : ''}`;
   };
   const shell = (name, html) => {
     const full = W.isFull(name); W.day.menu = false;
     return `<header class="cl-hd"><div>${full ? '' : `<button class="cl-mn" data-a="pm-menu" aria-label="Abrir menú" aria-expanded="false">${ic('menu', 22)}</button>`}<a class="cl-logo" data-a="go" data-s="menu" role="button" tabindex="0" aria-label="Inicio">simulador<b>cls</b></a><span class="sp"></span>${C.coinsHTML()}${W.muteBtn('cl-ib')}${W.go('amistoso', 'Jugar amistoso', 'cl-am')}</div></header>
-    <div class="cl-bd ${full ? 'full' : ''}">${full ? '' : `<aside class="cl-as" data-aside aria-label="Torneos">${aside(name)}</aside>`}<main class="cl-main">${html}</main></div>${W.foot()}${full ? '' : W.bottom(name, [['menu', 'Partidos'], ['tmenu', 'Torneos'], ['lmenu', 'Ligas'], ['clubs', 'Clubes'], ['config', 'Ajustes']])}`;
+    <div class="cl-bd ${full ? 'full' : ''}">${full ? '' : `<aside class="cl-as" data-aside aria-label="Torneos">${aside(name)}</aside>`}<main class="cl-main">${html}</main></div>${W.foot()}`;
   };
 
   /* ================= Portada ================= */
@@ -27,7 +27,7 @@
     const title = off === 0 ? 'Partidos de fútbol de hoy' : off === -1 ? 'Partidos de fútbol de ayer' : off === 1 ? 'Partidos de fútbol de mañana' : off < 0 ? `Partidos de hace ${-off} fechas` : `Partidos dentro de ${off} fechas`;
     return `<div class="cl-hm"><div class="cl-ce"><div class="cl-h"><h1>${title}</h1><div><button class="cl-sq" data-a="pm-off" data-d="-1" aria-label="Fecha anterior">${ic('left', 14)}</button>${off ? `<button class="cl-sq" data-a="pm-off" data-d="${-off}" aria-label="Volver a hoy" title="Volver a hoy">${ic('cal', 16)}</button>` : ''}<button class="cl-sq" data-a="pm-off" data-d="1" aria-label="Fecha siguiente">${ic('right', 14)}</button></div></div>
       <div class="cl-ch"><div>${[['all', 'Todos'], ['fin', 'Finalizados'], ['pend', 'Próximos']].map(t => `<button class="${day.tab === t[0] ? 'on' : ''}" ${W.filter(t[0])}>${t[1]}</button>`).join('')}</div>${W.go('tmenu', ic('bars', 18), 'cl-sq b')}${W.go('amistoso', ic('ball', 18), 'cl-sq b')}</div>
-      <div class="cl-pro"><span><b>${D.pend ? `Quedan ${D.pend} partido${D.pend > 1 ? 's' : ''} por jugar` : 'No te pierdas ni un partido'}</b><small>${D.pend ? 'Toca uno para simularlo' : 'Arma un torneo y sigue a tu equipo'}</small></span><button data-a="go" data-s="tcreate">Crear torneo</button></div>
+      <div class="cl-pro"><span><b>${D.pend ? `Quedan ${D.pend} partido${D.pend > 1 ? 's' : ''} por jugar` : 'No te pierdas ni un partido'}</b><small>${D.pend ? 'Tocá uno para simularlo' : 'Armá un torneo y seguí a tu equipo'}</small></span><button data-a="go" data-s="tcreate">Crear torneo</button></div>
       ${D.show.map(c => `<section class="cl-lg"><header><a data-a="pm-t" data-id="${c.T.id}" role="button" tabindex="0">${W.tIcon(c.T, 18)}<h2>${esc(c.T.name)}</h2>${ic('right', 12)}</a><span>${esc(W.roundName(c.st, c.ri))}</span></header>${c.L.slice(0, 40).map(M => row(c.T, c.st, M)).join('')}<a class="cl-ir" data-a="pm-t" data-id="${c.T.id}" role="button" tabindex="0">Ir a ${esc(c.T.name)}</a></section>`).join('') || W.empty(D.all.length)}</div>
     <div class="cl-rl">${X ? `<section><h2 class="w-h2">${esc(X.T.name)}</h2>${table(X.T, X.st, Tn.table(X.st).slice(0, 6), { mini: true })}<a class="cl-ir" data-a="pm-t" data-id="${X.T.id}" role="button" tabindex="0">Ver la tabla completa</a></section>` : ''}${T ? W.leaders(T, ['goles'], 6) : ''}</div></div>`;
   };
@@ -49,9 +49,9 @@
   /* ================= Torneo ================= */
   const tview = T => {
     const p = C.tvParts(T), sec = C.tv.sec || 'fix', ko = W.isKo(T);
-    const body = { fix: () => `${p.stages}<div class="w-ov ${C.tv.zoom ? 'zoomed' : ''}">${p.center}</div>`, cal: () => p.stages + p.fixtures, eq: () => p.stats + p.xi, camp: () => W.champs(T) };
-    return `<nav class="cl-bc" aria-label="Ruta"><a data-a="go" data-s="menu" role="button" tabindex="0">simulador</a> / <a ${W.back(T)} role="button" tabindex="0">${T.sys ? 'Sistema' : 'Torneos'}</a></nav><div class="cl-ti">${W.tIcon(T, 34)}<h1>${esc(T.name)} ${esc(T.season)}</h1>${W.star(W.tKey(T), 'cl-st', 'el torneo')}</div>
-    <div class="cl-tv ${ko ? 'ko' : ''}"><div class="cl-ce"><div class="cl-sg">${W.tabs([['fix', ko ? 'Llaves' : 'Tablas'], ['cal', 'Fixture'], ['eq', 'Goleadores'], ['camp', 'Campeones']], sec, 'cl-tabs')}<span class="sp"></span>${W.seasons(T)}</div>${W.cal(p)}${(body[sec] || body.fix)()}${sec === 'fix' ? p.fixtures : ''}${W.tools(T)}</div><div class="cl-rl">${p.right}${sec === 'eq' ? '' : W.leaders(T, ['goles', 'asist'], 6)}</div></div>`;
+    const body = { fix: () => `${p.stages}<div class="w-ov ${C.tv.zoom ? 'zoomed' : ''}">${p.center}</div>`, cal: () => p.stages + p.fixtures, eq: () => p.stats + p.xi, camp: () => W.champs(T), tool: () => `<div class="card"><h3>Herramientas</h3>${W.tools(T)}</div>` };
+    return `<nav class="cl-bc" aria-label="Ruta"><a data-a="go" data-s="menu" role="button" tabindex="0">simulador</a> / <a ${W.back(T)} role="button" tabindex="0">${T.sys ? 'Campeonato' : 'Torneos'}</a></nav><div class="cl-ti">${W.tIcon(T, 34)}<h1>${esc(T.name)} ${esc(T.season)}</h1>${W.star(W.tKey(T), 'cl-st', 'el torneo')}</div>
+    <div class="cl-tv ${ko ? 'ko' : ''}"><div class="cl-ce"><div class="cl-sg">${W.tabs(W.secs(T, [['cal', 'Fixture']]), sec, 'cl-tabs')}<span class="sp"></span>${W.seasons(T)}</div>${W.cal(p)}${(body[sec] || body.fix)()}${sec === 'fix' ? p.fixtures : ''}</div><div class="cl-rl">${p.right}${sec === 'eq' ? '' : W.leaders(T, ['goles', 'asist'], 6)}</div></div>`;
   };
   C.SKINS.cllweb = { shell, home, table, fixture, bracket, tview };
 })(globalThis.CLS);
