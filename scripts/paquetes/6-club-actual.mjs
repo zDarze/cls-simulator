@@ -1,0 +1,2 @@
+import fs from 'node:fs';import {paginas,cuenta} from './wiki.mjs';import {infobox} from './jug.mjs';const D=JSON.parse(fs.readFileSync('dup.json')),T=D.map(x=>x[1][0][1]),m=await paginas(T,0),o={};const enl=s=>((s||'').match(/\[\[([^\]|#]+)/)||[])[1]||null;
+for(const [q,L] of D){const p=m.get(L[0][1]),i=p&&p.w&&infobox(p.w);if(i)o[q]=enl(i.currentclub||i.current_club);}fs.writeFileSync('actual.json',JSON.stringify(o));console.log(Object.keys(o).length,Object.values(o).filter(Boolean).length,cuenta);

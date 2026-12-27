@@ -16,7 +16,7 @@
   const FLAGS = { EOE: 'eschara', EES: 'eschara', HXH: 'hale', ORI: 'orientales', REA: 'reales', WNG: 'wingers', LCH: 'leche' };
   /** Bandera para mostrar en pantalla: imagen si la hay y está activado, si no el emoji. En las listas desplegables va C.flag: no admiten imágenes */
   C.flagH = c => FLAGS[c] && C.db.set.flagImg !== false ? `<img class="flag" src="assets/flags/${FLAGS[c]}.webp" alt="${C.flag(c)}">` : C.flag(c);
-  C.natName = c => C.COUNTRIES[c] || c;
+  let regiones; C.natName = c => { if (C.COUNTRIES[c]) return C.COUNTRIES[c]; try { regiones = regiones || new Intl.DisplayNames(['es'], { type: 'region' }); return regiones.of(c); } catch (e) { return c; } };
 
   /* ---------- Estilos de nombres ---------- */
   C.NAME_STYLES = {

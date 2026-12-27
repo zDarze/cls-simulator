@@ -1,0 +1,4 @@
+// Medias propias: cuántas Wikipedias hablan de cada jugador (fama), corregido por edad y puesto, y la ubicación del club. Se calibran contra las ligas que el juego ya traía
+export const prom=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0, desvio=a=>{const m=prom(a);return Math.sqrt(prom(a.map(x=>(x-m)**2)));}, lim=(x,a,b)=>Math.max(a,Math.min(b,x));
+/** minimos cuadrados con un poco de freno: X filas, y -> coeficientes */
+export const ajusta=(X,y,r=.05)=>{const n=X[0].length,A=Array.from({length:n},(_,i)=>[...Array.from({length:n},(_,j)=>X.reduce((a,x)=>a+x[i]*x[j],0)+(i===j&&i?r:0)),X.reduce((a,x,k)=>a+x[i]*y[k],0)]);for(let i=0;i<n;i++){let p=i;for(let k=i+1;k<n;k++)if(Math.abs(A[k][i])>Math.abs(A[p][i]))p=k;[A[i],A[p]]=[A[p],A[i]];for(let k=0;k<n;k++)if(k!==i){const f=A[k][i]/A[i][i];for(let j=i;j<=n;j++)A[k][j]-=f*A[i][j];}}return A.map((f,i)=>f[n]/f[i]);};

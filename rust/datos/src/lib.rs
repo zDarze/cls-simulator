@@ -33,10 +33,10 @@ impl Datos {
     pub fn copia(&self, n: &str, x: &[u8]) -> io::Result<()> { let (n, quedan) = match n.split_once('.') { Some((n, q)) => (n, q.parse::<usize>().ok().filter(|q| (1..=20).contains(q)).ok_or_else(|| malo("cantidad de copias"))?), None => (n, COPIAS) }; let f = self.copia_en(n)?; fs::create_dir_all(self.dir.join("backups"))?; self.escribe(f, x)?; for v in self.copias().iter().filter(|v| v[15..] == n[15..]).skip(quedan) { let _ = fs::remove_file(self.copia_en(v)?); } Ok(()) }
 
     /// `partidas/<id>`, `partes/<contenido>` y, solo para borrar, `backups/<copia>`
-    fn suelto(&self, ruta: &str) -> io::Result<PathBuf> { match ruta.split_once('/') { Some((d @ ("partidas" | "partes"), n)) if es_id(n) => Ok(self.dir.join(d).join(n)), _ => Err(malo("nombre de archivo")) } }
+    fn suelto(&self, ruta: &str) -> io::Result<PathBuf> { match ruta.split_once('/') { Some((d @ ("partidas" | "partes" | "paquetes"), n)) if es_id(n) => Ok(self.dir.join(d).join(n)), _ => Err(malo("nombre de archivo")) } }
     pub fn lista(&self, d: &str) -> io::Result<Vec<String>> { if d != "partidas" && d != "partes" { return Err(malo("carpeta")); } let d = self.dir.join(d); fs::create_dir_all(&d)?; Ok(fs::read_dir(d)?.collect::<io::Result<Vec<_>>>()?.into_iter().filter_map(|f| f.file_name().into_string().ok()).filter(|n| es_id(n)).collect()) }
     pub fn lee(&self, ruta: &str) -> io::Result<Option<Vec<u8>>> { quiza(fs::read(self.suelto(ruta)?)) }
-    pub fn pon(&self, ruta: &str, x: &[u8]) -> io::Result<()> { self.escribe(self.suelto(ruta)?, x) }
+    pub fn pon(&self, ruta: &str, x: &[u8]) -> io::Result<()> { let f = self.suelto(ruta)?; fs::create_dir_all(f.parent().unwrap())?; self.escribe(f, x) }
     pub fn borra(&self, ruta: &str) -> io::Result<()> { let f = match ruta.strip_prefix("backups/") { Some(n) => self.copia_en(n)?, None => self.suelto(ruta)? }; quiza(fs::remove_file(f))?; Ok(()) }
 
     fn audio_en(&self, id: &str) -> io::Result<(PathBuf, PathBuf)> { if !es_id(id) { return Err(malo("nombre de audio")); } let d = self.dir.join("audio"); Ok((d.join(id), d.join(format!("{id}.type")))) }
@@ -62,7 +62,7 @@ mod pruebas {
         for n in ["../db", "2026-dia", "20261222180046-DIA", "20261222180046-", "20261222180046-dia/../x"] { assert!(d.lee_copia(n).is_err() && d.copia(n, b"{}").is_err()); } fs::remove_dir_all(p).unwrap();
     }
     #[test] fn partes() {
-        let (d, p) = nuevo("partes"); for c in ["partidas", "partes"] { assert!(d.lista(c).unwrap().is_empty()); } d.pon("partes/a_1", &[0, 255]).unwrap(); d.pon("partidas/k3x9", b"{}").unwrap(); fs::write(p.join("partes").join("b.tmp"), "x").unwrap();
+        let (d, p) = nuevo("partes"); for c in ["partidas", "partes"] { assert!(d.lista(c).unwrap().is_empty()); } d.pon("partes/a_1", &[0, 255]).unwrap(); d.pon("partidas/k3x9", b"{}").unwrap(); d.pon("paquetes/AR", b"{}").unwrap(); assert_eq!(d.lee("paquetes/AR").unwrap().unwrap(), b"{}"); fs::write(p.join("partes").join("b.tmp"), "x").unwrap();
         assert_eq!((d.lista("partes").unwrap(), d.lista("partidas").unwrap()), (vec!["a_1".to_string()], vec!["k3x9".to_string()])); assert_eq!(d.lee("partes/a_1").unwrap().unwrap(), [0, 255]); assert!(d.lee("partes/no").unwrap().is_none());
         d.borra("partes/a_1").unwrap(); d.borra("partes/a_1").unwrap(); assert!(d.lista("partes").unwrap().is_empty()); d.copia("20261222180046-dia-k3x9", b"{}").unwrap(); d.copia("20261222180047-dia.1", b"{}").unwrap(); assert_eq!(d.copias().len(), 2, "cada partida conserva las suyas"); d.borra("backups/20261222180046-dia-k3x9").unwrap(); assert_eq!(d.copias(), ["20261222180047-dia"]);
         for r in ["db.json", "partes/../db", "partes/", "audio/x", "backups/../db", ""] { assert!(d.borra(r).is_err() && d.pon(r, b"x").is_err() && d.lee(r).is_err(), "{r}"); } assert!(d.lista("audio").is_err()); fs::remove_dir_all(p).unwrap();

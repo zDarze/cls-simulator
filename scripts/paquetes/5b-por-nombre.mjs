@@ -1,0 +1,7 @@
+/* Jugadores sin artículo enlazado: se buscan en Wikidata por nombre exacto. Se aceptan solo si hay un único futbolista de esa edad y nacionalidad */
+import fs from 'node:fs';import {plantel} from './jug.mjs';import {api,WD} from './wiki.mjs';const J=n=>JSON.parse(fs.readFileSync(n));const M=new Map(J('clubes.json')),PL=new Map(J('plantillas.json')),G=J('jug.json'),F=new Set(),ANIO=new Date().getFullYear();
+for(const [k,p] of M)if(p&&p.w){let L=plantel(p.w);if(L.length<14&&PL.has(k))L=plantel(PL.get(k).w);L.forEach(z=>{if(!(z.a&&G[z.a])&&/ /.test(z.n)&&!/["\\\n]/.test(z.n))F.add(z.n);});}
+const L=[...F],X={};console.log(L.length);
+for(let i=0;i<L.length;i+=200){const q=`SELECT ?n ?i ?s (MIN(?d) AS ?dd) (GROUP_CONCAT(DISTINCT ?c;separator=" ") AS ?cs) WHERE { hint:Query hint:optimizer "None" . VALUES ?n {${L.slice(i,i+200).flatMap(x=>[JSON.stringify(x)+'@en',JSON.stringify(x)+'@es']).join(' ')}} ?i rdfs:label ?n . ?i wdt:P106 wd:Q937857 . ?i wdt:P569 ?d . ?i wikibase:sitelinks ?s . FILTER(YEAR(?d)>${ANIO-43}&&YEAR(?d)<${ANIO-14}) OPTIONAL{?i wdt:P1532|wdt:P27 ?p. ?p wdt:P297 ?c} } GROUP BY ?n ?i ?s`;
+const r=await api(WD,{query:q,format:'json'});for(const b of r.results.bindings){const v=k=>b[k]&&b[k].value,o=X[v('n')]=X[v('n')]||{};o[v('i').split('/').pop()]=[v('i').split('/').pop(),+v('s'),(v('dd')||'').slice(0,10),0,v('cs')||''];}if(i%2000===0)console.log(i,Object.keys(X).length);}
+fs.writeFileSync('nombres.json',JSON.stringify(Object.fromEntries(Object.entries(X).map(([k,o])=>[k,Object.values(o)]))));console.log('fin',Object.keys(X).length);

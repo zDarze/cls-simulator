@@ -1,0 +1,6 @@
+import fs from 'node:fs';import {plantel} from './jug.mjs';import {api,WD,cuenta} from './wiki.mjs';
+const M=new Map(JSON.parse(fs.readFileSync('clubes.json'))),P=new Map(JSON.parse(fs.readFileSync('plantillas.json'))),A=new Set();for(const [k,p] of M)if(p&&p.w){let L=plantel(p.w);if(L.length<14&&P.has(k))L=plantel(P.get(k).w);L.forEach(z=>z.a&&A.add(z.a));}
+const L=[...A].filter(x=>!/["\\\n]/.test(x)),out={};console.log(L.length);
+for(let i=0;i<L.length;i+=250){const q=`SELECT ?n ?i ?s (MIN(?d) AS ?dd) (MIN(?h) AS ?hh) (GROUP_CONCAT(DISTINCT ?c;separator=" ") AS ?cs) WHERE { VALUES ?n {${L.slice(i,i+250).map(x=>JSON.stringify(x)+'@en').join(' ')}} ?a schema:name ?n ; schema:isPartOf <https://en.wikipedia.org/> ; schema:about ?i . ?i wikibase:sitelinks ?s . OPTIONAL{?i wdt:P569 ?d} OPTIONAL{?i wdt:P2048 ?h} OPTIONAL{?i wdt:P1532|wdt:P27 ?p. ?p wdt:P297 ?c} } GROUP BY ?n ?i ?s`;
+const r=await api(WD,{query:q,format:'json'});for(const b of r.results.bindings){const v=k=>b[k]&&b[k].value;out[v('n')]=[v('i').split('/').pop(),+v('s'),(v('dd')||'').slice(0,10),+v('hh')||0,v('cs')||''];}if(i%5000===0)console.log(i,Object.keys(out).length,cuenta);}
+fs.writeFileSync('jug.json',JSON.stringify(out));console.log('fin',Object.keys(out).length);

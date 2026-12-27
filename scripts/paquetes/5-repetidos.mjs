@@ -1,0 +1,3 @@
+import fs from 'node:fs';import {plantel} from './jug.mjs';const J=n=>JSON.parse(fs.readFileSync(n));const M=new Map(J('clubes.json')),PL=new Map(J('plantillas.json')),G=J('jug.json'),Q=new Map();const v=new Set();
+for(const [k,p] of M)if(p&&p.w&&!v.has(p.t)){v.add(p.t);let L=plantel(p.w);if(L.length<14&&PL.has(k))L=plantel(PL.get(k).w);L.forEach(z=>{if(!z.a||!G[z.a])return;const q=G[z.a][0];(Q.get(q)||Q.set(q,[]).get(q)).push([p.t,z.a,z.ced,z.no]);});}
+const D=[...Q].filter(x=>x[1].length>1);console.log(D.length,D.slice(0,12).map(x=>JSON.stringify(x[1])).join('\n'));fs.writeFileSync('dup.json',JSON.stringify(D));

@@ -5,7 +5,7 @@
 
   /* ================= Fondo ================= */
   const PAL = { violeta: ['#5a2a9c', '#a8327f', '#24164f'], borgona: ['#8f2050', '#c24a6e', '#3a1030'], azul: ['#2a4fb0', '#6a3fc0', '#141d4c'], oro: ['#a8741a', '#c2571f', '#3c2410'], gris: ['#5b6070', '#75607f', '#23252d'], verde: ['#157a66', '#2f8f5b', '#0c3440'] };
-  const SEC = { menu: 'violeta', amistoso: 'borgona', gira: 'azul', tmenu: 'oro', tcreate: 'oro', lmenu: 'verde', lcreate: 'verde', intl: 'azul', carrera: 'verde', 'carrera-nueva': 'verde', clubs: 'gris', config: 'gris', match: 'borgona', multi: 'verde' };
+  const SEC = { menu: 'violeta', amistoso: 'borgona', gira: 'azul', tmenu: 'oro', tcreate: 'oro', lmenu: 'verde', lcreate: 'verde', intl: 'azul', carrera: 'verde', 'carrera-nueva': 'verde', 'carrera-paquetes': 'verde', clubs: 'gris', config: 'gris', match: 'borgona', multi: 'verde' };
   const hsl = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m, l = (M + m) / 2; return [d ? 60 * (M === r ? ((g - b) / d + 6) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4) : 0, d ? d / (1 - Math.abs(2 * l - 1)) : 0, l]; };
   /** El mismo color, con la luminosidad entre lo y hi: el texto blanco se lee sobre cualquier escudo */
   const hondo = (c, lo, hi) => { const [h, s, l] = hsl(c); return `hsl(${h.toFixed()} ${(Math.min(s, 0.74) * 100).toFixed()}% ${(C.clamp(l, lo, hi) * 100).toFixed()}%)`; };
