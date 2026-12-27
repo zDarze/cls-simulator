@@ -110,7 +110,9 @@
     for (let g = 0; g < 400; g++) { if (K.miHoy()) return 'partido'; if (car().fin) return 'fin'; const n = car().buzon.length, u = car().buzon[0]; yield* K.pasa(); if (car().fin) return 'fin'; if (K.miHoy()) return 'partido'; if (uno) return 'dia'; if (car().buzon[0] !== u && car().buzon.slice(0, Math.max(1, car().buzon.length - n)).some(b => b.imp)) return 'aviso'; yield null; } return 'dia';
   };
   /** Simula al instante mi partido de hoy, con mi equipo tal como está puesto */
-  K.simulaMio = () => { const x = K.miHoy(); if (x) Tn.playInstant(x.T, x.st, x.M); return x; };
+  K.simulaMio = () => { const x = K.miHoy(), c = C.club(car().club), era = c.autoSubs; if (x) try { c.autoSubs = true; Tn.playInstant(x.T, x.st, x.M); } finally { c.autoSubs = era; } return x; }; // al instante no se pueden hacer cambios a mano: los hace siempre el asistente
+  /** Cuánto decide el asistente durante un partido propio: 'yo' = nada, 'cambios' = los cambios, 'todo' = también el dibujo y la actitud */
+  K.ayuda = v => { const c = C.club(car().club); car().opt.ayuda = v; c.autoSubs = v !== 'yo'; c.fijo = v !== 'todo'; };
 
   /* ================= Avisos ================= */
   /** imp = 1: frena el avance rápido */
@@ -211,6 +213,11 @@
       const f = c.cfg; c.tipo = K.TIPOS[c.tipo] ? c.tipo : K.adivina(c); [['prelim', 'random'], ['draw', 'pots'], ['poPair', 'pos'], ['zoneDraw', 'balanced'], ['deDraw', 'level']].forEach(([k, v]) => { if (f[k] === 'manual') f[k] = v; }); if (f.seeded === 'manual') f.seeded = false; delete c.manualQual; f.liveDraw = false;
       if (c.mode === 'links' && (esInt(c) || c.tipo === 'super') && linkA(s, c.id).length) c.mode = 'fixed';
     }); s.links.forEach(l => { delete l.man; }); if (!s.comps.some(c => c.principal)) { const L = s.comps.filter(c => c.tipo === 'liga'), m = c => C.avg(c.teams.map(i => C.clubMedia(C.club(i)))); L.sort((a, b) => m(b) - m(a)); if (L[0]) L[0].principal = true; }
+    /* un torneo internacional sin cupos propios los reparte entre las ligas principales, por puesto: primero el de más nivel y sigue desde ahí el que viene */
+    const prin = s.comps.filter(c => c.principal && c.tipo === 'liga' && c.teams.length); let d = 0; if (prin.length) s.comps.filter(c => esInt(c) && !linkA(s, c.id).length).sort((a, b) => nivel(a) - nivel(b)).forEach(c => {
+      const f = c.cfg, quedan = prin.reduce((a, l) => a + Math.max(0, l.teams.length - d), 0), tam = c.teams.length > 1 ? c.teams.length : /grupos/.test(f.format) ? (+f.groups || 4) * (+f.groupSize || 4) : [16, 8, 4].find(n => n <= quedan) || 0, cup = prin.map((_, i) => Math.floor(tam / prin.length) + (i < tam % prin.length ? 1 : 0)); if (!tam || prin.some((l, i) => d + cup[i] > l.teams.length)) return;
+      prin.forEach((l, i) => { if (cup[i]) s.links.push({ id: C.uid(), type: 'clas', from: l.id, to: c.id, n: cup[i], pos: `${d + 1}-${d + cup[i]}`, fb: 'same' }); }); c.mode = 'fixed'; d += cup[0];
+    });
     /* la copa que juegan justo los clubes de unas ligas sigue a esas ligas: el que asciende entra y el que desciende sale */
     const ligas = s.comps.filter(c => esLiga(c) && !esInt(c) && c.mode !== 'links'); s.comps.filter(c => c.mode !== 'links' && !esLiga(c) && !linkA(s, c.id).length && c.teams.length).forEach(c => { const e = new Set(c.teams), D = ligas.filter(l => l.teams.length && l.teams.every(i => e.has(i))); if (D.length && new Set(D.flatMap(l => l.teams)).size === e.size) c.deLigas = D.map(l => l.id); });
   };
@@ -229,8 +236,8 @@
       const m = o.uni.clubs.findIndex(c => c.id === o.club), P = C.deep(o.uni); if (m < 0) throw new Error('Elegí un club'); P.sistema.comps.forEach(c => { if (o.tipos && o.tipos[c.id]) c.tipo = o.tipos[c.id]; if (o.princ) c.principal = o.princ.includes(c.id); });
       C.setDB(C.junta(Object.assign(C.defaultDB(), { cats: [], clubs: [] }))); C.db.cats = []; const s = U.pone(P), club = C.db.clubs[m]; Object.assign(s, { dynamic: true, archive: true, eco: false, market: false, retire: false, sync: false, coachAuto: true, autoAcad: false, lv: s.lv || 10 }); C.db.clubs.forEach(c => { completa(c); c.starters = c.starters.filter(i => c.players.some(p => p.id === i)); C.ensureLineup(c); });
       K.prepara(s); primeros(s); C.db.set.injF = LES[o.opt.les] || 1; const tot = CERO(); delete tot.ult;
-      C.db.car = { v: 1, ranura: o.ranura, club: club.id, opt: Object.assign({ les: 'normal' }, o.opt), temp: 0, ini: 0, hoy: 0, fin: 0, plan: {}, cal: {}, buzon: [], hist: [], act: CERO(), dt: Object.assign({}, o.dt, { rep: 20 + 15 * (o.dt.exp || 1), tot, titulos: [], clubes: [{ id: club.id, n: club.name, desde: 1 }], asc: 0, desc: 0 }) };
-      s.coaches = { [club.id]: Object.assign({}, club.coach, { name: `${o.dt.nombre} ${o.dt.apellido}`.trim(), age: o.dt.edad, nat: o.dt.nac, exp: o.dt.exp || 1, prof: o.dt.fil }) }; Tn.sqOf(s, club.id); K.once(); arranca(); return C.db;
+      C.db.car = { v: 1, ranura: o.ranura, club: club.id, opt: Object.assign({ les: 'normal', ayuda: 'cambios' }, o.opt), temp: 0, ini: 0, hoy: 0, fin: 0, plan: {}, cal: {}, buzon: [], hist: [], act: CERO(), dt: Object.assign({}, o.dt, { rep: 20 + 15 * (o.dt.exp || 1), tot, titulos: [], clubes: [{ id: club.id, n: club.name, desde: 1 }], asc: 0, desc: 0 }) };
+      s.coaches = { [club.id]: Object.assign({}, club.coach, { name: `${o.dt.nombre} ${o.dt.apellido}`.trim(), age: o.dt.edad, nat: o.dt.nac, exp: o.dt.exp || 1, prof: o.dt.fil }) }; Tn.sqOf(s, club.id); K.once(); K.ayuda(C.db.car.opt.ayuda); arranca(); return C.db;
     } finally { C.db = era; ix = null; }
   };
   /** Deja puesto mi once: el que ya estaba guardado o el que arma el juego */

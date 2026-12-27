@@ -55,7 +55,7 @@
       </div>`;
   };
   A.ficha = el => {
-    const { pid, cid } = el.dataset, a = C.arg || {}, s = a.sys || (a.T && a.T.sys ? Tn.sysOf(a.T) : null), F = C.fichaDe(pid, cid, s) || (s && C.fichaDe(pid, cid, null)); if (!F) { C.toast('Ese jugador ya no tiene datos guardados'); return; }
+    const { pid, cid } = el.dataset, a = C.arg || {}, s = C.db.car ? C.db.systems[0] : a.sys || (a.T && a.T.sys ? Tn.sysOf(a.T) : null), F = C.fichaDe(pid, cid, s) || (s && C.fichaDe(pid, cid, null)); if (!F) { C.toast('Ese jugador ya no tiene datos guardados'); return; }
     C.modal(`<h3>👤 Ficha del jugador${C.xBtn}</h3>${C.fichaHTML(F)}`, 'w fj');
   };
 })(globalThis.CLS);

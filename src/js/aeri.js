@@ -5,7 +5,7 @@
 
   /* ================= Fondo ================= */
   const PAL = { violeta: ['#5a2a9c', '#a8327f', '#24164f'], borgona: ['#8f2050', '#c24a6e', '#3a1030'], azul: ['#2a4fb0', '#6a3fc0', '#141d4c'], oro: ['#a8741a', '#c2571f', '#3c2410'], gris: ['#5b6070', '#75607f', '#23252d'], verde: ['#157a66', '#2f8f5b', '#0c3440'] };
-  const SEC = { menu: 'violeta', amistoso: 'borgona', gira: 'azul', tmenu: 'oro', tcreate: 'oro', lmenu: 'verde', lcreate: 'verde', intl: 'azul', clubs: 'gris', config: 'gris', match: 'borgona', multi: 'verde' };
+  const SEC = { menu: 'violeta', amistoso: 'borgona', gira: 'azul', tmenu: 'oro', tcreate: 'oro', lmenu: 'verde', lcreate: 'verde', intl: 'azul', carrera: 'verde', 'carrera-nueva': 'verde', clubs: 'gris', config: 'gris', match: 'borgona', multi: 'verde' };
   const hsl = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m, l = (M + m) / 2; return [d ? 60 * (M === r ? ((g - b) / d + 6) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4) : 0, d ? d / (1 - Math.abs(2 * l - 1)) : 0, l]; };
   /** El mismo color, con la luminosidad entre lo y hi: el texto blanco se lee sobre cualquier escudo */
   const hondo = (c, lo, hi) => { const [h, s, l] = hsl(c); return `hsl(${h.toFixed()} ${(Math.min(s, 0.74) * 100).toFixed()}% ${(C.clamp(l, lo, hi) * 100).toFixed()}%)`; };
@@ -24,7 +24,7 @@
   /** De dónde sale el color: los dos clubes del partido, el club, el logo o el campeón del torneo, el estilo elegido en la tienda o el color de la sección */
   const colores = () => {
     const n = C.scr, a = C.arg || {}; if (n === 'match' && C.mc) { const h = delClub(C.mc.m.T.h.club), v = delClub(C.mc.m.T.a.club); return [h[0], v[0] === h[0] ? v[1] : v[0], h[1]]; }
-    if (n === 'club') return delClub(C.club(a)); const p = C.palOf(); if (p.id !== 'default') return [p.bg2, p.ac, p.bg1];
+    if (C.db.car) return delClub(C.club(C.db.car.club)); if (n === 'club') return delClub(C.club(a)); const p = C.palOf(); if (p.id !== 'default') return [p.bg2, p.ac, p.bg1];
     if (n === 'tview' && a.T) { const s = Tn.sysOf(a.T), c = s && s.comps.find(x => x.id === a.T.comp), l = logo((c && c.logo) || (a.T.cfg && a.T.cfg.trophyImg)); return l ? [l[0], l[1], l[0]] : a.T.champion && C.club(a.T.champion) ? delClub(C.club(a.T.champion)) : varia(a.T.key || a.T.name); }
     if (n === 'lview' && a.sys) { const l = logo((a.sys.comps.find(c => c.logo) || {}).logo); return l ? [l[0], l[1], l[0]] : varia(a.sys.name); }
     return PAL[SEC[n] || SEC[C.seccion(n, a)] || 'violeta'];
@@ -35,7 +35,7 @@
   };
 
   /* ================= Marco ================= */
-  const NAV = [['', ['menu', 'amistoso', 'gira']], ['Competiciones', ['tmenu', 'lmenu', 'intl']], ['Mundo', ['clubs']]].map(([t, L]) => [t, W.NAV.filter(n => L.includes(n[0]))]), AJ = W.NAV.find(n => n[0] === 'config');
+  const NAV = [['', ['menu', 'carrera', 'amistoso', 'gira']], ['Competiciones', ['tmenu', 'lmenu', 'intl']], ['Mundo', ['clubs']]].map(([t, L]) => [t, W.NAV.filter(n => L.includes(n[0]))]), AJ = W.NAV.find(n => n[0] === 'config');
   const link = (n, cur) => W.go(n[0], ic(W.NAVI[n[0]], 21) + `<span class="lg">${n[1]}</span><span class="sh">${n[2]}</span>`, 'ae-a', n[0] === cur);
   /** Torneos sueltos (la última edición de cada uno) y campeonatos libres, lo más nuevo primero */
   const mias = n => { const by = {}; C.db.tourns.forEach(t => { if (!t.sys && !t.intl) by[t.key] = t; }); return C.db.systems.slice().reverse().map(s => ({ s, at: `data-a="ls-open" data-id="${s.id}"`, n: s.name })).concat(Object.values(by).reverse().map(T => ({ T, at: `data-a="pm-t" data-id="${T.id}"`, n: T.name }))).slice(0, n); };
@@ -57,7 +57,7 @@
   };
 
   /* ================= Inicio ================= */
-  const MODOS = [['amistoso', 'amistoso', '⚽', 'Partido amistoso', 'Dos clubes, un partido', 'borgona'], ['tmenu', 'torneos', '🏆', 'Torneos', 'Ligas, copas y diez formatos', 'oro'], ['lmenu', 'libre', '🛡️', 'Campeonato libre', 'Temporadas, ascensos y descensos', 'verde'], ['intl', 'intl', '🌍', 'Campeonato Internacional', 'Las copas entre ligas', 'azul'], ['gira', 'gira', '🚌', 'Gira', 'Amistosos de pretemporada', 'violeta'], ['clubs', 'clubs', '👥', 'Clubes y categorías', 'Planteles, escudos y estadios', 'gris']];
+  const MODOS = [['carrera', 'carrera', '📋', 'Modo carrera', 'Dirigí un club temporada tras temporada', 'verde'], ['amistoso', 'amistoso', '⚽', 'Partido amistoso', 'Dos clubes, un partido', 'borgona'], ['tmenu', 'torneos', '🏆', 'Torneos', 'Ligas, copas y diez formatos', 'oro'], ['lmenu', 'libre', '🛡️', 'Campeonato libre', 'Temporadas, ascensos y descensos', 'verde'], ['intl', 'intl', '🌍', 'Campeonato Internacional', 'Las copas entre ligas', 'azul'], ['gira', 'gira', '🚌', 'Gira', 'Amistosos de pretemporada', 'violeta'], ['clubs', 'clubs', '👥', 'Clubes y categorías', 'Planteles, escudos y estadios', 'gris']];
   const arte = p => `style="--a:${p[0]};--b:${p[1]};--c:${p[2]}"`, tile = (at, p, img, t, sub) => `<a class="ae-t" ${at} role="button" tabindex="0"><i ${arte(p)}>${img}</i><b>${t}</b><small>${sub}</small></a>`;
   const btn = (s, t, pri) => `<button class="${pri ? 'pri' : ''}" data-a="go" data-s="${s}">${t}</button>`;
   const home = () => {
@@ -92,5 +92,5 @@
   const mas = A['web-more']; A['web-more'] = () => { const s = $('#aes-mas'), p = s && s.closest('.ae-cp>section'); if (!p) return mas(); cfg.en = true; cfg.ver([...p.parentNode.children].indexOf(p) - 1); scrollTo(0, 0); };
   C.AERI = { shell, home, cfg, pinta };
   /** Marco de la estética en uso: el de una página web, el de Aeri o ninguno */
-  C.marco = () => C.skin() || (C.db.aesth === 'aeri' ? C.AERI : null);
+  C.marco = () => C.db.car ? C.Car.marco : C.skin() || (C.db.aesth === 'aeri' ? C.AERI : null);
 })(globalThis.CLS);

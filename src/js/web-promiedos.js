@@ -4,7 +4,7 @@
   const A = C.A, I = C.I, esc = C.esc, Tn = C.Tourn, cn = C.clubName;
   const crest = (id, s) => C.crest(C.club(id), s || 16);
   /** Estéticas que reemplazan toda la interfaz por la de una página web. La activa, o null */
-  C.SKINS = {}; C.skin = () => C.SKINS[C.db.aesth] || null;
+  C.SKINS = {}; C.skin = () => C.db.car ? null : C.SKINS[C.db.aesth] || null;
   const pm = { off: 0, tab: 'all', open: { dest: true }, shut: {}, menu: false };
   const BALL = '<svg class="pm-ball" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="var(--k13)"/><path d="M16 9l6.2 4.5-2.4 7.3h-7.6l-2.4-7.3zM16 1.2v4.2M30 13l-4 1.4M24.8 28l-2.6-3.6M7.2 28l2.6-3.6M2 13l4 1.4" fill="var(--k3)" stroke="var(--k3)" stroke-width="2.4" stroke-linejoin="round"/></svg>';
   const CH = '<svg class="pm-ch" viewBox="0 0 14 8" width="14" height="8" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 1l6 6 6-6"/></svg>';
@@ -12,7 +12,7 @@
 
   /* ================= Marco: cabecera y barra lateral ================= */
   /** Secciones del juego: [pantalla, nombre, nombre corto]. Son las mismas en todas las estéticas */
-  const NAV = [['menu', 'Inicio', 'Inicio'], ['amistoso', 'Partido amistoso', 'Amistoso'], ['gira', 'Gira', 'Gira'], ['tmenu', 'Torneos', 'Torneos'], ['lmenu', 'Campeonato libre', 'Campeonatos'], ['intl', 'Internacional', 'Internacional'], ['clubs', 'Clubes y categorías', 'Clubes'], ['config', 'Ajustes y tienda', 'Ajustes']];
+  const NAV = [['menu', 'Inicio', 'Inicio'], ['carrera', 'Modo carrera', 'Carrera'], ['amistoso', 'Partido amistoso', 'Amistoso'], ['gira', 'Gira', 'Gira'], ['tmenu', 'Torneos', 'Torneos'], ['lmenu', 'Campeonato libre', 'Campeonatos'], ['intl', 'Internacional', 'Internacional'], ['clubs', 'Clubes y categorías', 'Clubes'], ['config', 'Ajustes y tienda', 'Ajustes']];
   const group = (k, title, icon, items) => items.length ? `<details class="pm-g" data-pmk="${esc(k)}" ${pm.open[k] ? 'open' : ''}><summary>${icon ? `<span class="pm-fl">${icon}</span>` : ''}<span>${esc(title)}</span>${CH}</summary><ul>${items.join('')}</ul></details>` : '';
   const li = (txt, at, on) => `<li><a ${at} class="${on ? 'on' : ''}" tabindex="0" role="button">${esc(txt)}</a></li>`;
   /** Competencias y clubes del usuario, para las barras laterales: [{ k, n, icon, items: [{ n, at, T }] }] */

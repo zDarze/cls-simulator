@@ -13,7 +13,7 @@
     pal: 'M12 3a9 9 0 100 18c1.500 0 2-1 2-2 0-1.500 1-2 2.500-2H18a3 3 0 003-3.500C20.500 7 17 3 12 3zM7.500 11v.01M10 7.500v.01M14.500 7.500v.01', bars: 'M6 20v-7M12 20V5M18 20v-4', cal: 'M4 6h16v14H4zM4 10h16M8 3.500V7M16 3.500V7', lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 017 0v3', fire: 'M12 3c1 4 5 5.500 5 10.500a5 5 0 01-10 0c0-2 1-3.500 2-4.500 0 2 1 3 2 3 1.500-2 .500-5.500 1-9z'
   };
   W.ic = (n, s) => `<svg class="w-i i-${n}" viewBox="0 0 24 24" width="${s || 20}" height="${s || 20}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${PATH[n]}"/></svg>`;
-  W.NAVI = { menu: 'ball', amistoso: 'play', gira: 'bus', tmenu: 'cup', lmenu: 'shield', intl: 'globe', clubs: 'users', config: 'gear', partidas: 'lock' };
+  W.NAVI = { menu: 'ball', carrera: 'bars', amistoso: 'play', gira: 'bus', tmenu: 'cup', lmenu: 'shield', intl: 'globe', clubs: 'users', config: 'gear', partidas: 'lock' };
   W.go = (s, html, cls, on) => `<a class="${cls || ''} ${on ? 'on' : ''}" data-a="go" data-s="${s}" role="button" tabindex="0" ${on ? 'aria-current="page"' : ''}>${html}</a>`;
   /* Pantalla completa. En Windows la maneja la ventana de la aplicación y se recuerda en este equipo; en un navegador, la página. En Android el juego ya ocupa toda la pantalla */
   const VEN = window.clsWin, GUARDA = 'cls-full'; let llena = false; C.canFull = !window.clsNative && !!(VEN || document.fullscreenEnabled);
@@ -182,9 +182,9 @@
   /* ================= Marco ================= */
   W.foot = () => `<footer class="w-foot"><div><span>Simulador de Fútbol CLS · Versión ${C.VER} · Hecho por <b>Ludwig Qüide</b>, con aportes de Poland, Darzee y Jerenic</span><span class="sp"></span><button class="sm" data-a="upd-log">Novedades</button></div></footer>`;
   /** Barra inferior del celular: la misma en todas las estéticas. «Más» abre el resto de las secciones */
-  W.bottom = name => { if (name === 'intro' || W.isFull(name)) return ''; const cur = C.seccion(name), L = W.NAV.filter(n => ['menu', 'tmenu', 'lmenu', 'clubs'].includes(n[0])), en = L.some(n => n[0] === cur); return `<nav class="w-bot" aria-label="Secciones">${L.map(n => W.go(n[0], W.ic(W.NAVI[n[0]], 24) + `<span>${n[2]}</span>`, '', n[0] === cur)).join('')}<a data-a="nav-mas" role="button" tabindex="0" aria-haspopup="dialog" class="${en ? '' : 'on'}">${W.ic('menu', 24)}<span>Más</span></a></nav>`; };
+  W.bottom = name => { if (C.db.car) return C.Car.bottom(name); if (name === 'intro' || W.isFull(name)) return ''; const cur = C.seccion(name), L = W.NAV.filter(n => ['menu', 'tmenu', 'lmenu', 'clubs'].includes(n[0])), en = L.some(n => n[0] === cur); return `<nav class="w-bot" aria-label="Secciones">${L.map(n => W.go(n[0], W.ic(W.NAVI[n[0]], 24) + `<span>${n[2]}</span>`, '', n[0] === cur)).join('')}<a data-a="nav-mas" role="button" tabindex="0" aria-haspopup="dialog" class="${en ? '' : 'on'}">${W.ic('menu', 24)}<span>Más</span></a></nav>`; };
   A['nav-mas'] = () => {
-    const cur = C.seccion(), L = W.NAV.filter(n => ['amistoso', 'gira', 'intl', 'config'].includes(n[0])).concat([['partidas', 'Partidas']]), ov = C.modal(`<h3>Más secciones${C.xBtn}</h3><div class="nav-m">${L.map(n => W.go(n[0], W.ic(W.NAVI[n[0]], 22) + `<span>${n[1]}</span>`, 'it', n[0] === cur)).join('')}<a class="it" data-a="upd-log" role="button" tabindex="0">${W.ic('bars', 22)}<span>Novedades de la ${C.VER}</span></a></div>`), { A: B } = C.local(ov);
+    const cur = C.seccion(), L = W.NAV.filter(n => ['carrera', 'amistoso', 'gira', 'intl', 'config'].includes(n[0])).concat([['partidas', 'Partidas']]), ov = C.modal(`<h3>Más secciones${C.xBtn}</h3><div class="nav-m">${L.map(n => W.go(n[0], W.ic(W.NAVI[n[0]], 22) + `<span>${n[1]}</span>`, 'it', n[0] === cur)).join('')}<a class="it" data-a="upd-log" role="button" tabindex="0">${W.ic('bars', 22)}<span>Novedades de la ${C.VER}</span></a></div>`), { A: B } = C.local(ov);
     B.go = el => { C.close(ov); A.go(el); }; B['upd-log'] = () => { C.close(ov); A['upd-log'](); };
   };
   W.isFull = name => name === 'match' || name === 'multi' || name === 'lmap';

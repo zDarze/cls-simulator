@@ -71,6 +71,7 @@
   const sana = d => { const era = C.db; try { C.setDB(C.junta(d)); return C.db; } finally { C.db = era; } };
   A['imp-all'] = () => C.pickFile('.json', txt => {
     let d; try { d = JSON.parse(txt); } catch (e) { } const D = d && d.type === 'cls-todo' && Array.isArray(d.partidas) ? d.partidas : [d]; if (!D.length || D.some(x => !x || !Array.isArray(x.clubs) || !Array.isArray(x.cats))) { C.toast('Archivo inválido'); return; }
+    if (D.some(x => x.car)) { C.toast('Ese archivo es de una carrera. Las carreras se recuperan desde sus copias de seguridad', 5000); return; }
     const aud = Object.entries(d.audios || {}), uno = D.length === 1 ? D[0] : null, res = x => `${cant(x.clubs.length, 'club', 'clubes')} y ${cant((x.tourns || []).length, 'torneo', 'torneos')}`;
     const trae = async () => { let bad = 0; for (const [id, s] of aud) try { await C.songPut(id, unURL(s)); } catch (e) { bad++; } if (bad) C.toast(`No se pudieron importar ${bad} de ${aud.length} audios`, 5000); };
     const ov = C.modal(`<h3>⬇️ Importar${C.xBtn}</h3><p>${uno ? `El archivo trae ${uno.partida ? `la partida <b>${esc(uno.partida)}</b>, con ` : ''}${res(uno)}.` : `El archivo trae ${D.length} partidas:</p><ul>${D.map(x => `<li><b>${esc(x.partida || 'Sin nombre')}</b>: ${res(x)}</li>`).join('')}</ul><p>`}</p>
@@ -79,7 +80,7 @@
     A['im-new'] = async b => { b.disabled = true; try { viejo(); for (const x of D) { const id = await P.nueva(libre(String(x.partida || 'Partida importada').slice(0, 60)), sana(x)); if (x.portada) await P.cambia(id, { img: String(x.portada) }); } await trae(); sumaComun(D); sumaGenerales(D); C.save(true); } finally { C.close(ov); } C.toast(D.length > 1 ? 'Partidas agregadas' : 'Partida agregada'); C.go('partidas'); };
     A['im-rep'] = async b => { b.disabled = true; C.close(ov); viejo(); await C.replaceDB(uno, 'Datos importados'); sumaComun(D); sumaGenerales(D); C.save(true); C.go('config'); await trae(); };
   }, true);
-  C.cfgCards.unshift(() => `<div class="card"><h3>💾 Partidas</h3><p>Estás jugando <b>${esc(nom(P.act()) || 'tu partida')}</b>.${P.lista().length > 1 ? ` Tenés ${P.lista().length} guardadas.` : ''}</p><p class="mut sm-t">Cada partida tiene sus clubes, torneos e historia. Podés crear otra desde cero, con ligas reales o copiando una que ya tengas.</p><div class="row"><button class="pri" data-a="go" data-s="partidas">Ver partidas</button>${C.papelBtn()}</div></div>`);
+  C.cfgCards.unshift(() => C.db.car ? '' : `<div class="card"><h3>💾 Partidas</h3><p>Estás jugando <b>${esc(nom(P.act()) || 'tu partida')}</b>.${P.lista().length > 1 ? ` Tenés ${P.lista().length} guardadas.` : ''}</p><p class="mut sm-t">Cada partida tiene sus clubes, torneos e historia. Podés crear otra desde cero, con ligas reales o copiando una que ya tengas.</p><div class="row"><button class="pri" data-a="go" data-s="partidas">Ver partidas</button>${C.papelBtn()}</div></div>`);
   /** Botón con el nombre de la partida abierta, para el menú. En celular no entra: se llega por Configuración */
   C.partidaTag = () => P.hay() ? `<button class="sm pt-tag" data-a="go" data-s="partidas" title="Partidas: ${esc(nom(P.act()))}" aria-label="Partidas: ${esc(nom(P.act()))}">💾 ${esc(nom(P.act()))}</button>` : '';
   /** Al arrancar */
