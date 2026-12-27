@@ -23,8 +23,8 @@ impl<T> Unico<T> {
 #[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct S(pub u32);
 
-#[derive(Clone)]
-pub enum V { U, Nul, B(bool), N(f64), S(S), O(Ref) }
+#[derive(Clone, Default)]
+pub enum V { #[default] U, Nul, B(bool), N(f64), S(S), O(Ref) }
 pub use V::{Nul, U};
 
 /// Nombre de campo internado una sola vez por lugar de uso.

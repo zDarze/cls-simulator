@@ -1,5 +1,5 @@
 //! Vida de un torneo: qué partido sigue, cómo se prepara, qué deja al terminar y quién sale campeón.
-use crate::{azar::*, base::*, disciplina, partido, registro, sistema::*, tablas::*, torneo::*, valor::*};
+use crate::{azar::*, base::*, cansancio, disciplina, partido, registro, sistema::*, tablas::*, torneo::*, valor::*};
 use crate::{arr, g, k, obj, s};
 
 fn completa(st: &V) -> bool { let ty = g!(st.type); if ty == "ko" || ty == "de" { g!(st.done).t() } else { g!(st.M).columnas([(k!("r"), Some(k!("hg")))]).iter().all(|x| x[0].hay()) } }
@@ -26,7 +26,7 @@ pub fn trofeo(t: &V) -> V { let y = sistema_de(t); let c = if y.t() { por_id(&g!
 /// Trofeo más reciente entre las temporadas de un torneo con esa clave
 pub fn trofeo_clave(key: &V) -> V { let l = torneos(); let ks = l.columnas([(k!("key"), None)]); for i in (0..ks.len()).rev() { if ks[i][0] == *key { let t = trofeo(&l.get(i)); if g!(t.img).t() || g!(t.emoji) != "🏆" { return t; } } } obj! { emoji: "🏆" } }
 pub fn termina(t: &V) {
-    if g!(t.done).t() { return; } s!(t.done = true); t.borra("am"); cierra_bendicion(t); let es = g!(t.stages); let st = es.ult(); let ty = g!(st.type); let c = g!(t.cfg); let (se, key) = (g!(t.season), g!(t.key)); let apcl = g!(c.format) == "apcl"; let en = |l: &[V], i: usize| l.get(i).cloned().unwrap_or(U);
+    if g!(t.done).t() { return; } s!(t.done = true); t.borra("am"); t.borra("can"); cierra_bendicion(t); let es = g!(t.stages); let st = es.ult(); let ty = g!(st.type); let c = g!(t.cfg); let (se, key) = (g!(t.season), g!(t.key)); let apcl = g!(c.format) == "apcl"; let en = |l: &[V], i: usize| l.get(i).cloned().unwrap_or(U);
     let (ch, ru, mut th) = if ty == "ko" || ty == "de" { (g!(st.champ), g!(st.runner), U) } else { let l = if ty == "groups" && g!(st.tag) == "split" { ids(&tabla(&st, Some(0))) } else if ty == "groups" { orden_fase(&st) } else if apcl { ids(&anual(t)) } else { ids(&tabla(&st, None)) }; (l[0].clone(), en(&l, 1), en(&l, 2)) };
     s!(t.champion = &ch); s!(t.runner = &ru); let rk = clasificacion(t); s!(t.rank = rk.clone());
     if !th.t() { let ro = g!(st.rounds); let n = if ty == "ko" { ro.len() } else { 0 }; if n > 1 { let l: Vec<V> = g!((ro.get(n - 2)).ties).lista().iter().map(|x| g!(x.l)).filter(V::t).collect(); th = en(&por_media(&l), 0); } if !th.t() { th = en(&rk, 2); } } s!(t.third = &th);
@@ -69,7 +69,8 @@ pub fn prepara_partido(t: &V, st: &V, m: &V, o: &V) -> V {
     let ctx = obj! { classic: rivalidad(&hi, &ai), decider: fin || ((g!(st.type) == "league" || g!(st.type) == "groups") && { let id = g!(m.id); definitorios(t).iter().any(|x| g!(x.id) == id) }), final: fin, needWinner: ko && leg != 1.0 };
     if leg == 2.0 { let c = cruce_de(st, m); let p = g!(st.M).get(&g!(c.legs[0])); s!(ctx.agg = obj! { h: g!(p.r.ag), a: g!(p.r.hg) }); }
     let (mut kind, mut est) = ("home", g!(h.stadium)); if g!(m.neutral).t() { kind = "neutral"; est = g!(t.venue); if !est.t() { let mut b: Option<(f64, V)> = None; for id in g!(t.teams).lista() { let c = club(&id); if !c.t() { continue; } let e = g!(c.stadium); let q = g!(e.cap).n(); if b.as_ref().is_none_or(|x| q > x.0) { b = Some((q, e)); } } est = b.unwrap().1; } }
-    let x = partido::prepara(&h, &a, &obj! { kind: kind, st: est, ctx: ctx, susp: o.sub(k!("susp")).t() }); s!(x.h.club = h); s!(x.a.club = a); s!(x.h.useClub = true); s!(x.a.useClub = true); s!(x.force = fuerza(t, st, m)); let kv = k_ajuste(g!((aj()).varK)); if kv != 1.0 { s!(x.sorp = kv); } if !disciplina::reglas(t, &g!(t.comp)).raras { s!(x.raras = false); } x
+    let can = if cansancio::activo(t) { let d = cansancio::dia(t, st, m); s!(ctx.dia = d); let de = |c: &V| cansancio::de(t, &g!(c.players), Some(d)); obj! { h: de(&h), a: de(&a) } } else { Nul };
+    let x = partido::prepara(&h, &a, &obj! { kind: kind, st: est, ctx: ctx, susp: o.sub(k!("susp")).t(), can: can }); s!(x.h.club = h); s!(x.a.club = a); s!(x.h.useClub = true); s!(x.a.useClub = true); s!(x.force = fuerza(t, st, m)); let kv = k_ajuste(g!((aj()).varK)); if kv != 1.0 { s!(x.sorp = kv); } if !disciplina::reglas(t, &g!(t.comp)).raras { s!(x.raras = false); } let c = g!(t.comp); let y = if c.t() { sistema_de(t) } else { U }; let pe = if y.t() { por_id(&g!(y.comps), &c).sub(k!("cfg")).sub(k!("perfil")) } else { g!(t.cfg.perfil) }; if pe.t() { s!(x.perfil = pe); } if g!(t.intl).t() { s!(x.elige = true); } x
 }
 /// Media con la que arranca la temporada siguiente: la actual más lo acumulado por las estadísticas dinámicas
 pub fn fuerza_siguiente(t: &V, keep: &V, dy: &V) -> V {
@@ -121,7 +122,7 @@ pub fn aplica(t: &V, st: &V, m: &V, sm: &V) {
     }
     if mvp.t() { let x = es.get(&mvp); if x.t() { s!(x.mvp = g!(x.mvp).n() + 1.0); } } idolos(sm, 1.0);
     let (h, a) = (g!(m.h), g!(m.a)); let tn = g!(t.name); t.crea(k!("hlog"), || arr![]).push(arr![&h, &a, hg, ag]); if g!(t.official) != false { h2h_suma(&h, &a, "o", hg, ag, 1.0); } registro::anota(sm, &tn, &g!(t.season), &g!(t.id));
-    let ty = g!(st.type); if ty == "ko" { avanza_ko(st); } else if ty == "de" { avanza_de(st); } dinamica(t, sm); disciplina::registra(t, sm); avanza(t); js("onMatch", &[t.clone(), m.clone(), sm.clone()]);
+    let ty = g!(st.type); if ty == "ko" { avanza_ko(st); } else if ty == "de" { avanza_de(st); } dinamica(t, sm); disciplina::registra(t, sm); cansancio::registra(t, sm); avanza(t); js("onMatch", &[t.clone(), m.clone(), sm.clone()]);
     let y = sistema_de(t); if y.t() {
         let res = format!("{} {hg}-{ag} {}", nom(&h), nom(&a)); if rivalidad(&h, &a) >= 4.0 { noticia(&y, format!("Clásico en {tn}: {res}."), "🔥", U); } else if (hg - ag).abs() >= 5.0 { noticia(&y, format!("Goleada en {tn}: {res}."), "💥", U); }
         intenta("newsMatch", &[y, t.clone(), m.clone(), sm.clone()]);

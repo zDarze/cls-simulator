@@ -16,7 +16,9 @@ pub fn claves_v(l: &Claves) -> V { l.iter().map(|(a, b)| arr![*a, b]).collect::<
 pub fn cuantos_clubes(y: &V, c: &V) -> usize { let id = g!(c.id); let t = torneo_de(y, &id); if t.t() { g!(t.teams).len() } else if g!(c.mode) == "links" { g!(y.links).filtra(|l| g!(l.type) == "clas" && g!(l.to) == id).iter().map(|l| puestos_clasif(l).len()).sum() } else { g!(c.teams).len() } }
 #[derive(Clone)]
 pub struct Fase { k: &'static str, nombre: &'static str, si: usize, n: usize, claves: Option<Claves>, gr: Option<usize>, br: Option<&'static str> }
-impl Fase { pub fn v(&self) -> V { let o = obj! { k: self.k, name: self.nombre, si: self.si }; match &self.claves { Some(c) => s!(o.keys = claves_v(c)), None => s!(o.n = self.n) } if let Some(x) = self.gr { s!(o.g = x); } if let Some(b) = self.br { s!(o.br = b); } o } fn total(&self) -> usize { self.claves.as_ref().map_or(self.n, |c| c.len()) } }
+impl Fase { pub fn v(&self) -> V { let o = obj! { k: self.k, name: self.nombre, si: self.si }; match &self.claves { Some(c) => s!(o.keys = claves_v(c)), None => s!(o.n = self.n) } if let Some(x) = self.gr { s!(o.g = x); } if let Some(b) = self.br { s!(o.br = b); } o } /// En qué etapa se juega y cuántas fechas lleva
+    pub fn largo(&self) -> (usize, usize) { (self.si, self.total()) }
+    fn total(&self) -> usize { self.claves.as_ref().map_or(self.n, |c| c.len()) } }
 /// Fases que se pueden poner en el calendario
 pub fn fases(y: &V, c: &V) -> Vec<Fase> {
     let t = torneo_de(y, &g!(c.id)); let cf = if t.t() { g!(t.cfg) } else { g!(c.cfg) }; let n = cuantos_clubes(y, c); let sz = |n: usize, g: usize| n.div_ceil(g.max(1)); let st = |i: usize| if t.t() { g!(t.stages[i]) } else { U }; let (d1, d2) = (g!(cf.double).t(), g!(cf.double2).t()); let num = |v: V| v.i();

@@ -29,9 +29,9 @@ const PARTES: [Parte; 4] = [
     [("sobrecarga muscular", 1.0, 1.0), ("contractura", 1.0, 2.0), ("desgarro", 3.0, 5.0), ("desgarro grave", 6.0, 9.0)], [("calambres", 1.0, 1.0), ("fatiga muscular", 1.0, 2.0), ("distensión", 2.0, 4.0), ("desgarro en el gemelo", 4.0, 6.0)],
     [("contusión", 1.0, 1.0), ("traumatismo", 2.0, 3.0), ("fisura", 4.0, 6.0), ("fractura", 8.0, 14.0)], [("esguince leve", 1.0, 2.0), ("esguince de rodilla", 3.0, 5.0), ("lesión de meniscos", 6.0, 10.0), ("rotura de ligamentos cruzados", 16.0, 25.0)],
 ];
-/// La gravedad depende de la jugada, la edad y si siguió jugando lesionado
-fn diagnostica(tipo: usize, edad: f64, agravada: bool) -> (&'static str, f64) {
-    let q = entre(1.0 + (edad - 25.0) * 0.03, 0.75, 1.6) * if agravada { 2.0 } else { 1.0 }; let r = rnd(); let (d, a, b) = PARTES[tipo.min(3)][r.peso(&[46.0, 32.0 * q, 17.0 * q * q, 5.0 * q * q * q]).unwrap()]; (d, r.int(a, b))
+/// La gravedad depende de la jugada, la edad, el cansancio y si siguió jugando lesionado
+fn diagnostica(tipo: usize, edad: f64, agravada: bool, can: f64) -> (&'static str, f64) {
+    let q = entre(1.0 + (edad - 25.0) * 0.03, 0.75, 1.6) * (1.0 + can / 160.0) * if agravada { 2.0 } else { 1.0 }; let r = rnd(); let (d, a, b) = PARTES[tipo.min(3)][r.peso(&[46.0, 32.0 * q, 17.0 * q * q, 5.0 * q * q * q]).unwrap()]; (d, r.int(a, b))
 }
 
 /* ---------- Registro ---------- */
@@ -64,7 +64,7 @@ pub fn disponibles(t: &V, c: &V) -> V {
     let arco = !ficha.iter().any(|x| x[2] == "ARQ") && f.iter().any(|x| x[2] == "ARQ"); let huecos: Vec<V> = f.iter().zip(&ids).filter(|x| mal.contains(x.1)).map(|x| x.0[2].clone()).filter(|p| *p != "ARQ").collect();
     if arco || l.len() < 11 { for p in suben(t, c, &ids, &mal, 11usize.saturating_sub(l.len()), arco, &huecos) { ficha.push([g!(p.id), g!(p.ovr), g!(p.pos)]); l.push(p); } }
     let mut ti = g!(c.starters).lista(); for x in f.iter().zip(&ids).filter(|x| mal.contains(x.1)).map(|x| x.0) { let Some(i) = ti.iter().position(|z| *z == x[0]) else { continue }; let b = ordenada(&ficha.iter().filter(|b| !ti.contains(&b[0])).collect::<Vec<_>>(), |a, b| b[1].n() - a[1].n()); if let Some(n) = b.iter().find(|b| b[2] == x[2]).or(b.first()) { ti[i] = n[0].clone(); } }
-    let r = c.clona(); s!(r.players = l); s!(r.starters = ti); r
+    let r = c.clona(); s!(r.players = l); s!(r.starters = ti); s!(r.baj = mal.len()); r
 }
 /// Juveniles para completar el equipo: los de la cantera y, si no alcanzan, otros nuevos que quedan anotados por si hacen falta de nuevo. No pasan al plantel
 fn suben(t: &V, c: &V, ids: &[S], mal: &HashSet<S>, n: usize, arco: bool, huecos: &[V]) -> Vec<V> {
@@ -78,7 +78,7 @@ fn suben(t: &V, c: &V, ids: &[S], mal: &HashSet<S>, n: usize, arco: bool, huecos
 fn fechas(n: f64) -> String { format!("{n} fecha{}", if n == 1.0 { "" } else { "s" }) }
 /// Cumple una fecha de las bajas de los dos clubes y anota las que dejó el partido
 pub fn registra(t: &V, sm: &V) {
-    let y = sistema_de(t); let kl = k_lesiones(); let ta = g!(sm.cards).columnas([(k!("pid"), None), (k!("s"), None), (k!("kind"), None), (k!("why"), None), (k!("name"), None), (k!("vic"), None)]); let le = { let l = g!(sm.les); if l.t() && kl > 0.0 { l.columnas([(k!("pid"), None), (k!("s"), None), (k!("kind"), None), (k!("ag"), None), (k!("name"), None), (k!("age"), None)]) } else { vec![] } };
+    let y = sistema_de(t); let kl = k_lesiones(); let ta = g!(sm.cards).columnas([(k!("pid"), None), (k!("s"), None), (k!("kind"), None), (k!("why"), None), (k!("name"), None), (k!("vic"), None)]); let le = { let l = g!(sm.les); if l.t() && kl > 0.0 { l.columnas([(k!("pid"), None), (k!("s"), None), (k!("kind"), None), (k!("ag"), None), (k!("name"), None), (k!("age"), None), (k!("can"), None)]) } else { vec![] } };
     for (lado, id) in [("h", g!(sm.hid)), ("a", g!(sm.aid))] {
         let co = clave(t, &id); let re = reglas(t, &co); let d = registro(t, false);
         if d.t() { for (q, les) in [(k!("les"), true), (k!("sus"), false)] {
@@ -92,7 +92,7 @@ pub fn registra(t: &V, sm: &V) {
                 else if *kind == "YY" { ("doble amarilla".into(), re.doble) } else if why == "una mordida" { ("morder a un rival".into(), rnd().int(8.0, 12.0)) } else { (format!("roja directa por {why}"), por_roja(re.roja, why.txt())) };
             if f <= 0.0 { continue; } anota(k!("sus"), p, n, &tx, f); if !y.t() { continue; } if vic.t() { noticia(&y, format!("Mordida en {}: {n} ({}) mordió a {vic} y recibió {} de suspensión.", torneo(), nom(&id), fechas(f)), "🦷", U); } else if peso(p, f) { noticia(&y, format!("{n} ({}) fue suspendido {} en {}: {tx}.", nom(&id), fechas(f), torneo()), "🟥", U); }
         }
-        for [p, _, tipo, ag, n, edad] in le.iter().filter(|x| x[1] == lado) { let (dx, f) = diagnostica(tipo.i(), edad.no(25.0), ag.t()); anota(k!("les"), p, n, dx, f); espejo(&y, &id, p, f); if y.t() && peso(p, f) { noticia(&y, format!("{n} ({}) se lesionó: {dx}, {} afuera.", nom(&id), fechas(f)), "🩹", U); } }
+        for [p, _, tipo, ag, n, edad, can] in le.iter().filter(|x| x[1] == lado) { let (dx, f) = diagnostica(tipo.i(), edad.no(25.0), ag.t(), can.no(0.0)); anota(k!("les"), p, n, dx, f); espejo(&y, &id, p, f); if y.t() && peso(p, f) { noticia(&y, format!("{n} ({}) se lesionó: {dx}, {} afuera.", nom(&id), fechas(f)), "🩹", U); } }
     }
 }
 /// Uno de los tres mejores de su plantel
