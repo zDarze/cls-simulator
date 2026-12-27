@@ -22,6 +22,9 @@
     pick(id) { return E('m_pick', this._h, this, id); }
     swapSlots(s, i, j) { return E('m_slots', this._h, this, s, i, j); }
     setAttitude(s, a) { E('m_att', this._h, this, s, a); }
+    /** Táctica y orden de la tanda: solo en una carrera */
+    setTactic(s, t) { E('m_tac', this._h, this, s, t); }
+    setOrder(s, l) { return E('m_orden', this._h, this, s, l); }
     setFormation(s, f) { E('m_form', this._h, this, s, f); }
   };
 })(globalThis.CLS);

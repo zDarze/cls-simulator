@@ -6,6 +6,7 @@ pub mod azar;
 pub mod base;
 pub mod partido;
 pub mod dt;
+pub mod tactica;
 pub mod registro;
 pub mod tablas;
 pub mod torneo;

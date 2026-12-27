@@ -25,6 +25,7 @@ pub static TABLA: &[(&str, Fun)] = &[
     ("m_nuevo", |a| { let mut m = Partido::nuevo(&a[0], true); m.refleja(&a[1]); let i = *SIG.get(); *SIG.get() += 1; vivos().insert(i, m); (i as f64).into() }), ("m_suelta", |a| { vivos().remove(&(a[0].i() as u32)); U }), ("m_vivos", |_| vivos().len().into()),
     ("m_next", |a| con(a, |m| { m.sigue(); m.paso() })), ("m_resume", |a| con(a, |m| { m.reanuda(); g!((m.paso()).evs) })), ("m_run", |a| con(a, |m| { m.corre(); m.resumen() })), ("m_summary", |a| con(a, |m| m.resumen())),
     ("m_before", |a| con(a, |m| m.cambia_antes(ld(&a[2]), &a[3], &a[4]).into())), ("m_sub", |a| con(a, |m| m.cambio_manual(ld(&a[2]), &a[3], &a[4]).into())), ("m_slots", |a| con(a, |m| m.permuta(ld(&a[2]), a[3].i(), a[4].i()).into())), ("m_att", |a| con(a, |m| { m.actitud(ld(&a[2]), &a[3]); U })), ("m_form", |a| con(a, |m| { m.formacion(ld(&a[2]), &a[3]); U })),
+    ("m_tac", |a| con(a, |m| { m.tactica(ld(&a[2]), &a[3]); U })), ("m_orden", |a| con(a, |m| m.orden_penales(ld(&a[2]), &a[3]).into())), ("atributos", |a| crate::tactica::lista(&a[0])), ("lineas99", |a| crate::tactica::equipo(&a[0], &a[1], &a[2])),
     ("m_pick", |a| con(a, |m| m.patea_el(&a[2]).into())),
     ("streak", |a| { let (p, n, r, cl) = crate::registro::racha(&a[0]); obj! { n: n, r: r, cl: cl, pct: p } }),
     // sorteos y llaves

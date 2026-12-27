@@ -2,12 +2,14 @@
 //!
 //! `Partido` tiene dos modos: en vivo arma el relato y refleja su estado en un objeto de la interfaz;
 //! en silencio (simulación instantánea) hace exactamente los mismos sorteos, sin armar textos.
-use crate::{azar::*, base::*, dt::*, valor::*};
-use crate::{g, k, obj, s};
+use crate::{azar::*, base::*, dt::*, tactica::{self, atributos, k_sec, Mira, Tac, ORDENES}, valor::*};
+use crate::{arr, g, k, obj, s};
 use Pos::*;
 
-pub struct Act { pub id: &'static str, pub n: &'static str, att: f64, ctl: f64, def: f64, pub fat: f64, tempo: f64, head: f64, foul: f64, off: bool, counter: bool, pub gana: [&'static str; 2] }
-const fn act(id: &'static str, n: &'static str, v: [f64; 7], off: bool, counter: bool, gana: [&'static str; 2]) -> Act { Act { id, n, att: v[0], ctl: v[1], def: v[2], fat: v[3], tempo: v[4], head: v[5], foul: v[6], off, counter, gana } }
+/// offp e inj solo cambian con la táctica del modo carrera: más fueras de juego del rival y más lesiones
+#[derive(Clone, Copy)]
+pub struct Act { pub id: &'static str, pub n: &'static str, pub att: f64, pub ctl: f64, pub def: f64, pub fat: f64, pub tempo: f64, pub head: f64, pub foul: f64, pub offp: f64, pub inj: f64, pub off: bool, pub counter: bool, pub gana: [&'static str; 2] }
+const fn act(id: &'static str, n: &'static str, v: [f64; 7], off: bool, counter: bool, gana: [&'static str; 2]) -> Act { Act { id, n, att: v[0], ctl: v[1], def: v[2], fat: v[3], tempo: v[4], head: v[5], foul: v[6], offp: 0.0, inj: 1.0, off, counter, gana } }
 /// Actitudes: ataque, control, defensa, cansancio, ritmo, juego aéreo, faltas, y las dos a las que les saca ventaja. Cada una tiene también dos que la castigan
 pub static ACTS: [Act; 9] = [
     act("directo", "Juego directo", [1.159, 0.9, 1.114, 1.1, 1.05, 1.5, 1.0], false, false, ["presion", "offside"]), act("posesion", "Posesión", [0.87, 1.14, 0.845, 1.12, 0.97, 0.8, 0.9], false, false, ["repliegue", "zonal"]),
@@ -51,10 +53,10 @@ pub fn prepara(hc: &V, ac: &V, o: &V) -> V {
 
 /* ---------- Partido ---------- */
 #[derive(Clone)]
-pub struct Jug { pub id: S, pub name: S, pub nat: V, pub pv: V, pub age: f64, pub ovr: f64, pub pos: Option<Pos>, pub sl: Option<Pos>, energy: f64, pub y: u8, pub red: bool, inj: bool, les: Option<(usize, bool)>, pub rt: f64, pub g: f64, pub a: f64, pub sv: f64, pub pa: f64, pub dfa: f64, pub min: f64, pub played: bool, form: f64, pub cs: f64, can: f64, car: f64, loss: f64, gone: bool, v: V }
+pub struct Jug { pub id: S, pub name: S, pub nat: V, pub pv: V, pub age: f64, pub ovr: f64, pub pos: Option<Pos>, pub sl: Option<Pos>, energy: f64, pub y: u8, pub red: bool, inj: bool, les: Option<(usize, bool)>, pub rt: f64, pub g: f64, pub a: f64, pub sv: f64, pub pa: f64, pub dfa: f64, pub min: f64, pub played: bool, form: f64, pub cs: f64, can: f64, car: f64, loss: f64, gone: bool, v: V, k: [f64; 3], sec: Option<Pos>, ord: Option<usize>, carril: usize }
 #[derive(Default, Clone, Copy)]
 pub struct Est { shots: f64, sot: f64, corners: f64, fouls: f64, off: f64, poss: f64 }
-pub struct Eq { club: V, pub id: V, pub name: S, form: V, act: &'static Act, prox: &'static Act, pub xi: Vec<usize>, bench: Vec<usize>, pub out: Vec<usize>, subs: u32, max: u32, goals: f64, y: f64, r: f64, auto: bool, prof: S, cap: S, fk: f64, boost: f64, st: Est, a: f64, m: f64, d: f64, g: f64, sun: f64, fs: f64, err: f64, tac: f64, fijo: bool, start: V, v: V, kick: [Vec<S>; 3] }
+pub struct Eq { club: V, pub id: V, pub name: S, form: V, act: Act, prox: &'static Act, pub xi: Vec<usize>, bench: Vec<usize>, pub out: Vec<usize>, subs: u32, max: u32, goals: f64, y: f64, r: f64, auto: bool, prof: S, cap: S, fk: f64, boost: f64, st: Est, a: f64, m: f64, d: f64, g: f64, sun: f64, fs: f64, err: f64, ult: f64, fijo: bool, start: V, v: V, kick: [Vec<S>; 3], tac: Option<Tac>, vice: Option<S>, fiel: S, car: [f64; 3], mapa: Vec<f64> }
 pub struct Gol { pub m: f64, min: Lab, pub s: usize, pub name: S, pub pid: S, pub ast: Option<S>, pub tipo: &'static str, dist: f64, pub og: bool, esp: &'static str }
 pub struct Tar { m: f64, min: Lab, s: usize, name: S, kind: &'static str, why: &'static str, pid: S, vic: Option<S> }
 struct Cam { m: f64, min: Lab, s: usize, out: S, inn: S, reason: &'static str }
@@ -82,7 +84,7 @@ pub struct Partido {
 const MORDIDA: f64 = 0.00001;
 const LADO: [&str; 2] = ["h", "a"];
 fn lado(s: Option<usize>) -> V { s.map_or(Nul, |s| LADO[s].into()) }
-const WA: [f64; 4] = [0.0, 0.1, 0.45, 1.0]; const WM: [f64; 4] = [0.0, 0.2, 1.0, 0.25]; const WD: [f64; 4] = [0.0, 1.0, 0.45, 0.08];
+pub const WA: [f64; 4] = [0.0, 0.1, 0.45, 1.0]; pub const WM: [f64; 4] = [0.0, 0.2, 1.0, 0.25]; pub const WD: [f64; 4] = [0.0, 1.0, 0.45, 0.08];
 const TIPOS: [&str; 10] = ["jugada", "cabeza", "rebote", "larga", "encontra", "penal", "tirolibre", "chilena", "olimpico", "errorGK"];
 const DIRS: [&str; 3] = ["izquierda", "centro", "derecha"];
 
@@ -106,29 +108,29 @@ impl Partido {
             tempow: pesa(match cl { Clima::Lluvioso => 0.88, Clima::Nevado => 0.8, _ => 1.0 }, kc), fatw: pesa(match cl { Clima::Soleado => 1.08, Clima::Lluvioso => 1.06, Clima::Nevado => 1.12, _ => 1.0 }, kc), need: g!(ctx.needWinner).t(), agg, golden: g!(ctx.golden).t(), golden_end: false, etm, period: 0, per: [(1, 45), (46, 90), (91, 90 + etm), (91 + etm, 90 + 2 * etm)],
             state: Est8::Ko, m: 0, add: None, x: 0, delay: 0.0, goals: vec![], cards: vec![], subs: vec![], log: if vivo { V::arr(vec![]) } else { U }, evs: if vivo { V::arr(vec![]) } else { U }, pens: None, pk: None, et: false, sc: [0.0; 2], done: false, suspended: Nul, force_goal: if fg.t() { TIPOS.iter().find(|x| fg == **x).copied() } else { None },
             anim: [0.0; 2], k_gol: k_goles(&g!(q.perfil)), elige: vivo && g!(q.elige).t(), pend: None, mm: 0.0, lab: Lab::Min(0), pm: 0.0, mega: 0.0, mega_ya: false, muerde: 0.0, raras: g!(q.raras) != false, stop_ya: false, classic: g!(ctx.classic).no(0.0), decider: g!(ctx.decider).t(), final_: g!(ctx.final).t(), ctx, mix: 1.0, k_card: 1.0, k_inj: 1.0, g2: false, pausa: None };
-        m.ajustes(); m.recalc(); m
+        m.ordena_carriles(); m.ajustes(); m.recalc(); m
     }
     /// Lee los ajustes que se pueden cambiar durante el partido
     fn ajustes(&mut self) { let st = aj(); let gd = g!(st.gdist); self.mix = pow(2.0, ((if gd.es_fin() { gd.n() } else { 50.0 }) - 50.0) / 25.0); self.k_card = k_tarjetas(); self.k_inj = k_lesiones(); self.g2 = g!(st.g2).t(); }
     fn equipo(c: &V, real: f64, set: &V, pl: &mut Vec<Jug>) -> Eq {
         let r = rnd(); let club = { let k = g!(c.club); if g!(c.useClub).t() && k.t() { k } else { let x = club(&g!(c.clubId)); if x.t() { x } else { k } } }; let co = dt(&club); let todos: Vec<(V, V)> = g!(club.players).lista().into_iter().map(|p| (g!(p.id), p)).collect(); let fk = exp(r.norm() * (0.03 + 0.25 * real * real)); let form = g!(c.form); let sl = puestos(&form);
-        let cm = g!(c.can); let mut mk = |id: &V, sl: Option<Pos>, played: bool| { let p = &todos.iter().rev().find(|x| x.0 == *id).unwrap_or_else(|| panic!("el jugador {id} no está en el plantel")).1; let rt = 6.0 + r.norm() * 0.25; let form = 1.0 + r.norm() * 0.015 * (1.0 + real * 3.0); let pv = g!(p.pos); let ca = cm.sub(id).no(0.0);
-            pl.push(Jug { id: id.s(), name: g!(p.name).s(), nat: g!(p.nat), age: g!(p.age).n(), ovr: g!(p.ovr).n(), pos: Pos::de(&pv), pv, sl, energy: 100.0 - ca * 0.45, y: 0, red: false, inj: false, les: None, rt, g: 0.0, a: 0.0, sv: 0.0, pa: 0.0, dfa: 0.0, min: 0.0, played, form, cs: 0.0, can: ca, car: 0.0, loss: 0.0, gone: false, v: U }); pl.len() - 1 };
+        let tac = { let t = g!(c.tac); if t.t() { Some(Tac::de(&t)) } else { None } }; let mor = g!(c.tac).sub(k!("mor")); let cm = g!(c.can); let mut mk = |id: &V, sl: Option<Pos>, played: bool| { let p = &todos.iter().rev().find(|x| x.0 == *id).unwrap_or_else(|| panic!("el jugador {id} no está en el plantel")).1; let rt = 6.0 + r.norm() * 0.25; let form = 1.0 + r.norm() * 0.015 * (1.0 + real * 3.0); let pv = g!(p.pos); let ca = cm.sub(id).no(0.0); let (name, ovr, pos) = (g!(p.name).s(), g!(p.ovr).n(), Pos::de(&pv)); let (k, sec) = if tac.is_some() { let a = atributos(name.txt(), pos, ovr); (a.k, a.sec) } else { ([1.0; 3], None) }; let form = if mor.t() { form * (1.0 + (entre(mor.get(id).nd(65.0), 0.0, 100.0) - 65.0) * 0.0008) } else { form };
+            pl.push(Jug { id: id.s(), name, nat: g!(p.nat), age: g!(p.age).n(), ovr, pos, pv, sl, energy: 100.0 - ca * 0.45, y: 0, red: false, inj: false, les: None, rt, g: 0.0, a: 0.0, sv: 0.0, pa: 0.0, dfa: 0.0, min: 0.0, played, form, cs: 0.0, can: ca, car: 0.0, loss: 0.0, gone: false, v: U, k, sec, ord: None, carril: 1 }); pl.len() - 1 };
         let xi: Vec<usize> = g!(c.xi).lista().iter().enumerate().map(|(i, id)| mk(id, sl.get(i).copied(), true)).collect(); let bench: Vec<usize> = g!(c.bench).lista().iter().map(|id| mk(id, None, false)).collect();
-        let ca = g!(club.captain); let cap = if ca.t() && xi.iter().any(|i| ca == pl[*i].id) { ca.s() } else { let mut b = xi[0]; for i in &xi { if pl[*i].ovr + pl[*i].age * 0.5 > pl[b].ovr + pl[b].age * 0.5 { b = *i; } } pl[b].id };
-        Eq { id: g!(club.id), name: g!(club.name).s(), act: act_de(&g!(c.att)), prox: act_de(&g!(c.att)), form, xi, bench, out: vec![], subs: 0, max: 5, goals: 0.0, y: 0.0, r: 0.0, auto: g!(c.auto) != false && g!(set.autoSub) != false && g!(club.autoSubs) != false, fijo: g!(club.fijo).t(), prof: g!(co.prof).s(), cap, fk, boost: 1.0, st: Est::default(), a: 50.0, m: 50.0, d: 50.0, g: 50.0, sun: 1.0, fs: 1.0, err: k_err(&g!(co.exp)), tac: 0.0, start: U, v: U, kick: ["pen", "tl", "co"].map(|q| { let l = g!(club.kick).sub(q); if l.t() { l.ids() } else { vec![] } }), club }
+        let ca = g!(club.captain); let vice = { let x = g!(c.tac).sub(k!("vice")); if x.t() { Some(x.s()) } else { None } }; let cap = if ca.t() && xi.iter().any(|i| ca == pl[*i].id) { ca.s() } else if let Some(v) = vice.filter(|v| xi.iter().any(|i| *v == pl[*i].id)) { v } else { let mut b = xi[0]; for i in &xi { if pl[*i].ovr + pl[*i].age * 0.5 > pl[b].ovr + pl[b].age * 0.5 { b = *i; } } pl[b].id };
+        Eq { id: g!(club.id), name: g!(club.name).s(), act: *act_de(&g!(c.att)), prox: act_de(&g!(c.att)), form, xi, bench, out: vec![], subs: 0, max: 5, goals: 0.0, y: 0.0, r: 0.0, auto: g!(c.auto) != false && g!(set.autoSub) != false && g!(club.autoSubs) != false, fijo: g!(club.fijo).t(), prof: g!(co.prof).s(), cap, fk, boost: 1.0, st: Est::default(), a: 50.0, m: 50.0, d: 50.0, g: 50.0, sun: 1.0, fs: 1.0, err: k_err(&g!(co.exp)), ult: 0.0, start: U, v: U, kick: ["pen", "tl", "co"].map(|q| { let l = g!(club.kick).sub(q); if l.t() { l.ids() } else { vec![] } }), tac, vice, fiel: ca.s(), car: [0.0; 3], mapa: vec![], club }
     }
     /* ---- fuerza de cada línea ---- */
     /// Lo que rinde un suplente en su puesto si entra ahora
     fn eff_de(&self, i: usize) -> f64 { let p = &self.pl[i]; p.ovr * (0.76 + 0.24 * pow(p.energy / 100.0, 0.7)) }
-    #[inline] fn eff(&self, i: usize) -> f64 { let p = &self.pl[i]; let mut e = p.ovr * (0.76 + 0.24 * pow(p.energy / 100.0, 0.7)); e *= k_puesto(p.pos, p.sl); if p.inj { e *= 0.82; } e * p.form }
+    #[inline] fn eff(&self, i: usize) -> f64 { let p = &self.pl[i]; let mut e = p.ovr * (0.76 + 0.24 * pow(p.energy / 100.0, 0.7)); e *= k_sec(p.pos, p.sec, p.sl); if p.inj { e *= 0.82; } e * p.form }
     fn recalc(&mut self) {
         for s in 0..2 {
             let (mut sa, mut sm, mut sd, mut wa, mut wm, mut wd, mut gk, mut hay) = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 35.0, false);
-            for &i in &self.t[s].xi { let e = self.eff(i); let Some(sl) = self.pl[i].sl else { continue }; if sl == Arq { gk = e; hay = true; continue; } let q = sl as usize; sa += e * WA[q]; sm += e * WM[q]; sd += e * WD[q]; wa += WA[q]; wm += WM[q]; wd += WD[q]; }
+            for &i in &self.t[s].xi { let e = self.eff(i); let Some(sl) = self.pl[i].sl else { continue }; if sl == Arq { gk = e; hay = true; continue; } let q = sl as usize; let p = &self.pl[i]; let (mut a, mut m, mut d) = (WA[q], WM[q], WD[q]); if let Some(o) = p.ord { let x = ORDENES[o].2; a = mx(0.02, a + x[0]); m = mx(0.05, m + x[1]); d = mx(0.02, d + x[2]); } sa += e * p.k[0] * a; sm += e * p.k[2] * m; sd += e * p.k[1] * d; wa += a; wm += m; wd += d; }
             let u = |x: f64| if x == 0.0 { 1.0 } else { x }; let (wa, wm, wd) = (u(wa), u(wm), u(wd)); let sol = self.sun.is_some_and(|q| s == if self.period < 2 { q } else { 1 - q });
             let mut bo = 1.0; if self.fz[s] != Fz::No { bo = self.fest[s]; let gana = self.fz[s] == Fz::Gana; let diff = self.sc[s] - self.sc[1 - s] + self.agd(s); let pr = mn(1.3, self.mm / 90.0); if if gana { diff <= 0.0 } else { diff >= 0.0 } { bo *= 1.0 + 0.9 * pr * pr * (diff.abs() + 1.0) * if gana { 1.0 } else { -0.4 }; } }
-            let (ed, an) = (self.edge[s], self.anim[s]); let t = &mut self.t[s]; t.act = t.prox; t.a = sa / wa * pow(wa / 4.4, 0.6); t.m = sm / wm * pow(wm / 5.3, 0.6); t.d = sd / wd * pow(wd / 5.9, 0.6); t.g = if hay { gk } else { 30.0 } * if sol { pesa(0.92, self.k_cli) } else { 1.0 }; t.sun = if sol { pesa(0.95, self.k_cli) } else { 1.0 }; t.boost = mx(0.2, bo); t.fs = (1.0 + ed + an) * t.fk * t.boost;
+            let (ed, an) = (self.edge[s], self.anim[s]); let act = match (&self.t[s].tac, &self.t[1 - s].tac) { (Some(a), Some(b)) => { let arq = self.t[s].xi.iter().find(|i| self.pl[**i].sl == Some(Arq)).and_then(|i| self.pl[*i].ord).map_or(0.0, |o| if ORDENES[o].0 == "largo" { 0.35 } else { -0.35 }); tactica::aplica(self.t[s].prox, a, b, arq) } _ => *self.t[s].prox }; let t = &mut self.t[s]; t.act = act; t.a = sa / wa * pow(wa / 4.4, 0.6); t.m = sm / wm * pow(wm / 5.3, 0.6); t.d = sd / wd * pow(wd / 5.9, 0.6); t.g = if hay { gk } else { 30.0 } * if sol { pesa(0.92, self.k_cli) } else { 1.0 }; t.sun = if sol { pesa(0.95, self.k_cli) } else { 1.0 }; t.boost = mx(0.2, bo); t.fs = (1.0 + ed + an) * t.fk * t.boost;
         }
     }
     fn ev(&mut self, k: &str, s: Option<usize>, t: String) -> V { let e = obj! { k: k, s: lado(s), min: self.lab.txt(), m: self.mm, txt: t, sc: self.sc_v() }; self.log.push(e.clone()); self.evs.push(e.clone()); e }
@@ -141,9 +143,11 @@ impl Partido {
     fn campo(&self, s: usize) -> Vec<usize> { self.t[s].xi.iter().copied().filter(|i| self.pl[*i].sl != Some(Arq)).collect() }
     fn goleador(&self, s: usize, tipo: &str) -> usize {
         let xi = &self.t[s].xi; let mut top: f64 = 1.0; for &i in xi { if self.pl[i].sl == Some(Del) { top = mx(top, self.eff(i)); } }
-        self.elige(xi, |i| { let e = self.eff(i); let sl = self.sl(i); let mut w = match sl { Def => 0.62, Med => 2.9, Del => 6.0, Arq => 0.01 } * if sl == Med || sl == Def { self.mix } else { 1.0 } * pow(e / 60.0, 3.4) * if sl == Del && e >= top { 3.0 } else { 1.0 }; if sl == Def { if tipo == "cabeza" { w *= 3.0; } if tipo == "larga" { w *= 0.4; } } w }).unwrap()
+        self.elige(xi, |i| { let e = self.eff(i); let sl = self.sl(i); let mut w = match sl { Def => 0.62, Med => 2.9, Del => 6.0, Arq => 0.01 } * if sl == Med || sl == Def { self.mix } else { 1.0 } * pow(e / 60.0, 3.4) * if sl == Del && e >= top { 3.0 } else { 1.0 }; if sl == Def { if tipo == "cabeza" { w *= 3.0; } if tipo == "larga" { w *= 0.4; } } w * self.pl[i].k[0] * self.pl[i].k[0] * self.ord(i, 4) }).unwrap()
     }
-    fn asistente(&self, s: usize, no: usize) -> Option<usize> { let l: Vec<usize> = self.t[s].xi.iter().copied().filter(|i| *i != no).collect(); self.elige(&l, |i| [0.02, 1.4, 3.5, 3.0][self.sl(i) as usize] * pow(self.eff(i) / 60.0, 1.6)) }
+    fn asistente(&self, s: usize, no: usize) -> Option<usize> { let l: Vec<usize> = self.t[s].xi.iter().copied().filter(|i| *i != no).collect(); self.elige(&l, |i| [0.02, 1.4, 3.5, 3.0][self.sl(i) as usize] * pow(self.eff(i) / 60.0, 1.6) * self.pl[i].k[2] * self.pl[i].k[2] * self.ord(i, 5)) }
+    /// Lo que cambia la instrucción de un jugador: 3 su cansancio, 4 sus goles, 5 sus asistencias
+    #[inline] fn ord(&self, i: usize, q: usize) -> f64 { self.pl[i].ord.map_or(1.0, |o| ORDENES[o].2[q]) }
     fn defensor(&self, s: usize) -> usize { self.elige(&self.campo(s), |i| [0.0, 5.0, 2.0, 0.5][self.sl(i) as usize] * (self.eff(i) / 60.0)).unwrap_or(self.t[s].xi[0]) }
     fn arquero(&self, s: usize) -> usize { let xi = &self.t[s].xi; xi.iter().copied().find(|i| self.pl[*i].sl == Some(Arq)).unwrap_or(xi[0]) }
     /// Primero con el valor más alto
@@ -197,7 +201,7 @@ impl Partido {
         let tk = [mk(0), mk(1)]; let turn = if r.si(0.5) { 0 } else { 1 }; self.pk = Some(Tanda { h: [vec![], vec![]], tk, turn, first: turn, n: [0, 0] }); self.state = Est8::Pens; self.pens = Some([0.0; 2]); self.pausa = Some("ft"); ev!(self, "pens", None, f!("El sorteo indica que patea primero {}.", self.tn(turn)), ic: "🎯");
     }
     fn patea(&mut self) {
-        let r = rnd(); self.lab = Lab::Pen; let (s, tk) = { let p = self.pk.as_ref().unwrap(); (p.turn, p.tk[p.turn][p.n[p.turn] % p.tk[p.turn].len()]) }; let o = 1 - s; let gk = self.arquero(o); let mut p = entre(0.76 + (self.pl[tk].ovr - self.pl[gk].ovr) * 0.002, 0.55, 0.9);
+        let r = rnd(); self.lab = Lab::Pen; let (s, tk) = { let p = self.pk.as_ref().unwrap(); (p.turn, p.tk[p.turn][p.n[p.turn] % p.tk[p.turn].len()]) }; let o = 1 - s; let gk = self.arquero(o); let mut p = self.p_penal(tk, gk, true);
         if self.fz[s] != Fz::No { p = if self.fz[s] == Fz::Gana { 0.97 } else { 0.15 }; } else if self.fz[o] != Fz::No { p = if self.fz[o] == Fz::Gana { 0.2 } else { 0.95 }; }
         let ok = r.si(p); { let pk = self.pk.as_mut().unwrap(); pk.h[s].push(ok); pk.n[s] += 1; } if ok { self.pens.as_mut().unwrap()[s] += 1.0; } let miss = r.de(&[("atajó", 5.0), ("afuera", 3.0), ("palo", 2.0)]).unwrap(); let dir = *r.uno(&DIRS);
         ev!(self, "kick", Some(s), if ok { f!("⚽ {} ({}) convierte el penal.", self.n(tk), self.tn(s)) } else { f!("❌ {} ({}) {}", self.n(tk), self.tn(s), match miss { "atajó" => f!("falla: ¡lo ataja {}!", self.n(gk)), "palo" => "estrella el penal en el palo.".into(), _ => "la manda afuera.".to_string() }) },
@@ -232,10 +236,10 @@ impl Partido {
 
     /* ---------- Un minuto de juego ---------- */
     fn minuto(&mut self) {
-        let r = rnd(); for s in 0..2 { let fat = 0.62 * self.t[s].act.fat * self.fatw; for &i in &self.t[s].xi { let p = &mut self.pl[i]; p.min += 1.0; let q = if p.sl == Some(Arq) { 0.3 } else { 1.0 } * if p.age > 31.0 { 1.12 } else { 1.0 } * if p.age < 21.0 { 0.95 } else { 1.0 }; p.energy = mx(5.0, p.energy - fat * q); p.car += fat * q; } }
+        let r = rnd(); for s in 0..2 { let fat = 0.62 * self.t[s].act.fat * self.fatw; for &i in &self.t[s].xi { let p = &mut self.pl[i]; p.min += 1.0; let q = if p.sl == Some(Arq) { 0.3 } else { 1.0 } * if p.age > 31.0 { 1.12 } else { 1.0 } * if p.age < 21.0 { 0.95 } else { 1.0 } * p.ord.map_or(1.0, |o| 1.0 + ORDENES[o].2[3]); p.energy = mx(5.0, p.energy - fat * q); p.car += fat * q; } }
         self.recalc(); let [h, a] = &self.t; let tempo = 0.36 * pow(self.k_gol, 0.5) * self.tempow * (h.act.tempo + a.act.tempo) / 2.0 * if self.period >= 2 { 0.92 } else { 1.0 }; let ch = pow(h.m * h.act.ctl * h.fs, 1.5); let ca = pow(a.m * a.act.ctl * a.fs, 1.5); let sh = ch / (ch + ca);
-        let mm = self.mm; let early = 1.0 + 2.4 * exp(-mm / 9.0); self.pm = entre(self.pm * 0.72 + r.norm() * 0.05 * early, -0.3, 0.3); let mut shp = sh + self.pm; if mm > 55.0 { shp += 0.025 * entre(self.sc[1] - self.sc[0], -2.0, 2.0); } for s in 0..2 { self.anim[s] *= 0.975; } shp = entre(shp, 0.12, 0.88); self.t[0].st.poss += shp; self.t[1].st.poss += 1.0 - shp;
-        self.sucesos(); if r.si(tempo) { let s = if r.si(sh) { 0 } else { 1 }; self.ataque(s); } self.dirige(); self.destino();
+        let mm = self.mm; let early = 1.0 + 2.4 * exp(-mm / 9.0); self.pm = entre(self.pm * 0.72 + r.norm() * 0.05 * early, -0.3, 0.3); let mut shp = sh + self.pm; if mm > 55.0 { shp += 0.025 * entre(self.sc[1] - self.sc[0], -2.0, 2.0); } for s in 0..2 { self.anim[s] *= 0.975; } shp = entre(shp, 0.12, 0.88); self.t[0].st.poss += shp; self.t[1].st.poss += 1.0 - shp; if self.vivo && self.t[0].tac.is_some() { self.pisa(0, shp); self.pisa(1, 1.0 - shp); }
+        self.sucesos(); if r.si(tempo) { let s = if r.si(sh) { 0 } else { 1 }; self.ataque(s); } self.dirige(); self.ajusta(); self.destino();
         if g!((self.sv).forceStop).t() && !self.stop_ya { self.stop_ya = true; self.suspende(); } else if r.si(0.00001 * self.rare) { self.suspende(); }
     }
     fn agd(&self, s: usize) -> f64 { self.agg.map_or(0.0, |g| g[s] - g[1 - s]) }
@@ -254,8 +258,8 @@ impl Partido {
     /// Cuánto pita: con poca influencia del árbitro deja seguir más y con mucha cobra más penales, faltas y expulsiones
     fn pita(&self) -> f64 { 0.6 + 0.4 * self.k_ref }
     fn ataque(&mut self, s: usize) {
-        let r = rnd(); let o = 1 - s; let (a, d) = (&self.t[s], &self.t[o]); let (am, dm) = (a.act, d.act); let ratio = (a.a * am.att * a.fs * a.sun) / (d.d * dm.def * d.fs) * (1.0 + CRUCE * cruce(am, dm)) * self.apuro(s); let mut q = pow(ratio, self.expo); q = if q > 1.0 { q * (1.0 + 0.15 * mn(q - 1.0, 1.5)) } else { q / (1.0 + 0.1 * mn(1.0 / q - 1.0, 1.5)) }; if q > 2.0 { q = 2.0 + (q - 2.0) * 0.45; }
-        let contra = am.counter && r.si(0.3); let wq = self.mojado(0.95); let p_off = 0.06 + if dm.off { 0.09 } else { 0.0 }; let p_shot = entre(0.52 * sqrt(q) * wq, 0.14, 0.85);
+        let r = rnd(); let o = 1 - s; let k_car = self.por_carril(s); let (a, d) = (&self.t[s], &self.t[o]); let (am, dm) = (a.act, d.act); let ratio = (a.a * am.att * a.fs * a.sun) / (d.d * dm.def * d.fs) * (1.0 + CRUCE * cruce(&am, &dm)) * self.apuro(s) * k_car; let mut q = pow(ratio, self.expo); q = if q > 1.0 { q * (1.0 + 0.15 * mn(q - 1.0, 1.5)) } else { q / (1.0 + 0.1 * mn(1.0 / q - 1.0, 1.5)) }; if q > 2.0 { q = 2.0 + (q - 2.0) * 0.45; }
+        let contra = am.counter && r.si(0.3); let wq = self.mojado(0.95); let p_off = 0.06 + if dm.off { 0.09 } else { 0.0 } + dm.offp; let p_shot = entre(0.52 * sqrt(q) * wq, 0.14, 0.85);
         match r.peso(&[p_off, 0.28, 0.08, 0.11 * dm.foul, p_shot]).unwrap() {
             0 => { let l: Vec<usize> = self.t[s].xi.iter().copied().filter(|i| matches!(self.pl[*i].sl, Some(Del | Med))).collect(); let p = self.elige(&l, |i| if self.sl(i) == Del { 4.0 } else { 1.0 }).unwrap_or_else(|| self.t[s].xi[1]); self.t[s].st.off += 1.0; self.pl[p].rt -= 0.05; self.delay += 0.05;
                 ev!(self, "offside", Some(s), f!("Fuera de juego de {} ({}).{}", self.n(p), self.tn(s), if dm.off { f!(" La línea adelantada de {} funcionó.", self.tn(o)) } else { String::new() }), ic: "🚩"); }
@@ -268,7 +272,7 @@ impl Partido {
         }
     }
     fn remate(&mut self, s: usize, q: f64) {
-        let r = rnd(); let o = 1 - s; let sh = self.goleador(s, "jugada"); self.t[s].st.shots += 1.0; let gk = self.arquero(o); let sf = pow(self.eff(sh) / 60.0, 0.9); let mut pg = entre(0.094 * 0.72 * pow(self.k_gol, 0.7) * sqrt(q) * sf / pow(self.t[o].g / 65.0, 0.9) * if self.g2 && self.period >= 1 { 1.18 } else { 1.0 }, 0.02, 0.55);
+        let r = rnd(); let o = 1 - s; let sh = self.goleador(s, "jugada"); self.t[s].st.shots += 1.0; let gk = self.arquero(o); let sf = pow(self.eff(sh) / 60.0, 0.9) * self.pl[sh].k[0]; let mut pg = entre(0.094 * 0.72 * pow(self.k_gol, 0.7) * sqrt(q) * sf / pow(self.t[o].g / 65.0, 0.9) * if self.g2 && self.period >= 1 { 1.18 } else { 1.0 }, 0.02, 0.55);
         let err = r.si(0.012); if err { pg = 1.0; } if r.si(pg) { self.gol(s, Op { tipo: if err { Some("errorGK") } else { None }, sh: Some(sh), contado: true, ..Op::default() }); return; }
         let w = if self.cl == Clima::Ventoso { pesa(1.3, self.k_cli) } else { 1.0 }; let x = r.peso(&[0.40, 0.30 * w, 0.20, 0.045, 0.035, 0.02]).unwrap(); if r.si(0.7) { if let Some(m) = self.asistente(s, sh) { self.pl[m].rt += 0.12; } }
         match x {
@@ -305,7 +309,7 @@ impl Partido {
         let mut var: Option<(bool, &'static str)> = None; if self.susp && tipo != "penal" && !o.forzado && r.si(0.2) { let an = r.si(0.4); var = Some((an, if an { r.uno(&["fuera de juego milimétrico", "falta en ataque", "la pelota no entró en su totalidad"]) } else { "sin infracciones: el gol es válido" })); self.delay += 1.4; }
         let vale = !var.is_some_and(|v| v.0); let mut antes = self.sc; antes[s] += 1.0;
         if vale {
-            { let d = self.dif(s); self.sc[s] += 1.0; if d < 0.0 { self.anim[s] = 0.19; self.anim[v] = -0.12; } // el que descuenta o empata se agranda y el otro lo siente; se diluye con los minutos
+            { let d = self.dif(s); self.sc[s] += 1.0; if d < 0.0 { self.anim[s] = 0.19; self.anim[v] = if self.t[v].tac.is_some() && self.t[v].cap == self.t[v].fiel { -0.08 } else { -0.12 }; } // el que descuenta o empata se agranda y el otro lo siente; se diluye con los minutos. En una carrera, con el capitán elegido en cancha el golpe pesa menos
                 } self.t[s].goals += 1.0; if self.golden && self.period >= 2 { self.golden_end = true; } let p = &mut self.pl[sh]; if og { p.rt -= 1.6; } else { p.g += 1.0; p.rt += if p.sl == Some(Def) { 1.3 } else { 1.15 }; } if let Some(a) = as_ { self.pl[a].a += 1.0; self.pl[a].rt += 0.75; }
             if tipo == "errorGK" { let g = self.arquero(v); self.pl[g].rt -= 1.0; } for i in self.t[v].xi.clone() { if self.pl[i].sl == Some(Arq) { self.pl[i].rt -= 0.15; } }
         }
@@ -334,7 +338,7 @@ impl Partido {
     fn patada(&mut self, s: usize, tk: usize) {
         let r = rnd(); let o = 1 - s; let gk = self.arquero(o); let tk = if self.t[s].xi.contains(&tk) { tk } else { self.pateador(s, 0).or_else(|| self.mayor(self.t[s].xi.iter().copied(), |i| self.pl[i].ovr)).unwrap() }; let (tn, gn) = (self.n(tk), self.n(gk)); let mut rep: V = Nul;
         for t in 0..2 {
-            let mut p = entre(0.76 + (self.pl[tk].ovr - self.pl[gk].ovr) * 0.002, 0.55, 0.9); if self.fz[s] != Fz::No { p = if self.fz[s] == Fz::Gana { 0.95 } else { 0.2 }; } else if self.fz[o] != Fz::No { p = if self.fz[o] == Fz::Gana { 0.2 } else { 0.95 }; }
+            let mut p = self.p_penal(tk, gk, false); if self.fz[s] != Fz::No { p = if self.fz[s] == Fz::Gana { 0.95 } else { 0.2 }; } else if self.fz[o] != Fz::No { p = if self.fz[o] == Fz::Gana { 0.2 } else { 0.95 }; }
             let res = if r.si(p) { "gol" } else { r.de(&[("atajo", 55.0), ("afuera", 30.0), ("palo", 15.0)]).unwrap() }; let dir = *r.uno(&DIRS); let anim = |res: &str, rep: &V| obj! { taker: tn, gk: gn, outcome: res, dir: dir, s: LADO[s], repeat: rep };
             if t == 0 && r.si(0.01) { let q = if r.si(0.5) { s } else { o }; let x = r.n(3); if self.vivo { rep = match x { 0 => f!("un jugador de {} invadió el área antes de tiempo", self.tn(q)), 1 => f!("el arquero {gn} se adelantó"), _ => f!("{tn} tocó dos veces la pelota") }.into(); } ev!(self, "pen", Some(s), f!("El árbitro manda a repetir el penal: {rep}."), ic: "🔁", repeat: true, penAnim: anim("repite", &rep)); self.delay += 0.4; continue; }
             if res == "gol" { self.gol(s, Op { tipo: Some("penal"), sh: Some(tk), dist: Some(11.0), ..Op::default() }); if self.vivo { for e in self.evs.lista() { if g!(e.k) == "goal" && !g!(e.penAnim).t() { s!(e.penAnim = anim(res, &rep)); } } } }
@@ -375,10 +379,10 @@ impl Partido {
         if t.auto && t.subs < t.max && r.si(0.7) || self.pl[p].sl == Some(Arq) && t.bench.iter().any(|b| self.pl[*b].pos == Some(Arq)) && t.subs < t.max { self.cambia(s, "expulsion", Some(p)); }
     }
     fn lid(&self, i: usize) -> f64 { self.pl[i].ovr + self.pl[i].age * 0.5 }
-    fn cinta(&mut self, s: usize) { let Some(c) = self.mayor(self.t[s].xi.iter().copied(), |i| self.lid(i)) else { return }; self.t[s].cap = self.pl[c].id; ev!(self, "info", Some(s), f!("{} recibe la cinta de capitán en {}.", self.n(c), self.tn(s)), ic: "🎗️"); }
+    fn cinta(&mut self, s: usize) { let vice = self.t[s].vice.and_then(|v| self.t[s].xi.iter().copied().find(|i| self.pl[*i].id == v)); let Some(c) = vice.or_else(|| self.mayor(self.t[s].xi.iter().copied(), |i| self.lid(i))) else { return }; self.t[s].cap = self.pl[c].id; ev!(self, "info", Some(s), f!("{} recibe la cinta de capitán en {}.", self.n(c), self.tn(s)), ic: "🎗️"); }
     /* ---------- Cambios ---------- */
     fn hace_cambio(&mut self, s: usize, o: usize, n: usize, reason: &'static str) -> bool {
-        let Some(i) = self.t[s].xi.iter().position(|x| *x == o) else { return false }; let Some(j) = self.t[s].bench.iter().position(|x| *x == n) else { return false }; self.pl[n].sl = self.pl[o].sl; self.pl[n].played = true; self.pl[n].rt = 6.0 + rnd().norm() * 0.2;
+        let Some(i) = self.t[s].xi.iter().position(|x| *x == o) else { return false }; let Some(j) = self.t[s].bench.iter().position(|x| *x == n) else { return false }; self.pl[n].sl = self.pl[o].sl; self.pl[n].ord = self.pl[o].ord; self.pl[n].carril = self.pl[o].carril; self.pl[n].played = true; self.pl[n].rt = 6.0 + rnd().norm() * 0.2;
         self.t[s].xi[i] = n; self.t[s].bench.remove(j); self.pl[o].gone = true; self.t[s].out.push(o); self.t[s].subs += 1; self.subs.push(Cam { m: self.mm, min: self.lab, s, out: self.n(o), inn: self.n(n), reason });
         ev!(self, "sub", Some(s), f!("🔄 Cambio en {}: sale {}, entra {} ({}).", self.tn(s), self.n(o), self.n(n), match reason { "tactico" => "cambio táctico", "lesion" => "por lesión", "cansancio" => "por cansancio", "expulsion" => "por la expulsión de un compañero (reorganización táctica)", "rendimiento" => "inesperado por bajo rendimiento", "manual" => "cambio del DT", _ => "" }), ic: "🔄", reason: reason, outN: self.n(o), inN: self.n(n));
         self.delay += if self.period == 1 { 0.3 } else { 0.2 }; if self.pl[o].id == self.t[s].cap { self.cinta(s); } self.recalc(); true
@@ -418,7 +422,7 @@ impl Partido {
             if self.period == 1 && puede(self) && (55.0..=89.0).contains(&m) && r.si(0.085) { let cans = self.campo(s).iter().any(|i| self.pl[*i].energy < 52.0); let bajo = self.t[s].xi.iter().any(|i| self.pl[*i].rt < 5.3);
                 let q = r.de(&[("cansancio", if cans { 5.0 } else { 0.6 }), ("tactico", if d < 0.0 { 5.0 } else if d > 0.0 { 2.2 } else { 0.8 }), ("tiempo", if d > 0.0 && m >= 80.0 { 3.0 } else { 0.0 }), ("rendimiento", if bajo { 1.2 } else { 0.2 })]).unwrap(); if q == "tiempo" { let n = self.subs.len(); self.cambia(s, "x", None); if self.subs.len() > n { self.subs[n].reason = "tiempo"; } } else { self.cambia(s, q, None); } }
             if self.period >= 2 && puede(self) && r.si(0.05) { self.cambia(s, "cansancio", None); }
-            if (m == 60.0 || m == 75.0) && self.period == 1 && self.t[s].tac < m && r.si(0.7) { let pr = self.t[s].prof; self.t[s].tac = m;
+            if (m == 60.0 || m == 75.0) && self.period == 1 && self.t[s].ult < m && r.si(0.7) { let pr = self.t[s].prof; self.t[s].ult = m;
                 if d < 0.0 { let a = self.mejor_act(s, if pr == "defensivo" { &["contra", "directo", "superp"] } else { &["presion", "directo", "superp", "posesion"] }); self.actitud_auto(s, a, "adelanta sus líneas: ahora juega a \"", "\"."); } else if d > 0.0 && (m >= 75.0 || pr == "defensivo") && (pr != "ofensivo" || r.si(0.4)) { let a = self.mejor_act(s, &["bajo", "repliegue", "zonal", "contra"]); self.actitud_auto(s, a, "se cierra para defender la ventaja: \"", "\"."); } }
         }
     }
@@ -428,7 +432,7 @@ impl Partido {
     fn sucesos(&mut self) {
         let r = rnd(); let cx = 1.0 + 0.06 * self.classic; let m = self.mm;
         if r.si(0.16 * cx * self.mojado(1.1) * self.pita() * (self.t[0].act.foul + self.t[1].act.foul) / 2.0) { let s = if r.si(0.5) { 0 } else { 1 }; let p = self.elige(&self.t[s].xi, |i| [0.1, 3.0, 3.0, 1.0][self.sl(i) as usize] * if self.pl[i].y == 1 { 0.65 } else { 1.0 }).unwrap(); self.falta(s, p, Of::default()); }
-        for s in 0..2 { let can = prom(&self.t[s].xi.iter().map(|i| self.pl[*i].can).collect::<Vec<_>>()); if r.si(0.0024 * (1.0 + can / 60.0) * self.k_inj * cx * self.mojado(1.2)) { self.lesion(s); } self.agrava(s); } if r.si(0.003 * (1.0 + 0.5 * self.classic)) { self.inesperado(); } if r.si(0.012 * cx) { self.discusion(); } if r.si(0.00006 * self.rare * cx) { self.pelea(); }
+        for s in 0..2 { let can = prom(&self.t[s].xi.iter().map(|i| self.pl[*i].can).collect::<Vec<_>>()); if r.si(0.0024 * (1.0 + can / 60.0) * self.k_inj * cx * self.mojado(1.2) * self.t[s].act.inj) { self.lesion(s); } self.agrava(s); } if r.si(0.003 * (1.0 + 0.5 * self.classic)) { self.inesperado(); } if r.si(0.012 * cx) { self.discusion(); } if r.si(0.00006 * self.rare * cx) { self.pelea(); }
         if self.mega == 0.0 { self.mega = if self.classic > 0.0 && r.si(0.0001 * self.rare) { r.int(70.0, 86.0) } else { -1.0 }; } if self.mega > 0.0 && !self.mega_ya && m >= self.mega { self.mega_ya = true; self.batalla(); }
         if self.raras { if self.muerde == 0.0 { self.muerde = if r.si(MORDIDA * self.rare) { r.int(5.0, 88.0) } else { -1.0 }; } if self.muerde > 0.0 && m >= self.muerde { self.muerde = -1.0; self.mordida(); } }
         if r.si(0.0004 * self.rare) { let x = *r.uno(&[("Un perro entra a la cancha y juega con los jugadores hasta que lo atrapan.", "🐕"), ("Un gato invade el campo y se pasea por el área.", "🐈"), ("Se corta la luz de la cancha por unos instantes. Los celulares iluminan el estadio.", "💡")]); ev!(self, "unexp", None, x.0, ic: x.1); self.delay += 1.0; }
@@ -488,16 +492,45 @@ impl Partido {
     fn en(&self, l: &[usize], id: &V) -> Option<usize> { l.iter().position(|i| *id == self.pl[*i].id) }
     /// Antes del saque inicial: cambia un titular por un suplente sin gastar cambios
     pub fn cambia_antes(&mut self, s: usize, o: &V, n: &V) -> bool {
-        let (Some(i), Some(j)) = (self.en(&self.t[s].xi, o), self.en(&self.t[s].bench, n)) else { return false }; if self.state != Est8::Ko { return false; } let (a, b) = (self.t[s].xi[i], self.t[s].bench[j]); self.pl[b].sl = self.pl[a].sl; self.pl[b].played = true; self.pl[a].sl = None; self.pl[a].played = false; self.t[s].xi[i] = b; self.t[s].bench[j] = a;
+        let (Some(i), Some(j)) = (self.en(&self.t[s].xi, o), self.en(&self.t[s].bench, n)) else { return false }; if self.state != Est8::Ko { return false; } let (a, b) = (self.t[s].xi[i], self.t[s].bench[j]); self.pl[b].sl = self.pl[a].sl; self.pl[b].ord = self.pl[a].ord; self.pl[b].carril = self.pl[a].carril; self.pl[b].played = true; self.pl[a].sl = None; self.pl[a].played = false; self.t[s].xi[i] = b; self.t[s].bench[j] = a;
         let ca = g!((self.t[s].club).captain); if self.t[s].cap == self.pl[a].id || ca == self.pl[b].id { self.t[s].cap = if self.en(&self.t[s].xi, &ca).is_some() { ca.s() } else { self.pl[self.mayor(self.t[s].xi.iter().copied(), |i| self.lid(i)).unwrap()].id }; } self.recalc(); true
     }
     pub fn cambio_manual(&mut self, s: usize, o: &V, n: &V) -> bool { let (Some(i), Some(j)) = (self.en(&self.t[s].xi, o), self.en(&self.t[s].bench, n)) else { return false }; if self.t[s].subs >= self.t[s].max { return false; } self.evs = V::arr(vec![]); let (a, b) = (self.t[s].xi[i], self.t[s].bench[j]); self.hace_cambio(s, a, b, "manual") }
-    pub fn permuta(&mut self, s: usize, i: usize, j: usize) -> bool { let n = self.t[s].xi.len(); if i >= n || j >= n { return false; } let (a, b) = (self.t[s].xi[i], self.t[s].xi[j]); let x = self.pl[a].sl; self.pl[a].sl = self.pl[b].sl; self.pl[b].sl = x; self.t[s].xi.swap(i, j); self.recalc(); true }
+    pub fn permuta(&mut self, s: usize, i: usize, j: usize) -> bool { let n = self.t[s].xi.len(); if i >= n || j >= n { return false; } let (a, b) = (self.t[s].xi[i], self.t[s].xi[j]); let x = self.pl[a].sl; self.pl[a].sl = self.pl[b].sl; self.pl[b].sl = x; self.t[s].xi.swap(i, j); self.ordena_carriles(); self.recalc(); true }
     pub fn actitud(&mut self, s: usize, a: &V) { self.t[s].prox = act_de(a); self.recalc(); }
     pub fn formacion(&mut self, s: usize, form: &V) {
         if forma(form).is_none() { return; } let xi = self.t[s].xi.clone(); let mut us = vec![]; let mut nx = vec![]; for sl in puestos(form).into_iter().take(xi.len()) { let l: Vec<usize> = xi.iter().copied().filter(|i| !us.contains(i)).collect(); if let Some(c) = self.mayor(l, |i| self.pl[i].ovr - 1000.0 * lejos(self.pl[i].pos, sl) as f64) { us.push(c); self.pl[c].sl = Some(sl); nx.push(c); } }
-        self.t[s].xi = nx; self.t[s].form = form.clone(); self.recalc();
+        self.t[s].xi = nx; self.t[s].form = form.clone(); self.ordena_carriles(); self.recalc();
     }
+    /* ---------- Táctica del modo carrera (tactica.rs) ---------- */
+    pub fn tactica(&mut self, s: usize, v: &V) { if self.t[s].tac.is_none() { return; } self.t[s].tac = Some(Tac::de(v)); self.ordena_carriles(); self.recalc(); }
+    /// Carril (0 izquierda, 1 centro, 2 derecha, mirando al arco rival) e instrucción de cada uno, según el lugar que ocupa en la formación
+    fn ordena_carriles(&mut self) {
+        for s in 0..2 { let Some(tac) = self.t[s].tac.clone() else { continue }; let form = self.t[s].form.clone(); let xi = self.t[s].xi.clone(); if xi.len() < 11 { continue; } let mut i = 0;
+            for (_, n) in lineas(forma(&form).unwrap()) { for j in 0..n { let Some(&p) = xi.get(i) else { break }; let x = (j as f64 + 0.5) / n as f64; self.pl[p].carril = if n == 1 || (n == 2 && i > 0) && form != "4-2-4" { 1 } else if x < 0.34 { 0 } else if x > 0.66 { 2 } else { 1 }; self.pl[p].ord = tac.orden(&form, i); i += 1; } } }
+    }
+    /// Elige por qué sector ataca y cuánto le conviene: sus jugadores de ese carril contra los que defienden enfrente. Sin táctica no cambia nada
+    fn por_carril(&mut self, s: usize) -> f64 {
+        let o = 1 - s; let (Some(t), Some(ro)) = (&self.t[s].tac, &self.t[o].tac) else { return 1.0 }; let calidad = |s: usize, w: &[f64; 4], q: usize| { let mut v = [0.0; 3]; let mut n = [0.0; 3]; for &i in &self.t[s].xi { let p = &self.pl[i]; let e = self.eff(i) * p.k[q] * w[self.sl(i) as usize]; v[p.carril] += e; n[p.carril] += w[self.sl(i) as usize]; } let m = v.iter().sum::<f64>() / mx(0.1, n.iter().sum()); [0usize, 1, 2].map(|c| if n[c] < 0.1 { 0.88 } else { entre(v[c] / n[c] / mx(1.0, m), 0.8, 1.2) }) };
+        let (qa, qd) = (calidad(s, &WA, 0), calidad(o, &WD, 1)); let b = t.carriles(); let c = rnd().peso(&[0usize, 1, 2].map(|c| b[c] * qa[c] * qa[c])).unwrap(); let e = 2 - c; let refu = match ro.ref_ { Some(x) if x == e => 1.08, Some(_) => 0.965, None => 1.0 };
+        self.t[s].car[c] += 1.0; if self.vivo { for _ in 0..5 { self.marca(s, 0.8, 0.08, c); } } entre(pow(qa[c] / (qd[e] * refu), 0.6), 0.84, 1.18)
+    }
+    /// Mapa de calor: 12 columnas (del arco propio al rival) por 8 filas (de izquierda a derecha)
+    fn marca(&mut self, s: usize, x: f64, dx: f64, c: usize) { let r = rnd(); let x = entre(x + r.norm() * dx, 0.0, 0.999); let y = entre((c as f64 + 0.5) / 3.0 + r.norm() * 0.11, 0.0, 0.999); let m = &mut self.t[s].mapa; if m.is_empty() { m.resize(96, 0.0); } m[(y * 8.0) as usize * 12 + (x * 12.0) as usize] += 1.0; }
+    /// Por dónde anduvo un equipo este minuto: depende de cuánto tuvo la pelota, de su línea, su presión y su mentalidad
+    fn pisa(&mut self, s: usize, sh: f64) { let Some(t) = &self.t[s].tac else { return }; let w = t.carriles(); let x = 0.45 + (sh - 0.5) * 0.35 + 0.05 * t.x[0] + 0.03 * t.x[4] + 0.05 * t.x[6]; for _ in 0..if rnd().si(sh) { 4 } else { 2 } { let c = rnd().peso(&w).unwrap(); self.marca(s, x, 0.19, c); } }
+    /// El técnico rival mira el partido cada tanto y corrige. El de más experiencia lo ve antes
+    fn ajusta(&mut self) {
+        if self.period > 1 || self.mm < 18.0 { return; } for s in 0..2 { if !self.t[s].tac.as_ref().is_some_and(|t| t.ia) || !rnd().si(0.11 * (1.0 - self.t[s].err * 2.0)) { continue; }
+            let c = self.campo(s); let (a, b) = (self.t[s].st.poss, self.t[1 - s].st.poss); let m = Mira { min: self.mm, dif: self.dif(s), pil: prom(&c.iter().map(|i| self.pl[*i].energy).collect::<Vec<_>>()), car: self.t[1 - s].car, usa: self.t[s].car, poss: a / mx(1.0, a + b) }; let r = self.t[1 - s].tac.clone().unwrap();
+            if let Some(x) = self.t[s].tac.as_mut().and_then(|t| tactica::adapta(t, &r, &m)) { self.t[s].tac.as_mut().unwrap().v.set("n", V::N(m.min)); self.recalc(); ev!(self, "tactic", Some(s), f!("{} {x}.", self.tn(s)), ic: "📋", tac: x); } }
+    }
+    /// Probabilidad de convertir un penal. En una carrera también cuentan la pegada, las piernas, el arquero y, en una tanda, los nervios de los más jóvenes
+    fn p_penal(&self, tk: usize, gk: usize, tanda: bool) -> f64 {
+        let (a, b) = (&self.pl[tk], &self.pl[gk]); let mut p = 0.76 + (a.ovr - b.ovr) * 0.002; if self.t[0].tac.is_some() { p += (a.k[0] - 1.0) * 0.6 + (a.energy - 60.0) * 0.0008 - (b.k[1] - 1.0) * 0.6 + match a.sl { Some(Def) => -0.03, Some(Arq) => -0.06, Some(Del) => 0.02, _ => 0.0 } + if tanda { if a.age < 21.0 { -0.04 } else if a.age > 29.0 { 0.015 } else { 0.0 } } else { 0.0 }; } entre(p, 0.55, 0.9)
+    }
+    /// Orden de la tanda que eligió el usuario. Los que no nombra quedan detrás, como estaban
+    pub fn orden_penales(&mut self, s: usize, ids: &V) -> bool { let l = ids.ids(); let pl = &self.pl; let Some(k) = self.pk.as_mut() else { return false }; let ya = k.n[s].min(k.tk[s].len()); k.tk[s][ya..].sort_by_key(|i| l.iter().position(|x| *x == pl[*i].id).unwrap_or(l.len())); true }
     /* ---------- Resumen y reflejo en la interfaz ---------- */
     fn goles_v(&self) -> V { V::arr(self.goals.iter().map(|g| { let o = obj! { m: g.m, min: g.min.txt(), s: LADO[g.s], name: g.name, pid: g.pid, ast: g.ast, type: g.tipo, dist: g.dist, og: g.og, pen: g.tipo == "penal" }; if !g.esp.is_empty() { s!(o.esp = g.esp); } o }).collect()) }
     fn tarjetas_v(&self) -> V { V::arr(self.cards.iter().map(|c| obj! { m: c.m, min: c.min.txt(), s: LADO[c.s], name: c.name, kind: c.kind, why: c.why, pid: c.pid, vic: c.vic }).collect()) }
@@ -514,9 +547,9 @@ impl Partido {
     pub fn refleja(&mut self, o: &V) {
         if !g!(o.T).t() { let d = V::obj(); s!(o.T = &d); for s in 0..2 { let v = obj! { s: LADO[s], club: &self.t[s].club }; self.t[s].v = v.clone(); d.set(LADO[s], v); } s!(o.S = &self.sv); s!(o.ctx = &self.ctx); s!(o.venue = &self.venue); s!(o.st = &self.st); s!(o.att = &self.att); s!(o.ref = &self.refe); s!(o.weather = &self.weather); s!(o.sunTeam = lado(self.sun)); s!(o.agg = g!((self.ctx).agg).o(Nul)); s!(o.etm = self.etm as f64); s!(o.log = &self.log); s!(o.real = self.real); s!(o.golden = self.golden); s!(o.needWinner = self.need); s!(o.susp = self.susp); s!(o.favored = lado(self.fav)); let _ = self.ref_bias; }
         for p in &mut self.pl { let nuevo = p.v.nada(); if nuevo { p.v = obj! { id: p.id, name: p.name, age: p.age, nat: &p.nat, pos: &p.pv, ovr: p.ovr, form: p.form }; } let v = &p.v; s!(v.sl = p.sl.map(Pos::txt)); s!(v.energy = p.energy); s!(v.y = p.y as f64); s!(v.red = p.red); s!(v.inj = if p.inj { 1 } else { 0 }); s!(v.rt = p.rt); s!(v.g = p.g); s!(v.a = p.a); s!(v.sv = p.sv); if p.pa > 0.0 { s!(v.pa = p.pa); } s!(v.dfa = p.dfa); s!(v.min = p.min); s!(v.played = p.played); s!(v.cs = p.cs); s!(v.loss = p.loss); s!(v.gone = p.gone); }
-        for t in &self.t { let v = &t.v; let l = |l: &[usize]| V::arr(l.iter().map(|i| self.pl[*i].v.clone()).collect()); s!(v.form = &t.form); s!(v.att = t.prox.id); s!(v.xi = l(&t.xi)); s!(v.bench = l(&t.bench)); s!(v.out = l(&t.out)); s!(v.subs = t.subs as f64); s!(v.maxSubs = t.max as f64); s!(v.goals = t.goals); s!(v.y = t.y); s!(v.r = t.r); s!(v.auto = t.auto); s!(v.capId = t.cap); s!(v.startSl = &t.start); s!(v.st = obj! { shots: t.st.shots, sot: t.st.sot, corners: t.st.corners, fouls: t.st.fouls, off: t.st.off, poss: t.st.poss }); }
+        for t in &self.t { let v = &t.v; let l = |l: &[usize]| V::arr(l.iter().map(|i| self.pl[*i].v.clone()).collect()); s!(v.form = &t.form); s!(v.att = t.prox.id); s!(v.xi = l(&t.xi)); s!(v.bench = l(&t.bench)); s!(v.out = l(&t.out)); s!(v.subs = t.subs as f64); s!(v.maxSubs = t.max as f64); s!(v.goals = t.goals); s!(v.y = t.y); s!(v.r = t.r); s!(v.auto = t.auto); s!(v.capId = t.cap); if let Some(x) = &t.tac { s!(v.tac = &x.v); s!(v.car = arr![t.car[0], t.car[1], t.car[2]]); s!(v.mapa = V::arr(t.mapa.iter().map(|x| V::N(*x)).collect())); } s!(v.startSl = &t.start); s!(v.st = obj! { shots: t.st.shots, sot: t.st.sot, corners: t.st.corners, fouls: t.st.fouls, off: t.st.off, poss: t.st.poss }); }
         s!(o.sc = obj! { h: self.sc[0], a: self.sc[1] }); s!(o.state = match self.state { Est8::Ko => "ko", Est8::Play => "play", Est8::Between => "between", Est8::Pens => "pens", Est8::End => "end" }); s!(o.curLab = self.lab.txt()); s!(o.mm = self.mm); s!(o.period = self.period); s!(o.done = self.done); s!(o.et = self.et); s!(o.suspended = &self.suspended); s!(o.pens = self.pens_v()); s!(o.goals = self.goles_v()); s!(o.cards = self.tarjetas_v()); s!(o.subsLog = self.cambios_v());
-        let pk = self.pk_v(); if let Some(p) = &self.pk { s!(pk.turn = LADO[p.turn]); s!(pk.first = LADO[p.first]); s!(pk.kicks = obj! { h: p.n[0], a: p.n[1] }); } s!(o.pk = pk); s!(o.pide = self.pide());
+        let pk = self.pk_v(); if let Some(p) = &self.pk { s!(pk.turn = LADO[p.turn]); s!(pk.first = LADO[p.first]); if self.t[0].tac.is_some() { for s in 0..2 { pk.set(if s == 0 { "oh" } else { "oa" }, V::arr(p.tk[s].iter().map(|i| self.pl[*i].id.into()).collect())); } } s!(pk.kicks = obj! { h: p.n[0], a: p.n[1] }); } s!(o.pk = pk); s!(o.pide = self.pide());
     }
     pub fn paso(&self) -> V { obj! { evs: &self.evs, pause: self.pausa, done: self.done } }
 }
