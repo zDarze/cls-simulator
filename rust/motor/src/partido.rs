@@ -55,9 +55,9 @@ pub fn planteo(c: &V) -> V {
     let st = g!(c.starters); let en: std::collections::HashSet<S> = st.ids().into_iter().collect(); let l = ordenada(&g!(c.players).lista().into_iter().filter(|p| !en.contains(&g!(p.id).s())).collect::<Vec<_>>(), |a, b| g!(b.ovr).n() - g!(a.ovr).n());
     obj! { clubId: g!(c.id), form: g!(c.formation), att: g!(c.attitude), xi: st.lista(), bench: ids(&l[..l.len().min(9)]), auto: cambios }
 }
-/// Equipo de gala: el once fijado por el usuario. A los que no pueden jugar (lesionados, expulsados en el partido anterior o que ya no están) los cubre el mejor disponible del puesto; faltan = quiénes son
+/// Equipo de gala: el once fijado por el usuario. A los que no pueden jugar (lesionados, suspendidos o que ya no están: el plantel del partido viene sin ellos) los cubre el mejor disponible del puesto; faltan = quiénes son
 fn de_gala(c: &V, ga: &V, auto: bool) -> V {
-    let exp = g!(ga.exp).lista(); let l: Vec<V> = ordenada(&g!(c.players).lista(), |a, b| g!(b.ovr).n() - g!(a.ovr).n()).into_iter().filter(|p| !(g!(p.inj).n() > 0.0) && !exp.contains(&g!(p.id))).collect(); let mut faltan: Vec<V> = vec![]; let form = g!(ga.form); let sl = puestos(&form); let quiere = g!(ga.xi).lista();
+    let l: Vec<V> = ordenada(&g!(c.players).lista(), |a, b| g!(b.ovr).n() - g!(a.ovr).n()); let mut faltan: Vec<V> = vec![]; let form = g!(ga.form); let sl = puestos(&form); let quiere = g!(ga.xi).lista();
     let mut xi: Vec<Option<V>> = quiere.iter().map(|id| { let p = l.iter().find(|p| g!((p).id) == *id).cloned(); if p.is_none() { faltan.push(id.clone()); } p }).collect(); xi.resize(11, None);
     for i in 0..11 { if xi[i].is_some() { continue; } let en: Vec<V> = xi.iter().flatten().map(|p| g!(p.id)).collect(); let q: Vec<&V> = l.iter().filter(|p| !en.contains(&g!((p).id))).collect(); let ps = sl.get(i).copied(); let x = q.iter().find(|p| Pos::de(&g!((p).pos)) == ps).or(q.first()).map(|p| (*p).clone()); xi[i] = x; }
     let xi: Vec<V> = xi.into_iter().flatten().collect(); if xi.len() < 11 { let p = plan_auto(c); s!(p.clubId = g!(c.id)); s!(p.auto = auto); s!(p.faltan = faltan); return p; }
@@ -92,12 +92,12 @@ pub fn prepara(hc: &V, ac: &V, o: &V) -> V {
 
 /* ---------- Partido ---------- */
 #[derive(Clone)]
-pub struct Jug { pub id: S, pub name: S, pub nat: V, pub pv: V, pub age: f64, pub ovr: f64, pub pos: Option<Pos>, pub sl: Option<Pos>, energy: f64, pub y: u8, pub red: bool, inj: bool, pub rt: f64, pub g: f64, pub a: f64, pub sv: f64, pub pa: f64, pub dfa: f64, pub min: f64, pub played: bool, form: f64, pub cs: f64, loss: f64, gone: bool, v: V }
+pub struct Jug { pub id: S, pub name: S, pub nat: V, pub pv: V, pub age: f64, pub ovr: f64, pub pos: Option<Pos>, pub sl: Option<Pos>, energy: f64, pub y: u8, pub red: bool, inj: bool, les: Option<(usize, bool)>, pub rt: f64, pub g: f64, pub a: f64, pub sv: f64, pub pa: f64, pub dfa: f64, pub min: f64, pub played: bool, form: f64, pub cs: f64, loss: f64, gone: bool, v: V }
 #[derive(Default, Clone, Copy)]
 pub struct Est { shots: f64, sot: f64, corners: f64, fouls: f64, off: f64, poss: f64 }
 pub struct Eq { club: V, pub id: V, pub name: S, form: V, act: &'static Act, prox: &'static Act, pub xi: Vec<usize>, bench: Vec<usize>, pub out: Vec<usize>, subs: u32, max: u32, goals: f64, y: f64, r: f64, auto: bool, prof: S, cap: S, fk: f64, boost: f64, st: Est, a: f64, m: f64, d: f64, g: f64, sun: f64, fs: f64, err: f64, tac: f64, start: V, v: V }
 pub struct Gol { pub m: f64, min: Lab, pub s: usize, pub name: S, pub pid: S, pub ast: Option<S>, pub tipo: &'static str, dist: f64, pub og: bool }
-pub struct Tar { m: f64, min: Lab, s: usize, name: S, kind: &'static str, why: &'static str }
+pub struct Tar { m: f64, min: Lab, s: usize, name: S, kind: &'static str, why: &'static str, pid: S, vic: Option<S> }
 struct Cam { m: f64, min: Lab, s: usize, out: S, inn: S, reason: &'static str }
 #[derive(Clone, Copy, PartialEq)]
 enum Lab { Min(u32), Mas(u32, u32), Pen, Ft }
@@ -117,8 +117,10 @@ struct Of { quiet: bool, victim: Option<usize>, txt: Option<String>, cruda: bool
 pub struct Partido {
     vivo: bool, sv: V, pub pl: Vec<Jug>, pub t: [Eq; 2], real: f64, rare: f64, susp: bool, pub ctx: V, venue: V, st: V, pub att: V, refe: V, ref_bias: bool, ref_stop: f64, ref_err: f64, ref_sev: f64, ref_per: f64, weather: V, cl: Clima, sun: Option<usize>, fz: [Fz; 2], fest: [f64; 2], fav: Option<usize>, expo: f64, edge: [f64; 2],
     k_ref: f64, k_cli: f64, tempow: f64, fatw: f64, need: bool, agg: Option<[f64; 2]>, golden: bool, golden_end: bool, etm: u32, period: usize, per: [(u32, u32); 4], state: Est8, m: u32, add: Option<u32>, x: u32, delay: f64, pub goals: Vec<Gol>, pub cards: Vec<Tar>, subs: Vec<Cam>, log: V, evs: V, pub pens: Option<[f64; 2]>, pk: Option<Tanda>, et: bool,
-    pub sc: [f64; 2], pub done: bool, suspended: V, force_goal: Option<&'static str>, mm: f64, lab: Lab, pm: f64, mega: f64, mega_ya: bool, stop_ya: bool, classic: f64, decider: bool, final_: bool, mix: f64, k_card: f64, k_inj: f64, g2: bool, pausa: Option<&'static str>,
+    pub sc: [f64; 2], pub done: bool, suspended: V, force_goal: Option<&'static str>, mm: f64, lab: Lab, pm: f64, mega: f64, mega_ya: bool, muerde: f64, raras: bool, stop_ya: bool, classic: f64, decider: bool, final_: bool, mix: f64, k_card: f64, k_inj: f64, g2: bool, pausa: Option<&'static str>,
 }
+/// Probabilidad de una mordida por partido: 0,001 %
+const MORDIDA: f64 = 0.00001;
 const LADO: [&str; 2] = ["h", "a"];
 fn lado(s: Option<usize>) -> V { s.map_or(Nul, |s| LADO[s].into()) }
 const WA: [f64; 4] = [0.0, 0.1, 0.45, 1.0]; const WM: [f64; 4] = [0.0, 0.2, 1.0, 0.25]; const WD: [f64; 4] = [0.0, 1.0, 0.45, 0.08];
@@ -144,7 +146,7 @@ impl Partido {
         let mut m = Partido { vivo, sv: q.clone(), pl, t, real, rare: g!(q.rare).nd(1.0), susp: g!(q.susp).t(), venue, st, att, ref_bias: bias, ref_stop: g!(refe.stop).n(), ref_err: g!(refe.err).n() * kr, ref_sev: pesa(g!(refe.sev).n(), kr), ref_per: g!(refe.per).n() * kr, k_ref: kr, k_cli: kc, refe, weather, cl, sun, fz, fest, fav, expo, edge,
             tempow: pesa(match cl { Clima::Lluvioso => 0.88, Clima::Nevado => 0.8, _ => 1.0 }, kc), fatw: pesa(match cl { Clima::Soleado => 1.08, Clima::Lluvioso => 1.06, Clima::Nevado => 1.12, _ => 1.0 }, kc), need: g!(ctx.needWinner).t(), agg, golden: g!(ctx.golden).t(), golden_end: false, etm, period: 0, per: [(1, 45), (46, 90), (91, 90 + etm), (91 + etm, 90 + 2 * etm)],
             state: Est8::Ko, m: 0, add: None, x: 0, delay: 0.0, goals: vec![], cards: vec![], subs: vec![], log: if vivo { V::arr(vec![]) } else { U }, evs: if vivo { V::arr(vec![]) } else { U }, pens: None, pk: None, et: false, sc: [0.0; 2], done: false, suspended: Nul, force_goal: if fg.t() { TIPOS.iter().find(|x| fg == **x).copied() } else { None },
-            mm: 0.0, lab: Lab::Min(0), pm: 0.0, mega: 0.0, mega_ya: false, stop_ya: false, classic: g!(ctx.classic).no(0.0), decider: g!(ctx.decider).t(), final_: g!(ctx.final).t(), ctx, mix: 1.0, k_card: 1.0, k_inj: 1.0, g2: false, pausa: None };
+            mm: 0.0, lab: Lab::Min(0), pm: 0.0, mega: 0.0, mega_ya: false, muerde: 0.0, raras: g!(q.raras) != false, stop_ya: false, classic: g!(ctx.classic).no(0.0), decider: g!(ctx.decider).t(), final_: g!(ctx.final).t(), ctx, mix: 1.0, k_card: 1.0, k_inj: 1.0, g2: false, pausa: None };
         m.ajustes(); m.recalc(); m
     }
     /// Lee los ajustes que se pueden cambiar durante el partido
@@ -152,7 +154,7 @@ impl Partido {
     fn equipo(c: &V, real: f64, set: &V, pl: &mut Vec<Jug>) -> Eq {
         let r = rnd(); let club = { let k = g!(c.club); if g!(c.useClub).t() && k.t() { k } else { let x = club(&g!(c.clubId)); if x.t() { x } else { k } } }; let co = dt(&club); let todos: Vec<(V, V)> = g!(club.players).lista().into_iter().map(|p| (g!(p.id), p)).collect(); let fk = exp(r.norm() * (0.03 + 0.25 * real * real)); let form = g!(c.form); let sl = puestos(&form);
         let mut mk = |id: &V, sl: Option<Pos>, played: bool| { let p = &todos.iter().rev().find(|x| x.0 == *id).unwrap_or_else(|| panic!("el jugador {id} no está en el plantel")).1; let rt = 6.0 + r.norm() * 0.25; let form = 1.0 + r.norm() * 0.015 * (1.0 + real * 3.0); let pv = g!(p.pos);
-            pl.push(Jug { id: id.s(), name: g!(p.name).s(), nat: g!(p.nat), age: g!(p.age).n(), ovr: g!(p.ovr).n(), pos: Pos::de(&pv), pv, sl, energy: 100.0, y: 0, red: false, inj: false, rt, g: 0.0, a: 0.0, sv: 0.0, pa: 0.0, dfa: 0.0, min: 0.0, played, form, cs: 0.0, loss: 0.0, gone: false, v: U }); pl.len() - 1 };
+            pl.push(Jug { id: id.s(), name: g!(p.name).s(), nat: g!(p.nat), age: g!(p.age).n(), ovr: g!(p.ovr).n(), pos: Pos::de(&pv), pv, sl, energy: 100.0, y: 0, red: false, inj: false, les: None, rt, g: 0.0, a: 0.0, sv: 0.0, pa: 0.0, dfa: 0.0, min: 0.0, played, form, cs: 0.0, loss: 0.0, gone: false, v: U }); pl.len() - 1 };
         let xi: Vec<usize> = g!(c.xi).lista().iter().enumerate().map(|(i, id)| mk(id, sl.get(i).copied(), true)).collect(); let bench: Vec<usize> = g!(c.bench).lista().iter().map(|id| mk(id, None, false)).collect();
         let ca = g!(club.captain); let cap = if ca.t() && xi.iter().any(|i| ca == pl[*i].id) { ca.s() } else { let mut b = xi[0]; for i in &xi { if pl[*i].ovr + pl[*i].age * 0.5 > pl[b].ovr + pl[b].age * 0.5 { b = *i; } } pl[b].id };
         Eq { id: g!(club.id), name: g!(club.name).s(), act: act_de(&g!(c.att)), prox: act_de(&g!(c.att)), form, xi, bench, out: vec![], subs: 0, max: 5, goals: 0.0, y: 0.0, r: 0.0, auto: g!(c.auto) != false && g!(set.autoSub) != false && g!(club.autoSubs) != false, prof: g!(co.prof).s(), cap, fk, boost: 1.0, st: Est::default(), a: 50.0, m: 50.0, d: 50.0, g: 50.0, sun: 1.0, fs: 1.0, err: k_err(&g!(co.exp)), tac: 0.0, start: U, v: U, club }
@@ -311,7 +313,7 @@ impl Partido {
         }
     }
     fn corner(&mut self, s: usize) {
-        let r = rnd(); self.t[s].st.corners += 1.0; let tk = self.elige(&self.campo(s), |i| if self.sl(i) == Med { 4.0 } else { 1.0 } * self.pl[i].ovr).unwrap(); let oli = r.si(0.0001 * self.rare); let cab = !oli && r.si(0.075); let dice = oli || cab || r.si(0.35);
+        let r = rnd(); let Some(tk) = self.elige(&self.campo(s), |i| if self.sl(i) == Med { 4.0 } else { 1.0 } * self.pl[i].ovr) else { return }; self.t[s].st.corners += 1.0; let oli = r.si(0.0001 * self.rare); let cab = !oli && r.si(0.075); let dice = oli || cab || r.si(0.35);
         ev!(self, "corner", Some(s), if dice { f!("Córner para {}, lo ejecuta {}.", self.tn(s), self.n(tk)) } else { f!("Córner para {}.", self.tn(s)) }, ic: "🚩"); if oli { self.gol(s, Op { tipo: Some("olimpico"), sh: Some(tk), ..Op::default() }); } else if cab { self.gol(s, Op { tipo: Some("cabeza"), ..Op::default() }); }
     }
     fn falta_ataque(&mut self, s: usize) {
@@ -367,7 +369,7 @@ impl Partido {
         }
     }
     fn tiro_libre(&mut self, s: usize) {
-        let r = rnd(); let o = 1 - s; let tk = self.elige(&self.campo(s), |i| pow(self.eff(i) / 60.0, 2.0) * if self.sl(i) == Med { 2.0 } else { 1.0 }).unwrap(); let gk = self.arquero(o); let res = if r.si(0.15 + (self.pl[tk].ovr - 70.0) * 0.002) { "gol" } else { r.de(&[("nubes", 30.0), ("barrera", 30.0), ("atajado", 15.0), ("palo", 10.0)]).unwrap() };
+        let r = rnd(); let o = 1 - s; let Some(tk) = self.elige(&self.campo(s), |i| pow(self.eff(i) / 60.0, 2.0) * if self.sl(i) == Med { 2.0 } else { 1.0 }) else { return }; let gk = self.arquero(o); let res = if r.si(0.15 + (self.pl[tk].ovr - 70.0) * 0.002) { "gol" } else { r.de(&[("nubes", 30.0), ("barrera", 30.0), ("atajado", 15.0), ("palo", 10.0)]).unwrap() };
         let (tn, gn) = (self.n(tk), self.n(gk)); let anim = || obj! { taker: tn, gk: gn, outcome: res, s: LADO[s] };
         if res == "gol" { self.gol(s, Op { tipo: Some("tirolibre"), sh: Some(tk), ..Op::default() }); if self.vivo { for e in self.evs.lista() { if g!(e.k) == "goal" { s!(e.fkAnim = anim()); s!(e.pause = "fk"); } } } return; }
         if res == "atajado" { self.pl[gk].sv += 1.0; self.pl[gk].rt += 0.2; } self.t[s].st.shots += 1.0; if res == "atajado" || res == "palo" { self.t[s].st.sot += 1.0; }
@@ -375,24 +377,24 @@ impl Partido {
     }
     /* ---------- Faltas y tarjetas ---------- */
     fn falta(&mut self, s: usize, p: usize, o: Of) {
-        let r = rnd(); let v = 1 - s; self.t[s].st.fouls += 1.0; self.delay += 0.11; let vic = o.victim.or_else(|| self.elige(&self.campo(v), |i| [0.0, 1.0, 2.0, 3.0][self.sl(i) as usize])).unwrap();
-        let kind = r.de(&[("patada", 66.0), ("plancha", 8.0), ("empujon", 8.0), ("mano", 4.0), ("simulacion", 3.0), ("protesta", 1.5), ("rodillazo", 0.6), ("cabezazo", 0.015), ("mordida", 0.01), ("escupitajo", 0.01)]).unwrap();
+        let r = rnd(); let v = 1 - s; self.t[s].st.fouls += 1.0; self.delay += 0.11; let Some(vic) = o.victim.or_else(|| self.elige(&self.campo(v), |i| [0.0, 1.0, 2.0, 3.0][self.sl(i) as usize])) else { return };
+        let kind = r.de(&[("patada", 66.0), ("plancha", 8.0), ("empujon", 8.0), ("mano", 4.0), ("simulacion", 3.0), ("protesta", 1.5), ("rodillazo", 0.6), ("cabezazo", 0.015), ("escupitajo", 0.01)]).unwrap();
         match kind { "simulacion" => return self.tarjeta(v, vic, kind, Of::default()), "protesta" => return self.tarjeta(s, p, kind, Of::default()), "mano" => return self.tarjeta(s, p, kind, Of { victim: Some(vic), ..Of::default() }), _ => {} }
-        let txt = if self.vivo { let (a, b) = (self.n(p), self.n(vic)); match kind { "patada" => f!("Falta de {a} ({}) sobre {b}: llegó a destiempo.", self.tn(s)), "plancha" => f!("Plancha de {a} sobre {b}. ¡Entrada durísima!"), "empujon" => f!("Empujón de {a} a {b}."), "rodillazo" => f!("Rodillazo de {a} a {b}."), "cabezazo" => f!("¡Cabezazo de {a} a {b}!"), "mordida" => f!("¡{a} muerde a {b}! Escándalo."), _ => f!("¡{a} escupe a {b}! Increíble.") } } else { String::new() };
+        let txt = if self.vivo { let (a, b) = (self.n(p), self.n(vic)); match kind { "patada" => f!("Falta de {a} ({}) sobre {b}: llegó a destiempo.", self.tn(s)), "plancha" => f!("Plancha de {a} sobre {b}. ¡Entrada durísima!"), "empujon" => f!("Empujón de {a} a {b}."), "rodillazo" => f!("Rodillazo de {a} a {b}."), "cabezazo" => f!("¡Cabezazo de {a} a {b}!"), _ => f!("¡{a} escupe a {b}! Increíble.") } } else { String::new() };
         self.tarjeta(s, p, kind, Of { txt: Some(txt), victim: Some(vic), quiet: o.quiet, cruda: true });
     }
     fn tarjeta(&mut self, s: usize, p: usize, kind: &'static str, o: Of) {
-        let r = rnd(); let (mut py, mut pr, why): (f64, f64, &'static str) = match kind { "patada" => (0.17, 0.002, "una falta dura"), "plancha" => (0.45, 0.02, "una plancha peligrosa"), "empujon" => (0.28, 0.004, "un empujón"), "rodillazo" => (0.45, 0.12, "un rodillazo"), "mano" => (0.55, 0.01, "mano deliberada"), "simulacion" => (0.7, 0.0, "simular una falta"), "protesta" => (0.55, 0.0, "protestar"), "cabezazo" => (0.15, 0.85, "un cabezazo"), "mordida" => (0.1, 0.95, "una mordida"), _ => (0.1, 0.95, "un escupitajo") };
+        let r = rnd(); let (mut py, mut pr, why): (f64, f64, &'static str) = match kind { "patada" => (0.17, 0.002, "una falta dura"), "plancha" => (0.45, 0.02, "una plancha peligrosa"), "empujon" => (0.28, 0.004, "un empujón"), "rodillazo" => (0.45, 0.12, "un rodillazo"), "mano" => (0.55, 0.01, "mano deliberada"), "simulacion" => (0.7, 0.0, "simular una falta"), "protesta" => (0.55, 0.0, "protestar"), "cabezazo" => (0.15, 0.85, "un cabezazo"), _ => (0.1, 0.95, "un escupitajo") };
         let sev = self.ref_sev * (1.0 + 0.05 * self.classic) * if self.mm <= 45.0 { 0.8 } else { 1.0 } / (1.0 + 0.09 * self.t[s].y); let bias = self.fav.map_or(1.0, |q| self.favor(q == s, 0.55, 1.5)); py *= sev * bias * self.t[s].act.foul * if self.pl[p].y == 1 { 0.5 } else { 1.0 } * self.k_card; pr *= sev * bias * self.k_card * self.pita();
         if kind == "simulacion" && !r.si(0.4) { return; } if kind == "protesta" && self.pl[p].y == 0 && !r.si(0.5) { return; } let base = o.txt.unwrap_or_default(); let roja = r.si(pr); let ama = !roja && r.si(py);
         if ama && r.si(self.ref_per * 0.3) { if !o.quiet { ev!(self, "foul", Some(s), f!("{base}{}El árbitro lo perdona con una advertencia tras los reclamos.", if base.is_empty() { "" } else { " " }), ic: "🗣️"); } return; }
         if !roja && !ama { if !o.quiet && o.cruda { if r.si(0.45) { ev!(self, "foul", Some(s), base, ic: "🦵"); } } else if kind == "mano" && !o.quiet { ev!(self, "foul", Some(s), f!("Mano de {} ({}). Falta.", self.n(p), self.tn(s)), ic: "✋"); } return; }
         let vt = || match o.victim { Some(v) if !matches!(kind, "simulacion" | "protesta" | "mano") => f!(" sobre {}", self.n(v)), _ => String::new() };
-        if ama && self.pl[p].y != 1 { let vt = if self.vivo { vt() } else { String::new() }; self.pl[p].y = 1; self.t[s].y += 1.0; self.pl[p].rt -= 0.3; self.cards.push(Tar { m: self.mm, min: self.lab, s, name: self.n(p), kind: "Y", why }); self.delay += 0.25; ev!(self, "card", Some(s), f!("🟨 Tarjeta amarilla para {} ({}) por {why}{vt}.", self.n(p), self.tn(s)), ic: "🟨", card: "Y", pname: self.n(p)); }
+        if ama && self.pl[p].y != 1 { let vt = if self.vivo { vt() } else { String::new() }; self.pl[p].y = 1; self.t[s].y += 1.0; self.pl[p].rt -= 0.3; self.cards.push(Tar { m: self.mm, min: self.lab, s, name: self.n(p), kind: "Y", why, pid: self.pl[p].id, vic: None }); self.delay += 0.25; ev!(self, "card", Some(s), f!("🟨 Tarjeta amarilla para {} ({}) por {why}{vt}.", self.n(p), self.tn(s)), ic: "🟨", card: "Y", pname: self.n(p)); }
         else { let t = if self.vivo { if ama { f!("Segunda amarilla para {} ({}) por {why}{}. ¡Se va expulsado!", self.n(p), self.tn(s), vt()) } else { f!("🟥 ¡Roja directa para {} ({}) por {why}{}!", self.n(p), self.tn(s), vt()) } } else { String::new() }; if ama { self.pl[p].y = 2; } self.expulsa(s, p, t, if ama { "YY" } else { "R" }, why); }
     }
     fn expulsa(&mut self, s: usize, p: usize, t: String, kind: &'static str, why: &'static str) {
-        let r = rnd(); self.pl[p].red = true; self.pl[p].rt -= 2.0; self.t[s].r += 1.0; self.t[s].xi.retain(|x| *x != p); self.t[s].out.push(p); self.cards.push(Tar { m: self.mm, min: self.lab, s, name: self.n(p), kind, why }); self.delay += 0.8;
+        let r = rnd(); self.pl[p].red = true; self.pl[p].rt -= 2.0; self.t[s].r += 1.0; self.t[s].xi.retain(|x| *x != p); self.t[s].out.push(p); self.cards.push(Tar { m: self.mm, min: self.lab, s, name: self.n(p), kind, why, pid: self.pl[p].id, vic: None }); self.delay += 0.8;
         ev!(self, "card", Some(s), t, ic: if kind == "YY" { "🟨🟥" } else { "🟥" }, card: kind, pname: self.n(p), snd: "whistle"); if self.pl[p].id == self.t[s].cap { self.cinta(s); } if r.si(0.02) { ev!(self, "argue", Some(s), f!("{} se niega a abandonar el campo y debe intervenir la seguridad.", self.n(p)), ic: "😤"); }
         if self.t[s].xi.len() < 7 { ev!(self, "stop", None, "El partido se suspende por falta de jugadores.", ic: "⛔"); } let t = &self.t[s];
         if t.auto && t.subs < t.max && r.si(0.7) || self.pl[p].sl == Some(Arq) && t.bench.iter().any(|b| self.pl[*b].pos == Some(Arq)) && t.subs < t.max { self.cambia(s, "expulsion", Some(p)); }
@@ -436,14 +438,23 @@ impl Partido {
     fn sucesos(&mut self) {
         let r = rnd(); let cx = 1.0 + 0.06 * self.classic; let m = self.mm;
         if r.si(0.16 * cx * self.mojado(1.1) * self.pita() * (self.t[0].act.foul + self.t[1].act.foul) / 2.0) { let s = if r.si(0.5) { 0 } else { 1 }; let p = self.elige(&self.t[s].xi, |i| [0.1, 3.0, 3.0, 1.0][self.sl(i) as usize] * if self.pl[i].y == 1 { 0.65 } else { 1.0 }).unwrap(); self.falta(s, p, Of::default()); }
-        for s in 0..2 { if r.si(0.0024 * self.k_inj * cx * self.mojado(1.2)) { self.lesion(s); } } if r.si(0.003 * (1.0 + 0.5 * self.classic)) { self.inesperado(); } if r.si(0.012 * cx) { self.discusion(); } if r.si(0.00006 * self.rare * cx) { self.pelea(); }
+        for s in 0..2 { if r.si(0.0024 * self.k_inj * cx * self.mojado(1.2)) { self.lesion(s); } self.agrava(s); } if r.si(0.003 * (1.0 + 0.5 * self.classic)) { self.inesperado(); } if r.si(0.012 * cx) { self.discusion(); } if r.si(0.00006 * self.rare * cx) { self.pelea(); }
         if self.mega == 0.0 { self.mega = if self.classic > 0.0 && r.si(0.0001 * self.rare) { r.int(70.0, 86.0) } else { -1.0 }; } if self.mega > 0.0 && !self.mega_ya && m >= self.mega { self.mega_ya = true; self.batalla(); }
+        if self.raras { if self.muerde == 0.0 { self.muerde = if r.si(MORDIDA * self.rare) { r.int(5.0, 88.0) } else { -1.0 }; } if self.muerde > 0.0 && m >= self.muerde { self.muerde = -1.0; self.mordida(); } }
         if r.si(0.0004 * self.rare) { let x = *r.uno(&[("Un perro entra a la cancha y juega con los jugadores hasta que lo atrapan.", "🐕"), ("Un gato invade el campo y se pasea por el área.", "🐈"), ("Se corta la luz de la cancha por unos instantes. Los celulares iluminan el estadio.", "💡")]); ev!(self, "unexp", None, x.0, ic: x.1); self.delay += 1.0; }
     }
+    /// Sanción insólita: un jugador muerde a un rival
+    fn mordida(&mut self) {
+        let r = rnd(); let s = if r.si(0.5) { 0 } else { 1 }; let (Some(&p), Some(&v)) = (r.quiza(&self.campo(s)), r.quiza(&self.campo(1 - s))) else { return }; self.delay += 2.0; let t = f!("🦷 ¡INSÓLITO! {} ({}) muerde a {} y el árbitro lo expulsa con roja directa.", self.n(p), self.tn(s), self.n(v)); let n = self.cards.len(); self.expulsa(s, p, t, "R", "una mordida"); self.cards[n].vic = Some(self.n(v));
+    }
+    /// El que sigue jugando lesionado puede agravarse y tener que salir
+    fn agrava(&mut self, s: usize) { let r = rnd(); let l: Vec<usize> = self.t[s].xi.iter().copied().filter(|i| self.pl[*i].inj).collect(); for p in l { if r.si(0.015) { self.pl[p].les = self.pl[p].les.map(|x| (x.0, true)); self.pl[p].inj = false; self.delay += 0.7; ev!(self, "injury", Some(s), f!("Se agrava la lesión de {} ({}): no puede seguir.", self.n(p), self.tn(s)), ic: "🚑"); self.sale_lesionado(s, p); } } }
     fn lesion(&mut self, s: usize) {
-        let r = rnd(); let l: Vec<usize> = self.t[s].xi.iter().copied().filter(|i| self.pl[*i].sl != Some(Arq) || r.si(0.2)).collect(); let Some(&p) = r.quiza(&l) else { return }; let kind = r.peso(&[35.0, if self.mm > 60.0 { 30.0 } else { 8.0 }, 25.0, 12.0]).unwrap(); if kind == 1 && self.mm < 40.0 { return; } self.delay += 0.7; let kt = ["una molestia muscular", "un calambre", "un golpe fuerte", "un esguince"][kind]; let sin = self.t[s].subs >= self.t[s].max;
-        if r.si(0.18) || (sin && r.si(0.7)) { self.pl[p].inj = true; ev!(self, "injury", Some(s), f!("{} ({}) sufre {kt}, pero pide seguir jugando pese a estar lesionado.", self.n(p), self.tn(s)), ic: "🩹"); return; } ev!(self, "injury", Some(s), f!("Lesión en {}: {} sufre {kt} y no puede continuar.", self.tn(s), self.n(p)), ic: "🚑");
-        if !sin && !self.t[s].bench.is_empty() { let sl = self.pl[p].sl; let b = &self.t[s].bench; let en = |q: &dyn Fn(Option<Pos>) -> bool| b.iter().copied().filter(|i| q(self.pl[*i].pos)).collect::<Vec<usize>>(); let ovr = |i: usize| self.pl[i].ovr; let mut n = self.mayor(en(&|x| x == sl), ovr).or_else(|| self.mayor(en(&|x| x != Some(Arq)), ovr)); if sl == Some(Arq) { n = en(&|x| x == Some(Arq)).first().copied().or(n); } if let Some(n) = n { self.hace_cambio(s, p, n, "lesion"); } }
+        let r = rnd(); let l: Vec<usize> = self.t[s].xi.iter().copied().filter(|i| self.pl[*i].sl != Some(Arq) || r.si(0.2)).collect(); let Some(&p) = r.quiza(&l) else { return }; let kind = r.peso(&[35.0, if self.mm > 60.0 { 30.0 } else { 8.0 }, 25.0, 12.0]).unwrap(); if kind == 1 && self.mm < 40.0 { return; } self.delay += 0.7; let kt = ["una molestia muscular", "un calambre", "un golpe fuerte", "un esguince"][kind]; let sin = self.t[s].subs >= self.t[s].max; self.pl[p].les = Some((kind, self.pl[p].les.is_some()));
+        if r.si(0.18) || (sin && r.si(0.7)) { self.pl[p].inj = true; ev!(self, "injury", Some(s), f!("{} ({}) sufre {kt}, pero pide seguir jugando pese a estar lesionado.", self.n(p), self.tn(s)), ic: "🩹"); return; } ev!(self, "injury", Some(s), f!("Lesión en {}: {} sufre {kt} y no puede continuar.", self.tn(s), self.n(p)), ic: "🚑"); self.sale_lesionado(s, p);
+    }
+    fn sale_lesionado(&mut self, s: usize, p: usize) {
+        let sin = self.t[s].subs >= self.t[s].max; if !sin && !self.t[s].bench.is_empty() { let sl = self.pl[p].sl; let b = &self.t[s].bench; let en = |q: &dyn Fn(Option<Pos>) -> bool| b.iter().copied().filter(|i| q(self.pl[*i].pos)).collect::<Vec<usize>>(); let ovr = |i: usize| self.pl[i].ovr; let mut n = self.mayor(en(&|x| x == sl), ovr).or_else(|| self.mayor(en(&|x| x != Some(Arq)), ovr)); if sl == Some(Arq) { n = en(&|x| x == Some(Arq)).first().copied().or(n); } if let Some(n) = n { self.hace_cambio(s, p, n, "lesion"); } }
         else { self.pl[p].red = false; self.t[s].xi.retain(|x| *x != p); self.t[s].out.push(p); ev!(self, "info", Some(s), f!("{} se queda con {} jugadores en cancha: no le quedan cambios.", self.tn(s), self.t[s].xi.len()), ic: "⚠️"); if self.pl[p].id == self.t[s].cap { self.cinta(s); } }
     }
     fn inesperado(&mut self) {
@@ -465,7 +476,7 @@ impl Partido {
                 if puede && r.si(0.5) { let t = f!("🟥 ¡Roja directa para {} ({}) por agresión en la pelea masiva!", self.n(p), self.tn(s)); self.expulsa(s, p, t, "R", "agresión"); } else if puede && self.pl[p].y == 1 { let t = f!("Segunda amarilla para {} ({}) por la pelea. ¡Se va expulsado!", self.n(p), self.tn(s)); self.expulsa(s, p, t, "YY", "pelea"); } else if self.pl[p].y != 1 { self.ama_pelea(s, p, "participar de "); } }
             let l: Vec<usize> = self.campo(s).into_iter().filter(|i| !self.pl[*i].red && self.pl[*i].y != 1).take(2).collect(); for p in l { self.ama_pelea(s, p, ""); } }
     }
-    fn ama_pelea(&mut self, s: usize, p: usize, q: &str) { self.pl[p].y = 1; self.t[s].y += 1.0; self.cards.push(Tar { m: self.mm, min: self.lab, s, name: self.n(p), kind: "Y", why: "la pelea" }); ev!(self, "card", Some(s), f!("🟨 Tarjeta amarilla para {} ({}) por {q}la pelea.", self.n(p), self.tn(s)), ic: "🟨", card: "Y", pname: self.n(p)); }
+    fn ama_pelea(&mut self, s: usize, p: usize, q: &str) { self.pl[p].y = 1; self.t[s].y += 1.0; self.cards.push(Tar { m: self.mm, min: self.lab, s, name: self.n(p), kind: "Y", why: "la pelea", pid: self.pl[p].id, vic: None }); ev!(self, "card", Some(s), f!("🟨 Tarjeta amarilla para {} ({}) por {q}la pelea.", self.n(p), self.tn(s)), ic: "🟨", card: "Y", pname: self.n(p)); }
     fn pelea(&mut self) {
         let r = rnd(); ev!(self, "argue", None, "¡Se pelean ambos equipos! Hay empujones, gritos y tarjetas para todos lados.", ic: "🥊"); self.delay += 2.0; for s in 0..2 { let l = self.campo(s); if let Some(&p) = r.quiza(&l) { if !self.pl[p].red { self.tarjeta(s, p, "protesta", Of::default()); } } }
         if r.si(1.0) { let s = if r.si(0.5) { 0 } else { 1 }; let l = self.campo(s); if let Some(&p) = r.quiza(&l) { if !self.pl[p].red { let t = f!("🟥 ¡Roja directa para {} ({}) por agresión en la pelea!", self.n(p), self.tn(s)); self.expulsa(s, p, t, "R", "agresión"); } } }
@@ -490,14 +501,14 @@ impl Partido {
     }
     /* ---------- Resumen y reflejo en la interfaz ---------- */
     fn goles_v(&self) -> V { V::arr(self.goals.iter().map(|g| obj! { m: g.m, min: g.min.txt(), s: LADO[g.s], name: g.name, pid: g.pid, ast: g.ast, type: g.tipo, dist: g.dist, og: g.og, pen: g.tipo == "penal" }).collect()) }
-    fn tarjetas_v(&self) -> V { V::arr(self.cards.iter().map(|c| obj! { m: c.m, min: c.min.txt(), s: LADO[c.s], name: c.name, kind: c.kind, why: c.why }).collect()) }
+    fn tarjetas_v(&self) -> V { V::arr(self.cards.iter().map(|c| obj! { m: c.m, min: c.min.txt(), s: LADO[c.s], name: c.name, kind: c.kind, why: c.why, pid: c.pid, vic: c.vic }).collect()) }
     fn cambios_v(&self) -> V { V::arr(self.subs.iter().map(|c| obj! { m: c.m, min: c.min.txt(), s: LADO[c.s], out: c.out, inn: c.inn, reason: c.reason }).collect()) }
     pub fn resumen(&self) -> V {
         let mut l: Vec<(usize, usize, f64)> = vec![]; for s in 0..2 { for &i in self.t[s].xi.iter().chain(&self.t[s].out) { if self.pl[i].played { l.push((s, i, entre(red(self.pl[i].rt * 10.0) / 10.0, 1.0, 10.0))); } } } let w = self.gano();
         let jv = |x: &(usize, usize, f64), o: V| { let p = &self.pl[x.1]; s!(o.pid = p.id); s!(o.name = p.name); s!(o.nat = &p.nat); s!(o.pos = &p.pv); s!(o.s = LADO[x.0]); s!(o.rt = x.2); s!(o.g = p.g); s!(o.a = p.a); s!(o.sv = p.sv); if p.pa > 0.0 { s!(o.pa = p.pa); } s!(o.dfa = p.dfa); s!(o.min = p.min); s!(o.cs = p.cs); s!(o.red = p.red); o };
         let mut mv: Option<(usize, f64)> = None; for (n, x) in l.iter().enumerate() { let p = &self.pl[x.1]; let q = x.2 + if w == Some(x.0) { 0.4 } else { 0.0 } + p.g * 0.22 + p.a * 0.1 - if p.red { 3.0 } else { 0.0 }; if mv.is_none_or(|m| q > m.1) { mv = Some((n, q)); } }
         let [h, a] = &self.t; let poss = red(h.st.poss / mx(1.0, h.st.poss + a.st.poss) * 100.0); let est = |t: &Eq, p: f64| obj! { shots: t.st.shots, sot: t.st.sot, corners: t.st.corners, fouls: t.st.fouls, off: t.st.off, poss: p, y: t.y, r: t.r };
-        obj! { hid: &h.id, aid: &a.id, hn: h.name, an: a.name, hg: self.sc[0], ag: self.sc[1], pens: self.pens_v(), et: self.et, w: lado(w), goals: self.goles_v(), cards: self.tarjetas_v(), subs: self.cambios_v(), mvp: mv.map(|m| { let x = &l[m.0]; jv(x, obj! { club: self.t[x.0].name, cid: &self.t[x.0].id }) }), att: &self.att, stad: g!((self.st).name), ref: g!((self.refe).name), weather: &self.weather, kind: g!((self.venue).kind),
+        obj! { hid: &h.id, aid: &a.id, hn: h.name, an: a.name, hg: self.sc[0], ag: self.sc[1], pens: self.pens_v(), et: self.et, w: lado(w), goals: self.goles_v(), cards: self.tarjetas_v(), subs: self.cambios_v(), les: V::arr(l.iter().filter_map(|x| { let p = &self.pl[x.1]; p.les.map(|(kind, ag)| obj! { pid: p.id, s: LADO[x.0], name: p.name, kind: kind, ag: ag, age: p.age }) }).collect()), mvp: mv.map(|m| { let x = &l[m.0]; jv(x, obj! { club: self.t[x.0].name, cid: &self.t[x.0].id }) }), att: &self.att, stad: g!((self.st).name), ref: g!((self.refe).name), weather: &self.weather, kind: g!((self.venue).kind),
             stats: obj! { h: est(h, poss), a: est(a, 100.0 - poss) }, players: V::arr(l.iter().map(|x| jv(x, V::obj())).collect()), ctx: &self.ctx }
     }
     /// Copia el estado al objeto que mira la interfaz. Los jugadores conservan su objeto durante todo el partido

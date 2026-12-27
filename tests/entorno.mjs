@@ -1,7 +1,25 @@
 // Abre un index.html completo dentro de Node, con una página simulada, para probar la lógica sin ventana.
 import vm from 'node:vm'; import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { webcrypto } from 'node:crypto'; import { fileURLToPath } from 'node:url';
 export const raiz = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const viejo = () => { const p = path.join(raiz, 'rust', 'target', 'index-1.0.7.html'); if (!fs.existsSync(p)) { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, execFileSync('git', ['show', '2ce1402:index.html'], { cwd: raiz, maxBuffer: 1e8 })); } /* con el número de la nueva, que queda guardado en la partida */ return fs.readFileSync(p, 'utf8').replace("C.VER = '1.0.7'", nuevo().match(/C\.VER = '[^']+'/)[0]); };
+/** Reglas de la 1.0.7 que cambiaron a propósito. Se cambian también en la referencia, para que el resto se siga comparando sorteo por sorteo */
+const CAMBIOS = [
+  /* 1.0.14: la mordida deja de ser una falta más (salía en uno de cada 400 partidos) y pasa a tener su propio sorteo, del 0,001 % por partido */
+  [", ['mordida', 0.01], ['escupitajo', 0.01]]", ", ['escupitajo', 0.01]]"],
+  ["      if (R.chance(0.0004 * rare)) this.rareUnexpected();\n", `      if (!this.muerde) this.muerde = R.chance(0.00001 * rare) ? R.int(5, 88) : -1;
+      if (this.muerde > 0 && m >= this.muerde) { this.muerde = -1; const s = R.chance(0.5) ? 'h' : 'a', f = q => this.T[q].xi.filter(p => p.sl !== 'ARQ'), p = R.pick(f(s)), v = R.pick(f(sd(s))); if (p && v) { this.delay += 2; this.sendOff(s, p, \`🦷 ¡INSÓLITO! \${p.name} (\${this.tn(s)}) muerde a \${v.name} y el árbitro lo expulsa con roja directa.\`, 'R', 'una mordida'); } }
+      if (R.chance(0.0004 * rare)) this.rareUnexpected();\n`],
+  /* 1.0.14: el que sigue jugando lesionado puede agravarse */
+  ["? 1.2 : 1))) this.injury(s); });", `? 1.2 : 1))) this.injury(s); this.T[s].xi.filter(p => p.inj).forEach(p => { if (R.chance(0.015)) { p.inj = 0; this.delay += 0.7; this.ev('injury', s, \`Se agrava la lesión de \${p.name} (\${this.tn(s)}): no puede seguir.\`, { ic: '🚑' }); this.sale(s, p); } }); });`],
+  [" y no puede continuar.`, { ic: '🚑' });\n", " y no puede continuar.`, { ic: '🚑' }); this.sale(s, p);\n    }\n    sale(s, p) {\n      const T = this.T[s];\n"],
+  /* 1.0.14: un equipo que se queda sin jugadores de campo ya no corta el partido con un error */
+  ["      const kind = o.kind || R.wpick([['patada'", "      if (!victim) return; const kind = o.kind || R.wpick([['patada'"],
+  /* 1.0.14: la única lesión es la del partido. Se elimina el segundo sorteo, que se hacía al terminar */
+  ["  Tn.injuries = function (s, M, sm) {\n", "  Tn.injuries = function () { return;\n"]
+];
+const aProposito = t => CAMBIOS.reduce((t, [a, b]) => { if (t.split(a).length !== 2) throw new Error('La 1.0.7 no tiene: ' + a); return t.replace(a, () => b); }, t);
+/** Lo que no existía en la 1.0.7 (bajas por lesión y suspensiones, desde la 1.0.14) se apaga al comparar torneos y temporadas. tests/v1014.mjs lo prueba aparte */
+export const SIN_SANCIONES = { susYY: 0, susR1: 0, susR2: 0, susAm: 0 };
+export const viejo = () => { const p = path.join(raiz, 'rust', 'target', 'index-1.0.7.html'); if (!fs.existsSync(p)) { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, execFileSync('git', ['show', '2ce1402:index.html'], { cwd: raiz, maxBuffer: 1e8 })); } /* con el número de la nueva, que queda guardado en la partida */ return aProposito(fs.readFileSync(p, 'utf8')).replace("C.VER = '1.0.7'", nuevo().match(/C\.VER = '[^']+'/)[0]); };
 export const nuevo = () => fs.readFileSync(path.join(raiz, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
 export const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 /* un elemento que acepta cualquier cosa */
@@ -22,5 +40,5 @@ export function dif(a, b, p = '') {
   if (typeof a === 'number' && typeof b === 'number') return a === b || (a !== a && b !== b) || Math.abs(a - b) <= 1e-7 * Math.max(1, Math.abs(a)) ? null : `${p}: ${a} ≠ ${b}`;
   if (typeof a !== 'object' || typeof b !== 'object' || !a || !b) return a === b ? null : `${p}: ${JSON.stringify(a)?.slice(0, 160)} ≠ ${JSON.stringify(b)?.slice(0, 160)}`;
   if (Array.isArray(a) !== Array.isArray(b)) return p + ': lista ≠ objeto'; const ka = Object.keys(a).filter(k => a[k] !== undefined), kb = Object.keys(b).filter(k => b[k] !== undefined);
-  for (const k of ka) { if (b[k] === undefined) return `${p}.${k}: falta en el nuevo (${JSON.stringify(a[k])?.slice(0, 120)})`; const d = dif(a[k], b[k], `${p}.${k}`); if (d) return d; } for (const k of kb) if (a[k] === undefined && !['aesth', 'pa', 'penat'].includes(k) /* Aeri, desde la 1.0.8; penales atajados, desde la 1.0.12 */) return `${p}.${k}: sobra en el nuevo (${JSON.stringify(b[k])?.slice(0, 120)})`; return null;
+  for (const k of ka) { if (b[k] === undefined) return `${p}.${k}: falta en el nuevo (${JSON.stringify(a[k])?.slice(0, 120)})`; const d = dif(a[k], b[k], `${p}.${k}`); if (d) return d; } for (const k of kb) if (a[k] === undefined && !['aesth', 'pa', 'penat', 'les', 'pid', 'vic', 'disc'].includes(k) /* Aeri, desde la 1.0.8; penales atajados, desde la 1.0.12; lesionados del partido, quién vio cada tarjeta y el registro de bajas, desde la 1.0.14 */) return `${p}.${k}: sobra en el nuevo (${JSON.stringify(b[k])?.slice(0, 120)})`; return null;
 }
