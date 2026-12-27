@@ -12,7 +12,7 @@
   b.addEventListener('click', () => {
     if (asked) { go(); return; }
     const L = String(st.notes || '').replace(/<[^>]*>/g, '\n').split('\n').map(x => x.replace(/^\s*[-*]\s+/, '').trim()).filter(Boolean);
-    C.modal(`<h3>⬆️ Versión ${C.esc(st.version)}${C.xBtn}</h3><p>Tienes la ${C.VER}. Tus partidas no se tocan${window.clsFS ? ' y se guarda una copia al abrir la versión nueva' : ''}.${U.mobile ? ` La descarga pesa ${Math.round(st.size / 1048576)} MB y Android te pedirá que confirmes la instalación.` : ' El juego se cierra, se actualiza y vuelve a abrir solo.'}</p>
+    C.modal(`<h3>⬆️ Versión ${C.esc(st.version)}${C.xBtn}</h3><p>Tenés la ${C.VER}. Tus partidas no se tocan${window.clsFS ? ' y se guarda una copia al abrir la versión nueva' : ''}.${U.mobile ? ` La descarga pesa ${Math.round(st.size / 1048576)} MB y Android te pedirá que confirmes la instalación.` : ' El juego se cierra, se actualiza y vuelve a abrir solo.'}</p>
       <div class="row" style="margin:12px 0"><span class="sp"></span><button data-a="close">Más tarde</button><button class="pri" data-a="upd-ok">Actualizar</button></div>
       ${L.length ? `<b>✨ Novedades</b><ul style="line-height:1.6;padding-left:18px;margin:6px 0 0">${L.map(x => `<li>${C.esc(x)}</li>`).join('')}</ul>` : ''}`);
   });

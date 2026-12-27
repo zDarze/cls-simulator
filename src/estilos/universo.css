@@ -18,5 +18,5 @@
 .mv-ed{gap:8px;flex-wrap:nowrap}.mv-n{display:inline-flex;align-items:center;gap:4px;margin:0;color:var(--tx)}.mv-n input{width:64px}
 #upd-now{position:fixed;right:16px;bottom:84px;z-index:90;max-width:min(420px,calc(100vw - 32px));box-shadow:0 8px 24px rgba(0,0,0,.45);font-weight:800}#upd-now[hidden],body:has(#modals>*) #upd-now{display:none}
 .perf-on .msp{display:none}.perf-on .m3 .bt{backdrop-filter:none;background:rgba(9,12,26,.85)}
-#app:has(>.menu.m3){max-width:none}body:has(.m3) .menu-tag{color:#fff;right:64px}body:has(.m3) .ver{display:none}body:has(.m3) .lock{left:auto;right:12px;bottom:8px}
+#app:has(>.menu.m3){max-width:none}body:has(.m3) .menu-tag{color:#fff;right:64px}body:has(.m3) .ver{display:none}
 @media(max-width:700px){.menu.m3{margin:0 auto}.m3 .bt .t small{white-space:normal}}

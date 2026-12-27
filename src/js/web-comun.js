@@ -13,7 +13,7 @@
     pal: 'M12 3a9 9 0 100 18c1.500 0 2-1 2-2 0-1.500 1-2 2.500-2H18a3 3 0 003-3.500C20.500 7 17 3 12 3zM7.500 11v.01M10 7.500v.01M14.500 7.500v.01', bars: 'M6 20v-7M12 20V5M18 20v-4', cal: 'M4 6h16v14H4zM4 10h16M8 3.500V7M16 3.500V7', lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 017 0v3', fire: 'M12 3c1 4 5 5.500 5 10.500a5 5 0 01-10 0c0-2 1-3.500 2-4.500 0 2 1 3 2 3 1.500-2 .500-5.500 1-9z'
   };
   W.ic = (n, s) => `<svg class="w-i i-${n}" viewBox="0 0 24 24" width="${s || 20}" height="${s || 20}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${PATH[n]}"/></svg>`;
-  W.NAVI = { menu: 'ball', amistoso: 'play', gira: 'bus', tmenu: 'cup', lmenu: 'shield', intl: 'globe', clubs: 'users', config: 'gear' };
+  W.NAVI = { menu: 'ball', amistoso: 'play', gira: 'bus', tmenu: 'cup', lmenu: 'shield', intl: 'globe', clubs: 'users', config: 'gear', partidas: 'lock' };
   W.go = (s, html, cls, on) => `<a class="${cls || ''} ${on ? 'on' : ''}" data-a="go" data-s="${s}" role="button" tabindex="0" ${on ? 'aria-current="page"' : ''}>${html}</a>`;
   /* Pantalla completa. En Windows la maneja la ventana de la aplicación y se recuerda en este equipo; en un navegador, la página. En Android el juego ya ocupa toda la pantalla */
   const VEN = window.clsWin, GUARDA = 'cls-full'; let llena = false; C.canFull = !window.clsNative && !!(VEN || document.fullscreenEnabled);
@@ -21,7 +21,7 @@
   A.full = () => { if (VEN) { llena = !llena; if (llena) localStorage.setItem(GUARDA, '1'); else localStorage.removeItem(GUARDA); VEN.full(llena); } else if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => { }); };
   if (VEN) document.addEventListener('keydown', e => { if (e.key === 'F11' && !e.repeat) { e.preventDefault(); A.full(); } });
   W.fullBtn = cls => C.canFull ? `<button class="${cls}" data-a="full" aria-label="Pantalla completa" title="Pantalla completa (F11)">${W.ic('full')}</button>` : '';
-  if (C.canFull) C.cfgCards.push(() => `<div class="card"><h3>🖥️ Pantalla completa</h3><p class="mut sm-t">El juego ocupa todo el monitor, sin la barra de Windows ni los bordes de la ventana. También puedes entrar y salir con la tecla F11 desde cualquier pantalla, incluso durante un partido.</p><button class="pri" data-a="full">Entrar o salir de pantalla completa</button></div>`);
+  if (C.canFull) C.cfgCards.push(() => `<div class="card"><h3>🖥️ Pantalla completa</h3><p class="mut sm-t">El juego ocupa todo el monitor, sin la barra de Windows ni los bordes de la ventana. También podés entrar y salir con la tecla F11 desde cualquier pantalla, incluso durante un partido.</p><button class="pri" data-a="full">Entrar o salir de pantalla completa</button></div>`);
   W.muteBtn = cls => `<button class="${cls}" data-a="mute" aria-label="Música" title="Música">${W.ic('sound')}${W.ic('mute')}</button>`;
 
   /* ================= Variantes de color de cada página ================= */
@@ -68,7 +68,7 @@
   const shown = a => { const c = 'body.' + a.cls.split(' ').pop(); return W.color(a.id) || readVars([c, `${c}.md-${W.mode(a.id)}`])['--ac']; };
   const colorPanel = () => {
     const a = C.AESTH.find(x => x.id === C.db.aesth); if (!a || !a.web) return ''; const own = W.color(a.id), now = shown(a);
-    return `<section class="card w-clr" aria-label="Color de la página"><div class="w-clr-t"><b>Color de ${esc(a.n)}</b><span class="mut sm-t">Elige el que más te guste: fondos, tarjetas, botones y detalles se adaptan. Las copas internacionales conservan los suyos.</span></div>
+    return `<section class="card w-clr" aria-label="Color de la página"><div class="w-clr-t"><b>Color de ${esc(a.n)}</b><span class="mut sm-t">Elegí el que más te guste: fondos, tarjetas, botones y detalles se adaptan. Las copas internacionales conservan los suyos.</span></div>
       <div class="w-sws" role="group" aria-label="Colores sugeridos">${SWATCH.map(([h, n]) => `<button class="w-sw" data-a="web-col" data-v="${h}" style="--c:${h}" aria-label="${n}" title="${n}" aria-pressed="${own === h}"></button>`).join('')}</div>
       <div class="w-clr-c"><input type="color" value="${now}" data-i="web-col" aria-label="Elegir cualquier color"><input class="w-hex" value="${now}" data-c="web-hex" maxlength="7" spellcheck="false" aria-label="Color en hexadecimal"><button data-a="web-col0" ${own ? '' : 'disabled'}>↺ Volver al color original</button></div></section>`;
   };
@@ -78,7 +78,7 @@
     const now = shown(a), own = W.color(id); $('.w-clr [data-i=web-col]').value = now; $('.w-hex').value = now; $('[data-a=web-col0]').disabled = !own; C.$$('.w-sw').forEach(b => b.setAttribute('aria-pressed', own === b.dataset.v));
   };
   A['web-col'] = el => setColor(el.dataset.v); I['web-col'] = el => setColor(el.value); A['web-col0'] = () => setColor(null);
-  I['web-hex'] = el => { const v = el.value.trim().replace(/^#?/, '#'); if (isHex(v)) setColor(v); else { C.toast('Escribe un color como #1a2b3c'); el.value = shown(C.AESTH.find(x => x.id === C.db.aesth)); } };
+  I['web-hex'] = el => { const v = el.value.trim().replace(/^#?/, '#'); if (isHex(v)) setColor(v); else { C.toast('Escribí un color como #1a2b3c'); el.value = shown(C.AESTH.find(x => x.id === C.db.aesth)); } };
 
   /* ================= Datos de un partido ================= */
   W.tn = id => id ? C.clubName(id) : 'Por definir';
@@ -119,7 +119,7 @@
     cierraMenu(); const el = e.target.closest && e.target.closest('[data-mid],[data-tie]'), x = el && C.scr !== 'match' && partidoDe(el); if (!x) return; e.preventDefault();
     const k = W.mKey(x.T, x.M), on = W.isFav(k), r = el.getBoundingClientRect(), X = e.clientX || r.left + 20, Y = e.clientY || r.bottom; // con el teclado no hay puntero
     menu = document.createElement('div'); menu.className = 'ctx'; menu.setAttribute('role', 'menu');
-    menu.innerHTML = `<small>${esc(W.tn(x.M.h))} vs. ${esc(W.tn(x.M.a))}</small><button role="menuitem" data-a="fav-m" data-k="${esc(k)}">${on ? '✕ Quitar de favoritos' : '⭐ Añadir a favoritos'}</button>`;
+    menu.innerHTML = `<small>${esc(W.tn(x.M.h))} vs. ${esc(W.tn(x.M.a))}</small><button role="menuitem" data-a="fav-m" data-k="${esc(k)}">${on ? '✕ Quitar de favoritos' : '⭐ Agregar a favoritos'}</button>`;
     document.body.append(menu); menu.style.left = Math.max(6, Math.min(X, innerWidth - menu.offsetWidth - 6)) + 'px'; menu.style.top = Math.max(6, Math.min(Y, innerHeight - menu.offsetHeight - 6)) + 'px'; menu.querySelector('button').focus({ preventScroll: true });
   });
   document.addEventListener('pointerdown', e => { if (menu && !menu.contains(e.target)) cierraMenu(); }, true); addEventListener('scroll', cierraMenu, true); addEventListener('blur', cierraMenu);
@@ -127,7 +127,7 @@
   let lista; const pintaFavs = () => {
     const T = C.arg && C.arg.T; if (!lista || !lista.isConnected || !T) return; const G = [];
     T.stages.forEach(st => { if (Object.values(st.M).some(M => W.isFav(W.mKey(T, M)))) for (let i = 0; i < Tn.nRounds(st); i++) { const L = Tn.roundMatches(st, i).filter(M => M && M.h && M.a && W.isFav(W.mKey(T, M))); if (L.length) G.push([(T.stages.length > 1 ? st.name + ' · ' : '') + W.roundName(st, i), L]); } });
-    $('.md', lista).innerHTML = `<h3>⭐ Partidos favoritos · ${esc(T.name)} ${esc(T.season)}${C.xBtn}</h3>${G.map(([n, L]) => `<h4 class="fv-h">${esc(n)}</h4>${L.map(M => `<div class="row fv-r"><div class="it" data-a="fav-go" data-t="${T.id}" data-mid="${M.id}" role="button" tabindex="0"><span class="mr-n" style="text-align:right">${esc(W.tn(M.h))}</span>${C.crest(C.club(M.h), 22)}<b>${M.r ? M.r.hg + ' - ' + M.r.ag : 'vs'}</b>${C.crest(C.club(M.a), 22)}<span class="mr-n">${esc(W.tn(M.a))}</span>${M.r && M.r.pens ? `<span class="sm-t mut">(${M.r.pens[0]}-${M.r.pens[1]})</span>` : ''}</div><button class="sm ic" data-a="fav-m" data-k="${esc(W.mKey(T, M))}" title="Quitar de favoritos" aria-label="Quitar de favoritos">✕</button></div>`).join('')}`).join('') || '<p class="mut">Todavía no hay partidos favoritos en este torneo. Haz click derecho sobre un partido (en el celular, déjalo apretado) y elige “Añadir a favoritos”.</p>'}`;
+    $('.md', lista).innerHTML = `<h3>⭐ Partidos favoritos · ${esc(T.name)} ${esc(T.season)}${C.xBtn}</h3>${G.map(([n, L]) => `<h4 class="fv-h">${esc(n)}</h4>${L.map(M => `<div class="row fv-r"><div class="it" data-a="fav-go" data-t="${T.id}" data-mid="${M.id}" role="button" tabindex="0"><span class="mr-n" style="text-align:right">${esc(W.tn(M.h))}</span>${C.crest(C.club(M.h), 22)}<b>${M.r ? M.r.hg + ' - ' + M.r.ag : 'vs'}</b>${C.crest(C.club(M.a), 22)}<span class="mr-n">${esc(W.tn(M.a))}</span>${M.r && M.r.pens ? `<span class="sm-t mut">(${M.r.pens[0]}-${M.r.pens[1]})</span>` : ''}</div><button class="sm ic" data-a="fav-m" data-k="${esc(W.mKey(T, M))}" title="Quitar de favoritos" aria-label="Quitar de favoritos">✕</button></div>`).join('')}`).join('') || '<p class="mut">Todavía no hay partidos favoritos en este torneo. Hacé click derecho sobre un partido (en el celular, dejalo apretado) y elegí “Agregar a favoritos”.</p>'}`;
   };
   A['tv-fav'] = () => { lista = C.modal('', 'w'); pintaFavs(); };
   A['fav-m'] = el => { cierraMenu(); A['web-fav'](el); C.toast(W.isFav(el.dataset.k) ? '⭐ Partido añadido a favoritos' : 'Partido quitado de favoritos'); pintaFavs(); };
@@ -148,14 +148,16 @@
   I['web-season'] = el => { const T = C.db.tourns.find(t => t.id === el.value); if (T) C.openT(T); };
   W.roundSel = (names, ri, nm) => `<label class="w-sel"><span>${nm(names[ri])}</span>${W.ic('down', 14)}<select data-c="tv-ri" aria-label="Elegir fecha">${names.map((n, i) => `<option value="${i}" ${i === ri ? 'selected' : ''}>${nm(n)}</option>`).join('')}</select></label>`;
   W.roundBtn = (d, off, cls) => `<button class="${cls}" data-a="tv-rd" data-d="${d}" ${off ? 'disabled' : ''} aria-label="${d < 0 ? 'Fecha anterior' : 'Fecha siguiente'}">${W.ic(d < 0 ? 'left' : 'right', 16)}</button>`;
-  W.nm = n => esc(String(n).replace(/^Jornada/, 'Fecha'));
-  W.tools = T => `<div class="w-tools"><button class="sm" data-a="tv-img">🖼️ Exportar</button><button class="sm" data-a="tv-hl" title="Elegir colores y significado de las posiciones">🎨 Posiciones</button><button class="sm" data-a="tv-xi">🌟 Mejor 11</button><button class="sm" data-a="tv-power">⚡ Team Power</button><button class="sm" data-a="tv-points" title="Suma de todas las temporadas">⏳ Tabla histórica</button>${C.web.favBtn}${C.bansBtn}</div>`;
+  W.nm = n => esc(String(n));
+  W.tools = T => `<div class="w-tools"><button class="sm" data-a="tv-img">🖼️ Exportar</button><button class="sm" data-a="tv-hl" title="Elegir colores y significado de las posiciones">🎨 Posiciones</button><button class="sm" data-a="tv-xi">🌟 Mejor 11</button><button class="sm" data-a="tv-power" title="Media, plantel y forma de cada club del torneo">⚡ TEAM POWER</button><button class="sm" data-a="tv-points" title="Suma de todas las temporadas">⏳ Tabla histórica</button><button class="sm" data-a="tv-hist">🕒 Historia</button>${C.web.favBtn}${C.bansBtn}</div>`;
   W.cal = p => p.cal && !p.cal.mine ? '<div class="card row w-cal">📅 Hay un calendario activo <button class="sm pri" data-a="cal-next">Ir al evento actual</button></div>' : '';
   W.champs = T => {
     const H = C.champRows(T.key, true), c = n => { const k = n && C.db.clubs.find(z => z.name === n); return `<span class="w-tc">${k ? C.crest(k, 20) : ''}<b>${esc(n || '—')}</b></span>`; };
     return `<div class="card"><h3>Campeones</h3>${C.champOrd(T.key)}<div class="w-x"><table class="tbl"><thead><tr><th>Temp.</th><th class="l">Campeón</th><th class="l">Subcampeón</th><th class="l">Tercero</th></tr></thead><tbody>${H.map(({ x }) => `<tr><td>${esc(x.season)}</td><td class="l">${c(x.champ)}</td><td class="l">${c(x.runner)}</td><td class="l">${c(x.third)}</td></tr>`).join('') || '<tr><td colspan="4" class="mut">Todavía no hay campeones.</td></tr>'}</tbody></table></div><button class="sm" data-a="tv-hist" style="margin-top:12px">✏️ Historial completo</button></div>`;
   };
   W.tabs = (list, cur, cls) => `<div class="${cls}" role="tablist">${list.map(x => `<button role="tab" aria-selected="${cur === x[0]}" class="${cur === x[0] ? 'on' : ''}" data-a="pm-sec" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`;
+  /** Secciones de un torneo: las mismas, con los mismos nombres, en todas las estéticas */
+  W.secs = (T, mas) => [['fix', W.isKo(T) ? 'Llaves' : 'Tablas'], ...(mas || []), ['eq', 'Estadísticas'], ['camp', 'Campeones'], ['tool', 'Herramientas']];
   W.stage = T => T.stages[Math.min(C.tv.si, T.stages.length - 1)];
   W.isKo = T => /^(ko|de)$/.test(W.stage(T).type);
   W.back = T => T.sys ? `data-a="tv-back-sys" data-id="${T.sys}"` : T.fr ? 'data-a="go" data-s="gira"' : 'data-a="go" data-s="tmenu"';
@@ -178,10 +180,15 @@
   W.side = (t, isA, s) => { const id = isA ? t.a : t.b, g = isA ? t.sa : t.sb, p = isA ? t.pa : t.pb; return id ? `<div class="w-sd ${t.w ? (t.w === id ? 'win' : 'off') : ''}">${crest(id, s || 18)}<span>${esc(W.tn(id))}</span>${W.leg2(t) ? W.legs(t, isA) : ''}<b>${g == null ? '' : g}${p != null ? ` <small>(${p})</small>` : ''}</b></div>` : '<div class="w-sd na"><span>A confirmar</span></div>'; };
 
   /* ================= Marco ================= */
-  W.foot = () => `<footer class="w-foot"><div><span>Simulador de Fútbol CLS · Versión ${C.VER} · Hecho por <b>Ludwig Qüide</b>, con aportes de Poland, Darzee y Jerenic</span><span class="sp"></span><button class="sm" data-a="upd-log">Novedades</button><button class="sm" data-a="dev" title="DEV" aria-label="DEV">${W.ic('lock', 14)}</button></div></footer>`;
-  W.bottom = (name, list) => `<nav class="w-bot" aria-label="Secciones">${list.map(x => W.go(x[0], W.ic(W.NAVI[x[0]], 24) + `<span>${x[1]}</span>`, '', x[0] === name)).join('')}</nav>`;
+  W.foot = () => `<footer class="w-foot"><div><span>Simulador de Fútbol CLS · Versión ${C.VER} · Hecho por <b>Ludwig Qüide</b>, con aportes de Poland, Darzee y Jerenic</span><span class="sp"></span><button class="sm" data-a="upd-log">Novedades</button></div></footer>`;
+  /** Barra inferior del celular: la misma en todas las estéticas. «Más» abre el resto de las secciones */
+  W.bottom = name => { if (name === 'intro' || W.isFull(name)) return ''; const cur = C.seccion(name), L = W.NAV.filter(n => ['menu', 'tmenu', 'lmenu', 'clubs'].includes(n[0])), en = L.some(n => n[0] === cur); return `<nav class="w-bot" aria-label="Secciones">${L.map(n => W.go(n[0], W.ic(W.NAVI[n[0]], 24) + `<span>${n[2]}</span>`, '', n[0] === cur)).join('')}<a data-a="nav-mas" role="button" tabindex="0" aria-haspopup="dialog" class="${en ? '' : 'on'}">${W.ic('menu', 24)}<span>Más</span></a></nav>`; };
+  A['nav-mas'] = () => {
+    const cur = C.seccion(), L = W.NAV.filter(n => ['amistoso', 'gira', 'intl', 'config'].includes(n[0])).concat([['partidas', 'Partidas']]), ov = C.modal(`<h3>Más secciones${C.xBtn}</h3><div class="nav-m">${L.map(n => W.go(n[0], W.ic(W.NAVI[n[0]], 22) + `<span>${n[1]}</span>`, 'it', n[0] === cur)).join('')}<a class="it" data-a="upd-log" role="button" tabindex="0">${W.ic('bars', 22)}<span>Novedades de la ${C.VER}</span></a></div>`), { A: B } = C.local(ov);
+    B.go = el => { C.close(ov); A.go(el); }; B['upd-log'] = () => { C.close(ov); A['upd-log'](); };
+  };
   W.isFull = name => name === 'match' || name === 'multi' || name === 'lmap';
-  W.empty = any => `<div class="w-emp"><h2>${any ? 'No hay partidos para mostrar acá' : '¡Bienvenido!'}</h2><p>${any ? 'Prueba con otra fecha o quita los filtros.' : 'Todavía no hay torneos. Importa o crea clubes, arma un torneo y sus partidos van a aparecer en esta portada.'}</p><div class="row"><button data-a="go" data-s="clubs">Clubes y categorías</button><button class="pri" data-a="go" data-s="tcreate">Crear un torneo</button></div></div>`;
+  W.empty = any => `<div class="w-emp"><h2>${any ? 'No hay partidos para mostrar acá' : '¡Bienvenido!'}</h2><p>${any ? 'Probá con otra fecha o quitá los filtros.' : 'Todavía no hay torneos. Importá o creá clubes, armá un torneo y sus partidos van a aparecer en esta portada.'}</p><div class="row"><button data-a="go" data-s="clubs">Clubes y categorías</button><button class="pri" data-a="go" data-s="tcreate">Crear un torneo</button></div></div>`;
 
   /* ================= Elegir estética (configuración) ================= */
   const thumb = id => `<span class="w-th t-${id}" aria-hidden="true"><i class="h"></i><i class="s"></i><span><i></i><i></i><i></i><i></i></span></span>`;

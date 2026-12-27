@@ -11,11 +11,7 @@
     { id: 'cllweb', n: 'Cancha Llena web', d: 'Negro puro y celeste, partidos por fecha, chips de posición y llaves con líneas', price: 0, cls: 'web th-cl', web: 1 },
     { id: 'clasico', n: 'Clásico', d: 'El diseño original con cohete', price: 0, cls: '' },
     { id: 'wfs', n: 'WFS', d: 'Paneles rectos, tipografía angosta y cohete', price: 500, cls: 'th-wfs th-rocket' },
-    { id: 'retro', n: 'RETRO', d: 'Pantalla de terminal con líneas y scanlines', price: 500, cls: 'th-retro' },
-    { id: 'prom', n: 'Promiedos', d: 'Tablas de resultados con letras condensadas y fondo verde plano', price: 500, cls: 'th-prom' },
-    { id: 'cll', n: 'Cancha Llena', d: 'Negro puro, bordes finos y chips de posición', price: 500, cls: 'th-cll' },
-    { id: 'wfsold', n: 'WFS (old)', d: 'Paneles planos gris azulado, estilo gestión', price: 500, cls: 'th-wfsold' },
-    { id: 'repromiedos', n: 'Re-Promiedos', d: 'Verde oscuro, tipografía condensada, tablas y llaves de portal de resultados', price: 500, cls: 'th-promi' }
+    { id: 'retro', n: 'RETRO', d: 'Pantalla de terminal con líneas y scanlines', price: 500, cls: 'th-retro' }
   ];
   C.PAL_PRICE = 10000; C.AES_PRICE = 500;
   C.PALS = [
@@ -24,7 +20,7 @@
     mk('parrilla', 'Parrilla One', 'Verde, amarillo y negro', '#050a05', '#0f3a14', '#f2d21b', '#2fbf4a', '#111'),
     mk('magno', "Magno Rocat's", 'Negro, rojo y blanco', '#070707', '#3a0a0e', '#e11d2e', '#ffffff', '#fff'),
     mk('buffones', 'Los Buffones', 'Violeta, rojo y blanco', '#0e0618', '#3b1470', '#d7263d', '#c9a8ff', '#fff'),
-    mk('whiterose', 'White Rose', 'Celeste y blanco (¿y si la tocas varias veces?)', '#0a1b2b', '#2a6fa8', '#8fd3ff', '#ffffff', '#002'),
+    mk('whiterose', 'White Rose', 'Celeste y blanco (¿y si la tocás varias veces?)', '#0a1b2b', '#2a6fa8', '#8fd3ff', '#ffffff', '#002'),
     mk('baleares', 'Atlético Baleares', 'Azul, blanco, negro y amarillo', '#06101f', '#123a8a', '#ffd21f', '#ffffff', '#111'),
     mk('river', 'River Plate', 'Rojo y blanco', '#12080a', '#7a0f1c', '#e10f2a', '#ffffff', '#fff'),
     mk('santos', 'Santos de Ituzaingó', 'Amarillo, blanco y negro', '#080808', '#3a3200', '#ffd400', '#ffffff', '#111'),
@@ -51,8 +47,11 @@
   const ROSE_BLACK = mk('whiterose', 'Black Rose', 'Rojo y negro (¡lo descubriste!)', '#0a0a0a', '#5a0a14', '#e5233a', '#ffffff', '#fff');
   const palOf = () => { const p = C.PALS.find(x => x.id === C.db.pal) || C.PALS[0]; return p.id === 'whiterose' && C.db.roseBlack ? ROSE_BLACK : p; };
   C.palOf = palOf;
+  /** 1.0.14: estéticas que se quitaron. Lo que queda después de devolver lo pagado: la clave se va, así que se devuelve una sola vez. WFS (old) se regalaba a todos: solo se devuelve si se compró antes de ese regalo */
+  const FUERA = ['aes:prom', 'aes:cll', 'aes:repromiedos', 'aes:wfsold'];
+  C.sinViejas = d => { const L = Array.isArray(d.owned) ? d.owned : [], n = FUERA.filter(k => L.includes(k) && (k !== 'aes:wfsold' || !d.pmSeen)).length; return { owned: L.filter(x => !FUERA.includes(x)), coins: (+d.coins || 0) + n * C.AES_PRICE, n }; };
   const migrate = () => {
-    const d = C.db; if (!d.pmSeen) { d.pmSeen = 1; if (d.aesth !== 'aeri') d.aesth = 'wfsold'; d.pal = d.pal || 'default'; d.owned = d.owned || []; if (!d.owned.includes('aes:wfsold')) d.owned.push('aes:wfsold'); } /* la primera vez una partida anterior arranca con WFS (old), que queda como propia */
+    const d = C.db, v = C.sinViejas(d), era = d.aesth && !C.AESTH.some(a => a.id === d.aesth); if (era) d.aesth = 'aeri'; if (era || v.owned.length !== (d.owned || []).length) { d.owned = v.owned; d.coins = v.coins; C.save(); if (era || v.n) setTimeout(() => C.toast((era ? 'La estética que usabas ya no está, así que pasaste a Aeri. ' : 'Una estética que habías comprado ya no está. ') + (v.n ? `Te devolvimos ${v.n * C.AES_PRICE} LudwigCoins.` : ''), 9000), 1500); } d.pmSeen = 1; d.pal = d.pal || 'default';
     if (d.aesth) return; const old = d.theme || 'default', ow = d.owned || [];
     d.aesth = /wfs/.test(old) ? 'wfs' : /retro/.test(old) ? 'retro' : 'clasico'; d.pal = 'default';
     if (ow.some(x => /wfs/.test(x)) && !ow.includes('aes:wfs')) ow.push('aes:wfs'); if (ow.some(x => /retro/.test(x)) && !ow.includes('aes:retro')) ow.push('aes:retro'); d.owned = ow;
@@ -64,7 +63,7 @@
       pn: L && 'rgba(255,255,255,.7)', pn2: L && 'rgba(255,255,255,.9)', ln: L && 'rgba(0,0,0,.16)', mut: L && '#5b6b61' };
     for (const k in v) if (v[k]) r.setProperty('--' + k, v[k]); else r.removeProperty('--' + k);
     b.className = [a.cls, md && 'md-' + md, !C.db.set.music && 'muted', 'aes-' + a.id, 'pal-' + t.id, t.ducks && 'ducks-on', L && 'pal-light', C.db.set.perf && 'perf-on', C.db.set.inf && 'inf-' + C.db.set.inf, a.web && C.web.color(a.id) && 'cust'].filter(Boolean).join(' ');
-    b.style.background = a.id === 'cll' ? '#000' : a.id === 'retro' ? t.bg1 : a.id === 'prom' ? `linear-gradient(180deg,${t.bg1},${t.bg2})  fixed` : `linear-gradient(180deg,${t.bg1} 0%,${t.bg1} 35%,${t.bg2} 125%) fixed`; C.web.recolor(); C.AERI.pinta();
+    b.style.background = a.id === 'retro' ? t.bg1 : `linear-gradient(180deg,${t.bg1} 0%,${t.bg1} 35%,${t.bg2} 125%) fixed`; C.web.recolor(); C.AERI.pinta();
   };
   const rose = { n: 0 };
   const own = k => C.db.owned.includes(k) || (C.admin && C.db.dev.unlock);
@@ -84,7 +83,7 @@
   };
   A['ae-use'] = el => { C.db.aesth = el.dataset.id; C.applyTheme(); C.save(); C.go('config'); };
   A['pal-use'] = el => { C.db.pal = el.dataset.id; C.applyTheme(); C.save(); C.go('config'); };
-  const buy = (key, price, apply) => el => { if (C.db.coins < price) { C.toast('Te faltan ' + C.fmt(price - C.db.coins) + ' LudwigCoins. ¡Simula partidos y campeonatos!'); return; } C.db.coins -= price; C.db.owned.push(key + el.dataset.id); apply(el.dataset.id); C.applyTheme(); C.save(); C.toast('¡Desbloqueado!'); C.go('config'); };
+  const buy = (key, price, apply) => el => { if (C.db.coins < price) { C.toast('Te faltan ' + C.fmt(price - C.db.coins) + ' LudwigCoins. ¡Simulá partidos y campeonatos!'); return; } C.db.coins -= price; C.db.owned.push(key + el.dataset.id); apply(el.dataset.id); C.applyTheme(); C.save(); C.toast('¡Desbloqueado!'); C.go('config'); };
   A['ae-buy'] = buy('aes:', C.AES_PRICE, id => C.db.aesth = id);
   A['pal-buy'] = buy('pal:', C.PAL_PRICE, id => C.db.pal = id);
   A['pal-egg'] = () => { if (C.db.pal !== 'whiterose') return; if (++rose.n >= 5) { rose.n = 0; C.db.roseBlack = !C.db.roseBlack; C.applyTheme(); C.save(); C.toast(C.db.roseBlack ? '🖤🌹 Black Rose' : '🤍🌹 White Rose'); C.go('config'); } };

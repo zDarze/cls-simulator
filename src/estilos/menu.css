@@ -34,13 +34,8 @@ body.ducks-on .ducks{display:block;position:fixed;left:0;top:30%;font-size:34px;
 .dv-hid2{position:absolute;left:0;top:0;width:70%;height:100%;opacity:0;margin:0;cursor:default}
 body.pal-light{color:#1d2a22}body.pal-light .menu.m2 .bt{background:rgba(255,255,255,.75);color:#1d2a22}body.pal-light .menu.m2 .bt:hover{background:#1d2a22;color:#fff}body.pal-light .menu.m2 .logo{color:#1d2a22;text-shadow:none}
 body.pal-light button{color:#1d2a22}body.pal-light button.pri{color:var(--on)}body.pal-light .card{background:rgba(255,255,255,.7)}body.pal-light .md{background:color-mix(in srgb,#fff 80%,var(--bg1))}body.pal-light .exp :is(input:not([type=range],[type=checkbox],[type=color]),select){background:#fff}
-body.th-wfsold{--pn:#34495a;--pn2:#3f566a;--ln:rgba(255,255,255,.18);background:#2b3a47 !important;font-family:Roboto,"Segoe UI",Arial,sans-serif}
-body.th-wfsold #bg{display:none}body.th-wfsold .card,body.th-wfsold .mini,body.th-wfsold .md{background:#34495a;border-radius:0;box-shadow:none;border:1px solid rgba(255,255,255,.1)}
-body.th-wfsold button{border-radius:2px;text-transform:uppercase;font-weight:700;background:#3f566a;border:0}body.th-wfsold button.pri{background:#f26a21;color:#fff}
-body.th-wfsold .tabs button{border-radius:0;background:transparent;box-shadow:inset 0 -3px 0 transparent}body.th-wfsold .tabs button.on{box-shadow:inset 0 -3px 0 #1e90ff;background:rgba(255,255,255,.06)}
 .pot-col .it{cursor:pointer}
 .eco-t td,.eco-t th{padding:3px 6px}.inj{color:#ff5a5f;font-weight:800}
-body.th-wfsold.pal-light{color:#f3eef0}body.th-wfsold.pal-light .menu.m2 .bt{background:#3f566a;color:#fff}body.th-wfsold.pal-light .menu.m2 .bt:hover{background:#fff;color:#1d2a22}body.th-wfsold.pal-light .menu.m2 .logo{color:#fff}body.th-wfsold.pal-light .card,body.th-wfsold.pal-light .md{background:#34495a}body.th-wfsold.pal-light button{color:#fff}
 
 .tv3{grid-template-columns:minmax(340px,430px) minmax(300px,1fr) minmax(230px,280px)}
 body.inf-c :is(.tbl .x-g,.cl-tb .c-g,.cl-tb .c-gl,.nw-d,.nw-q,.nw-r p,.nw-c .nw-sp){display:none}body.inf-c .card{padding:9px 11px}body.inf-c .grid{gap:9px}.mr-go{flex-basis:100%;display:flex;gap:10px;font-size:11.5px;line-height:1.35;color:var(--mut)}.mr-go>span{flex:1}.mr-go>span:first-child{text-align:right}body.inf-d .it[data-a=tv-m]{flex-wrap:wrap}

@@ -3,7 +3,7 @@
   'use strict';
   const E = C.E, H = globalThis.clsMotor.anfitrion, Tn = C.Tourn = {};
   Tn.FORMATS = [
-    { id: 'liga', n: 'Liga todos contra todos', i: '🔁', cup: false, d: 'Una o dos ruedas. Tú eliges cuántos participantes.' },
+    { id: 'liga', n: 'Liga todos contra todos', i: '🔁', cup: false, d: 'Una o dos ruedas. Vos elegís cuántos participantes.' },
     { id: 'dividida', n: 'Liga dividida', i: '✂️', cup: false, d: 'Fase regular y luego los equipos se dividen: la mitad superior pelea el campeonato.' },
     { id: 'copa', n: 'Copa directa', i: '🏆', cup: true, d: 'Eliminación directa, partido único o ida y vuelta.' },
     { id: 'apcl', n: 'Apertura / Clausura', i: '🌓', cup: false, d: 'Dos torneos cortos, final opcional, tabla anual y de promedios.' },
@@ -12,7 +12,7 @@
     { id: 'doble', n: 'Doble eliminación', i: '♊', cup: true, d: 'Llave de ganadores, de perdedores y final entre ambos.' },
     { id: 'copagrupos', n: 'Copa con grupos', i: '🗂️', cup: true, d: 'Fase de grupos con sorteo y luego eliminación.' },
     { id: 'gruposliguilla', n: 'Grupos + liguilla', i: '🧮', cup: true, d: 'Grupos y una liguilla final con los mejores.' },
-    { id: 'dosgrupos', n: 'Doble fase de grupos', i: '🌐', cup: true, d: 'Grupos, una segunda ronda de grupos con los mejores y, si quieres, mata-mata. Como los mundiales de 1950, 1974 y 1982.' }
+    { id: 'dosgrupos', n: 'Doble fase de grupos', i: '🌐', cup: true, d: 'Grupos, una segunda ronda de grupos con los mejores y, si querés, mata-mata. Como los mundiales de 1950, 1974 y 1982.' }
   ];
   Tn.isCup = T => (Tn.FORMATS.find(f => f.id === T.cfg.format) || {}).cup;
 

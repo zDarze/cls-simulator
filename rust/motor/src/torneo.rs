@@ -26,7 +26,7 @@ fn todos(teams: &[V], doble: bool) -> Vec<Vec<Cruce>> {
 fn semillas(p: usize) -> Vec<usize> { let mut a = vec![1]; while a.len() < p { let n = a.len() * 2; a = a.into_iter().flat_map(|x| [x, n + 1 - x]).collect(); } a }
 fn fase(tipo: &str, nombre: &str, o: V) -> V { let st = obj! { id: uid(), type: tipo, name: nombre, M: obj! {}, rounds: arr![], done: false }; st.asigna(&o); st }
 fn suma_partido(ms: &V, h: &V, a: &V, o: Option<V>) -> V { let id: V = format!("m{}", uid()).into(); let m = obj! { id: &id, h: h, a: a, r: Nul }; if let Some(o) = o { m.asigna(&o); } ms.set(&id, m); id }
-fn jornada(st: &V, i: usize, ms: Vec<V>) { g!(st.rounds).push(obj! { name: format!("Jornada {}", i + 1), ms: ms }); }
+fn jornada(st: &V, i: usize, ms: Vec<V>) { g!(st.rounds).push(obj! { name: format!("Fecha {}", i + 1), ms: ms }); }
 fn jornadas(st: &V, r: &[Vec<Cruce>]) { let m = g!(st.M); for (i, ms) in r.iter().enumerate() { jornada(st, i, ms.iter().map(|(h, a)| suma_partido(&m, h, a, None)).collect()); } }
 fn liga(nombre: &str, teams: &[V], doble: V, tag: &str) -> V { let st = fase("league", nombre, obj! { teams: teams.to_vec(), double: &doble, tag: tag }); jornadas(&st, &todos(teams, doble.t())); st }
 fn grupos(nombre: &str, gs: &[Vec<V>], doble: V, nombres: &[String], tag: &str) -> V {

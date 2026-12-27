@@ -68,7 +68,7 @@ try {
   // se conservan 4 por tipo y no se aceptan nombres con rutas
   await js("for(let i=1;i<8;i++)await clsFS.backup('2020010100000'+i+'-dia','{}')");
   assert.equal(baks('dia').length, 4);
-  // con otra cantidad elegida en Configuración, se conserva esa
+  // con otra cantidad elegida en Ajustes, se conserva esa
   await js("CLS.db.set.bakN=2;for(let i=1;i<6;i++){await clsFS.backup('2021010100000"+"'+i+'-antes','{}',CLS.bakKeep())}");
   assert.equal(baks("antes").length, 2); await js("CLS.db.set.bakN=6;for(let i=1;i<8;i++)await clsFS.backup('2022010100000'+i+'-antes','{}',CLS.bakKeep())"); assert.equal(baks("antes").length, 6);
   await assert.rejects(js("return clsFS.readBackup('../db')"));

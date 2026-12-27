@@ -275,7 +275,7 @@ public class GameTest {
                 "const C=CLS;C.db.set.music=0;C.LEAGUES.slice(0,1).forEach(l=>C.importLeague(l.id));" +
                 "const T=C.Tourn.create({format:'liga',name:'Liga Prueba',double:true,teams:C.db.clubs.slice(0,14).map(c=>c.id)});C.db.tourns.push(T);" +
                 "for(let i=0;i<30;i++){const n=C.Tourn.nextMatch(T);C.Tourn.apply(T,n.st,n.M,C.quickSim(C.Tourn.prepare(T,n.st,n.M,{})))}window.__t=T;return 'ok'"));
-            for (String look : new String[] { "aeri", "promiedos", "sofaweb", "nineweb", "cllweb", "clasico", "wfs", "retro", "prom", "cll", "wfsold", "repromiedos" }) {
+            for (String look : new String[] { "aeri", "promiedos", "sofaweb", "nineweb", "cllweb", "clasico", "wfs", "retro" }) {
                 assertEquals(look, "bien", run(s, "const C=CLS,bad=[];C.db.aesth='" + look + "';C.applyTheme();document.querySelector('#modals').replaceChildren();window.__ms=[];" +
                     "for(const n of ['menu','amistoso','gira','tmenu','tcreate','lmenu','intl','clubs','club','config','tview']){window.__p='" + look + " '+n;const t0=performance.now();C.go(n,n==='club'?C.db.clubs[0].id:n==='tview'?{T:__t}:undefined);" +
                     "await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60)));if(!document.documentElement.classList.contains('mob-s'))bad.push(n+': sin diseño móvil');" +

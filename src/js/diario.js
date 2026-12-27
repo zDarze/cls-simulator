@@ -197,7 +197,7 @@
     take(L.filter(n => +n.s >= cur - 1), 2); if (out.length < 6) take(L, 3);
     const lead = out[0]; out.sort((a, b) => ix.get(a) - ix.get(b)); return lead ? [lead].concat(out.filter(n => n !== lead)) : out;
   };
-  const NV = {}; // filtros por sistema: { k, c, s, n }
+  const NV = {}; // filtros por campeonato: { k, c, s, n }
   /* en “Todas” no entran las lesiones cortas: siguen en “Otros” y en el archivo */
   const filt = (L, v) => L.filter(n => (v.k ? n.k === v.k : !(n.t === '🩹' && (n.im || 1) <= 1)) && (!v.c || (n.c || []).includes(v.c) || (n.sp && n.sp.cid === v.c)) && (!v.s || String(n.s) === v.s));
   const listHTML = (L, v, more) => { const F = filt(L, v), seasons = []; let out = '', last = null; F.slice(0, v.n).forEach(n => { if (n.s !== last) { last = n.s; out += `<li class="nw-sep">${n.s >= 1000 ? 'Temporada ' + n.s : 'Temporada ' + n.s}</li>`; } out += row(n); });
@@ -222,7 +222,7 @@
   I['nw-s'] = el => { const s = sysNow(); if (!s) return; Object.assign(NV[s.id], { s: el.value, n: 40 }); redraw(); };
   A['nw-more'] = () => { const s = sysNow(); if (!s) return; const sc = document.querySelector(`#nw-${s.id} .nw-scroll`), y = sc ? sc.scrollTop : 0; NV[s.id].n += 40; redraw(); const n2 = document.querySelector(`#nw-${s.id} .nw-scroll`); if (n2) n2.scrollTop = y; };
   A['nw-club'] = el => { const id = el.dataset.id; if (!C.club(id)) { C.toast('Ese club ya no existe'); return; } document.querySelectorAll('#modals .ov').forEach(o => C.close(o)); C.go('club', id); };
-  A['nw-pl'] = el => { const c = C.club(el.dataset.cid); if (!c) { C.toast('Ese club ya no existe'); return; } document.querySelectorAll('#modals .ov').forEach(o => C.close(o)); C.go('club', c.id); if (c.players.some(p => p.id === el.dataset.pid)) A['pl-stats']({ dataset: { pid: el.dataset.pid } }); else C.toast('Ese jugador solo existe dentro del sistema de ligas'); };
+  A['nw-pl'] = el => { const c = C.club(el.dataset.cid); if (!c) { C.toast('Ese club ya no existe'); return; } document.querySelectorAll('#modals .ov').forEach(o => C.close(o)); C.go('club', c.id); if (c.players.some(p => p.id === el.dataset.pid)) A['pl-stats']({ dataset: { pid: el.dataset.pid } }); else C.toast('Ese jugador solo existe dentro del campeonato libre'); };
 
   /* ---------- noticias de un club (perfil del club) ---------- */
   A['club-news'] = el => {
@@ -232,7 +232,7 @@
       F.slice(0, v.n).forEach(n => { const k = n._sys + '|' + n.s; if (k !== last) { last = k; out += `<li class="nw-sep">${sys.length > 1 ? esc(n._sys) + ' · ' : ''}Temporada ${esc(n.s)}</li>`; } out += row(n); });
       const hist = L.filter(n => n.im >= 4).slice(0, 3);
       $('.md', ov).innerHTML = `<h3 class="nw-mh">${C.crest(c, 34)}<span><small>Noticias</small>${esc(c.name)}</span>${C.xBtn}</h3>
-        ${L.length ? `${hist.length ? `<div class="nw-feat n${hist.length} mini">${hist.map(n => card(n, false)).join('')}</div>` : ''}${chips(L, v, 'cn-k')}<div class="nw-scroll">${F.length ? `<ul class="nw-list">${out}</ul>${F.length > v.n ? `<button class="nw-more" data-a="cn-more">Ver más noticias <span class="mut">(${F.length - v.n} más)</span></button>` : ''}` : '<p class="nw-emp">No hay noticias de esta categoría.</p>'}</div>` : `<p class="nw-emp">${esc(c.name)} todavía no apareció en las noticias. Cuando juegue un sistema de ligas, acá vas a ver sus fichajes, juveniles, declaraciones, títulos y récords.</p>`}`; }; const { A } = C.local(ov);
+        ${L.length ? `${hist.length ? `<div class="nw-feat n${hist.length} mini">${hist.map(n => card(n, false)).join('')}</div>` : ''}${chips(L, v, 'cn-k')}<div class="nw-scroll">${F.length ? `<ul class="nw-list">${out}</ul>${F.length > v.n ? `<button class="nw-more" data-a="cn-more">Ver más noticias <span class="mut">(${F.length - v.n} más)</span></button>` : ''}` : '<p class="nw-emp">No hay noticias de esta categoría.</p>'}</div>` : `<p class="nw-emp">${esc(c.name)} todavía no apareció en las noticias. Cuando juegue un campeonato libre, acá vas a ver sus fichajes, juveniles, declaraciones, títulos y récords.</p>`}`; }; const { A } = C.local(ov);
     A['cn-k'] = b => { v.k = b.dataset.k; v.n = 40; d(); }; A['cn-more'] = () => { v.n += 40; d(); }; d();
   };
 

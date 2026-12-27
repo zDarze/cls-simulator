@@ -3,19 +3,18 @@
   'use strict';
   const A = C.A, I = C.I, $ = C.$, esc = C.esc, Tn = C.Tourn, W = C.web, crest = W.crest, ic = W.ic, tn = W.tn;
   const S = { view: 'all', feat: 0, side: 'all', shut: {}, odds: new Map(), vote: {} };
-  const TOP = [['menu', 'Resultados'], ['tmenu', 'Torneos'], ['lmenu', 'Ligas'], ['intl', 'Internacional']], SUB = [['amistoso', 'Amistoso'], ['gira', 'Gira'], ['clubs', 'Clubes'], ['config', 'Configuración']];
-  const PARENT = { partidas: 'config', tview: 'tmenu', tcreate: 'tmenu', lview: 'lmenu', lcreate: 'lmenu', lmap: 'lmenu', club: 'clubs', 'intl-season': 'intl', 'intl-t': 'intl', 'intl-q': 'intl', 'intl-rank': 'intl' };
+  const de = L => W.NAV.filter(n => L.includes(n[0])), TOP = de(['menu', 'tmenu', 'lmenu', 'intl']), SUB = de(['amistoso', 'gira', 'clubs']);
   const LOGO = '<svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><path d="M3 3h22v5H8v4h17v13H3v-5h17v-4H3z" fill="currentColor"/></svg>';
 
   /* ================= Marco ================= */
   const strip = () => { const L = W.next(14); return `<div class="sc-strip"><div class="sc-w"><span class="sc-tr">${ic('fire', 14)}Próximos</span><div class="sc-sc">${L.map(x => `<a class="sc-cp w-k" ${W.at(x.T, x.M)} title="${esc(x.T.name)}">${W.tIcon(x.T, 16)}<span>${esc(W.roundName(x.st, x.ri))}</span>${crest(x.M.h, 20)}<i>-</i>${crest(x.M.a, 20)}</a>`).join('') || '<span class="sc-no">No hay partidos pendientes</span>'}</div></div></div>`; };
   const shell = (name, html) => {
-    const full = W.isFull(name), cur = PARENT[name] || name; W.day.menu = false;
+    const full = W.isFull(name), cur = C.seccion(name); W.day.menu = false;
     return `${full ? '' : strip()}<header class="sc-hd"><div class="sc-w"><a class="sc-logo" data-a="go" data-s="menu" role="button" tabindex="0" aria-label="Inicio">${LOGO}<b>Simulador CLS</b></a>
       <nav class="sc-nav" aria-label="Principal">${TOP.map(n => W.go(n[0], ic(W.NAVI[n[0]], 18) + n[1], '', n[0] === cur)).join('')}</nav>
       <div class="sc-r">${full ? '' : `<div class="sc-q">${ic('search', 18)}<input id="wq-i" data-i="web-q" placeholder="Buscar" autocomplete="off" aria-label="Buscar torneos, ligas y clubes"><kbd>Ctrl K</kbd><div id="wq" class="sc-qr"></div></div>`}${C.coinsHTML()}<button class="sc-ib" data-a="web-mode" aria-label="Cambiar entre claro y oscuro" title="Claro u oscuro">${ic('moon')}${ic('sun')}</button>${W.muteBtn('sc-ib')}</div></div>
-      ${full ? '' : `<div class="sc-w sc-sub"><nav aria-label="Modos">${SUB.slice(0, 3).map(n => W.go(n[0], ic(W.NAVI[n[0]], 18) + n[1], '', n[0] === cur)).join('')}</nav><span class="sp"></span>${W.go('config', ic('gear', 18) + 'Configuración', '', cur === 'config')}</div>`}</header>
-    <main class="sc-w sc-main ${full ? 'full' : ''}">${html}</main>${W.foot()}${full ? '' : W.bottom(cur, [['menu', 'Partidos'], ['tmenu', 'Torneos'], ['lmenu', 'Ligas'], ['clubs', 'Clubes'], ['config', 'Ajustes']])}`;
+      ${full ? '' : `<div class="sc-w sc-sub"><nav aria-label="Modos">${SUB.map(n => W.go(n[0], ic(W.NAVI[n[0]], 18) + n[1], '', n[0] === cur)).join('')}</nav><span class="sp"></span>${W.go('config', ic('gear', 18) + 'Ajustes y tienda', '', cur === 'config')}</div>`}</header>
+    <main class="sc-w sc-main ${full ? 'full' : ''}">${html}</main>${W.foot()}`;
   };
   /* buscador: torneos, ligas y clubes */
   const plain = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -54,7 +53,7 @@
   /* ¿Quién ganará?: al votar se simula el partido muchas veces, sin guardar nada, y se muestra cuánto gana cada uno */
   const vote = (k, M) => {
     const o = S.odds.get(k), v = S.vote[k], opt = (x, lab, n) => `<button class="${v === x ? 'on' : ''}" data-a="sc-vote" data-k="${k}" data-v="${x}" aria-label="${esc(n)}" ${v ? 'disabled' : ''}>${o ? `<i style="--p:${o[x] / 100}"></i>` : ''}${lab}${o ? `<b>${o[x]}%</b>` : ''}</button>`;
-    return `<b>¿Quién ganará?</b><small>${o ? 'Probabilidades según el simulador' : v ? 'Simulando el partido…' : 'Elige y mira qué dice el simulador'}</small><div>${opt('h', crest(M.h, 24), tn(M.h))}${opt('d', 'X', 'Empate')}${opt('a', crest(M.a, 24), tn(M.a))}</div>`;
+    return `<b>¿Quién ganará?</b><small>${o ? 'Probabilidades según el simulador' : v ? 'Simulando el partido…' : 'Elegí y mirá qué dice el simulador'}</small><div>${opt('h', crest(M.h, 24), tn(M.h))}${opt('d', 'X', 'Empate')}${opt('a', crest(M.a, 24), tn(M.a))}</div>`;
   };
   A['sc-vote'] = el => {
     const k = el.dataset.k, b = $('#sc-v .pri, .sc-go'), T = C.db.tourns.find(t => t.id === b.dataset.t), f = T && Tn.find(T, b.dataset.mid); if (!f || S.vote[k]) return; const { st, M } = f; S.vote[k] = el.dataset.v;
@@ -71,9 +70,9 @@
     const list = show.map(c => `<details class="sc-lg" data-pmc="${c.T.id}" ${W.day.shut[c.T.id] ? '' : 'open'}><summary>${lgHead(c.T, `${c.T.season} · ${W.roundName(c.st, c.ri)}`, c.L.length)}<span class="sc-cv">${ic('down', 18)}</span></summary>${c.L.slice(0, 40).map(M => row(c.T, c.st, M)).join('')}</details>`).join('');
     const comps = W.sections().map(g => `<div class="sc-gr"><h3>${esc(g.n)}</h3>${g.items.map(x => `<div class="sc-ci"><a ${x.at} role="button" tabindex="0">${x.T ? W.tIcon(x.T, 22) : `<span style="font-size:18px">${g.icon}</span>`}<span>${esc(x.n)}</span></a>${x.T ? W.star(W.tKey(x.T), 'sc-st', 'el torneo') : ''}</div>`).join('')}</div>`).join('');
     return `<p class="sc-seo">Fútbol simulado: marcadores, calendario y tablas de tus torneos</p><div class="sc-home"><div class="sc-c sc-l"><div class="sc-lt"><div class="sc-tabs" role="tablist">${[['all', 'Todos'], ['fav', 'Favoritos'], ['comp', 'Competencias']].map(t => `<button role="tab" aria-selected="${S.view === t[0]}" class="${S.view === t[0] ? 'on' : ''}" data-a="sc-view" data-v="${t[0]}">${t[1]}</button>`).join('')}</div><div class="sc-dt"><button data-a="pm-off" data-d="-1" aria-label="Fecha anterior">${ic('left', 16)}</button><span title="${W.DAY(off)}">${W.dayShort(off)}</span><button data-a="pm-off" data-d="1" aria-label="Fecha siguiente">${ic('right', 16)}</button></div></div>
-      ${S.view === 'comp' ? comps || W.empty(false) : `<div class="sc-ch"><button class="live ${W.day.tab === 'pend' ? 'on' : ''}" ${W.filter('pend')}>Por jugar (${D.pend})</button><button class="${W.day.tab === 'fin' ? 'on' : ''}" ${W.filter('fin')}>Terminado</button></div>${list || (S.view === 'fav' ? '<div class="w-emp"><h2>Sin favoritos por acá</h2><p>Toca la estrella de un partido o de un torneo para seguirlo desde esta pestaña.</p></div>' : W.empty(D.all.length))}`}</div>
+      ${S.view === 'comp' ? comps || W.empty(false) : `<div class="sc-ch"><button class="live ${W.day.tab === 'pend' ? 'on' : ''}" ${W.filter('pend')}>Por jugar (${D.pend})</button><button class="${W.day.tab === 'fin' ? 'on' : ''}" ${W.filter('fin')}>Terminado</button></div>${list || (S.view === 'fav' ? '<div class="w-emp"><h2>Sin favoritos por acá</h2><p>Tocá la estrella de un partido o de un torneo para seguirlo desde esta pestaña.</p></div>' : W.empty(D.all.length))}`}</div>
       <div class="sc-mid">${feat(F)}${mini([main].concat(D.cards.map(c => c.T), D.all.slice().reverse()).filter(Boolean))}</div>
-      <div class="sc-rt"><section class="sc-pr"><b>Arma tu torneo</b><p>Ligas, copas, grupos y hasta temporadas enteras con ascensos.</p><button data-a="go" data-s="tcreate">Crear torneo</button></section>${main ? W.leaders(main, ['goles', 'asist'], 5) : ''}</div></div>`;
+      <div class="sc-rt"><section class="sc-pr"><b>Armá tu torneo</b><p>Ligas, copas, grupos y hasta temporadas enteras con ascensos.</p><button data-a="go" data-s="tcreate">Crear torneo</button></section>${main ? W.leaders(main, ['goles', 'asist'], 5) : ''}</div></div>`;
   };
   A['sc-view'] = el => { S.view = el.dataset.v; C.go('menu'); };
   /** Primeros puestos del torneo destacado */
@@ -103,10 +102,10 @@
   const tview = T => {
     const p = C.tvParts(T), sec = C.tv.sec || 'fix', ko = W.isKo(T), st = W.stage(T), M = T.stages.flatMap(s => Object.values(s.M)), done = M.filter(m => m.r).length, can = /^(league|swiss|groups)$/.test(st.type), names = st.type === 'de' ? Tn.deRounds(st) : st.rounds;
     const main = { fix: () => `${can ? `<div class="sc-seg">${[['all', 'Todos'], ['h', 'Local'], ['a', 'Visitante']].map(x => `<button class="${S.side === x[0] ? 'on' : ''}" data-a="sc-side" data-v="${x[0]}" aria-pressed="${S.side === x[0]}">${x[1]}</button>`).join('')}</div>` : ''}${p.stages}<div class="w-ov ${C.tv.zoom ? 'zoomed' : ''}">${p.center}</div>`, eq: () => p.stats + p.xi, camp: () => W.champs(T), tool: () => `<div class="card"><h3>Herramientas</h3>${W.tools(T)}</div>` };
-    return `<p class="sc-seo"><a ${W.back(T)} role="button" tabindex="0">${T.sys ? 'Sistema' : 'Torneos'}</a> ▸ ${esc(T.name)} ${esc(T.season)}: clasificación, partidos y estadísticas</p>${W.cal(p)}
+    return `<p class="sc-seo"><a ${W.back(T)} role="button" tabindex="0">${T.sys ? 'Campeonato' : 'Torneos'}</a> ▸ ${esc(T.name)} ${esc(T.season)}: clasificación, partidos y estadísticas</p>${W.cal(p)}
     <section class="sc-c sc-th"><div class="sc-ti">${W.tIcon(T, 96)}</div><div class="sc-tn"><h1>${esc(T.name)} ${esc(T.season)}</h1><div><span>${T.teams.length} clubes</span>${W.seasons(T)}</div></div><button class="pri sc-fv ${W.isFav(W.tKey(T)) ? 'on' : ''}" data-a="web-fav" data-k="${esc(W.tKey(T))}" aria-pressed="${W.isFav(W.tKey(T))}">${ic('star', 18)}Favorito</button>
       <div class="sc-bar" role="progressbar" aria-valuenow="${done}" aria-valuemax="${M.length}" aria-label="Partidos jugados"><i style="transform:scaleX(${M.length ? done / M.length : 0})"></i></div><div class="sc-bl"><span>${W.nm((names[0] || {}).name || '')}</span><span>${done} de ${M.length} partidos</span><span>${W.nm((names[names.length - 1] || {}).name || '')}</span></div></section>
-    <div class="sc-tv ${ko ? 'ko' : ''}"><div class="sc-a"><div class="sc-nx">${p.right}<div class="w-tools" style="margin-top:12px">${C.bansBtn}</div></div><div class="sc-c">${p.fixtures}</div></div><div class="sc-c sc-b">${W.tabs([['fix', ko ? 'Eliminatorias' : 'Clasificaciones'], ['eq', 'Estadísticas'], ['camp', 'Campeones'], ['tool', 'Herramientas']], sec, 'sc-tabs wide')}<div class="sc-bb">${(main[sec] || main.fix)()}</div></div>${sec === 'eq' ? '' : `<div class="sc-d">${W.leaders(T, ['goles', 'asist', 'vallas'], 5)}</div>`}</div>`;
+    <div class="sc-tv ${ko ? 'ko' : ''}"><div class="sc-a"><div class="sc-nx">${p.right}</div><div class="sc-c">${p.fixtures}</div></div><div class="sc-c sc-b">${W.tabs(W.secs(T), sec, 'sc-tabs wide')}<div class="sc-bb">${(main[sec] || main.fix)()}</div></div>${sec === 'eq' ? '' : `<div class="sc-d">${W.leaders(T, ['goles', 'asist', 'vallas'], 5)}</div>`}</div>`;
   };
   C.SKINS.sofaweb = { shell, home, table, fixture, bracket, tview };
 })(globalThis.CLS);

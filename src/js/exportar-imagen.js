@@ -398,7 +398,7 @@
       if (!o.bare) txt(g, FOOT, W - mr, H - 12, `400 11px ${RB}`, P.foot, 'right');
     }, o.k, o.cv);
   };
-  const played = st => i => Tn.roundMatches(st, i).some(M => M && M.r), roundName = (st, i) => (st.type === 'de' ? Tn.deRounds(st) : st.rounds)[i].name.replace(/^Jornada/, 'Fecha');
+  const played = st => i => Tn.roundMatches(st, i).some(M => M && M.r), roundName = (st, i) => (st.type === 'de' ? Tn.deRounds(st) : st.rounds)[i].name;
   /** Partidos de una fecha listos para dibujar. gi (opcional) = solo ese grupo */
   const roundSecs = (st, i, gi) => C.web.blocks(st, i).map(([t, L]) => ({ t, games: L.filter(M => gi == null || M.g === gi).map(M => {
     const r = M.r, p = r && r.pens, tie = M.leg === 2 && st.rounds[i].ties.find(x => x.id === M.tie), G = tie && r && Tn.tieScore(st, tie), pens = p ? `Penales ${p[0]} - ${p[1]}` : '';
@@ -462,7 +462,7 @@
   };
 
   /* ================= Copiar y guardar ================= */
-  const blobOf = (cv, f) => { if (!cv) return; try { cv.toBlob(b => b ? f(b) : C.toast('No se pudo crear la imagen')); } catch (e) { C.toast('No se pudo crear la imagen'); } }, noCopy = () => C.toast('Tu navegador no permite copiar imágenes: guárdala como archivo');
+  const blobOf = (cv, f) => { if (!cv) return; try { cv.toBlob(b => b ? f(b) : C.toast('No se pudo crear la imagen')); } catch (e) { C.toast('No se pudo crear la imagen'); } }, noCopy = () => C.toast('Tu navegador no permite copiar imágenes: guardala como archivo');
   const copyCv = cv => blobOf(cv, b => { try { navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]).then(() => C.toast('Imagen copiada'), noCopy); } catch (e) { noCopy(); } });
   const saveBlob = (b, file, ok) => { const name = file.replace(/[^\wáéíóúñü.\- ]+/gi, ''); if (globalThis.claude && claude.use) { claude.use('downloads').then(d => d ? d.save({ filename: name, data: b }).catch(() => C.toast('No se pudo guardar')) : C.toast('Descarga no disponible')); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); C.toast(ok); };
   const saveCv = (cv, base) => blobOf(cv, b => saveBlob(b, base + '.png', 'Imagen guardada'));
@@ -487,7 +487,8 @@
   const PIN = '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>';
 
   /** Lista que se ordena arrastrando la manija (mouse o dedo) o con las flechas del teclado. done(orden) se llama al soltar */
-  const sortable = C.sortable = (root, done) => {
+  const sortable = C.sortable = (root, fin) => {
+    const ya = root._orden; root._orden = fin; if (ya) return; const done = L => root._orden(L);
     const items = ul => [...ul.querySelectorAll('li[data-k]')], commit = ul => done(items(ul).map(x => x.dataset.k)), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
     root.addEventListener('pointerdown', e => {
       const h = e.target.closest('.exp-h'); if (!h || e.button) return; e.preventDefault(); h.focus({ preventScroll: true });
@@ -515,7 +516,7 @@
     const opt = (v, cur, l) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(l)}</option>`, STAT = k => Tn.STATS.find(x => x.k === k), bgNow = () => customBg(o) || PAL[o.style].bg;
     const colList = () => { const d = COL[kind] || COL.tab, L = orderOf(kind, o, stat); return `<div class="exp-hd"><label>Columnas y orden</label><button class="exp-link" data-a="exp-ord0" ${(kind === 'st' ? o.sord : o.ord) ? '' : 'disabled'}>Orden original</button></div>
       <ul class="exp-cols"><li class="pin"><span class="exp-pin">${PIN}</span><span>${kind === 'st' ? 'Jugador' : 'Equipo'}</span><small>Siempre a la izquierda</small></li>
-        ${L.map(k => `<li data-k="${k}"><button class="exp-h" aria-label="Mover ${esc(d[k].n)}: arrastra o usa las flechas" title="Arrastra para ordenar">${GRIP}</button><label><input type="checkbox" data-c="exp-col" data-k="${k}" ${isOn(kind, o, k, stat) ? 'checked' : ''} ${kind === 'st' && k === stat ? 'disabled' : ''}><span>${d[k].n}</span></label><small>${d[k].l}</small></li>`).join('')}
+        ${L.map(k => `<li data-k="${k}"><button class="exp-h" aria-label="Mover ${esc(d[k].n)}: arrastra o usá las flechas" title="Arrastrá para ordenar">${GRIP}</button><label><input type="checkbox" data-c="exp-col" data-k="${k}" ${isOn(kind, o, k, stat) ? 'checked' : ''} ${kind === 'st' && k === stat ? 'disabled' : ''}><span>${d[k].n}</span></label><small>${d[k].l}</small></li>`).join('')}
         ${kind !== 'st' ? `<li class="pin end"><span class="exp-pin">${PIN}</span><span>Últimos partidos</span><small>Siempre a la derecha</small></li>` : ''}</ul>`; };
     /* ascensos y descensos: los de la temporada elegida, uno por división y sentido */
     const movs = () => p.moves.find(x => x.id === sea).list, cnt = () => p.counts.find(x => x.k === ck0), troOn = c => !!c.tro && o.tit === 'tro', retitle = () => { title = kind === 'mov' ? (movs()[mi] || {}).title || '' : cnt().title; };
@@ -530,7 +531,7 @@
         ${ck('leg', 'Mostrar qué significa cada color')}${ck('crests', 'Mostrar los escudos')}`,
       st: () => `<label>Estadística</label><select data-c="exp-stat" style="width:100%">${Tn.STATS.map(x => opt(x.k, stat, `${x.n} (${p.rank(x.k).length})`)).join('')}</select>
         <div class="exp-hd"><label>Jugadores: los <b id="exp-tn">${o.top}</b> primeros</label><span class="exp-q">${[10, 20, 30, 50].map(n => `<button class="exp-link ${o.top === n ? 'on' : ''}" data-a="exp-topn" data-v="${n}">${n}</button>`).join('')}</span></div><input type="range" min="10" max="50" value="${o.top}" data-i="exp-top" aria-label="Cantidad de jugadores"><div class="mut sm-t" id="exp-few"></div>
-        ${colList()}<p class="mut sm-t" style="margin:0 0 4px">Marca “Posición del futbolista” para ver si es arquero, defensor, mediocampista o delantero.</p>${ck('crests', 'Mostrar el escudo del club')}${ck('club', 'Mostrar el nombre del club')}${ck('two', 'Repartir en 2 columnas')}`,
+        ${colList()}<p class="mut sm-t" style="margin:0 0 4px">Marcá “Posición del futbolista” para ver si es arquero, defensor, mediocampista o delantero.</p>${ck('crests', 'Mostrar el escudo del club')}${ck('club', 'Mostrar el nombre del club')}${ck('two', 'Repartir en 2 columnas')}`,
       key: () => { if (kst.type === 'de') return `${keys.length > 1 ? `<label>Llave</label><select data-c="exp-key" style="width:100%">${keys.map((k, i) => opt(i, keys.indexOf(kst), k.name)).join('')}</select>` : ''}<label>Qué parte exportar</label><select data-c="exp-part" style="width:100%">${[['all', 'Todas las llaves, unidas en la final'], ['W', 'Rueda de ganadores'], ['L', 'Rueda de perdedores'], ['F', 'Final absoluta']].map(x => opt(x[0], part, x[1])).join('')}</select>${ck('res', 'Mostrar los resultados')}${part === 'F' ? ck('names', 'Mostrar los nombres de los clubes') : ''}`;
         const ph = (B => B.rounds.slice(B.first).map(r => r.name))(Tn.bracket(kst)), dbl = Tn.bracket(kst).rounds.some(r => r.ties.some(twoLegs)); if (until == null) until = ph.length - 1;
         const hasPre = Tn.bracket(kst).first > 0;
@@ -581,7 +582,7 @@
     sortable($('.exp-ui', ov), L => { o[kind === 'st' ? 'sord' : 'ord'] = L; $('[data-a=exp-ord0]', ov).disabled = false; draw(); });
     A['exp-kind'] = e => { kind = e.dataset.v; both(); }; A['exp-style'] = e => { o.style = e.dataset.v; both(); $(`.exp-s[data-v=${o.style}]`, ov).focus({ preventScroll: true }); }; I['exp-title'] = e => { title = e.value; draw(); }; I['exp-src'] = e => { sid = e.value; draw(); };
     I['exp-bg'] = e => { setBg(toHex(e.value)); $('#exp-hex', ov).value = e.value; $('[data-a=exp-bg0]', ov).disabled = !customBg(o); const t = $(`.exp-s[data-v=${o.style}] .exp-th`, ov), P = palette(o.style, customBg(o)); t.style.background = P.bg; t.style.setProperty('--t', P.tx); t.style.setProperty('--r', (P.rows || [P.bg])[0]); draw(); };
-    I['exp-hex'] = e => { const v = toHex(e.value); if (!v) { C.toast('Escribe un color como #1a2b3c'); e.value = bgNow(); return; } setBg(v); both(); }; A['exp-bg0'] = () => { setBg(null); both(); };
+    I['exp-hex'] = e => { const v = toHex(e.value); if (!v) { C.toast('Escribí un color como #1a2b3c'); e.value = bgNow(); return; } setBg(v); both(); }; A['exp-bg0'] = () => { setBg(null); both(); };
     I['exp-col'] = e => { (kind === 'st' ? o.scols : o.cols)[e.dataset.k] = e.checked; draw(); }; A['exp-ord0'] = () => { o[kind === 'st' ? 'sord' : 'ord'] = null; both(); };
     I['exp-ck'] = e => { o[e.dataset.k] = e.checked; if (e.dataset.k === 'res') { const s = $('.exp-sub', ov); if (s) { s.classList.toggle('open', e.checked); s.inert = !e.checked; } } draw(); }; I['exp-forma'] = e => { o.forma = +e.value; $('#exp-fn', ov).textContent = e.value; draw(); };
     const setTop = n => { o.top = n; $('#exp-tn', ov).textContent = n; $('[data-i=exp-top]', ov).value = n; ov.querySelectorAll('[data-a=exp-topn]').forEach(b => b.classList.toggle('on', +b.dataset.v === n)); draw(); }; I['exp-top'] = e => setTop(+e.value); A['exp-topn'] = e => setTop(+e.dataset.v); I['exp-stat'] = e => { stat = e.value; both(); };
@@ -899,6 +900,6 @@
     return { hid: a ? h.id : null, aid: a ? a.id : null, hn: a ? null : 'Local', an: a ? null : 'Visitante', ctx: { comp: 'Liga 2026 · Fecha 12' }, r: { hg: 2, ag: 1, pens: null, goals: [{ min: "17'", s: 'h', name: P(h, 0), ast: P(h, 1), type: 'cabeza' }, { min: "45+2'", s: 'a', name: P(a, 0), type: 'penal' }, { min: "78'", s: 'h', name: P(h, 2), ast: P(h, 0), type: 'larga' }], cards: [{ min: "84'", s: 'a', name: P(a, 3), kind: 'R' }], yl: [["33'", 'h', P(h, 3)], ["61'", 'a', P(a, 2)]], sb: [["66'", 'h', P(h, 4), P(h, 5)], ["70'", 'a', P(a, 4), P(a, 5)]],
       mvp: { name: P(h, 0), club: a ? h.name : 'Local', rt: 8.7, s: 'h' }, att: { tot: 41250 }, stad: a ? h.stadium.name : 'Estadio Central', ref: 'Árbitro de muestra', weather: 'despejado', stats: { h: { poss: 56, shots: 14, sot: 6, corners: 7, fouls: 11, off: 2, y: 1, r: 0 }, a: { poss: 44, shots: 9, sot: 3, corners: 4, fouls: 15, off: 3, y: 1, r: 1 } }, rt: [6.94, 6.31] } };
   };
-  C.cfgCards.push(() => `<section class="card sum-card"><h3>📸 Estilo del resumen</h3><p class="mut sm-t">Así se ve la imagen que sale al tocar la camarita después de un partido, o al abrir uno ya jugado. Desde ahí también puedes exportarla.</p><div class="sum-w exp open"><div class="sum-b"><div class="sum-ui"></div><div class="sum-pv"></div></div></div></section>`);
+  C.cfgCards.push(() => `<section class="card sum-card"><h3>📸 Estilo del resumen</h3><p class="mut sm-t">Así se ve la imagen que sale al tocar la camarita después de un partido, o al abrir uno ya jugado. Desde ahí también podés exportarla.</p><div class="sum-w exp open"><div class="sum-b"><div class="sum-ui"></div><div class="sum-pv"></div></div></div></section>`);
   C.sumCfg = () => { const r = $('.sum-card .sum-w'); if (r) sumMount(r, sample()); };
 })(globalThis.CLS);
