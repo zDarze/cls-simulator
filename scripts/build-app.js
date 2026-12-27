@@ -5,7 +5,7 @@ const root = path.join(__dirname, '..'), rust = path.join(root, 'rust'), out = p
 const local = path.join(os.homedir(), '.cargo', 'bin'), cargo = path.join(local, 'cargo.exe'), env = { ...process.env }, k = Object.keys(env).find(x => x.toUpperCase() === 'PATH') || 'PATH'; env[k] = local + path.delimiter + env[k];
 
 (async () => {
-  for (const c of ['motor', 'datos', 'app']) { const v = fs.readFileSync(path.join(rust, c, 'Cargo.toml'), 'utf8').match(/^version = "(.+)"/m)[1]; if (v !== version) throw new Error(`rust/${c}/Cargo.toml dice ${v} y package.json ${version}`); }
+  require('./arma.js')();
   // el Rust con herramientas GNU no trae un dlltool que funcione solo, pero llvm-ar cumple esa función si se llama así (rustup component add llvm-tools)
   const enlace = []; const sys = execFileSync(fs.existsSync(cargo) ? path.join(local, 'rustc.exe') : 'rustc', ['--print', 'target-libdir'], { env, encoding: 'utf8' }).trim();
   if (/-gnu[\\/]/.test(sys)) {

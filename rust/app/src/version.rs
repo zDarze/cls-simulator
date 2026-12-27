@@ -27,7 +27,7 @@ impl Version {
     pub fn busca(&self) { let s = self.clone(); std::thread::spawn(move || if let Err(e) = s.baja() { s.cambia(json!({ "state": "error", "error": e.to_string() })); }); }
     fn baja(&self) -> Res<()> {
         let red = ureq::Agent::config_builder().timeout_connect(Some(Duration::from_secs(20))).user_agent("CLS-Simulator").tls_config(ureq::tls::TlsConfig::builder().provider(ureq::tls::TlsProvider::NativeTls).root_certs(ureq::tls::RootCerts::PlatformVerifier).build()).build().new_agent();
-        let donde = std::env::var("CLS_ACTUALIZA").unwrap_or(DONDE.into()); let f = ficha(&red.get(format!("{donde}latest.yml")).call()?.body_mut().read_to_string()?).ok_or("latest.yml no se entiende")?; if !mayor(&f.version, env!("CARGO_PKG_VERSION")) { return Ok(()); }
+        let donde = std::env::var("CLS_ACTUALIZA").unwrap_or(DONDE.into()); let f = ficha(&red.get(format!("{donde}latest.yml")).call()?.body_mut().read_to_string()?).ok_or("latest.yml no se entiende")?; if !mayor(&f.version, env!("CLS_VERSION")) { return Ok(()); }
         self.cambia(json!({ "state": "downloading", "version": f.version, "notes": f.notas, "percent": 0 })); fs::create_dir_all(&self.dir)?; let fin = self.dir.join(&f.archivo);
         if !sha(&fin).is_ok_and(|x| x == f.sha) {
             for v in fs::read_dir(&self.dir)?.flatten() { if v.path().extension().is_some_and(|x| x == "exe" || x == "parte") { let _ = fs::remove_file(v.path()); } } // instaladores de versiones anteriores

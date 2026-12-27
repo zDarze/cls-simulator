@@ -1,0 +1,140 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Simulador de Fútbol CLS</title>
+<meta name="claude:search" content="Simulador de partidos de fútbol por texto con clubes y plantillas editables, torneos en 10 formatos, campeonatos libres con ascensos y descensos, tienda de temas y música. Interfaz en español, estilo oscuro con un cohete rojo. Se parece a un juego de gestión como PES o Football Manager.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="assets/fonts/fonts.css" media="print" onload="this.media='all'">
+<style>
+@@ estilos/base.css
+@@ estilos/partido.css
+@@ estilos/libre-mapa.css
+@@ estilos/libre-dinamica.css
+
+@@ estilos/temas.css
+@@ estilos/partido-paneles.css
+@@ estilos/esteticas.css
+@@ estilos/menu.css
+@@ estilos/exportar.css
+@@ estilos/opciones-resumen.css
+@@ estilos/promiedos.css
+@@ estilos/internacional.css
+@@ estilos/previa-mercado.css
+@@ estilos/barras.css
+
+@@ estilos/torneos.css
+@@ estilos/repromiedos.css
+@@ estilos/libre-vinculos.css
+@@ estilos/webs.css
+
+@@ estilos/sofascore.css
+
+@@ estilos/elnine.css
+
+@@ estilos/cancha-llena.css
+
+@@ estilos/adaptacion.css
+
+@@ estilos/audios.css
+
+@@ estilos/diario.css
+@@ estilos/universo.css
+@@ estilos/torneos-detalles.css
+@@ estilos/aeri.css
+</style>
+
+<div id="bg" aria-hidden="true">
+  <div class="stars"></div>
+  <svg class="rocket" viewBox="0 0 64 128" xmlns="http://www.w3.org/2000/svg"><path d="M32 4c14 14 18 40 14 70H18C14 44 18 18 32 4z" fill="var(--ac)"/><path d="M32 4c-4 6-7 14-9 24h18C39 18 36 10 32 4z" fill="#fff" opacity=".35"/><circle cx="32" cy="48" r="7" fill="#101820" stroke="#fff" stroke-width="2"/><path d="M18 60L4 86l14-6zM46 60l14 26-14-6z" fill="var(--ac2)"/><path d="M22 74h20l-4 10H26z" fill="#333"/><path class="flame" d="M26 84c2 12 4 22 6 38 2-16 4-26 6-38z" fill="#ffb347"/></svg>
+</div>
+<div id="app"></div>
+<div id="modals"></div>
+<div id="toast"></div>
+<!-- Banco de declaraciones de futbolistas (declaraciones_futbolistas_500.txt, sin cambios): lo lee el diario recién cuando lo necesita -->
+<script type="text/plain" id="cls-decl">
+@@ textos/declaraciones.txt
+</script>
+
+<script src="assets/motor.js"></script>
+<script>
+@@ js/nucleo.js
+
+@@ js/datos.js
+
+@@ js/datos-extras.js
+
+@@ js/nombres.js
+
+@@ js/motor.js
+
+@@ js/torneos.js
+
+@@ js/datos-mostrar.js
+
+@@ js/audio.js
+
+@@ js/interfaz.js
+
+@@ js/clubes.js
+
+@@ js/partido.js
+
+@@ js/torneos-visor.js
+
+@@ js/herramientas.js
+
+@@ js/gira-ascensos-idolos.js
+
+@@ js/esteticas-menu.js
+
+@@ js/plantel-copiar.js
+
+@@ js/libre-sistema.js
+
+@@ js/libre-etiquetas-calendario.js
+
+@@ js/canteras-economia.js
+
+@@ js/registro.js
+
+@@ js/transfermarket.js
+
+@@ js/exportar-imagen.js
+
+@@ js/web-promiedos.js
+
+@@ js/web-comun.js
+
+@@ js/web-sofascore.js
+
+@@ js/web-elnine.js
+
+@@ js/web-cancha-llena.js
+
+@@ js/aeri.js
+
+@@ js/realismo-rendimiento.js
+
+@@ js/sonidos-canciones.js
+
+@@ js/partido-reglas.js
+
+@@ js/almacenamiento.js
+
+@@ js/internacional.js
+
+@@ js/temporadas.js
+
+
+
+@@ js/diario.js
+@@ js/libre-dinamica.js
+
+@@ js/libre-mapa.js
+
+@@ js/universo.js
+@@ js/actualizacion.js
+@@ js/novedades.js
+
+CLS.boot();
+</script>
+
+</body></html>

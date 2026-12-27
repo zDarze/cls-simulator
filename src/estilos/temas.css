@@ -1,0 +1,32 @@
+/* ===== Temas con estructura propia ===== */
+body.th-wfs #bg,body.th-retro #bg .rocket{display:none}
+body.th-wfs{--pn:var(--wpn,#41555c);--pn2:var(--wpn2,#51666e);--ln:rgba(255,255,255,.22);font-family:Roboto,"Segoe UI",Arial,sans-serif}
+body.th-wfs .card,body.th-wfs .mini,body.th-wfs .modal,body.th-wfs .md{border-radius:0;box-shadow:none;background:var(--wpn,#41555c);border:1px solid rgba(255,255,255,.16)}
+body.th-wfs button,body.th-wfs .btn,body.th-wfs input,body.th-wfs select{border-radius:2px;text-transform:uppercase;letter-spacing:.02em}
+body.th-wfs input,body.th-wfs select{text-transform:none}
+body.th-wfs button.pri{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}
+body.th-wfs .tabs button{border-radius:0;font-weight:700;background:var(--wpn2,#51666e)}
+body.th-wfs .tabs button.on{box-shadow:inset 0 -3px 0 var(--ac);background:var(--wpn2,#5b727a);filter:brightness(1.2)}
+body.th-wfs .tbl th{background:var(--wth,#33444a)}
+body.th-wfs .tbl tr.q td{background:rgba(76,175,125,.28)}
+body.th-retro{font-family:"Courier New",ui-monospace,Menlo,monospace;text-shadow:0 0 4px rgba(61,255,114,.45)}
+body.th-retro::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9999;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0,rgba(0,0,0,.22) 1px,transparent 1px,transparent 3px)}
+body.th-retro .card,body.th-retro .mini,body.th-retro .modal,body.th-retro .md,body.th-retro button,body.th-retro input,body.th-retro select{border-radius:0;border:2px solid var(--ac);box-shadow:0 0 8px rgba(61,255,114,.25)}
+body.th-retro button{background:#06200d;color:var(--ac);text-transform:uppercase}
+body.th-retro button.pri{background:var(--ac);color:#031207;text-shadow:none}
+body.th-retro .tbl th{color:var(--ac2)}
+.team-power{background:#ff4fa3!important;border-color:#ff4fa3!important;color:#fff!important;font-weight:800}
+.groupgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;justify-items:stretch;align-items:start}
+.gcard{padding:10px}.gcard .gname{text-align:center;font-weight:800;letter-spacing:.04em;margin-bottom:6px;text-transform:uppercase}.gcard .tbl{width:100%;margin:0 auto}
+.bk-box{min-width:185px;width:max-content;max-width:230px;border:1px solid var(--ln);border-radius:6px;background:var(--pn);cursor:pointer;overflow:hidden}.bk-row .nowrap{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-row{display:flex;align-items:center;gap:6px;padding:4px 7px;font-size:13px}.bk-row span{flex:1}.bk-row.win{background:rgba(46,204,113,.25);font-weight:800}.bk-row.lose{opacity:.55}
+.bk-pen{text-align:center;font-size:11px;opacity:.7;padding-bottom:2px}.bk-flat{display:flex;flex-wrap:wrap;gap:10px}
+.drumrow{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:center;margin:10px 0}
+.drum{position:relative;width:230px;height:230px;border-radius:50%;border:4px solid var(--ac);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.16),rgba(0,0,0,.35));overflow:hidden;cursor:grab}
+.drum-in{position:absolute;inset:0}.ball{position:absolute;left:calc(50% - 15px);top:calc(50% - 15px);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000;box-shadow:inset -3px -3px 6px rgba(0,0,0,.35);animation:ballmove 2s ease-in-out infinite alternate;animation-play-state:paused;cursor:pointer}.drum.mix .ball{animation-play-state:running}
+.ball:hover{outline:2px solid #fff;z-index:3}.ball.pick{animation:ballpick .45s forwards}
+.drum-hand{position:absolute;right:8px;bottom:6px;font-size:28px;opacity:.0;transition:.2s;pointer-events:none}.drum:hover .drum-hand{opacity:.8}
+@keyframes ballmove{0%{transform:translate(calc(var(--x)*-2.2),calc(var(--y)*1.9))}33%{transform:translate(calc(var(--x)*1.6),calc(var(--y)*-2.1))}66%{transform:translate(calc(var(--x)*-1.1),calc(var(--y)*-1.4))}100%{transform:translate(calc(var(--x)*2),calc(var(--y)*1.2))}}
+@keyframes ballpick{to{transform:translateY(-240px) scale(1.6);opacity:0}}
+.reveal{min-width:240px;text-align:center}.rb-crest{animation:rise .5s both}.ribbon{display:inline-block;padding:8px 26px;color:#fff;font-weight:800;font-size:18px;text-shadow:0 1px 2px rgba(0,0,0,.5);clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%);animation:unroll .5s .15s both}
+@keyframes rise{from{transform:translateY(40px) scale(.4);opacity:0}}@keyframes unroll{from{transform:scaleX(0);opacity:0}}

@@ -5,6 +5,7 @@
   "description": "CLS Simulator - aplicación de escritorio",
   "scripts": {
     "start": "node scripts/build-motor.js && node scripts/build-app.js && \"dist/app/CLS Simulator.exe\"",
+    "arma": "node scripts/arma.js",
     "motor": "node scripts/build-motor.js",
     "app": "node scripts/build-app.js",
     "dist": "npm run motor && npm run app && npm run instalador",

@@ -1,0 +1,28 @@
+/* ===== 0.10.1 · audios de gol y de hinchada ===== */
+.aud-md{max-width:720px}
+.au-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 2px;padding:10px 12px;border:1px solid var(--ln);border-radius:12px;background:var(--pn)}
+.au-cnt{font-variant-numeric:tabular-nums;color:var(--mut);font-size:13px}.au-cnt b{font-size:20px;color:var(--tx)}
+.au-bar{display:flex;gap:4px}.au-bar i{width:18px;height:6px;border-radius:3px;background:var(--ln)}.au-bar i.g{background:#f2b01e}.au-bar i.c{background:var(--ac)}
+.au-sec{margin-top:16px}.au-sec h4{margin:0 0 8px;font-size:14px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.au-sec h4 small{font-weight:400;color:var(--mut);font-size:12px}
+.au-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.au-r{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--pn);border:1px solid var(--ln);transition:border-color .15s}
+.au-r:hover{border-color:color-mix(in srgb,var(--k) 50%,var(--ln))}
+.au-goal{--k:#f2b01e}.au-crowd{--k:var(--ac)}
+.au-ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:19px;background:color-mix(in srgb,var(--k) 20%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--k) 45%,transparent)}
+.au-m{min-width:0;display:flex;flex-direction:column;gap:2px}
+.au-r .au-n{background:transparent!important;border:1px solid transparent!important;padding:2px 6px!important;margin-left:-6px;font-weight:600;font-size:14.5px;width:100%;border-radius:6px!important;color:var(--tx)!important}.au-r .au-n:hover{border-color:var(--ln)!important}.au-r .au-n:focus{border-color:var(--ac)!important;outline:none}
+.au-m small{color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.au-vs{color:var(--tx)}
+.au-b{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.au-pl{min-width:34px}
+.au-emp{margin:0;padding:12px;border:1px dashed var(--ln);border-radius:12px;color:var(--mut);font-size:13px;text-align:center}
+.au-gen{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.au-gen .pill{margin-left:2px}
+@media(max-width:620px){.au-r{grid-template-columns:36px minmax(0,1fr)}.au-b{grid-column:1/-1;justify-content:flex-start}.au-ic{width:36px;height:36px}}
+/* recorte */
+.tr-md{max-width:760px}.tr-sub{display:flex;flex-direction:column;gap:3px;margin:6px 0}.tr-sub b{font-size:15px}.tr-sub span{color:var(--mut);font-size:12.5px}
+.tr-w{margin:12px 0 12px;border-radius:12px;border:1px solid var(--ln);background:linear-gradient(180deg,rgba(128,128,128,.03),rgba(128,128,128,.09));padding:6px 8px;touch-action:none}
+.tr-cv{display:block;width:100%;height:116px;cursor:pointer;user-select:none}
+.tr-t{display:grid;grid-template-columns:minmax(0,150px) 1fr minmax(0,150px);gap:12px;align-items:end}.tr-t label{margin:0;display:flex;flex-direction:column;gap:4px}.tr-t label:last-child{text-align:right}.tr-t input{width:100%;font-variant-numeric:tabular-nums}
+.tr-l{display:flex;flex-direction:column;align-items:center;padding-bottom:4px}.tr-l b{font-size:24px;font-variant-numeric:tabular-nums;line-height:1}.tr-l small{color:var(--mut);font-size:11.5px;margin-top:4px;white-space:nowrap}
+.tr-act{margin-top:14px}
+/* reparto de goles */
+.gd-ends{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut);margin-top:4px}
+.gd-bar{display:flex;height:24px;border-radius:7px;overflow:hidden;margin-top:10px;font:700 10.5px/24px system-ui,sans-serif;color:#fff;gap:2px}.gd-bar i{font-style:normal;text-align:center;white-space:nowrap;overflow:hidden;min-width:4px;transition:flex .25s var(--ease-out)}.gd-bar i:nth-child(1){background:#e4572e}.gd-bar i:nth-child(2){background:#2f80ed}.gd-bar i:nth-child(3){background:#27ae60}
