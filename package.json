@@ -1,7 +1,7 @@
 {
   "name": "cls-simulator",
   "productName": "CLS Simulator",
-  "version": "1.0.14",
+  "version": "1.0.15",
   "description": "CLS Simulator - aplicación de escritorio",
   "scripts": {
     "start": "node scripts/build-motor.js && node scripts/build-app.js && \"dist/app/CLS Simulator.exe\"",

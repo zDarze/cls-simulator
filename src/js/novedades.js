@@ -3,6 +3,18 @@
   'use strict';
   const A = C.A;
   const VERS = [
+    ['1.0.15', ['👔 Nuevo: Modo carrera. Sos el director técnico de un club y tu historia sigue temporada tras temporada. Los modos de siempre quedan igual',
+      '💾 Tres carreras independientes, cada una con su mundo, sus clubes y su guardado. No tocan tus partidas',
+      '🌍 Empezá con ligas reales de 30 países (1.446 clubes con sus planteles, 1.333 con su escudo real), con las ligas del juego, con un campeonato tuyo o con un archivo',
+      '📤 Campeonato libre: ahora podés exportar e importar un campeonato completo, con competiciones, formatos, clubes, planteles y escudos. Importarlo siempre crea una copia',
+      '📅 Calendario día por día: ligas y copas se juegan en paralelo, con clasificación a las copas de cada confederación, ascensos y descensos. Un botón te lleva al próximo hecho importante',
+      '🧩 Plantel y tácticas: ataque, defensa y pase de cada jugador, roles, dorsales, formación e instrucciones que cambian de verdad las cuentas del partido',
+      '🎮 Partidos con tus indicaciones: pausas, sugerencias del asistente, un rival que se adapta, mapa de calor, orden de los penales y balance de tus decisiones',
+      '🤝 Mercado en tres etapas (club, jugador y contrato), préstamos, intercambios, libres, renovaciones y ofertas por tus jugadores',
+      '🏢 Oficina: directiva con objetivos y confianza, finanzas, estadio, cantera y centro de entrenamiento. Te pueden despedir o llamar de otro club',
+      '🏃 Entrenamientos de hasta dos sesiones por día, lesiones con tratamiento, ánimo y charlas en el vestuario, juveniles, evolución y retiros',
+      '🔍 Cuerpo técnico, ojeadores y análisis del próximo rival, más precisos cuanto mejor es su nivel',
+      '🏛️ Museo con campeones, récords, goleadores, pases más caros y técnicos, historia de cada jugador y resumen al terminar cada temporada']],
     ['1.0.14', ['🩹 Los lesionados ya no juegan: no pueden ser titulares, ir al banco ni entrar, con el DT automático, con la formación manual y con el equipo de gala. Vale para el partido en vivo, la simulación rápida, la fecha en vivo y la temporada completa',
       '🧒 Si un club no llega a 11 disponibles, completa el equipo con juveniles de la cantera. Juegan ese partido y no pasan al plantel',
       '🚑 Una sola lesión real: el que se lesiona en el partido queda de baja de verdad, con diagnóstico y cantidad de fechas. La gravedad depende de la jugada, la edad y el cansancio, y el que sigue jugando lesionado puede agravarse. También funciona sin economía y respeta la densidad de lesiones',
