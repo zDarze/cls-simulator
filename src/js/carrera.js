@@ -141,10 +141,14 @@
       if (out.length < c.tam) c.teams.filter(id => !out.includes(id) && !(int && ya.has(id))).slice(0, c.tam - out.length).forEach(suma); sig[c.id] = out;
     }); return sig;
   };
+  /** La temporada en números: lo que queda en el historial */
+  K.anuario = () => {
+    const c = car(), yo = c.club, tor = K.torneos().filter(T => T.comp && T.teams.includes(yo)).map(T => { const k = compDe(T); return { n: T.name, tipo: k.tipo, pos: K.puesto(T, yo), de: T.teams.length, champ: T.champion, cn: C.clubName(T.champion) }; });
+    return Object.assign({ t: K.nomTemp(), club: yo, cn: C.clubName(yo), tor, camp: K.torneos().filter(T => T.comp).map(T => [T.name, C.clubName(T.champion), T.champion]) }, C.deep(c.act));
+  };
   K.cierra = () => {
     const c = car(), s = sis(); if (!c.fin) throw new Error('La temporada todavía no terminó'); const era = C.hold, yo = c.club;
-    const tor = K.torneos().filter(T => T.comp && T.teams.includes(yo)).map(T => { const k = compDe(T); return { n: T.name, tipo: k.tipo, pos: K.puesto(T, yo), de: T.teams.length, champ: T.champion, cn: C.clubName(T.champion) }; });
-    c.hist.push(Object.assign({ t: K.nomTemp(), club: yo, cn: C.clubName(yo), tor, camp: K.torneos().filter(T => T.comp).map(T => [T.name, C.clubName(T.champion), T.champion]) }, C.deep(c.act)));
+    c.hist.push(K.anuario());
     const sig = K.clasificados(), mio = C.deep((s.coaches || {})[yo] || null), liga = K.ligaDe(yo); C.hold = { coins: 0 }; let log;
     try { log = Tn.sysClose(s); s.comps.forEach(k => { if (sig[k.id] && sig[k.id].length > 1) k.teams = sig[k.id]; else if (k.deLigas) { const L = [...new Set(k.deLigas.flatMap(i => (s.comps.find(x => x.id === i) || { teams: [] }).teams))]; if (L.length > 1) k.teams = L; } }); if (mio) s.coaches[yo] = mio; }
     finally { C.hold = era; }
