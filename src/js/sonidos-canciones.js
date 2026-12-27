@@ -30,7 +30,7 @@
     C.modal(`<h3>🔊 Sonidos del partido${C.xBtn}</h3>
       <label>Volumen de la música: <b id="v1">${Math.round(s.music * 100)}%</b></label><input type="range" min="0" max="100" value="${Math.round(s.music * 100)}" data-i="vol-m">
       <label>Volumen del ambiente y la hinchada: <b id="v2">${Math.round(s.amb * 100)}%</b></label><input type="range" min="0" max="100" value="${Math.round(s.amb * 100)}" data-i="vol-a">
-      ${C.sndRows()}
+      ${C.genRows()}${C.sndRows()}
       <label class="it"><input type="checkbox" data-c="cfg-b" data-k="noLineup" ${s.lineups === false ? 'checked' : ''}> Ocultar alineaciones iniciales</label><label class="it"><input type="checkbox" data-c="cfg-b" data-k="noRate" ${s.rate === false ? 'checked' : ''}> Ocultar calificaciones al terminar</label>
       <div class="row" style="margin-top:10px"><span class="sp"></span><button class="pri" data-a="close">Listo</button></div>`);
   };
@@ -66,7 +66,13 @@
   const kb = n => !n ? '—' : n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
   const ownerOf = id => id === 'gen' ? { id: 'gen', gen: 1, name: 'Sonidos generales', aud: set().gaud = set().gaud || [] } : C.club(id);
   /** Audios que pueden sonar para un club contra un rival; si el club no tiene propios de ese tipo, los generales */
-  const pool = (c, rv, k) => { const ok = a => a.k === k && (!a.vs || a.vs === (rv && rv.id)), own = ((c && c.aud) || []).filter(ok); return own.length ? { L: own, own: 1 } : { L: (set().gaud || []).filter(ok), own: 0 }; };
+  const pool = C.audPool = (c, rv, k) => { const ok = a => a.k === k && (!a.vs || a.vs === (rv && rv.id)), own = ((c && c.aud) || []).filter(ok); if (own.length) return { L: own, own: 1 }; const L = (set().gaud || []).filter(ok); return { L: L.length ? L : genOff() ? [] : C.GENERICOS.filter(ok), own: 0 }; };
+  /** Audios que trae el juego: { id, k: 'goal' | 'crowd', src: archivo en assets, n, autor, lic }. Suenan si el club y los sonidos generales no tienen de ese tipo. Mientras no haya ninguno, sus controles no se muestran */
+  C.GENERICOS = [];
+  const genOff = () => !!set().genOff, genVol = () => C.clamp(Number.isFinite(set().genVol) ? set().genVol : 1, 0, 1), fuerza = a => a && a.src ? genVol() : 1;
+  C.genRows = () => !C.GENERICOS.length ? '' : `<div class="gen-s"><label class="it"><input type="checkbox" data-c="gen-on" ${genOff() ? '' : 'checked'}> Sonidos genéricos: grito de gol y ambiente para los clubes sin audios propios</label><label>Volumen de los genéricos: <b class="v-ge">${Math.round(genVol() * 100)}%</b></label><input type="range" min="0" max="100" value="${Math.round(genVol() * 100)}" data-i="gen-v" aria-label="Volumen de los sonidos genéricos" ${genOff() ? 'disabled' : ''}><p class="mut sm-t">${C.GENERICOS.map(a => `${esc(a.n)}, de ${esc(a.autor)} (${esc(a.lic)})`).join('. ')}.</p></div>`;
+  I['gen-on'] = el => { if (el.checked) delete set().genOff; else set().genOff = true; C.save(); const r = el.closest('.gen-s').querySelector('[type=range]'); r.disabled = !el.checked; if (P.on) { C.Snd.ambient(false); C.Snd.ambient(true); } };
+  I['gen-v'] = el => { set().genVol = +el.value / 100; el.closest('.gen-s').querySelector('.v-ge').textContent = el.value + '%'; C.save(); C.songVol(); };
 
   /* ---- vista previa (WebAudio, con los mismos fundidos que en el partido) ---- */
   let PV = null;
@@ -81,7 +87,7 @@
 
   /* ---- reproductor del partido ---- */
   const P = { on: false, tok: 0, voices: [], goal: null, els: {}, iv: null };
-  const elOf = async a => { if (P.els[a.id]) return P.els[a.id]; const b = await C.songGet(arch(a)); if (!b || !P.on) return null; if (P.els[a.id]) return P.els[a.id]; const el = new Audio(URL.createObjectURL(b)); el.preload = 'auto'; return (P.els[a.id] = el); };
+  const elOf = async a => { if (P.els[a.id]) return P.els[a.id]; if (a.src) { const el = new Audio(a.src); el.preload = 'auto'; return (P.els[a.id] = el); } const b = await C.songGet(arch(a)); if (!b || !P.on) return null; if (P.els[a.id]) return P.els[a.id]; const el = new Audio(URL.createObjectURL(b)); el.preload = 'auto'; return (P.els[a.id] = el); };
   /** Clima de la tribuna según el partido: 0 es lo normal; sube con clásicos, finales, cancha llena, finales parejos y goles recientes, y baja con goleadas o estadio vacío */
   C.crowdHeat = (m, gol) => { if (!m || !m.sc) return 0; const c = m.ctx || {}, a = m.att || {}, d = Math.abs(m.sc.h - m.sc.a), t = m.mm || 0;
     return C.clamp(-0.1 + Math.min(c.classic || 0, 5) * 0.06 + (c.final ? 0.25 : c.decider ? 0.15 : 0) + (a.cap > 0 ? (a.tot / a.cap - 0.6) * 0.4 : 0) + (t > 75 && d <= 1 ? 0.25 : 0) - (d >= 3 ? 0.25 : 0) + (gol ? 0.35 : 0), -0.45, 0.8); };
@@ -94,14 +100,14 @@
     const a = v.L[Math.floor(Math.random() * v.L.length)], el = await elOf(a); if (tok !== P.tok || !P.on || !el) return;
     if (v.el && v.el !== el) v.el.pause();
     if (el.ended || (dur(el) && el.currentTime >= dur(el) - 0.05)) el.currentTime = 0;
-    v.el = el; v.t0 = performance.now(); el.volume = 0; el.onended = () => { if (v.el === el) voicePlay(v); };
+    v.el = el; v.a = a; v.t0 = performance.now(); el.volume = 0; el.onended = () => { if (v.el === el) voicePlay(v); };
     el.play().catch(() => { });
   };
   const tick = () => {
     const b = vol0(), now = performance.now(), duck = P.goal && !P.goal.paused ? DUCK : 1;
     P.voices.forEach(v => { const el = v.el; if (!el || el.paused) return; const d = dur(el), fi = Math.min(FIN, (d || 9) / 3), fo = d ? Math.min(FOUT, d / 3) : 1;
-      el.volume = C.clamp(b * v.g * duck * Math.min(1, (now - v.t0) / 1000 / fi, d ? (d - el.currentTime) / fo : 1), 0, 1); });
-    const g = P.goal; if (g && !g.paused) { const d = dur(g), fo = d ? Math.min(GOUT, d / 3) : 1; g.volume = C.clamp(b * (d ? Math.min(1, (d - g.currentTime) / fo) : 1), 0, 1); }
+      el.volume = C.clamp(b * v.g * fuerza(v.a) * duck * Math.min(1, (now - v.t0) / 1000 / fi, d ? (d - el.currentTime) / fo : 1), 0, 1); });
+    const g = P.goal; if (g && !g.paused) { const d = dur(g), fo = d ? Math.min(GOUT, d / 3) : 1; g.volume = C.clamp(b * fuerza(P.ga) * (d ? Math.min(1, (d - g.currentTime) / fo) : 1), 0, 1); }
   };
   const stopAll = () => { P.on = false; P.tok++; clearInterval(P.iv); P.iv = null; Object.values(P.els).forEach(el => { el.onended = null; el.pause(); URL.revokeObjectURL(el.src); }); P.els = {}; P.voices = []; P.goal = null; };
   C.songStop = stopAll; C.songVol = tick;
@@ -123,10 +129,10 @@
       if (set().goalShout) C.Snd.shout();
       const m = C.mc && C.mc.m, mu = set().mu || {}; if (!P.on || !m || mu.goal || set().muteAmb) return;
       const L = pool(m.T[s].club, m.T[s === 'h' ? 'a' : 'h'].club, 'goal').L; if (!L.length) return;
-      const tok = P.tok, el = await elOf(L[Math.floor(Math.random() * L.length)]); if (tok !== P.tok || !el) return;
+      const tok = P.tok, a = L[Math.floor(Math.random() * L.length)], el = await elOf(a); if (tok !== P.tok || !el) return;
       if (P.goal && P.goal !== el) P.goal.pause();
       const back = () => { if (P.goal === el) P.goal = null; };
-      P.goal = el; el.currentTime = 0; el.volume = vol0(); el.onended = back; el.play().catch(back);
+      P.goal = el; P.ga = a; el.currentTime = 0; el.volume = vol0() * fuerza(a); el.onended = back; el.play().catch(back);
     },
     cutGoal: () => { const g = P.goal; if (!g) return; P.goal = null; g.pause(); }
   };

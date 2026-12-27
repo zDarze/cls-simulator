@@ -74,7 +74,7 @@
 
   /* ================= Tabla ================= */
   const forms = new WeakMap();
-  const formOf = (T, stages) => { const c = forms.get(T), k = T.played + '|' + stages.map(s => s.id).join(); if (c && c.k === k) return c.F; const F = Tn.formMap(stages); forms.set(T, { k, F }); return F; };
+  const formOf = (T, stages) => { if (stages.some(s => s.viva)) return Tn.formMap(stages); const c = forms.get(T), k = T.played + '|' + (T.intv || []).length + '|' + stages.map(s => s.id).join(); if (c && c.k === k) return c.F; const F = Tn.formMap(stages); forms.set(T, { k, F }); return F; };
   /** Título, zonas y últimos resultados de una tabla */
   const tableInfo = (T, st, rows, o) => {
     const ix = st.type === 'groups' && o.key !== 'x' && rows[0] ? st.groups.findIndex(g => g.teams.includes(rows[0].id)) : -1, title = o.title || (o.key === 'an' ? 'Tabla anual' : o.key === 'x' ? `Mejores ${Tn.advOf(T, st).advFirst + 1}.os` : ix >= 0 ? st.groups[ix].name : st.name === 'Liga' ? 'Temporada regular' : st.name);

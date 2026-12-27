@@ -69,6 +69,13 @@
   const cuts = s => { const m = meta(s), sl = s.year || s.season; if (!m.cut || m.cut.s !== sl) { const o = Object.values(s.sq || {}).flatMap(q => (q.players || []).map(p => p.ovr)).sort((a, b) => a - b); m.cut = { s: sl, a: o.length ? o[Math.floor(o.length * 0.85)] : mean(s) + 5, b: o.length ? o[Math.floor(o.length * 0.97)] : mean(s) + 12 }; } return m.cut; };
   const ovrK = (s, o) => { const c = cuts(s); return o >= c.b ? 3 : o >= c.a ? 2 : 1; };
   const RULES = [
+    [/^Gala de la temporada: (.+?) \((.+)\) es el mejor jugador\.$/, (m, n, s, x) => { n.k = 'comp'; n.im = 3; n.h = pick([`${m[1]}, el mejor jugador de la temporada`, `La gala tiene dueño: ${m[1]}`, `Noche de gala para ${m[1]}, de ${m[2]}`]); n.d = n.txt; if (x && x.p) n.pp = { n: x.p.name, pid: x.p.id, cid: x.cid }; }],
+    [/^Los otros premios de la gala: (.+)$/, (m, n) => { n.k = 'comp'; n.im = 2; n.h = pick(['Los otros premios de la gala', 'Todos los premiados de la temporada']); n.d = cap(m[1]); }],
+    [/^Tribunal de (.+?): le quitan (\d+) puntos? a (.+?)\. Motivo: /, (m, n) => { n.k = 'inst'; n.im = 3; n.h = pick([`Le quitan ${m[2]} ${m[2] === '1' ? 'punto' : 'puntos'} a ${m[3]}`, `Golpe del Tribunal a ${m[3]}: ${m[2]} ${m[2] === '1' ? 'punto' : 'puntos'} menos`]); n.d = n.txt; }],
+    [/^Tribunal de (.+?): le devuelven (\d+) puntos? a (.+?)\. Motivo: /, (m, n) => { n.k = 'inst'; n.im = 3; n.h = pick([`${m[3]} recupera ${m[2]} ${m[2] === '1' ? 'punto' : 'puntos'}`, `El Tribunal le da la razón a ${m[3]}`]); n.d = n.txt; }],
+    [/^Tribunal de (.+?): .+ pasa a ser /, (m, n) => { n.k = 'inst'; n.im = 3; n.h = pick([`Cambia un resultado en ${m[1]}`, `El Tribunal de ${m[1]} corrigió un partido ya jugado`]); n.d = n.txt; }],
+    [/^Tribunal de (.+?): (.+), por escritorio\./, (m, n) => { n.k = 'inst'; n.im = 3; n.h = pick([`${m[2]}, por escritorio`, `Un partido de ${m[1]} se definió en los escritorios`]); n.d = n.txt; }],
+    [/^Tribunal de (.+?): (.+?) contra (.+?) pasa de /, (m, n) => { n.k = 'inst'; n.im = 2; n.h = pick([`Reprograman ${m[2]} contra ${m[3]}`, `${m[2]} contra ${m[3]} cambia de fecha`]); n.d = n.txt; }],
     [/^(.+?): (.+?) es el campeón/, (m, n) => { n.k = 'comp'; n.im = 3; }],
     [/^Clásico en (.+?): (.+?) (\d+)-(\d+) (.+?)\.$/, (m, n) => { n.k = 'comp'; n.im = Math.abs(m[3] - m[4]) >= 3 ? 2 : 1; const w = +m[3] > +m[4] ? m[2] : +m[4] > +m[3] ? m[5] : null; n.h = w ? pick([`${w} se queda con el clásico`, `El clásico es de ${w}`, `${w} gana el clásico (${m[3]}-${m[4]})`]) : pick([`Clásico sin ganador: ${m[2]} ${m[3]}-${m[4]} ${m[5]}`, `Empate en el clásico de ${m[1]}`]); n.d = n.txt; }],
     [/^Goleada en (.+?): (.+?) (\d+)-(\d+) (.+?)\.$/, (m, n) => { n.k = 'rend'; const df = Math.abs(m[3] - m[4]), w = +m[3] > +m[4] ? m[2] : m[5]; n.im = df >= 6 ? 2 : 1; n.h = df >= 6 ? pick([`Goleada histórica de ${w}`, `Paliza de ${w}: ${m[3]}-${m[4]}`]) : pick([`${w} golea en ${m[1]}`, `Festival de goles de ${w}`]); n.d = n.txt; }],
@@ -105,7 +112,7 @@
     [/patrocinar|renueva con|firma con/, (m, n) => { n.k = 'inst'; n.im = 1; }],
     [/estadio/i, (m, n) => { n.k = n.k || 'inst'; }]
   ];
-  const BYIC = { '💱': 'mkt', '👀': 'mkt', '💸': 'mkt', '🛬': 'mkt', '🛫': 'mkt', '🆓': 'mkt', '📤': 'mkt', '🧲': 'mkt', '🧒': 'can', '🏆': 'comp', '🔁': 'comp', '🎟️': 'comp', '🔥': 'comp', '💥': 'rend', '🌒': 'rend', '🏛️': 'inst', '🤝': 'inst', '🏷️': 'inst', '🏚️': 'inst', '👔': 'inst', '🩹': 'otr', '🟥': 'otr', '🦷': 'otr', '👴': 'otr' };
+  const BYIC = { '🎖️': 'comp', '⚖️': 'inst', '💱': 'mkt', '👀': 'mkt', '💸': 'mkt', '🛬': 'mkt', '🛫': 'mkt', '🆓': 'mkt', '📤': 'mkt', '🧲': 'mkt', '🧒': 'can', '🏆': 'comp', '🔁': 'comp', '🎟️': 'comp', '🔥': 'comp', '💥': 'rend', '🌒': 'rend', '🏛️': 'inst', '🤝': 'inst', '🏷️': 'inst', '🏚️': 'inst', '👔': 'inst', '🩹': 'otr', '🟥': 'otr', '🦷': 'otr', '👴': 'otr' };
   /** Completa una noticia: categoría, importancia, clubes, titular y momento de la temporada */
   const enrich = (s, n, x) => {
     if (!n.c) n.c = clubsIn(n.txt + ' ' + (n.h || '')); if (n.k) return n;
@@ -188,7 +195,7 @@
     ${n.k === 'decl' ? `<blockquote class="nw-q">${esc(n.txt)}</blockquote>${sp(n)}` : n.h && (lead || n.d || C.db.set.inf === 'd') ? `<p class="nw-d">${lnk(n, esc(n.d || n.txt))}</p>` : ''}
     <div class="nw-meta">${ids.map(id => `<button class="nw-cr" data-a="nw-club" data-id="${id}" title="${esc(cn(id))}" aria-label="Ver ${esc(cn(id))}">${crestBy(id, lead ? 26 : 20)}</button>`).join('')}<time>${lab(n, !lead)}</time>${n.pp && n.pp.pid && n.k !== 'decl' ? `<button class="nw-pl" data-a="nw-pl" data-cid="${n.pp.cid}" data-pid="${n.pp.pid}">${esc(sur(n.pp.n))} ›</button>` : ''}</div></article>`; };
   const row = n => `<li class="nw-r k-${n.k}"><span class="nw-i" aria-hidden="true">${n.k === 'decl' ? '🎙️' : esc(n.t || CAT[n.k][1])}</span><div class="nw-x"><b>${lnk(n, esc(n.h || n.txt))}</b>${n.k === 'decl' ? `<p class="nw-rq">“${esc(n.txt)}” <span>— ${esc(n.sp ? n.sp.n : '')}</span></p>` : n.h && (n.d || C.db.set.inf === 'd') ? `<p>${lnk(n, esc(n.d || n.txt))}</p>` : ''}</div><div class="nw-rm">${tag(n)}<time>${esc(n.w || lab(n))}</time></div></li>`;
-  /** Las destacadas: lo más importante y reciente, sin repetir club ni tipo de noticia de más */
+  C.newsRow = row; C.newsReady = s => ready(s);
   /** Las destacadas: lo más importante de esta temporada y la anterior (si no alcanza, de antes), sin repetir club y tipo; la principal es la de más peso */
   const PRI = { comp: 0.6, rend: 0.3, inst: 0.2, can: 0.1, mkt: 0, otr: -0.2, decl: -0.4 }, CAP = { mkt: 3, decl: 2, otr: 1 };
   const featured = (L, cur) => {

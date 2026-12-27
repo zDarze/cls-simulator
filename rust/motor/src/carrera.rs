@@ -5,7 +5,7 @@ use crate::{arr, g, k, obj, s};
 fn rint(a: f64, b: f64) -> f64 { rnd().int(a, b) }
 /// Juvenil del club a la altura de su plantel, con margen para crecer
 pub fn de_casa(y: &V, id: &V, pos: &V, m: f64) -> V {
-    let l: Vec<V> = g!((plantel_de(y, id)).players).columnas([(k!("nat"), None)]).into_iter().map(|[n]| n).filter(|n| *n != "XX").collect(); let nat: V = if l.is_empty() { "AR".into() } else { rnd().uno(&l).clone() }; let kq = k_ajuste(g!((aj()).youthQ)) - 1.0; let o = entre(red(m - rint(4.0, 11.0) + kq * 3.0), 15.0, 88.0); let t = V::N(tam(&tamanos(y, false), id)).no(0.5);
+    let nat = nat_cantera(y, || { let l: Vec<V> = g!((plantel_de(y, id)).players).columnas([(k!("nat"), None)]).into_iter().map(|[n]| n).filter(|n| *n != "XX").collect(); if l.is_empty() { "AR".into() } else { rnd().uno(&l).clone() } }); let kq = k_ajuste(g!((aj()).youthQ)) - 1.0; let o = entre(red(m - rint(4.0, 11.0) + kq * 3.0), 15.0, 88.0); let t = V::N(tam(&tamanos(y, false), id)).no(0.5);
     let n = nombre(&nat, rnd()); let e = rint(17.0, 20.0); let pot = entre(o + rint(5.0, 12.0 + red(t * 4.0)) + red(kq * 5.0), o, 94.0); jugador(obj! { name: n, age: e, nat: nat, pos: pos, ovr: o, pot: pot, ctr: 3 })
 }
 fn corre(y: &V, id: &V, v: f64) { if !club(id).t() { return; } let q = plantel_de(y, id); let d = red(v) - media(&q); if d == 0.0 { return; } for p in g!(q.players).lista() { let o = entre(g!(p.ovr).n() + d, 1.0, 99.0); s!(p.ovr = o); let x = g!(p.pot); if x.hay() && x.n() < o { s!(p.pot = o); } } }
@@ -31,7 +31,7 @@ pub fn carreras(y: &V, d: &V) {
             let o = g!(p.ovr).n(); let x = dp.get(&g!(p.id)); let viejo = edad_vet(p); let e = mn(45.0, g!(p.age).n() + 1.0); s!(p.age = e); let mut v = o; let mut subio = 0.0;
             if g!(p.nat) != "XX" { if e < 28.0 { subio = crece(p); v += subio; } if e > viejo { v -= mn(5.0, 1.0 + ((e - viejo - 1.0) / 2.0).floor() + if r.si(0.4) { 1.0 } else { 0.0 }); } }
             let mut z = equipo; if x.t() && q != 0.0 { z += entre((g!(x.rt).n() - dm.get(&g!(x.pos)).n()) / 0.3, -1.8, 1.8) * mn(1.0, g!(x.pj).n() / 20.0) * 0.75 * kk; } if q != 0.0 { z += r.norm() * 0.4; }
-            if z > 0.0 { if v >= 88.0 { z *= 0.5; } if e >= viejo { z *= 0.4; } if subio != 0.0 { z *= 0.4; } } else if gema(p) { z *= 0.3; } let st = z.floor() + if r.si(z - z.floor()) { 1.0 } else { 0.0 }; v = entre(v + entre(st, -4.0, 4.0), 1.0, 99.0); s!(p.ovr = v); if potencial(p) < v { s!(p.pot = v); } if v != o { movs.push(Mov { id: id.clone(), p: obj! { id: id, n: g!(p.name), nat: g!(p.nat), pos: g!(p.pos), o: o, v: v }, o, v }); }
+            if z > 0.0 { if v >= 88.0 { z *= 0.5; } if e >= viejo { z *= 0.4; } if subio != 0.0 { z *= 0.4; } } else if gema(p) { z *= 0.3; } let st = z.floor() + if r.si(z - z.floor()) { 1.0 } else { 0.0 }; v = entre(v + entre(st, -4.0, 4.0), 1.0, 99.0); s!(p.ovr = v); if potencial(p) < v { s!(p.pot = v); } if v != o { movs.push(Mov { id: id.clone(), p: obj! { id: id, pid: g!(p.id), n: g!(p.name), nat: g!(p.nat), pos: g!(p.pos), o: o, v: v }, o, v }); }
         }
         // nadie juega para siempre
         for p in &l { if g!(p.nat) == "XX" { continue; } let (e, ev) = (g!(p.age).n(), edad_vet(p)); if e <= ev + 4.0 && !(e > ev + 1.0 && g!(p.ovr).n() < m - 14.0) { continue; } let j = reemplazo_cantera(y, id, p).o(U); let j = if j.t() { j } else { de_casa(y, id, &g!(p.pos), m) }; reemplaza(&pl, p, &j); aviso_retiro(y, id, p, &j); }
@@ -45,7 +45,7 @@ pub fn carreras(y: &V, d: &V) {
 /// Cada 4 temporadas un club chico saca una camada única. No se anuncia en ningún lado: el usuario la tiene que descubrir
 fn camada(y: &V, tm: &Tamano) {
     let ge = y.crea(k!("gems"), || arr![]); let l: Vec<V> = clubes(y).into_iter().filter(|id| tam(tm, id) < 0.5 && !ge.tiene(id)).collect(); if l.is_empty() { return; } let r = rnd(); let id = r.uno(&l).clone(); let q = plantel_de(y, &id); let m = media(&q); let ns: Vec<V> = g!(q.players).columnas([(k!("nat"), None)]).into_iter().map(|[n]| n).filter(|n| *n != "XX").collect(); ge.push(&id); let te = g!(y.season).n(); let u = if r.si(0.5) { "ARQ" } else { "MED" };
-    for pos in ["DEF", "DEF", "MED", "MED", "DEL", "DEL", u] { let w = peor(g!(q.players).filtra(|p| g!(p.pos) == pos && !g!(p.gem).t())); let nat: V = if ns.is_empty() { "AR".into() } else { r.uno(&ns).clone() }; let n = nombre(&nat, r); let j = jugador(obj! { name: n, age: rint(17.0, 19.0), nat: nat, pos: pos, ovr: entre(m + rint(-2.0, 5.0), 30.0, 84.0), pot: rint(84.0, 94.0), ctr: 6, gem: te + rint(4.0, 6.0) }); if w.t() { reemplaza(&q, &w, &j); } else { g!(q.players).push(j); } } arregla(&q);
+    for pos in ["DEF", "DEF", "MED", "MED", "DEL", "DEL", u] { let w = peor(g!(q.players).filtra(|p| g!(p.pos) == pos && !g!(p.gem).t())); let nat = nat_cantera(y, || if ns.is_empty() { "AR".into() } else { r.uno(&ns).clone() }); let n = nombre(&nat, r); let j = jugador(obj! { name: n, age: rint(17.0, 19.0), nat: nat, pos: pos, ovr: entre(m + rint(-2.0, 5.0), 30.0, 84.0), pot: rint(84.0, 94.0), ctr: 6, gem: te + rint(4.0, 6.0) }); if w.t() { reemplaza(&q, &w, &j); } else { g!(q.players).push(j); } } arregla(&q);
 }
 
 /* ---------- Retiros ---------- */
@@ -53,7 +53,7 @@ fn aviso_retiro(y: &V, id: &V, p: &V, j: &V) { noticia(y, format!("{} ({}) se re
 /// Veteranos que quieren dejar el fútbol
 pub fn quieren_retirarse(y: &V) -> Vec<V> { clubes(y).iter().flat_map(|id| g!((plantel_de(y, id)).players).filtra(|p| { if g!(p.nat) == "XX" { return false; } let (e, v) = (g!(p.age).n(), edad_vet(p)); e > v - 1.0 && (g!(p.ovr).n() < 72.0 || e >= v + 3.0) }).into_iter().map(move |p| obj! { id: id, p: p })).collect() }
 /// Retira a un jugador y pone en su lugar a un juvenil de la cantera (o uno nuevo). Sus estadísticas quedan en el historial del sistema
-pub fn retira(y: &V, id: &V, p: &V) { let j = reemplazo_cantera(y, id, p); let j = if j.t() { j } else { let b = rint(-2.0, 6.0); suplente(&g!(p.nat), &g!(p.pos), g!(p.ovr).n(), b) }; reemplaza(&plantel_de(y, id), p, &j); aviso_retiro(y, id, p, &j); }
+pub fn retira(y: &V, id: &V, p: &V) { let j = reemplazo_cantera(y, id, p); let j = if j.t() { j } else { let b = rint(-2.0, 6.0); suplente(&nat_cantera(y, || g!(p.nat)), &g!(p.pos), g!(p.ovr).n(), b) }; reemplaza(&plantel_de(y, id), p, &j); aviso_retiro(y, id, p, &j); }
 
 /* ---------- Técnicos, préstamos y refuerzos del cierre ---------- */
 pub fn cierre_tecnicos(y: &V) {

@@ -67,7 +67,7 @@
   // Nombre|Apodo|SIG|colores|Estadio|Ciudad|Capacidad|Media|[entorno s/t/r/c/p]
   const LEAGUES = [
     {
-      id: 'arg', name: 'Liga Argentina', icon: '🇦🇷', tag: 'Primera División', env: 'templado', styles: [{ id: 'rio', nats: ['AR', 'AR', 'AR', 'AR', 'UY', 'PY'] }, { id: 'co' }, { id: 'br' }],
+      id: 'arg', name: 'Liga Argentina', icon: '🇦🇷', tag: 'Primera División', env: 'templado', pais: 'AR', loc: 95, styles: [{ id: 'rio', nats: ['AR', 'AR', 'AR', 'AR', 'UY', 'PY'] }, { id: 'co' }, { id: 'br' }],
       rivals: 'RIV-BOC-5,RAC-IND-5,SLO-HUR-4,EST-GLP-5,NOB-ROS-5,COL-UNI-5,TAL-BEL-5,LAN-BAN-4,BOC-SLO-4,BOC-IND-3,RIV-IND-3,BOC-RAC-3,RIV-RAC-3,RIV-SLO-3,VEL-ARG-2,HUR-ARG-3',
       clubs: `River Plate|Millonario|RIV|w,r|Estadio Más Monumental|Buenos Aires|85018|84
 Boca Juniors|Xeneize|BOC|b,gd|La Bombonera|Buenos Aires|54000|84
@@ -99,7 +99,7 @@ Barracas Central|El Guapo|BAR|r,w|Claudio Tapia|Buenos Aires|4000|62
 Independiente Rivadavia|La Lepra Mendocina|IRI|b,w|Bautista Gargantini|Mendoza|24000|66|s`
     },
     {
-      id: 'bra', name: 'Brasileirao', icon: '🇧🇷', tag: 'Série A', env: 'tropical', styles: [{ id: 'br' }, { id: 'br' }, { id: 'rio' }, { id: 'pt' }],
+      id: 'bra', name: 'Brasileirao', icon: '🇧🇷', tag: 'Série A', env: 'tropical', pais: 'BR', loc: 93, styles: [{ id: 'br' }, { id: 'br' }, { id: 'rio' }, { id: 'pt' }],
       rivals: 'FLA-FLU-5,COR-PAL-5,SAO-COR-4,SAO-PAL-4,SAN-COR-4,VAS-FLA-4,GRE-INT-5,CAM-CRU-5,BAH-VIT-5,FLA-BOT-4,FLU-BOT-3,FOR-SPO-2',
       clubs: `Flamengo|Mengão|FLA|r,k|Maracanã|Río de Janeiro|78838|87
 Palmeiras|Verdão|PAL|g,w|Allianz Parque|São Paulo|43713|87
@@ -123,7 +123,7 @@ Mirassol|Leão|MIR|y,g|Maião|Mirassol|15000|62
 Sport Recife|Leão da Ilha|SPO|r,k|Ilha do Retiro|Recife|32000|63`
     },
     {
-      id: 'eng', name: 'Premier League', icon: '🏴', tag: 'Premier League', env: 'templado', styles: [{ id: 'en', nats: ['GB', 'GB', 'GB', 'IE'] }, { id: 'fr' }, { id: 'es' }, { id: 'rio' }, { id: 'br' }, { id: 'pt' }, { id: 'de' }, { id: 'af' }, { id: 'no' }],
+      id: 'eng', name: 'Premier League', icon: '🏴', tag: 'Premier League', env: 'templado', pais: 'GB', loc: 38, styles: [{ id: 'en', nats: ['GB', 'GB', 'GB', 'IE'] }, { id: 'fr' }, { id: 'es' }, { id: 'rio' }, { id: 'br' }, { id: 'pt' }, { id: 'de' }, { id: 'af' }, { id: 'no' }],
       rivals: 'MUN-LIV-5,ARS-TOT-5,MCI-MUN-4,LIV-EVE-5,CHE-TOT-4,NEW-SUN-5,WHU-TOT-4,CRY-BHA-4,ARS-CHE-3,LIV-MCI-3,LEE-MUN-4',
       clubs: `Manchester City|Citizens|MCI|lb,w|Etihad Stadium|Mánchester|53400|92
 Arsenal|Gunners|ARS|r,w|Emirates Stadium|Londres|60704|89
@@ -147,7 +147,7 @@ Burnley|Clarets|BUR|n,lb|Turf Moor|Burnley|21944|66
 Sunderland|Black Cats|SUN|r,w|Stadium of Light|Sunderland|49000|66`
     },
     {
-      id: 'esp', name: 'LaLiga', icon: '🇪🇸', tag: 'Primera División', env: 'templado', styles: [{ id: 'es' }, { id: 'es' }, { id: 'es' }, { id: 'rio' }, { id: 'fr' }, { id: 'pt' }, { id: 'br' }, { id: 'co' }],
+      id: 'esp', name: 'LaLiga', icon: '🇪🇸', tag: 'Primera División', env: 'templado', pais: 'ES', loc: 62, styles: [{ id: 'es' }, { id: 'es' }, { id: 'es' }, { id: 'rio' }, { id: 'fr' }, { id: 'pt' }, { id: 'br' }, { id: 'co' }],
       rivals: 'RMA-BAR-5,ATM-RMA-4,BET-SEV-5,ATH-RSO-4,VAL-LEV-4,ESP-BAR-4,RAY-GET-3,ATM-BAR-3,VIL-VAL-3',
       clubs: `Real Madrid|Los Blancos|RMA|w,gd|Santiago Bernabéu|Madrid|83186|93|c
 Barcelona|Culés|BAR|n,b|Spotify Camp Nou|Barcelona|99354|91
@@ -171,7 +171,7 @@ Elche|Franjiverdes|ELC|w,g|Martínez Valero|Elche|31388|65|s
 Levante|Granotas|LEV|r,b|Ciutat de València|Valencia|26354|65|s`
     },
     {
-      id: 'ita', name: 'Serie A', icon: '🇮🇹', tag: 'Serie A', env: 'templado', styles: [{ id: 'it' }, { id: 'it' }, { id: 'it' }, { id: 'rio' }, { id: 'fr' }, { id: 'af' }, { id: 'no' }, { id: 'br' }],
+      id: 'ita', name: 'Serie A', icon: '🇮🇹', tag: 'Serie A', env: 'templado', pais: 'IT', loc: 42, styles: [{ id: 'it' }, { id: 'it' }, { id: 'it' }, { id: 'rio' }, { id: 'fr' }, { id: 'af' }, { id: 'no' }, { id: 'br' }],
       rivals: 'INT-MIL-5,JUV-TOR-4,JUV-INT-4,ROM-LAZ-5,NAP-JUV-3,FIO-JUV-4,BOL-FIO-3',
       clubs: `Inter|Nerazzurri|INT|b,k|San Siro|Milán|75923|86
 Milan|Rossoneri|MIL|r,k|San Siro|Milán|75923|83
@@ -195,7 +195,7 @@ Cremonese|Grigiorossi|CRE|r,k|Giovanni Zini|Cremona|16003|62
 Pisa|Nerazzurri|PIS|b,k|Arena Garibaldi|Pisa|14000|62`
     },
     {
-      id: 'ger', name: 'Bundesliga', icon: '🇩🇪', tag: 'Bundesliga', env: 'continental', styles: [{ id: 'de' }, { id: 'de' }, { id: 'de' }, { id: 'fr' }, { id: 'jp' }, { id: 'af' }, { id: 'us' }, { id: 'no' }],
+      id: 'ger', name: 'Bundesliga', icon: '🇩🇪', tag: 'Bundesliga', env: 'continental', pais: 'DE', loc: 52, styles: [{ id: 'de' }, { id: 'de' }, { id: 'de' }, { id: 'fr' }, { id: 'jp' }, { id: 'af' }, { id: 'us' }, { id: 'no' }],
       rivals: 'BMG-KOE-5,HSV-STP-5,BVB-FCB-4,SVW-HSV-4,B04-KOE-3,VFB-FCB-3',
       clubs: `Bayern München|Die Roten|FCB|r,w|Allianz Arena|Múnich|75024|91
 Bayer Leverkusen|Die Werkself|B04|r,k|BayArena|Leverkusen|30210|86
@@ -217,7 +217,7 @@ Heidenheim|Die Schnösel|FCH|r,b|Voith-Arena|Heidenheim|15000|65
 Hamburger SV|Die Rothosen|HSV|b,w|Volksparkstadion|Hamburgo|57000|67`
     },
     {
-      id: 'fra', name: 'Ligue 1', icon: '🇫🇷', tag: 'Ligue 1', env: 'templado', styles: [{ id: 'fr' }, { id: 'fr' }, { id: 'fr' }, { id: 'af' }, { id: 'pt' }, { id: 'br' }, { id: 'ar' }],
+      id: 'fra', name: 'Ligue 1', icon: '🇫🇷', tag: 'Ligue 1', env: 'templado', pais: 'FR', loc: 52, styles: [{ id: 'fr' }, { id: 'fr' }, { id: 'fr' }, { id: 'af' }, { id: 'pt' }, { id: 'br' }, { id: 'ar' }],
       rivals: 'PSG-OM-5,OL-ASSE-5,LIL-RCL-5,NIC-ASM-4,FCN-SRFC-4,OL-OM-4,PSG-OL-3',
       clubs: `Paris Saint-Germain|Les Parisiens|PSG|db,r|Parc des Princes|París|47929|88
 Olympique de Marsella|Les Phocéens|OM|lb,w|Vélodrome|Marsella|67394|78
@@ -239,7 +239,7 @@ Le Havre|Les Ciel et Marine|HAC|lb,db|Stade Océane|Le Havre|25178|61
 Saint-Étienne|Les Verts|ASSE|g,w|Geoffroy-Guichard|Saint-Étienne|41965|64`
     },
     {
-      id: 'uru', name: 'Campeonato Uruguayo', icon: '🇺🇾', tag: 'Primera División', env: 'templado', styles: [{ id: 'rio', nats: ['UY', 'UY', 'UY', 'UY', 'AR', 'PY'] }, { id: 'co' }, { id: 'br' }],
+      id: 'uru', name: 'Campeonato Uruguayo', icon: '🇺🇾', tag: 'Primera División', env: 'templado', pais: 'UY', loc: 92, styles: [{ id: 'rio', nats: ['UY', 'UY', 'UY', 'UY', 'AR', 'PY'] }, { id: 'co' }, { id: 'br' }],
       rivals: 'PEN-NAC-5,DEF-DAN-3,PEN-DEF-3,NAC-DEF-3,MVW-CER-2,NAC-DAN-3,PEN-DAN-3',
       clubs: `Peñarol|Carboneros|PEN|y,k|Campeón del Siglo|Montevideo|40000|76
 Nacional|Bolsilludos|NAC|w,b|Gran Parque Central|Montevideo|34000|76
@@ -260,6 +260,20 @@ Juventud|Pedrenses|JUV|b,w|Parque Artigas|Las Piedras|8000|55`
     }
   ];
   C.LEAGUES = LEAGUES;
+  /* ---------- De qué países salen los canteranos ---------- */
+  /** Porcentajes propuestos según el país de la liga. Los países que no están acá arrancan con todos los canteranos propios */
+  const CANTERAS = {
+    AR: { AR: 94, PY: 2, UY: 2, CO: 1, BO: 1 }, UY: { UY: 94, AR: 5, PY: 1 }, PY: { PY: 94, AR: 5, UY: 1 }, CL: { CL: 94, AR: 3, VE: 2, CO: 1 }, BR: { BR: 98, PY: 1, CO: 1 }, CO: { CO: 97, VE: 3 }, MX: { MX: 96, US: 3, CO: 1 }, US: { US: 88, MX: 6, CA: 6 },
+    ES: { ES: 88, MA: 4, AR: 3, CO: 3, SN: 2 }, PT: { PT: 88, BR: 8, SN: 4 }, FR: { FR: 88, SN: 3, CI: 3, ML: 3, MA: 3 }, GB: { GB: 88, IE: 6, NG: 3, FR: 3 }, IT: { IT: 88, SN: 4, NG: 4, AR: 4 }, DE: { DE: 88, TR: 5, AT: 4, CH: 3 }, NL: { NL: 88, BE: 6, MA: 6 }, BE: { BE: 88, FR: 6, MA: 6 }
+  };
+  C.canteraDe = pais => Object.assign({}, CANTERAS[pais] || { [pais]: 100 });
+  /** Porcentajes como lista de nacionalidades repetidas, que es lo que entiende el generador de planteles */
+  C.natsDe = w => { const t = Object.values(w).reduce((a, b) => a + b, 0) || 1; return Object.entries(w).flatMap(([k, v]) => Array(Math.round(v / t * 400)).fill(k)); };
+  /* Plantillas: `loc` es el porcentaje de jugadores formados en el país (sale de su cantera). El resto llega de las estéticas de la liga */
+  LEAGUES.forEach(L => {
+    const w = {}, mas = (o, k) => { const t = Object.values(o).reduce((a, b) => a + b, 0); Object.entries(o).forEach(([n, v]) => { w[n] = (w[n] || 0) + v / t * k; }); }, af = {};
+    L.styles.forEach(s => { const N = (s.nats || C.NAME_STYLES[s.id].nats).filter(n => n !== L.pais); N.forEach(n => { af[n] = (af[n] || 0) + 1 / N.length; }); }); mas(C.canteraDe(L.pais), L.loc); mas(af, 100 - L.loc); L.styles = [{ nats: C.natsDe(w) }];
+  });
   const parseClubs = L => L.clubs.split('\n').map(l => { const f = l.split('|'); return { name: f[0], nick: f[1], abbr: f[2], colors: f[3].split(',').map(k => COL[k] || '#888'), stadium: f[4], city: f[5], cap: +f[6], media: +f[7], env: ({ s: 'seco', t: 'templado', r: 'tropical', c: 'continental', p: 'polar' })[f[8]] || L.env }; });
   C.leagueClubs = L => L._p || (L._p = parseClubs(L));
   /** Todos los estadios de las plantillas (para elegir en partidos aunque no estén importadas) */

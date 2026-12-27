@@ -59,6 +59,8 @@ pub static TABLA: &[(&str, Fun)] = &[
     ("budget", |a| presupuesto(&a[0], &a[1]).into()), ("transfer", |a| pase(&a[0], &a[1], &a[2], &a[3], a[4].n(), op(a, 5).t(), &op(a, 6).o("").txt()).into()), ("buyAbroad", |a| compra_exterior(&a[0], &a[1], &a[2], a[3].n())), ("sellAbroad", |a| { vende_exterior(&a[0], &a[1], &a[2], a[3].n(), &a[4], &a[5]); U }),
     ("offerPrice", |a| precio(&a[0]).into()), ("mktGen", |a| { arma_ofertas(&a[0]); U }), ("mktAuto", |a| { responde(&a[0], &op(a, 1)); U }), ("mktConfirm", |a| confirma(&a[0]).into()),
     // carrera de los jugadores
+    ("admPts", |a| crate::admin::quita(&a[0], &a[1], a[2].n(), &op(a, 3))), ("admRes", |a| crate::admin::escritorio(&a[0], &a[1], a[2].n(), a[3].n(), &op(a, 4))), ("admMove", |a| crate::admin::reprograma(&a[0], &a[1], a[2].i(), &op(a, 3))),
+    ("gala", |a| crate::gala::gala(&a[0])), ("noteOvr", |a| { crate::gala::anota_medias(&a[0]); U }),
     ("careerData", |a| datos(&a[0])), ("careers", |a| { carreras(&a[0], &a[1]); U }), ("retireList", |a| quieren_retirarse(&a[0]).into()), ("retire", |a| { retira(&a[0], &a[1], &a[2]); U }), ("closeStaff", |a| { cierre_tecnicos(&a[0]); U }), ("agePlayer", |a| cumple(&a[0]).into()), ("isVet", |a| veterano(&a[0]).into()), ("vetSwap", |a| renueva_veteranos(&a[0])),
     // temporada completa y sorteos internacionales
     ("promWait", |a| temp::espera_promo(&a[0]).into()), ("seasonStep", |a| temp::paso(&a[0], &a[1])), ("autoSeason", |a| temp::gestiona(&a[0])),

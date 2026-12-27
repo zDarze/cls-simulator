@@ -72,7 +72,7 @@ pub fn ranking_jug(stats: &V, que: &V) -> Vec<V> {
     let mut l: Vec<(f64, f64, usize, String)> = vec![]; let cs = stats.columnas([c(k!("g")), c(k!("a")), c(k!("def")), c(k!("cs")), c(k!("mvp")), c(k!("rt")), c(k!("rn")), c(k!("pos")), c(k!("pa"))]);
     for (i, x) in cs.iter().enumerate() { if (q == 3 && x[7] != "DEF") || ((q == 4 || q == 6) && x[7] != "ARQ") { continue; } let v = match q { 0 => x[0].n(), 1 => x[1].n(), 2 => x[0].n() + x[1].n(), 3 => red(x[2].n() * 10.0) / 10.0, 4 => x[3].n(), 6 => x[8].no(0.0), _ => x[4].n() }; if v > 0.0 { l.push((v, if x[6].t() { x[5].n() / x[6].n() } else { 0.0 }, i, if q == 2 { format!("{}+{}", x[0], x[1]) } else { String::new() })); } }
     ordena(&mut l, |a, b| criterio(&[b.0 - a.0, b.1 - a.1]));
-    l.into_iter().map(|(v, _, i, sub)| { let s = &vs[i]; let o = obj! { n: g!(s.n), c: g!(s.c), pos: &cs[i][7], nat: g!(s.nat), v: v, s: s }; if q == 2 { s!(o.sub = sub); } o }).collect()
+    let ks = stats.claves(); l.into_iter().map(|(v, _, i, sub)| { let s = &vs[i]; let ids = g!(s.pids); let pid: V = if ids.t() { ids.get(0) } else { ks[i].into() }; let o = obj! { n: g!(s.n), c: g!(s.c), pos: &cs[i][7], nat: g!(s.nat), v: v, s: s, pid: pid }; if q == 2 { s!(o.sub = sub); } o }).collect()
 }
 pub fn lideres(t: &V, n: usize) -> V { let o = obj! {}; for q in PEDIDAS { let mut l = ranking_jug(&g!(t.stats), &q.into()); l.truncate(n); o.set(q, l.into()); } o }
 const SUMAS: [&str; 9] = ["g", "a", "mvp", "def", "cs", "pj", "rt", "rn", "pa"];
@@ -104,8 +104,8 @@ pub fn puntajes(t: &V, fases: &V) -> V {
 }
 /// Mejor once del torneo
 pub fn once_ideal(t: &V) -> V {
-    let mut l: Vec<(f64, V, V)> = g!(t.stats).vals().into_iter().filter(|x| g!(x.pj).n() >= 1.0).map(|x| { let pos = g!(x.pos); (g!(x.rt).n() / g!(x.rn).n() + g!(x.g).n() * 0.25 + g!(x.a).n() * 0.15 + g!(x.mvp).n() * 0.2 + if pos == "ARQ" { g!(x.cs).n() * 0.1 } else { 0.0 }, pos, x) }).collect(); ordena(&mut l, |a, b| b.0 - a.0);
-    let o = obj! {}; for (p, n) in [("ARQ", 1), ("DEF", 4), ("MED", 3), ("DEL", 3)] { o.set(p, l.iter().filter(|x| x.1 == p).take(n).map(|x| { let y = obj! { score: x.0 }; y.asigna(&x.2); y }).collect::<Vec<V>>().into()); } o
+    let st = g!(t.stats); let mut l: Vec<(f64, V, V, V)> = st.pares().into_iter().filter(|(_, x)| g!(x.pj).n() >= 1.0).map(|(k, x)| { let ids = g!(x.pids); let pid: V = if ids.t() { ids.get(0) } else { k.into() }; let pos = g!(x.pos); (g!(x.rt).n() / g!(x.rn).n() + g!(x.g).n() * 0.25 + g!(x.a).n() * 0.15 + g!(x.mvp).n() * 0.2 + if pos == "ARQ" { g!(x.cs).n() * 0.1 } else { 0.0 }, pos, x, pid) }).collect(); ordena(&mut l, |a, b| b.0 - a.0);
+    let o = obj! {}; for (p, n) in [("ARQ", 1), ("DEF", 4), ("MED", 3), ("DEL", 3)] { o.set(p, l.iter().filter(|x| x.1 == p).take(n).map(|x| { let y = obj! { score: x.0 }; y.asigna(&x.2); s!(y.pid = &x.3); y }).collect::<Vec<V>>().into()); } o
 }
 /// Suma o descuenta (sg = -1) un partido a los ídolos en actividad de los dos clubes
 pub fn idolos(sm: &V, sg: f64) {

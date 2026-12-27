@@ -6,7 +6,7 @@ use std::collections::{HashMap, HashSet};
 fn rint(a: f64, b: f64) -> f64 { rnd().int(a, b) }
 fn elige<T: Copy>(l: &[T]) -> T { *rnd().uno(l) }
 /// Número fijo que sale de un texto
-fn huella(t: &str) -> f64 { let mut h = 0i32; for c in t.chars() { let mut b = [0u16; 2]; h = h.wrapping_mul(31).wrapping_add(c.encode_utf16(&mut b)[0] as i32); } (h as i64).abs() as f64 }
+pub fn huella(t: &str) -> f64 { let mut h = 0i32; for c in t.chars() { let mut b = [0u16; 2]; h = h.wrapping_mul(31).wrapping_add(c.encode_utf16(&mut b)[0] as i32); } (h as i64).abs() as f64 }
 /// Texto de una cantidad de plata: $1,2 M
 pub fn plata(v: f64) -> String { let a = v.abs(); let s = if v < 0.0 { "-" } else { "" }; if a >= 1e9 { format!("{s}${} MM", fijo(a / 1e9, 2).replace('.', ",")) } else if a >= 1e6 { format!("{s}${} M", fijo(a / 1e6, if a >= 1e8 { 0 } else { 1 }).replace('.', ",")) } else if a >= 1e3 { format!("{s}${} K", num_txt(red(a / 1e3))) } else { format!("{s}${}", num_txt(red(a))) } }
 pub fn por_nivel(l: &[V]) -> Vec<V> { let v: Vec<(V, f64)> = l.iter().map(|p| (p.clone(), g!(p.ovr).n())).collect(); ordenada(&v, |a, b| b.1 - a.1).into_iter().map(|x| x.0).collect() }
@@ -67,11 +67,17 @@ pub fn cantera(c: &V) -> V { c.crea(k!("acad"), || obj! { name: format!("Cantera
 pub fn nivel_cantera(l: f64) -> &'static str { if l <= 3.0 { "Mala" } else if l <= 6.0 { "Básica" } else if l <= 8.0 { "Normal" } else if l <= 10.0 { "Buena" } else if l <= 13.0 { "Excelente" } else { "Élite" } }
 /// Nacionalidades del plantel, sin los extraterrestres
 fn nats(q: &V) -> Vec<V> { g!(q.players).columnas([(k!("nat"), None)]).into_iter().map(|[n]| n).filter(|n| *n != "XX").collect() }
+/// País de un canterano nuevo, según los porcentajes elegidos en el campeonato (`cant`: { país: porcentaje }). Sin porcentajes, nada
+fn de_cupos(y: &V) -> Option<V> { let c = y.sub(k!("cant")); if !c.t() { return None; } let l: Vec<(V, f64)> = c.pares().into_iter().map(|(k, v)| (k.into(), v.n())).filter(|x| x.1 > 0.0).collect(); rnd().de(&l) }
+/// Lo mismo, o la nacionalidad de siempre si el campeonato no eligió porcentajes
+pub fn nat_cantera(y: &V, siempre: impl FnOnce() -> V) -> V { de_cupos(y).unwrap_or_else(siempre) }
+/// Campeonato con porcentajes en el que juega un club. shortcut: si juega en dos con porcentajes distintos vale el primero, porque la cantera es del club y no del campeonato
+fn con_cupos(c: &V) -> V { let id = g!(c.id); g!((db()).systems).lista().into_iter().find(|y| g!(y.cant).t() && clubes(y).contains(&id)).unwrap_or(U) }
 fn una_nat(l: &[V]) -> V { if l.is_empty() { "AR".into() } else { rnd().uno(l).clone() } }
 pub fn juveniles(c: &V, a: &V, n: f64) -> Vec<V> {
-    let (ns, m, mut lv, big) = (nats(c), media(c), g!(a.lv).n(), g!(c.big).n()); let r = rnd(); let kq = k_ajuste(g!((aj()).youthQ)); if kq != 1.0 { lv += (kq - 1.0) * 6.0; if lv == 0.0 { lv = 0.01; } } let mut out = vec![]; // la calidad de Configuración equivale a mover hasta 6 niveles la cantera
+    let y = con_cupos(c); let (ns, m, mut lv, big) = (nats(c), media(c), g!(a.lv).n(), g!(c.big).n()); let r = rnd(); let kq = k_ajuste(g!((aj()).youthQ)); if kq != 1.0 { lv += (kq - 1.0) * 6.0; if lv == 0.0 { lv = 0.01; } } let mut out = vec![]; // la calidad de Configuración equivale a mover hasta 6 niveles la cantera
     for _ in 0..mx(0.0, n) as usize {
-        let nat = una_nat(&ns); let mut e = elige(&[15.0, 16.0, 16.0, 17.0, 17.0, 17.0, 18.0, 18.0, 19.0]); let pos = elige(&["ARQ", "DEF", "DEF", "DEF", "MED", "MED", "MED", "MED", "DEL", "DEL", "DEL"]);
+        let nat = nat_cantera(&y, || una_nat(&ns)); let mut e = elige(&[15.0, 16.0, 16.0, 17.0, 17.0, 17.0, 18.0, 18.0, 19.0]); let pos = elige(&["ARQ", "DEF", "DEF", "DEF", "MED", "MED", "MED", "MED", "DEL", "DEL", "DEL"]);
         let mut pot = sortea_potencial(lv); if pot > m + 12.0 && r.si(0.88 - lv * 0.035) { pot = mx(1.0, m + rint(1.0, 12.0)); } // las joyas muy por encima del nivel del club son raras: cuanto mejor la cantera, menos
         let mut o = red(pot * (0.48 + 0.06 * (e - 15.0)) + lv * 0.8 + rint(-4.0, 4.0)); o = entre(mn(o, pot), 15.0, 80.0); pot = mx(pot, o);
         // en un club grande (grandeza 7 o más) algunos ya llegan listos: 10% con grandeza 7 y hasta 25% con 10

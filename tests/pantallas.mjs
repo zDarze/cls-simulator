@@ -96,6 +96,7 @@ try {
         if (c === 'dione' || c === 'fenix') { await paso(c + ' ruleta', boton('gd-spin') + espera_(2100)); await paso(c + ' sortear todo', boton('gd-all')); await paso(c + ' fixture', boton('gd-ok')); }
         else { await paso(c + ' rivales', boton('sw-next')); await paso(c + ' sortear todo', boton('sw-all')); await paso(c + ' fixture', boton('sw-ok')); }
       }
+      if (!['fuego', 'agua'].includes(c)) { await paso(c + ' fecha en vivo', "C.A['tv-live']();if(!C.tablaFija(C.arg.T,C.arg.T.stages[C.arg.T.si])||!document.querySelector('#mvt table')||document.querySelector('[data-a=mv-tb]'))__err.push('falta la tabla fija')"); await paso(c + ' fecha terminada', "C.$('.mv-w').parentElement._h.A['mv-skip']();" + espera_(1500) + boton('mv-end')); }
       await paso(c + ' jugada', `const T=C.arg.T,Tn=C.Tourn;let g=0;while(!T.done&&g++<2000){const nm=Tn.nextMatch(T);if(!nm)break;if(T.intl.t!=='agua'&&!T.venue&&C.askVenue)T.venue=null;Tn.playInstant(T,nm.st,nm.M)}if(!T.done)__err.push('sin terminar');C.go('intl-t',C.arg)`);
       const { l } = (await los2("return {l:[...new Set([...document.querySelectorAll('[data-a=\"it-tab\"]')].map(e=>e.dataset.v))]}"))[0]; for (const v of l) await paso(c + ' pestaña ' + v, boton('it-tab', `[data-v="${v}"]`));
     }

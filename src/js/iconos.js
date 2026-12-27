@@ -192,7 +192,7 @@
   /** Cambia el emoji con el que empieza cada botón y título por su ícono. Solo en Aeri, y sin tocar la pantalla del partido ni la del club */
   C.iconos = raiz => {
     if (C.db.aesth !== 'aeri') return;
-    raiz.querySelectorAll(['match', 'multi', 'club'].includes(C.scr) ? '.ae-bar button' : 'button,h2,h3,summary').forEach(el => {
+    raiz.querySelectorAll(['match', 'club'].includes(C.scr) ? '.ae-bar button' : 'button,h2,h3,summary').forEach(el => {
       const t = el.firstChild; if (!t || t.nodeType !== 3) return; const s = t.data.replace(/^\s+/, ''), e = String.fromCodePoint(s.codePointAt(0) || 32), n = DE[s.trim() === '▶' ? '»' : e]; if (!n) return; // ▶ solo es “siguiente”; con texto, “jugar”
       t.data = s.slice(e.length).replace(/^\ufe0f?\s*/, ''); el.insertAdjacentHTML('afterbegin', svg(n)); if (!t.data && el.tagName === 'BUTTON' && !el.getAttribute('aria-label') && el.title) el.setAttribute('aria-label', el.title);
     });

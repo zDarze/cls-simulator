@@ -3,6 +3,7 @@
 //! El registro vive en el campeonato (y.disc) o, si el torneo es suelto, en el torneo (t.disc):
 //! `{ les: [{ p, c, n, k, d, t, q }], sus: [{ p, c, n, k, m, t, q }], juv: { club: [jugadores] } }`
 //! p jugador, c club, n nombre, k competición, d diagnóstico, m motivo, t fechas totales, q fechas que faltan.
+//! Todo lo que pasó, también lo ya cumplido, queda en `h: { jugador: [[temporada, l | s, fechas, qué fue, competición]] }`: lo muestra la ficha.
 //! Las amarillas de cada edición se cuentan en t.am = { jugador: cantidad }.
 use crate::{azar::*, base::*, economia::*, sistema::*, valor::*};
 use crate::{arr, g, k, obj, s};
@@ -85,7 +86,7 @@ pub fn registra(t: &V, sm: &V) {
             let l = d.get(q); let mut ya = HashSet::new(); let mut fin = false; for (i, [p, c, n, k]) in l.columnas([(k!("p"), None), (k!("c"), None), (k!("q"), None), (k!("k"), None)]).into_iter().enumerate() { if c != id || !(les || k == co) || !ya.insert(p.s()) { continue; } let n = mx(0.0, n.n() - 1.0); s!((l.get(i)).q = n); fin |= n == 0.0; if les { espejo(&y, &id, &p, n); } } // con dos suspensiones en la misma competición, primero cumple una y después la otra
             if fin { d.set(q, l.filtra(|e| g!(e.q).n() > 0.0).into()); }
         } }
-        let anota = |q: S, p: &V, n: &V, tx: &str, f: f64| { let e = obj! { p: p, c: &id, n: n, k: &co, t: f, q: f }; e.set(if q == k!("les") { k!("d") } else { k!("m") }, tx.into()); registro(t, true).get(q).push(e); };
+        let anota = |q: S, p: &V, n: &V, tx: &str, f: f64| { let e = obj! { p: p, c: &id, n: n, k: &co, t: f, q: f }; e.set(if q == k!("les") { k!("d") } else { k!("m") }, tx.into()); registro(t, true).get(q).push(e); /* historial para la ficha: [temporada, l o s, fechas, qué fue, competición] */ registro(t, true).crea(k!("h"), || obj! {}).crea(p, || arr![]).push(arr![if y.t() { anio(&y) } else { g!(t.season) }, if q == k!("les") { "l" } else { "s" }, f, tx, &co]); };
         let peso = |p: &V, f: f64| f >= 4.0 || (f >= 2.0 && figura(&y, &id, p)); let torneo = || { let c = comp(&y, &co); if c.t() { g!(c.name) } else { g!(t.name) } }; let mios = ta.iter().filter(|x| x[1] == lado); let doble: HashSet<S> = mios.clone().filter(|x| x[2] == "YY").map(|x| x[0].s()).collect();
         for [p, _, kind, why, n, vic] in mios {
             let why = why.s(); let (tx, f): (String, f64) = if *kind == "Y" { if re.cada == 0.0 || doble.contains(&p.s()) { continue; } let am = t.crea(k!("am"), || obj! {}); let v = am.get(p).no(0.0) + 1.0; let llega = v >= re.cada; am.set(p, V::N(if llega { 0.0 } else { v })); if !llega { continue; } (format!("{} amarillas", re.cada), 1.0) }

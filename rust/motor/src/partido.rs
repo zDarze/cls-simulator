@@ -55,7 +55,7 @@ pub struct Jug { pub id: S, pub name: S, pub nat: V, pub pv: V, pub age: f64, pu
 #[derive(Default, Clone, Copy)]
 pub struct Est { shots: f64, sot: f64, corners: f64, fouls: f64, off: f64, poss: f64 }
 pub struct Eq { club: V, pub id: V, pub name: S, form: V, act: &'static Act, prox: &'static Act, pub xi: Vec<usize>, bench: Vec<usize>, pub out: Vec<usize>, subs: u32, max: u32, goals: f64, y: f64, r: f64, auto: bool, prof: S, cap: S, fk: f64, boost: f64, st: Est, a: f64, m: f64, d: f64, g: f64, sun: f64, fs: f64, err: f64, tac: f64, start: V, v: V, kick: [Vec<S>; 3] }
-pub struct Gol { pub m: f64, min: Lab, pub s: usize, pub name: S, pub pid: S, pub ast: Option<S>, pub tipo: &'static str, dist: f64, pub og: bool }
+pub struct Gol { pub m: f64, min: Lab, pub s: usize, pub name: S, pub pid: S, pub ast: Option<S>, pub tipo: &'static str, dist: f64, pub og: bool, esp: &'static str }
 pub struct Tar { m: f64, min: Lab, s: usize, name: S, kind: &'static str, why: &'static str, pid: S, vic: Option<S> }
 struct Cam { m: f64, min: Lab, s: usize, out: S, inn: S, reason: &'static str }
 #[derive(Clone, Copy, PartialEq)]
@@ -320,7 +320,7 @@ impl Partido {
             let e = self.ev("goal", Some(s), t); let vv = var.map_or(Nul, |v| obj! { annul: v.0, reason: v.1 }); s!(e.ic = "⚽"); s!(e.snd = "goal"); s!(e.scorer = sn); s!(e.sid = self.pl[sh].id); s!(e.assist = as_.map(|a| self.n(a))); s!(e.aid = as_.map(|a| self.pl[a].id)); s!(e.gtype = tipo); s!(e.dist = dist); s!(e.place = obj! { x: px, y: py }); s!(e.og = og); s!(e.special = especial); s!(e.var = vv);
             s!(e.scBefore = V::arr(vec![V::N(antes[0]), V::N(antes[1])])); s!(e.annulled = !vale); s!(e.forced = o.forzado);
         }
-        if vale { self.goals.push(Gol { m: self.mm, min: self.lab, s, name: sn, pid: self.pl[sh].id, ast: as_.map(|a| self.n(a)), tipo, dist, og }); self.delay += 0.45; if r.si(0.004 * self.rare) && self.decider { ev!(self, "unexp", None, "¡Avalancha en una tribuna tras el gol! Los hinchas festejan con locura y hay que esperar unos segundos.", ic: "🌊", snd: "crowd"); } }
+        if vale { self.goals.push(Gol { m: self.mm, min: self.lab, s, name: sn, pid: self.pl[sh].id, ast: as_.map(|a| self.n(a)), tipo, dist, og, esp }); self.delay += 0.45; if r.si(0.004 * self.rare) && self.decider { ev!(self, "unexp", None, "¡Avalancha en una tribuna tras el gol! Los hinchas festejan con locura y hay que esperar unos segundos.", ic: "🌊", snd: "crowd"); } }
         if let Some(q) = var { ev!(self, "var", Some(s), if q.0 { f!("🖥️ VAR: gol anulado por {}.", q.1) } else { f!("🖥️ VAR: tras revisar la jugada, el gol de {} es válido.", self.tn(s)) }, ic: "🖥️", var: obj! { annul: q.0, reason: q.1 }, pause: "var"); }
     }
     /* ---------- Penales y tiros libres ---------- */
@@ -498,7 +498,7 @@ impl Partido {
         self.t[s].xi = nx; self.t[s].form = form.clone(); self.recalc();
     }
     /* ---------- Resumen y reflejo en la interfaz ---------- */
-    fn goles_v(&self) -> V { V::arr(self.goals.iter().map(|g| obj! { m: g.m, min: g.min.txt(), s: LADO[g.s], name: g.name, pid: g.pid, ast: g.ast, type: g.tipo, dist: g.dist, og: g.og, pen: g.tipo == "penal" }).collect()) }
+    fn goles_v(&self) -> V { V::arr(self.goals.iter().map(|g| { let o = obj! { m: g.m, min: g.min.txt(), s: LADO[g.s], name: g.name, pid: g.pid, ast: g.ast, type: g.tipo, dist: g.dist, og: g.og, pen: g.tipo == "penal" }; if !g.esp.is_empty() { s!(o.esp = g.esp); } o }).collect()) }
     fn tarjetas_v(&self) -> V { V::arr(self.cards.iter().map(|c| obj! { m: c.m, min: c.min.txt(), s: LADO[c.s], name: c.name, kind: c.kind, why: c.why, pid: c.pid, vic: c.vic }).collect()) }
     fn cambios_v(&self) -> V { V::arr(self.subs.iter().map(|c| obj! { m: c.m, min: c.min.txt(), s: LADO[c.s], out: c.out, inn: c.inn, reason: c.reason }).collect()) }
     pub fn resumen(&self) -> V {
