@@ -205,7 +205,7 @@
   C.VER = '@VERSION@';
   C.SVG_TROPHY = s => `<svg viewBox="0 0 64 64" width="${s || 30}" height="${s || 30}" fill="#fff"><path d="M18 6h28v4h10v8c0 8-6 14-14 15-2 4-5 7-9 8v6h7v6H24v-6h7v-6c-4-1-7-4-9-8-8-1-14-7-14-15v-8h10V6zm-6 8v4c0 4 3 8 8 9V14h-8zm40 0h-8v13c5-1 8-5 8-9v-4z"/></svg>`;
   /** Botón del menú: ícono PNG y, en modo rendimiento, el emoji de siempre */
-  const mBt = (s, png, emo, t, sub) => `<button class="bt" data-a="go" data-s="${s}"><span class="i"><img class="i-png" src="assets/icons/${png}.png" alt="" width="40" height="40"><span class="i-emo">${emo}</span></span><span class="t">${t}<small>${sub}</small></span></button>`;
+  const mBt = (s, png, emo, t, sub) => `<button class="bt" data-a="go" data-s="${s}"><span class="i"><img class="i-png" src="assets/icons/${png}.webp" alt="" width="40" height="40"><span class="i-emo">${emo}</span></span><span class="t">${t}<small>${sub}</small></span></button>`;
   S.menu = () => C.marco() ? C.marco().home() : { html: `
     <canvas class="msp" aria-hidden="true"></canvas><div class="menu-ball">⚽</div>
     <div class="corner">${C.coinsHTML()}<button class="ic" data-a="mute" title="Música">${C.db.set.music > 0 ? '🔊' : '🔇'}</button></div>

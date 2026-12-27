@@ -36,7 +36,7 @@ for (const n of [16, 15, 20, 9]) {
 }
 
 /* banderas: imagen solo para las seis y solo con el ajuste activado; cada archivo existe */
-for (const [k, f] of Object.entries({ EOE: 'eschara', EES: 'eschara', HXH: 'hale', ORI: 'orientales', REA: 'reales', WNG: 'wingers', LCH: 'leche' })) { assert(C.COUNTRIES[k], k); assert(C.flagH(k).includes(`assets/flags/${f}.png`)); assert(fs.existsSync(new URL(`../assets/flags/${f}.png`, import.meta.url))); }
+for (const [k, f] of Object.entries({ EOE: 'eschara', EES: 'eschara', HXH: 'hale', ORI: 'orientales', REA: 'reales', WNG: 'wingers', LCH: 'leche' })) { assert(C.COUNTRIES[k], k); assert(C.flagH(k).includes(`assets/flags/${f}.webp`)); assert(fs.existsSync(new URL(`../assets/flags/${f}.webp`, import.meta.url))); }
 assert.equal(C.flagH('LIK'), C.flag('LIK')); C.db.set.flagImg = false; assert.equal(C.flagH('EOE'), C.flag('EOE')); C.setDB(copia(C.db)); assert.equal(C.db.set.flagImg, false);
 
 /* favoritos: se marcan, se guardan con la partida y se quitan */

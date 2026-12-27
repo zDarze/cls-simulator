@@ -15,7 +15,7 @@
   /** Banderas en imagen (assets/flags); las demás nacionalidades siguen con su emoji */
   const FLAGS = { EOE: 'eschara', EES: 'eschara', HXH: 'hale', ORI: 'orientales', REA: 'reales', WNG: 'wingers', LCH: 'leche' };
   /** Bandera para mostrar en pantalla: imagen si la hay y está activado, si no el emoji. En las listas desplegables va C.flag: no admiten imágenes */
-  C.flagH = c => FLAGS[c] && C.db.set.flagImg !== false ? `<img class="flag" src="assets/flags/${FLAGS[c]}.png" alt="${C.flag(c)}">` : C.flag(c);
+  C.flagH = c => FLAGS[c] && C.db.set.flagImg !== false ? `<img class="flag" src="assets/flags/${FLAGS[c]}.webp" alt="${C.flag(c)}">` : C.flag(c);
   C.natName = c => C.COUNTRIES[c] || c;
 
   /* ---------- Estilos de nombres ---------- */

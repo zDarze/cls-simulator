@@ -1,6 +1,6 @@
 # CLS Simulator en Android
 
-El juego es uno solo: `index.html`. Android usa ese mismo archivo más una capa móvil, empaquetado con Capacitor.
+El juego es uno solo: `index.html`, que se arma con `src/`. Android usa ese mismo archivo más una capa móvil, empaquetado con Capacitor.
 
 | Carpeta o archivo | Para qué sirve |
 |---|---|
@@ -34,8 +34,9 @@ La APK de prueba se llama “CLS (prueba)” y se instala al lado de la definiti
 
 ## Publicar una versión (Windows y Android)
 
-1. Cambiar el número en `package.json`, en los tres `Cargo.toml` de `rust/` y en `C.VER`, y agregar su entrada al principio de `VERS` (`index.html`).
-2. Fusionar en `main` y subir el tag `v` con ese número.
+1. Cambiar el número con `npm version 1.2.3 --no-git-tag-version` (está solo en `package.json`; el juego, el motor, Windows y Android lo toman de ahí) y agregar su entrada al principio de `VERS` (`src/js/novedades.js`).
+2. Pasar `npm run recorrido:completo`.
+3. Fusionar en `main` y subir el tag `v` con ese número.
 
 `release.yml` compila los dos, comprueba que los números coincidan (`scripts/notas.js`), saca las notas del registro de cambios y publica todo en una sola Release. Si algo falla, no se publica nada.
 

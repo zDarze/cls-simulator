@@ -36,6 +36,11 @@ jobs:
 
       # El motor da lo mismo que la 1.0.7 y los archivos se guardan bien, también en la aplicación real
       - run: npm test
+      # Todas las pantallas en todas las estéticas, en PC y celular, y los botones hasta dos niveles
+      - shell: bash
+        run: |
+          p=(); for i in 0 1 2 3; do node tests/pantallas.mjs corto $i 4 & p+=($!); done
+          for x in "${p[@]}"; do wait $x; done
       - run: cargo test -p datos -p cls-simulator
         working-directory: rust
       - uses: actions/upload-artifact@v4

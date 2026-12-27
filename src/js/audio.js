@@ -1,8 +1,8 @@
-/* Audio: música de menú (mp3) y efectos/ambiente sintetizados con WebAudio */
+/* Audio: música de menú (Opus) y efectos/ambiente sintetizados con WebAudio */
 (function (C) {
   'use strict';
   const Snd = C.Snd = {};
-  const FILES = { menu: 'assets/menu.mp3', torneo: 'assets/torneo.mp3', libre: 'assets/libre.mp3', liga: 'assets/liga.mp3', copa: 'assets/copa.mp3' };
+  const FILES = { menu: 'assets/menu.ogg', torneo: 'assets/torneo.ogg', libre: 'assets/libre.ogg', liga: 'assets/liga.ogg', copa: 'assets/copa.ogg' };
   let cur = null, curName = null, ctx = null, master = null, ambNode = null, ambGain = null;
   const els = {};
   const mv = () => C.db.set.music;

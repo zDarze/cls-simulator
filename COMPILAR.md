@@ -7,11 +7,18 @@
 | `rust/motor` | El juego en sí, en Rust: partidos, estadísticas, torneos, tablas, calendarios, temporadas, ascensos, economía, canteras, mercado, carreras y sorteos. Se compila a WebAssembly y lo usan igual Windows y Android |
 | `rust/datos` | Partidas, copias de seguridad y audios en el disco |
 | `rust/app` | La aplicación de Windows: ventana, archivos, Discord y actualizaciones |
-| `index.html` y `assets/` | Pantallas, estéticas, textos de las noticias, sonidos y exportación de imágenes. Llaman al motor con `C.E('función', …)` |
+| `src/` | Pantallas, estéticas, textos de las noticias y exportación de imágenes, en un archivo por área: `js/`, `estilos/` y `textos/`. Llaman al motor con `C.E('función', …)` |
+| `assets/` | Música, fuentes e imágenes |
 | `mobile/` y `android/` | Lo propio de Android (ver `ANDROID.md`) |
 | `tests/` | Comparaciones con la 1.0.7 y pruebas de la aplicación |
 
 Módulos del motor: `azar` (suerte), `partido`, `torneo`, `avance`, `tablas`, `calendario`, `registro`, `sistema` (campeonato libre), `temporada`, `economia`, `mercado`, `carrera`, `internacional`, `base` (clubes y jugadores), `valor` (el puente con la página) y `tabla` (lista de funciones que la página puede llamar).
+
+`index.html` no se edita: `scripts/arma.js` lo genera con los archivos de `src/`, en el orden que marca `src/index.html` (una línea `@@ archivo` por cada uno). Lo hacen solos los comandos de abajo y las pruebas; para abrir el juego en el navegador alcanza con `npm run arma` y `npm run motor`.
+
+Puestos, formaciones, qué actitud le gana a cuál y rivalidades están solo en el motor (`base::reglas`); la página los pide al arrancar y agrega textos e íconos.
+
+Los botones llevan `data-a="acción"` (`data-c` y `data-i` los campos). Las acciones de una pantalla se definen en `C.A` y `C.I`; las de una ventana, con `const { A, I } = C.local(ov)`, para que no pisen a las de otra y desaparezcan al cerrarla.
 
 ## Compilar en Windows
 
@@ -39,7 +46,9 @@ La carpeta `dist/app` funciona sola: el ejecutable y `WebView2Loader.dll` tienen
 ```sh
 npm test                      # el motor contra la 1.0.7: partidos, torneos, gestión y temporadas
 node tests/temporadas.mjs partida mi-archivo.json   # lo mismo con una partida propia
-node tests/pantallas.mjs      # cada pantalla, estética y botón contra la 1.0.7, en Edge
+npm run recorrido             # cada pantalla en cada estética, en PC y celular, y los botones, en Edge. Corre en cada pull request
+npm run recorrido:completo    # lo mismo con más niveles de botones y una temporada internacional. Hacerlo antes de publicar
+node tests/pantallas.mjs      # cada pantalla y botón contra la 1.0.7
 node tests/guardado.mjs       # guardado y copias en la aplicación compilada
 node tests/sistema.mjs        # Discord, versiones nuevas y "Guardar como", sin hablar con Discord ni GitHub
 cd rust && cargo test -p datos -p cls-simulator   # con las herramientas GNU de Rust, solo -p datos
