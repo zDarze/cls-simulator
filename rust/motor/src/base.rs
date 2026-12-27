@@ -71,12 +71,15 @@ impl Pos {
 pub fn puestos(form: &V) -> Vec<Pos> { g!((raiz()).FORMS).get(form).lista().iter().flat_map(|r| std::iter::repeat_n(Pos::de(&r.get(0)).unwrap(), r.get(1).i())).collect() }
 
 /// Elige el mejor 11 para una formación. `err`: azar y probabilidad de error del técnico
-pub fn elige_xi(pl: &[V], form: &V, cap: &V, err: Option<(Azar, f64)>) -> Vec<V> {
+pub fn elige_xi(pl: &[V], form: &V, cap: &V, err: Option<(Azar, f64)>) -> Vec<V> { elige_con(&pl.iter().map(|p| (p.clone(), g!(p.ovr).n())).collect::<Vec<_>>(), form, cap, err) }
+/// Lo lejos que está un jugador de un puesto: primero juegan los del puesto y después los de la línea más cercana
+pub fn lejos(pos: Option<Pos>, sl: Pos) -> i32 { let Some(p) = pos else { return 9 }; if p == sl { 0 } else if p == Arq || sl == Arq { 5 } else { (p as i32 - sl as i32).abs() } }
+/// Lo mismo, con lo que vale cada jugador para este partido
+pub fn elige_con(pl: &[(V, f64)], form: &V, cap: &V, err: Option<(Azar, f64)>) -> Vec<V> {
     struct J { v: V, ov: f64, pos: Option<Pos>, us: bool, id: V }
-    let mut l: Vec<J> = pl.iter().map(|p| { let id = g!(p.id); J { ov: g!(p.ovr).n() + if id == *cap { 3.0 } else { 0.0 }, pos: Pos::de(&g!(p.pos)), us: false, id, v: p.clone() } }).collect(); let mut xi = vec![];
+    let mut l: Vec<J> = pl.iter().map(|(p, ov)| { let id = g!(p.id); J { ov: ov + if id == *cap { 3.0 } else { 0.0 }, pos: Pos::de(&g!(p.pos)), us: false, id, v: p.clone() } }).collect(); let mut xi = vec![];
     for sl in puestos(form) {
-        let sc = |j: &J| j.ov - if j.pos == Some(sl) { 0.0 } else if j.pos == Some(Arq) || sl == Arq { 70.0 } else { 12.0 };
-        let pool: Vec<usize> = ordenada(&(0..l.len()).filter(|i| !l[*i].us).collect::<Vec<_>>(), |a, b| sc(&l[*b]) - sc(&l[*a])); let mut e = pool.first().copied();
+        let pool: Vec<usize> = ordenada(&(0..l.len()).filter(|i| !l[*i].us).collect::<Vec<_>>(), |a, b| { let (a, b) = (&l[*a], &l[*b]); let d = lejos(a.pos, sl) - lejos(b.pos, sl); if d != 0 { d as f64 } else { b.ov - a.ov } }); let mut e = pool.first().copied();
         if let Some((r, p)) = err { if p != 0.0 && pool.len() > 1 && r.si(p) { let alt: Vec<usize> = pool.iter().copied().filter(|i| l[*i].pos == Some(sl)).collect(); if alt.len() > 1 { let x = r.int(1.0, 2.0) as usize; e = Some(alt[x.min(alt.len() - 1)]); } } }
         if let Some(i) = e { let id = l[i].id.clone(); for j in l.iter_mut() { if j.id == id { j.us = true; } } xi.push(l[i].v.clone()); }
     }
