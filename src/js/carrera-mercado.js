@@ -53,7 +53,7 @@
 
   /* ================= Qué pide el club ================= */
   /** Precio que acepta el club: valor, importancia, contrato, pretendientes, rivalidad, identidad y dificultad */
-  const precio = (p, c) => {
+  const precio = K.precio = (p, c) => {
     const i = lugar(p, c), t = TOPE[p.pos], q = K.identidad(c).k, e = eco(c); let k = KP[K.opt('dif')] * (enVenta(p, c) ? 0.86 : i === 0 ? 1.28 : i < t ? 1.14 : 1) * (1 + 0.05 * K.pretenden(p)) * (0.95 + 0.12 * n0(p.id, 'c')) * ({ gigante: 1.12, vendedor: 0.93 }[q] || 1); if (q === 'cantera' && p.age <= 21) k *= 1.2; if ((C.club(c).rivals || []).includes(yo())) k *= 1.35; if (e.cash < 0) k *= 0.88; return lindo(valor(p, c) * k);
   };
   /** Condiciones de un préstamo: cargo, opción mínima y si lo prestan */

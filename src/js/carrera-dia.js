@@ -32,14 +32,14 @@
   K.centro = () => { const k = C.club(yo()); return k.cen || (k.cen = Math.round(2 + K.tam(yo()) * 6)); };
   const juv = K.juv = () => C.acadOf(C.club(yo())).youth;
   /** Un juvenil recién llegado queda a la altura del club y de su cantera: la mayoría no llega a titular y uno de cada treinta puede ser figura */
-  const afina = p => { const lv = C.acadOf(C.club(yo())).lv, t = K.nivel(yo()) - 12 + lv * 0.4 + { baja: -3, normal: 0, alta: 3 }[K.opt('juv')] + (R.f(-1, 1) + R.f(-1, 1) + R.f(-1, 1)) * 6 + (R.chance(1 / 30) ? 9 : 0); p.pot = Math.round(cl(t, 38, 95)); p.ovr = Math.round(cl(p.pot - 7 - (19 - Math.min(19, p.age)) * 3.5 - R.f(0, 7), 28, 80)); };
+  const afina = K.afina = p => { const lv = C.acadOf(C.club(yo())).lv, t = K.nivel(yo()) - 12 + lv * 0.4 + { baja: -3, normal: 0, alta: 3 }[K.opt('juv')] + (R.f(-1, 1) + R.f(-1, 1) + R.f(-1, 1)) * 6 + (R.chance(1 / 30) ? 9 : 0); p.pot = Math.round(cl(t, 38, 95)); p.ovr = Math.round(cl(p.pot - 7 - (19 - Math.min(19, p.age)) * 3.5 - R.f(0, 7), 28, 80)); };
   const ent = K.ent = () => {
     const c = car(); if (c.en && c.en.club === c.club) return c.en; of(); const e = c.en = { club: c.club, enf: 'equ', man: {}, ind: {}, desc: {}, fis: {}, pr: {}, o0: {}, vu: {}, hj: {}, ch: [], pm: {}, cu: {}, fam: 50, par: {}, sub: [], tx: huella() }, a = C.acadOf(C.club(yo())); K.OPCS.forEach(o => { if (!c.opt[o[0]]) c.opt[o[0]] = o[3]; }); K.ponOpt('evo', K.opt('evo'));
     if (!a.youth.length) { E('fillAcad', C.club(yo()), a); a.youth.forEach(afina); } a.youth.forEach(p => { p.can = 1; }); P().concat(a.youth).forEach(p => { e.o0[p.id] = p.ovr; }); K.centro(); medico(); params(); return e;
   };
   const fis = K.fis = id => { const v = ent().fis[id]; return v == null ? 65 : v; }, ponFis = (id, d) => { ent().fis[id] = red(cl(fis(id) + d, 20, 100), 100); };
   /** Riesgo de lesión de un jugador contra lo normal (1), sin contar el cansancio, que ya lo suma el motor */
-  const riesgo0 = p => { const v = (car().en.vu || {})[p.id]; return (0.8 + 0.4 * K.fijo(p.id + 'les')) * cl(1 + (65 - fis(p.id)) * 0.009, 0.7, 1.4) * (p.age >= 31 ? 1.2 : 1) * (v && v[0] > car().hoy ? v[1] : 1); };
+  const riesgo0 = p => { const v = (car().en.vu || {})[p.id]; return (0.8 + 0.4 * K.fijo(p.id + 'les')) * cl(1 + (65 - fis(p.id)) * 0.009, 0.7, 1.4) * K.efe('med', -0.04) * (p.age >= 31 ? 1.2 : 1) * (v && v[0] > car().hoy ? v[1] : 1); };
   K.riesgo = p => riesgo0(p) * (1 + cans(p) / 45); K.riesgoTxt = r => r >= 2.1 ? 'Alto' : r >= 1.45 ? 'Medio' : 'Bajo';
   /** Lo que lleva cada jugador al partido por cómo entrena el equipo */
   const params = () => { const e = car().en, f = 1 + (e.fam - 65) * 0.0005; e.par = {}; P().forEach(p => { const x = fis(p.id); e.par[p.id] = [red(f * (1 + (x - 70) * 0.0003), 1e4), red(cl(1 - (x - 70) * 0.004, 0.85, 1.2), 1e3), red(riesgo0(p), 1e3)]; }); };
@@ -68,15 +68,15 @@
   const mejora = (p, w, k) => { const a = p.at = p.at || [0, 0, 0]; w.forEach((x, i) => { if (x) a[i] = red(Math.min(5, a[i] + x * k * (1 - a[i] / 5.5)), 1e4); }); };
   /** Lo que deja un día sin partido */
   const entrena = (d, S) => {
-    const e = car().en, s = sis(), c = car(), cen = K.centro(), tra = S.filter(k => k && k !== 'rec'), w0 = Math.min(1.5, tra.reduce((a, k) => a + SES[k].w, 0)), m = s.fatiga !== false && (s.can = s.can || {}), U = c.uso || {}, kl = K.LES[c.opt.les] || 1;
+    const e = car().en, s = sis(), c = car(), cen = K.centro(), tra = S.filter(k => k && k !== 'rec'), w0 = Math.min(1.5, tra.reduce((a, k) => a + SES[k].w, 0)), m = s.fatiga !== false && (s.can = s.can || {}), U = c.uso || {}, kl = K.LES[c.opt.les] || 1, eA = K.efe('ata', 0.12), eD = K.efe('def', 0.12), eF = K.efe('fis', 0.08), eR = 0.82 - (K.nv('fis') - 2) * 0.02, eS = K.efe('seg', 0.1), kAt = w => [w[0] * eA, w[1] * eD, w[2] * (eA + eD) / 2], kCr = { ARQ: K.efe('def', 0.05), DEF: K.efe('def', 0.05), MED: (K.efe('def', 0.05) + K.efe('ata', 0.05)) / 2, DEL: K.efe('ata', 0.05) };
     P().forEach(p => {
       if (lesion(p.id)) return ponFis(p.id, -0.6); const q = !e.desc[p.id], x = cans(p, d), viejo = p.age >= 30, i = e.ind[p.id]; let n = x; ponFis(p.id, -0.33 * (p.age >= 32 ? 1.35 : 1));
-      if (!q) n = x * 0.88; else S.forEach((k, t) => { const z = SES[k]; if (k === 'rec') { n *= 0.82; } n += z.c * (viejo ? 1.2 : p.age <= 20 ? 0.9 : 1) * (t ? 1.3 : 1); ponFis(p.id, z.f * cl((104 - fis(p.id)) / 40, 0, 1)); if (z.at) mejora(p, z.at, 0.012); });
-      if (q && i && tra.length) { if (i === 'f') { ponFis(p.id, 0.4 * cl((104 - fis(p.id)) / 40, 0, 1)); n += 0.6; } else { mejora(p, [i === 'a' ? 1 : 0, i === 'd' ? 1 : 0, i === 'p' ? 1 : 0], 0.024); n += 0.4; } } if (p.at) p.at = p.at.map(v => red(Math.max(0, v - 0.003), 1e4)); if (m && (n !== x || m[p.id])) { if (n < 1) delete m[p.id]; else m[p.id] = [red(Math.min(100, n), 10), d]; }
-      const af = tra.length ? C.avg(tra.map(k => !SES[k].pos ? 1 : SES[k].pos.includes(p.pos) ? 1.2 : 0.85)) : 1; crece(p, 0.3 + (q ? 0.8 * w0 * af * (0.85 + 0.03 * cen) * (x > 50 ? 0.6 : 1) : 0) + 0.45 * Math.min(1, (U[p.id] || 0) / 0.6) * (0.9 + K.moral(p.id) / 650));
+      if (!q) n = x * 0.88; else S.forEach((k, t) => { const z = SES[k]; if (k === 'rec') { n *= eR; } n += z.c * (viejo ? 1.2 : p.age <= 20 ? 0.9 : 1) * (t ? 1.3 : 1); ponFis(p.id, z.f * eF * cl((104 - fis(p.id)) / 40, 0, 1)); if (z.at) mejora(p, kAt(z.at), 0.012); });
+      if (q && i && tra.length) { if (i === 'f') { ponFis(p.id, 0.4 * eF * cl((104 - fis(p.id)) / 40, 0, 1)); n += 0.6; } else { mejora(p, kAt([i === 'a' ? 1 : 0, i === 'd' ? 1 : 0, i === 'p' ? 1 : 0]), 0.024); n += 0.4; } } if (p.at) p.at = p.at.map(v => red(Math.max(0, v - 0.003), 1e4)); if (m && (n !== x || m[p.id])) { if (n < 1) delete m[p.id]; else m[p.id] = [red(Math.min(100, n), 10), d]; }
+      const af = tra.length ? C.avg(tra.map(k => !SES[k].pos ? 1 : SES[k].pos.includes(p.pos) ? 1.2 : 0.85)) : 1; crece(p, 0.3 + (q ? 0.8 * w0 * af * (kCr[p.pos] || 1) * (0.85 + 0.03 * cen) * (x > 50 ? 0.6 : 1) : 0) + 0.45 * Math.min(1, (U[p.id] || 0) / 0.6) * (0.9 + K.moral(p.id) / 650));
       if (q && tra.length) { const car0 = tra.reduce((a, k) => a + SES[k].c, 0); if (R.chance(0.00022 * car0 * K.riesgo(p) * kl * (1.05 - cen * 0.012))) seLesiona(p); }
     });
-    const t = tra.filter(k => k === 'tac').length; e.fam += t * 3.2 * (1 - e.fam / 112) + tra.filter(k => k === 'gen').length * 0.8 * (1 - e.fam / 112);
+    const t = tra.filter(k => k === 'tac').length; e.fam += (t * 3.2 + tra.filter(k => k === 'gen').length * 0.8) * eS * (1 - e.fam / 112);
   };
   /** Los juveniles crecen con sus propios partidos y con el nivel de la cantera */
   const inferiores = () => { const q = 0.45 + C.acadOf(C.club(yo())).lv * 0.02; juv().forEach(p => crece(p, q)); };
@@ -85,13 +85,13 @@
   const DIAS = 6; // shortcut: una fecha de lesión del motor vale seis días, que es lo que hay en promedio entre partidos; si cambia la cantidad de partidos por temporada hay que medirlo de nuevo
   const TRA = K.TRATA = { n: ['Normal', 'Los tiempos que marca el diagnóstico.', 1, 1.3], a: ['Acelerado', 'Vuelve antes, con más del doble de riesgo de recaer durante tres semanas.', 0.75, 2.4], c: ['Sin apuro', 'Tarda un poco más y vuelve sin riesgo extra.', 1.15, 1] };
   /** Pone en días una lesión propia y ajusta cuántos partidos se pierde */
-  const cuenta = e => { const h = car().hoy; if (e.fin == null) { e.ini = h; e.d0 = Math.max(2, Math.round(e.q * DIAS * R.f(0.85, 1.15) * (1.05 - K.centro() * 0.012))); e.fin = h + e.d0; e.pl = 'n'; } if (e.c === yo()) e.q = Math.max(1, K.mios().filter(x => !x.M.r && x.d < e.fin).length); const p = por(e.p); if (p) p.inj = e.q; };
+  const cuenta = e => { const h = car().hoy; if (e.fin == null) { e.ini = h; e.d0 = Math.max(2, Math.round(e.q * DIAS * R.f(0.85, 1.15) * (1.05 - K.centro() * 0.012) * K.efe('med', -0.05))); e.fin = h + e.d0; e.pl = 'n'; } if (e.c === yo()) e.q = Math.max(1, K.mios().filter(x => !x.M.r && x.d < e.fin).length); const p = por(e.p); if (p) p.inj = e.q; };
   K.parte = e => { ent(); cuenta(e); const n = e.fin - car().hoy; return `Vuelve en unos ${n} días, cerca del ${K.txt(e.fin, 1)}.`; };
   const seLesiona = p => { const f = R.wpick([1, 2, 3, 5, 8], x => ({ 1: 50, 2: 26, 3: 14, 5: 7, 8: 3 })[x]); E('lesiona', sis(), yo(), p, f); const e = lesion(p.id); if (e) K.avisa('Cuerpo médico', `${p.name} se lesionó en el entrenamiento: ${e.d}. ${K.parte(e)}`, 1, 'dt-en:med'); };
   /** Cambia el tratamiento de un lesionado */
   K.trata = (pid, t) => { const e = lesion(pid); if (!e || !TRA[t]) return; cuenta(e); e.pl = t; e.fin = Math.max(car().hoy + 1, e.ini + Math.round(e.d0 * TRA[t][2])); cuenta(e); };
   /** Da las altas del día. Las lesiones de otros clubes siguen contando fechas, salvo las de jugadores que vendí lesionados */
-  const medico = () => { const s = sis(), h = car().hoy, D = s.disc; if (!D || !D.les) return; D.les.slice().forEach(e => { if (e.c !== yo() && e.fin == null) return; if (!(e.q > 0)) return; if (e.fin != null && e.fin <= h) { const p = e.c === yo() && por(e.p); E('heal', s, e.c, e.p); if (p) { car().en.vu[p.id] = [h + 21, TRA[e.pl || 'n'][3]]; p.inj = 0; K.avisa('Cuerpo médico', `${p.name} recibió el alta. Su estado físico está al ${Math.round(fis(p.id))} %${e.pl === 'a' ? ' y todavía puede recaer: conviene darle minutos de a poco' : ''}.`, 0, 'dt-en:med'); } return; } cuenta(e); }); };
+  const medico = () => { const s = sis(), h = car().hoy, D = s.disc; if (!D || !D.les) return; D.les.slice().forEach(e => { if (e.c !== yo() && e.fin == null) return; if (!(e.q > 0)) return; if (e.fin != null && e.fin <= h) { const p = e.c === yo() && por(e.p); E('heal', s, e.c, e.p); if (p) { car().en.vu[p.id] = [h + 21, 1 + (TRA[e.pl || 'n'][3] - 1) * K.efe('med', -0.1)]; p.inj = 0; K.avisa('Cuerpo médico', `${p.name} recibió el alta. Su estado físico está al ${Math.round(fis(p.id))} %${e.pl === 'a' ? ' y todavía puede recaer: conviene darle minutos de a poco' : ''}.`, 0, 'dt-en:med'); } return; } cuenta(e); }); };
 
   /* ================= Vestuario ================= */
   const nota = id => { const r = K.rinde(id, yo()); return { pj: r.pj, g: r.g, n: r.rn ? r.rt / r.rn : 0 }; }, espera = id => K.ROL[K.roles()[id]][1], usa = id => { const u = (car().uso || {})[id]; return u == null ? espera(id) : u; };
@@ -161,7 +161,7 @@
   /* ================= Un día ================= */
   /** El asistente arma el once: respeta la formación, deja afuera a las bajas y descansa a los agotados */
   K.acomoda = (L, f) => { const u = new Set(); return C.slotsOf(f).map(q => { const p = L.filter(x => !u.has(x)).sort((a, b) => (b.pos === q) - (a.pos === q) || b.ovr - a.ovr)[0]; u.add(p); return p.id; }); };
-  K.armaOnce = () => { const g = K.once(), D = sis().disc || {}, sus = new Set((D.sus || []).filter(e => e.q > 0).map(e => e.p)), L = P().filter(p => !lesion(p.id) && !sus.has(p.id)).map(p => Object.assign({}, p, { ovr: p.ovr - Math.max(0, cans(p) - 30) / 5 })); if (L.length < 11) throw new Error('No hay once jugadores disponibles'); Tn.setGala(sis(), yo(), { form: g.form, att: g.att, xi: K.acomoda(L, g.form), cap: g.cap }); };
+  K.armaOnce = () => { const g = K.once(), D = sis().disc || {}, hoy = K.miHoy(), sus = new Set((D.sus || []).filter(e => e.q > 0 && (!hoy || !hoy.T.comp || e.k === hoy.T.comp)) /* las suspensiones valen solo en su competición */.map(e => e.p)), L = P().filter(p => !lesion(p.id) && !sus.has(p.id)).map(p => Object.assign({}, p, { ovr: p.ovr - Math.max(0, cans(p) - 30) / 5 })); if (L.length < 11) throw new Error('No hay once jugadores disponibles'); Tn.setGala(sis(), yo(), { form: g.form, att: g.att, xi: K.acomoda(L, g.form), cap: g.cap }); };
   const dia = d => {
     const e = ent(), c = car(), h = c.hoy, x = e.jug === d ? null : K.planDia(d); if (x && x.s) { entrena(d, x.s); if (K.opt('inv') === 'man') e.man[d] = x.s; } Object.keys(e.man).forEach(k => { if (+k < h - 29) delete e.man[k]; }); inferiores();
     e.fam = red(cl(e.fam - 0.45, 0, 100), 100); const t = huella(), dif = t.reduce((a, v, i) => a + (typeof v === 'number' ? Math.abs(v - e.tx[i]) : v === e.tx[i] ? 0 : i === t.length - 1 ? 3 : 1), 0); if (dif) { e.fam = red(Math.max(10, e.fam - dif * 2), 100); e.tx = t; }

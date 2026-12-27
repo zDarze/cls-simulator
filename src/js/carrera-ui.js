@@ -7,7 +7,7 @@
   const go = (s, a) => C.go(s, a), cap = t => t[0].toUpperCase() + t.slice(1);
 
   /* ================= Marco ================= */
-  const SECC = [['dt', 'Centro del DT', 'Centro', 'ball'], ['dt-pl', 'Plantel', 'Plantel', 'users'], ['dt-en', 'Entrenamiento', 'Entrenar', 'crono'], ['dt-me', 'Mercado', 'Mercado', 'cambio'], ['dt-of', 'Oficina', 'Oficina', 'maletin'], ['dt-ca', 'Cantera', 'Cantera', 'brote'], ['dt-cal', 'Calendario', 'Calendario', 'cal'], ['dt-comp', 'Competiciones', 'Torneos', 'cup'], ['dt-yo', 'Mi trayectoria', 'DT', 'bars'], ['config', 'Ajustes', 'Ajustes', 'gear']], MIA = { tview: 'dt-comp', 'dt-av': 'dt' };
+  const SECC = [['dt', 'Centro del DT', 'Centro', 'ball'], ['dt-pl', 'Plantel', 'Plantel', 'users'], ['dt-en', 'Entrenamiento', 'Entrenar', 'crono'], ['dt-me', 'Mercado', 'Mercado', 'cambio'], ['dt-of', 'Oficina', 'Oficina', 'maletin'], ['dt-ca', 'Cantera', 'Cantera', 'brote'], ['dt-cal', 'Calendario', 'Calendario', 'cal'], ['dt-comp', 'Competiciones', 'Torneos', 'cup'], ['dt-yo', 'Mi trayectoria', 'DT', 'bars'], ['config', 'Ajustes', 'Ajustes', 'gear']], MIA = { tview: 'dt-comp', 'dt-av': 'dt', 'dt-ri': 'dt' };
   const nav = (n, on, z, t) => W.go(n[0], ic(n[3], z) + `<span>${t}</span>`, 'dt-a', on === n[0]);
   /** El botón que hace avanzar la carrera: siempre a la vista, en la cabecera */
   const seguir = () => { const x = K.miHoy(); return car().libre ? '<button class="pri dt-go" data-a="go" data-s="dt-of"><span>Elegir club</span></button>' : x ? '<button class="pri dt-go" data-a="dt-jugar">' + ic('play', 18) + '<span>Jugar partido</span></button>' : car().fin ? '<button class="pri dt-go" data-a="dt-cierre">' + ic('cup', 18) + '<span>Cerrar temporada</span></button>' : '<button class="dt-1d" data-a="dt-dia" title="Avanzar un solo día">1 día</button><button class="pri dt-go" data-a="dt-sigue" title="Avanza hasta el próximo hecho importante">' + ic('play', 18) + '<span>Avanzar</span></button>'; };
@@ -21,7 +21,7 @@
   K.bottom = name => W.isFull(name) ? '' : `<nav class="w-bot" aria-label="Secciones de la carrera">${SECC.slice(0, 4).map(n => W.go(n[0], ic(n[3], 24) + `<span>${n[2]}</span>`, '', (MIA[name] || name) === n[0])).join('')}<a data-a="dt-mas" role="button" tabindex="0" aria-haspopup="dialog" class="${SECC.slice(4).some(n => n[0] === (MIA[name] || name)) ? 'on' : ''}">${ic('menu', 24)}<span>Más</span></a></nav>`;
   A['dt-mas'] = () => { const ov = C.modal(`<h3>Más secciones${C.xBtn}</h3><div class="nav-m">${SECC.slice(4).map(n => W.go(n[0], ic(n[3], 22) + `<span>${n[1]}</span>`, 'it')).join('')}<a class="it" data-a="dt-sale" role="button" tabindex="0">${ic('lock', 22)}<span>Salir de la carrera</span></a></div>`), { A: B } = C.local(ov); B.go = el => { C.close(ov); A.go(el); }; };
   /** En una carrera solo existen sus pantallas: todo lo demás lleva al Centro del DT */
-  const PROPIAS = new Set(SECC.map(n => n[0]).concat('tview', 'match', 'dt-av')); K.va = name => car().libre && !['dt-av', 'dt-yo', 'config'].includes(name) ? 'dt-of' : PROPIAS.has(name) ? name : 'dt';
+  const PROPIAS = new Set(SECC.map(n => n[0]).concat('tview', 'match', 'dt-av', 'dt-ri')); K.va = name => car().libre && !['dt-av', 'dt-yo', 'config'].includes(name) ? 'dt-of' : PROPIAS.has(name) ? name : 'dt';
   A['dt-sale'] = async () => { await P.abre(await P.base()); };
 
   /* ================= Avanzar ================= */
@@ -67,7 +67,7 @@
     return `<section class="dt-hero" style="--l:${tono(x.M.h)};--v:${tono(x.M.a)}"><div class="dt-hc"><div class="dt-ct">${horaDe(x.T)}<span>${esc(x.T.name)}${si(ronda(x.T, x.M), ' · ' + esc(ronda(x.T, x.M)))}</span></div>
       <div class="dt-vs">${lado(x.M.h)}<div class="dt-cu"><b>${hoy ? 'Hoy' : n === 1 ? 'Mañana' : `En ${n} días`}</b><small>${cap(K.txt(x.d, 1))}</small></div>${lado(x.M.a)}</div>
       <p class="dt-don">${x.M.neutral ? 'Cancha neutral' : x.M.h === yo() ? 'Jugás de local' : 'Jugás de visitante'}${si(st && !x.M.neutral, ` en ${esc(st)}`)}</p>
-      <div class="dt-ac">${hoy ? `<button class="pri" data-a="dt-jugar">${ic('play', 18)}Jugar partido</button><button data-a="dt-simula">Simular al instante</button>` : ''}<button data-a="go" data-s="dt-pl">Armar el equipo</button></div></div></section>`;
+      <div class="dt-ac">${hoy ? `<button class="pri" data-a="dt-jugar">${ic('play', 18)}Jugar partido</button><button data-a="dt-simula">Simular al instante</button>` : ''}<button data-a="go" data-s="dt-pl">Armar el equipo</button><button data-a="go" data-s="dt-ri">Analizar al rival</button></div></div></section>`;
   };
   const avisos = L => L.map(b => `<li class="${b.v ? '' : 'nue'}"><a data-a="dt-avi" data-id="${b.id}" role="button" tabindex="0"><span><b>${esc(b.de)}</b><time>${K.txt(b.d, 1)}</time></span><p>${esc(b.t)}</p></a></li>`).join('');
   /** Mi zona de la tabla: el club, los dos de arriba y los dos de abajo */
@@ -89,7 +89,7 @@
   /* ---------- Avisos ---------- */
   S['dt-av'] = () => { const L = car().buzon; return `<div class="dt-h dt-tit"><h1>Avisos</h1>${L.some(b => !b.v) ? '<button class="sm" data-a="dt-leidos">Marcar todos como leídos</button>' : ''}</div>${L.length ? `<ul class="card dt-avs">${avisos(L)}</ul>` : '<div class="card mut">No tenés avisos.</div>'}`; };
   A['dt-leidos'] = () => { car().buzon.forEach(b => { b.v = 1; }); C.save(); go(C.scr); };
-  A['dt-avi'] = el => { const b = car().buzon.find(x => x.id === el.dataset.id); if (!b) return; b.v = 1; C.save(); const [k, t, m] = (b.ir || '').split(':'); if (k === 'plantel') return go('dt-pl'); if (['dt-me', 'dt-of', 'dt-en', 'dt-ca', 'dt-pl'].includes(k)) return go(k, t ? { v: t } : null); if (k === 'torneo' && C.db.tourns.some(T => T.id === t)) return A['dt-t']({ dataset: { id: t } }); go(C.scr); if (k === 'partido') A['dt-m']({ dataset: { t, mid: m } }); };
+  A['dt-avi'] = el => { const b = car().buzon.find(x => x.id === el.dataset.id); if (!b) return; b.v = 1; C.save(); const [k, t, m] = (b.ir || '').split(':'); if (k === 'plantel') return go('dt-pl'); if (['dt-me', 'dt-of', 'dt-en', 'dt-ca', 'dt-pl', 'dt-ri'].includes(k)) return go(k, t ? { v: t } : null); if (k === 'torneo' && C.db.tourns.some(T => T.id === t)) return A['dt-t']({ dataset: { id: t } }); go(C.scr); if (k === 'partido') A['dt-m']({ dataset: { t, mid: m } }); };
 
   /* ================= Plantel ================= */
   let vista = 'once', orden = 'pos';

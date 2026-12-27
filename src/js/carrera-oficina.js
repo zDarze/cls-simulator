@@ -61,7 +61,7 @@
   const mes = () => {
     const o = of(); if (o.nm >= 12) return; o.nm++; const b = o.base / 12, ke = KE[opt('eco')], k = C.club(yo()), a = C.acadOf(k), e = eco(), sp = (e.sponsors || []).reduce((t, x) => t + x.amt, 0) / 12, w = K.masaSal() / 12, antes = e.cash; let ing = 0; const i = (c, v) => { ing += v; mueve(c, v * ke, '', 1); }, g = (c, v) => mueve(c, -v, '', 1);
     i('Cuotas de socios', b * 0.1); i('Derechos de televisión', b * 0.28); i('Patrocinios', sp + Math.max(0, b * 0.3 - sp) * 0.75); i('Publicidad', b * 0.05); i('Camisetas', b * 0.06);
-    g('Sueldos de jugadores', w); g('Cuerpo técnico', b * (0.012 + 0.005 * ((k.coach || {}).exp || 3))); g('Mantenimiento del estadio', b * 0.025); g('Operaciones y viajes', b * 0.03); g('Cantera', b * (0.004 + a.lv * 0.0013)); g('Gastos médicos', w * 0.012); g('Impuestos', ing * ke * 0.03);
+    g('Sueldos de jugadores', w); g('Cuerpo técnico', b * (0.005 + 0.003 * ((k.coach || {}).exp || 3)) + K.sueldoCuerpo() / 12); g('Mantenimiento del estadio', b * 0.025); g('Operaciones y viajes', b * 0.03); g('Cantera', b * (0.004 + a.lv * 0.0013)); g('Gastos médicos', w * 0.012); g('Impuestos', ing * ke * 0.03);
     o.mov.unshift({ d: car().hoy, c: 'Resultado del mes', v: e.cash - antes, t: 'Ingresos fijos menos sueldos y mantenimiento' });
     const n = eco().cash; if (n < 0) { e.ban = n < -o.base * 0.12; if (antes >= 0) K.avisa('Directiva', 'La caja quedó en rojo. Si no vendés o bajás sueldos, la federación nos va a prohibir fichar.', 1, 'dt-of:plata'); else sube(-2); } else e.ban = false;
   };
