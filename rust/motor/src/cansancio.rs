@@ -13,7 +13,7 @@ fn fecha(t: &V, st: &V, m: &V) -> f64 {
 }
 /// Día de la temporada en que se juega un partido
 pub fn dia(t: &V, st: &V, m: &V) -> f64 {
-    let y = sistema_de(t); let f = fecha(t, st, m); if !y.t() { return f * if cuantas_rondas(st) > 10 { 7.0 } else { 4.0 }; }
+    let y = sistema_de(t); if y.t() { let h = g!(y.hoy); if h.hay() { return h.n(); } } /* en una carrera cada partido tiene su día */ let f = fecha(t, st, m); if !y.t() { return f * if cuantas_rondas(st) > 10 { 7.0 } else { 4.0 }; }
     let n = { let x = g!(y.canN); if x.t() { x } else { let x = obj! {}; let mut top = 1.0; for c in g!(y.comps).lista() { let mut por: Vec<f64> = vec![0.0; 8]; for f in calendario::fases(&y, &c) { let (i, n) = f.largo(); if i < 8 { por[i] = mx(por[i], n as f64); } } let n: f64 = por.iter().sum(); top = mx(top, n); x.set(&g!(c.id), V::N(mx(1.0, n))); } x.set("top", V::N(top)); s!(y.canN = &x); x } };
     let top = g!(n.top).n(); let c = g!(t.comp); if !c.t() { return (top + f) * 7.0; } red(f / mx(f + 1.0, n.get(&c).no(top)) * top * 70.0) / 10.0
 }
