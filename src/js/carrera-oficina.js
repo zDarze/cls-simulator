@@ -15,10 +15,13 @@
     ['dif', 'Dificultad de los fichajes', [['facil', 'Fácil'], ['normal', 'Normal'], ['dificil', 'Difícil']], 'normal', 'Cambia lo que piden los clubes y los jugadores, y cuánto cuesta convencerlos.'],
     ['mer', 'Actividad del mercado', [['baja', 'Baja'], ['normal', 'Normal'], ['alta', 'Alta']], 'normal', 'Cambia cuántos pases hacen los otros clubes y cuántas ofertas te llegan.'],
     ['dir', 'Exigencia de la directiva', [['baja', 'Baja'], ['normal', 'Normal'], ['alta', 'Alta']], 'normal', 'Cambia los objetivos y cuánto pesa cada mal resultado.'],
-    ['eco', 'Economía', [['relajada', 'Relajada'], ['realista', 'Realista'], ['estricta', 'Estricta']], 'realista', 'Cambia los ingresos y qué parte de la plata te dejan usar.']
+    ['eco', 'Economía', [['relajada', 'Relajada'], ['realista', 'Realista'], ['estricta', 'Estricta']], 'realista', 'Cambia los ingresos y qué parte de la plata te dejan usar.'],
+    ['evo', 'Evolución de los jugadores', [['lenta', 'Lenta'], ['normal', 'Normal'], ['rapida', 'Rápida']], 'normal', 'Cambia lo que mejoran por año los jóvenes de todos los clubes.'],
+    ['juv', 'Juveniles que aparecen', [['baja', 'Pocos'], ['normal', 'Normales'], ['alta', 'Muchos']], 'normal', 'Cambia cuántos llegan a las canteras cada temporada y qué tan buenos son.'],
+    ['inv', 'Cuánto te ocupás del día a día', [['pas', 'Lo hace el asistente'], ['asi', 'El asistente propone'], ['man', 'Lo decido todo']], 'asi', 'Si lo hace el asistente, arma los entrenamientos, el once y contesta al plantel. Si decidís todo, los días sin plan repiten la semana anterior.']
   ];
   const opt = K.opt = k => car().opt[k] || K.OPCS.find(o => o[0] === k)[3], KE = { relajada: 1.12, realista: 1, estricta: 0.93 }, KD = { baja: 0.6, normal: 0.95, alta: 1.2 };
-  K.ponOpt = (k, v) => { car().opt[k] = v; C.db.set.mktK = { baja: 20, normal: 50, alta: 90 }[opt('mer')]; };
+  K.ponOpt = (k, v) => { car().opt[k] = v; Object.assign(C.db.set, { mktK: { baja: 20, normal: 50, alta: 90 }[opt('mer')], youthK: { lenta: 1.3, normal: 2, rapida: 2.8 }[opt('evo')], youthN: { baja: 25, normal: 50, alta: 80 }[opt('juv')], youthQ: { baja: 35, normal: 50, alta: 65 }[opt('juv')] }); };
 
   /* ================= Abrir la oficina ================= */
   /** Las carreras de las entregas 1 y 2 no tenían economía: se les arma la primera vez que hace falta */
@@ -76,6 +79,7 @@
   K.costoEstadio = () => lindo(of().base * 0.1); K.costoCantera = () => C.E('acadCost', C.acadOf(C.club(yo())).lv);
   const aprueba = v => { if (of().conf < 35) throw new Error('La directiva no aprueba obras mientras no confíe en vos'); if (eco().cash < v * 1.25) throw new Error('La directiva no lo aprueba: dejaría la caja demasiado justa'); };
   K.ampliaEstadio = () => { const o = of(), v = K.costoEstadio(), k = C.club(yo()); if (o.obras.length) throw new Error('Ya hay una obra en marcha'); if (!k.stadium || k.stadium.cap >= 120000) throw new Error('El estadio no se puede ampliar más'); aprueba(v); mueve('Obras', -v, 'Ampliación del estadio'); o.pre.f = Math.min(o.pre.f, Math.max(0, eco().cash)); o.obras.push({ k: 'est', d: car().hoy + 120 }); };
+  K.costoCentro = () => lindo(of().base * 0.018 * Math.pow(1.22, K.centro())); K.mejoraCentro = () => { const v = K.costoCentro(); if (K.centro() >= 10) throw new Error('El centro de entrenamiento ya está al máximo'); aprueba(v); C.club(yo()).cen = K.centro() + 1; mueve('Obras', -v, `Centro de entrenamiento de nivel ${K.centro()}`); of().pre.f = Math.min(of().pre.f, Math.max(0, eco().cash)); };
   K.mejoraCantera = () => { const a = C.acadOf(C.club(yo())), v = K.costoCantera(); if (a.lv >= 15) throw new Error('La cantera ya está al máximo'); aprueba(v); const x = Tn.invest(sis(), yo(), true); if (!x) throw new Error('No se pudo invertir'); anota('Obras', -x, `Cantera de nivel ${a.lv}`); of().pre.f = Math.min(of().pre.f, Math.max(0, eco().cash)); };
   const obras = () => { const o = of(); o.obras = o.obras.filter(x => { if (x.d > car().hoy) return true; const st = C.club(yo()).stadium, era = st.cap; st.cap = Math.min(120000, Math.round(era * 1.1 / 100) * 100); K.avisa('Directiva', `Terminó la ampliación del estadio: pasa de ${era.toLocaleString('es-AR')} a ${st.cap.toLocaleString('es-AR')} lugares.`, 0, 'dt-of:plata'); return false; }); };
 

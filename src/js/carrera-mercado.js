@@ -65,7 +65,7 @@
   const hayLugar = () => { if (K.plantel().length >= 32) throw new Error('El plantel ya tiene 32 jugadores. Primero tiene que salir alguno'); };
   /** Empieza una negociación. t: compra, prestamo, libre, renueva u opcion */
   K.negocia = (t, pid) => {
-    const o = of(), ya = K.negDe(pid); if (ya) return ya; const x = donde(pid); if (!x) throw new Error('Ese jugador ya no está en ninguna liga de la carrera'); const { p, c } = x; if (car().fin && t !== 'renueva') throw new Error('La temporada terminó. Cerrala para seguir'); if (vetado(pid)) throw new Error(`No quieren volver a hablar hasta el ${K.txt(o.vet[pid], 1)}`);
+    const o = of(), ya = K.negDe(pid); if (ya) return ya; const x = donde(pid); if (!x) throw new Error('Ese jugador ya no está en ninguna liga de la carrera'); const { p, c } = x; if (t === 'renueva' && p.ret) throw new Error('Ya anunció que se retira al final de la temporada'); if (car().fin && t !== 'renueva') throw new Error('La temporada terminó. Cerrala para seguir'); if (vetado(pid)) throw new Error(`No quieren volver a hablar hasta el ${K.txt(o.vet[pid], 1)}`);
     if (t === 'renueva') { if (c !== yo() || p.loan) throw new Error('Ese jugador no es del club'); if (C.ctrOf(p) >= 5) throw new Error('Ya tiene contrato por cinco años'); } else if (t === 'opcion') { if (c !== yo() || !p.loan || !p.loan.opt) throw new Error('Ese préstamo no tiene opción de compra'); if (p.loan.opt > K.puedo()) throw new Error('No alcanza el presupuesto de fichajes'); } else { hayLugar(); if (c === yo()) throw new Error('Ya está en tu club'); if (c && t === 'libre' || !c && t !== 'libre') throw new Error(c ? 'Ese jugador ya tiene club' : 'No tiene club: se negocia directo con él'); if (eco().ban) throw new Error('La federación no nos deja fichar hasta ordenar las cuentas'); if (c && !K.ventana()) throw new Error('El mercado está cerrado'); if (p.loan) throw new Error('Está a préstamo: su club no lo puede negociar'); }
     const N = { id: C.uid(), t, pid, n: p.name, c: c === yo() ? null : c, et: t === 'compra' || t === 'prestamo' ? 1 : 2, st: 'mio', r: 0, d: car().hoy, rol: c === yo() ? K.roles()[pid] : rolEn(p, yo()) }; if (t === 'opcion') { N.c = p.loan.from; N.v = p.loan.opt; } o.neg.unshift(N); return N;
   };
@@ -113,7 +113,7 @@
   };
 
   /* ================= Jugadores propios ================= */
-  const limpia = p => { const c = car(), o = of(); delete p.sal; delete p.bon; ['rol', 'mor', 'uso', 'quejas'].forEach(k => { if (c[k]) delete c[k][p.id]; }); delete o.tr[p.id]; o.rec = o.rec.filter(x => x.pid !== p.id); o.neg.forEach(N => { if (N.pid === p.id && N.st === 'mio') corta(N, 'Ya no está en el club.'); }); };
+  const limpia = p => { const c = car(), o = of(); delete p.sal; delete p.bon; delete p.ret; ['rol', 'mor', 'uso', 'quejas'].forEach(k => { if (c[k]) delete c[k][p.id]; }); delete o.tr[p.id]; o.rec = o.rec.filter(x => x.pid !== p.id); o.neg.forEach(N => { if (N.pid === p.id && N.st === 'mio') corta(N, 'Ya no está en el club.'); }); };
   /** ¿Puede salir sin dejar corto al equipo? */
   const puedeIrse = p => { const P = K.plantel(); if (p.loan) throw new Error('Está a préstamo: no es del club'); if (P.length <= 18) throw new Error('Con menos de 18 jugadores no podés armar el equipo. Primero sumá a alguien'); if (P.filter(x => x.pos === p.pos).length <= (p.pos === 'ARQ' ? 2 : 4)) throw new Error('Te quedarías sin recambio en ese puesto'); };
   /** Marca a un jugador: 'v' en venta, 'p' para prestar, 'x' no se vende, '' nada. Ponerlo en venta molesta a los que juegan */
@@ -133,9 +133,10 @@
     if (x.loan && C.ctrOf(p) <= 1) throw new Error('Se le termina el contrato. Renovalo antes de prestarlo'); if (!x.loan) { const I = interes(p, yo(), x.c); if (I.n < (o.tr[p.id] === 'v' ? 12 : 26)) { saca(); return `${p.name} no quiere ir a ${nc} y la venta se cae.`; } } vende(p, x); return x.loan ? `${p.name} se va a préstamo a ${nc}.` : `${p.name} se va a ${nc} por ${C.money(x.v)}.`;
   };
   const vende = (p, x) => {
+    const eti = x.loan ? [] : K.etiquetas(p).map(e => e.k);
     const s = sis(), o = of(), c = car(), g = new Set(K.once().xi), tit = g.has(p.id), sal = K.sueldo(p), bon = p.bon; if (!x.loan) limpia(p); else { delete o.tr[p.id]; o.rec = o.rec.filter(z => z.pid !== p.id); } if (!C.E('transfer', s, yo(), x.c, p.id, x.v, !!x.loan, '')) { p.sal = sal; if (bon) p.bon = bon; throw new Error('El otro club ya no tiene la plata'); }
     if (x.loan) p.loan = { from: yo(), opt: x.opt || 0, s: x.parte, t: 1 }; K.anota(x.loan ? 'Préstamos' : 'Venta de jugadores', x.v, `${p.name}, a ${C.clubName(x.c)}`); if (!x.loan) c.dt.ven += x.v; o.pre.f += Math.round(x.v * { relajada: 1, realista: 0.8, estricta: 0.6 }[K.opt('eco')]); K.once(); (o.baja = o.baja || []).unshift({ n: p.name, c: C.clubName(x.c), v: x.v, t: x.loan ? 'prestamo' : 'venta', d: c.hoy, temp: c.temp }); if (o.baja.length > 60) o.baja.pop();
-    if (!x.loan && tit && p.ovr >= K.nivel(yo()) + 3) { K.confia(-3); K.plantel().forEach(q => K.animo(q.id, -1.5)); } if ((C.club(yo()).rivals || []).includes(x.c) && !x.loan) K.confia(-4);
+    if (!x.loan && tit && p.ovr >= K.nivel(yo()) + 3) { K.confia(-3); K.plantel().forEach(q => K.animo(q.id, -1.5)); } if (eti.includes('ido') || eti.includes('ref')) { K.plantel().forEach(q => K.animo(q.id, -2.5)); K.confia(eti.includes('ido') ? -4 : -1); K.avisa('Vestuario', `La salida de ${p.name} se siente en el plantel${eti.includes('ido') ? ' y entre los hinchas' : ''}.`, 0, 'dt-pl:ves'); } if ((C.club(yo()).rivals || []).includes(x.c) && !x.loan) K.confia(-4);
   };
   /** Rescinde el contrato: se paga la mitad de lo que falta y queda libre */
   K.costoRescinde = p => lindo(K.sueldo(p) * C.ctrOf(p) * 0.5);
@@ -157,7 +158,7 @@
   /** Lo que espera una decisión: [{ t, ir }] */
   K.pendientes = () => {
     const c = car(), o = of(), L = [], n = (k, a, b) => k === 1 ? a : `${k} ${b}`; if (c.libre) return [{ t: 'Elegí tu próximo club', ir: 'dt-of' }]; if (o.rec.length) L.push({ t: n(o.rec.length, 'Una oferta por un jugador tuyo', 'ofertas por jugadores tuyos'), ir: 'dt-me:rec' }); const m = o.neg.filter(x => x.st === 'mio'); if (m.length) L.push({ t: m.length === 1 ? `Seguir la negociación por ${m[0].n}` : `${m.length} negociaciones esperan tu respuesta`, ir: 'dt-me:neg' }); if (o.ofe.length) L.push({ t: n(o.ofe.length, 'Otro club te quiere como técnico', 'clubes te quieren como técnico'), ir: 'dt-of:clubes' });
-    const v = K.plantel().filter(p => !p.loan && C.ctrOf(p) <= 1 && !vetado(p.id)); if (v.length) L.push({ t: n(v.length, `A ${v[0].name} se le termina el contrato`, 'contratos terminan esta temporada'), ir: 'dt-me:con' }); if (eco().cash < 0) L.push({ t: 'La caja está en rojo', ir: 'dt-of:plata' }); if (K.masaSal() > o.pre.s) L.push({ t: 'Te pasaste del presupuesto de sueldos', ir: 'dt-of:plata' }); return L;
+    const v = K.plantel().filter(p => !p.loan && !p.ret && C.ctrOf(p) <= 1 && !vetado(p.id)); if (v.length) L.push({ t: n(v.length, `A ${v[0].name} se le termina el contrato`, 'contratos terminan esta temporada'), ir: 'dt-me:con' }); if (eco().cash < 0) L.push({ t: 'La caja está en rojo', ir: 'dt-of:plata' }); if (K.masaSal() > o.pre.s) L.push({ t: 'Te pasaste del presupuesto de sueldos', ir: 'dt-of:plata' }); return L;
   };
 
   /* ================= Los demás clubes ================= */

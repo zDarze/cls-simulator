@@ -26,15 +26,15 @@ pub fn carreras(y: &V, d: &V) {
     for id in &ids {
         let pl = plantel_de(y, id); let m = niveles(&pl); let b = jerarquia(y, id); let falta = b - m; let sz = tam(&tm, id); let gema = |p: &V| g!(p.gem).n() > te; let l = g!(pl.players).lista(); let hot = l.iter().any(gema); let mut cansado = 0.0; let mut cy = entre(0.5 * cyc.get(id).no(0.0) + r.norm() * 0.75 * kv, -2.2, 2.2);
         let ch = g!(d.champ).get(id); if q != 0.0 && ch.t() { let h = g!(y.history).lista(); let n = h[h.len().saturating_sub(4)..].iter().filter(|h| g!(h.res).get(&ch).sub(k!("cid")) == *id).count(); if n >= 3 && r.si(0.5 * kv) { cansado = -r.f(1.2, 2.8); cy = -1.0; noticia(y, format!("Fin de ciclo en {}: tras {n} títulos en 4 temporadas, el plantel pierde el hambre.", nom(id)), "🌒", U); } } cyc.set(id, cy.into());
-        let equipo = entre(g!(d.dyn).get(id).no(0.0) * 0.3 + (cy + cansado) * kk + falta * if falta > 0.0 { 0.1 + 0.12 * sz } else if hot { 0.0 } else { 0.2 } - deriva, -3.5, 3.5);
+        let equipo = entre(g!(d.dyn).get(id).no(0.0) * 0.3 + (cy + cansado) * kk + falta * if falta > 0.0 { 0.1 + 0.12 * sz } else if hot { 0.0 } else { 0.2 } - deriva, -3.5, 3.5); let mio = g!(y.mio) == *id; let equipo = if mio { 0.0 } else { equipo }; // el club que dirige el usuario crece por lo que entrena y juega cada uno (carrera-dia.js)
         for p in &l {
             let o = g!(p.ovr).n(); let x = dp.get(&g!(p.id)); let viejo = edad_vet(p); let e = mn(45.0, g!(p.age).n() + 1.0); s!(p.age = e); let mut v = o; let mut subio = 0.0;
-            if g!(p.nat) != "XX" { if e < 28.0 { subio = crece(p); v += subio; } if e > viejo { v -= mn(5.0, 1.0 + ((e - viejo - 1.0) / 2.0).floor() + if r.si(0.4) { 1.0 } else { 0.0 }); } }
+            if g!(p.nat) != "XX" { if e < 28.0 && !mio { subio = crece(p); v += subio; } if e > viejo { v -= mn(5.0, 1.0 + ((e - viejo - 1.0) / 2.0).floor() + if r.si(0.4) { 1.0 } else { 0.0 }); } }
             let mut z = equipo; if x.t() && q != 0.0 { z += entre((g!(x.rt).n() - dm.get(&g!(x.pos)).n()) / 0.3, -1.8, 1.8) * mn(1.0, g!(x.pj).n() / 20.0) * 0.75 * kk; } if q != 0.0 { z += r.norm() * 0.4; }
             if z > 0.0 { if v >= 88.0 { z *= 0.5; } if e >= viejo { z *= 0.4; } if subio != 0.0 { z *= 0.4; } } else if gema(p) { z *= 0.3; } let st = z.floor() + if r.si(z - z.floor()) { 1.0 } else { 0.0 }; v = entre(v + entre(st, -4.0, 4.0), 1.0, 99.0); s!(p.ovr = v); if potencial(p) < v { s!(p.pot = v); } if v != o { movs.push(Mov { id: id.clone(), p: obj! { id: id, pid: g!(p.id), n: g!(p.name), nat: g!(p.nat), pos: g!(p.pos), o: o, v: v }, o, v }); }
         }
         // nadie juega para siempre
-        for p in &l { if g!(p.nat) == "XX" { continue; } let (e, ev) = (g!(p.age).n(), edad_vet(p)); if e <= ev + 4.0 && !(e > ev + 1.0 && g!(p.ovr).n() < m - 14.0) { continue; } let j = reemplazo_cantera(y, id, p).o(U); let j = if j.t() { j } else { de_casa(y, id, &g!(p.pos), m) }; reemplaza(&pl, p, &j); aviso_retiro(y, id, p, &j); }
+        for p in &l { if g!(p.nat) == "XX" { continue; } if mio { if g!(p.ret).t() { se_va(y, id, &pl, p); } continue; } let (e, ev) = (g!(p.age).n(), edad_vet(p)); if e <= ev + 4.0 && !(e > ev + 1.0 && g!(p.ovr).n() < m - 14.0) { continue; } let j = reemplazo_cantera(y, id, p).o(U); let j = if j.t() { j } else { de_casa(y, id, &g!(p.pos), m) }; reemplaza(&pl, p, &j); aviso_retiro(y, id, p, &j); }
         let a = club(id).sub(k!("acad")); if a.t() && g!(a.lv).n() > 5.0 + sz * 8.0 && r.si(0.3 * k_ajuste(g!((aj()).infraK))) { s!(a.lv = g!(a.lv).n() - 1.0); } // una cantera de élite hay que sostenerla
         arregla(&pl); let nm = niveles(&pl); g!(y.base).set(id, (b + (nm - b) * if hot { 0.12 } else { 0.05 }).into()); let h = mh.crea(id, || arr![]); h.push(red(nm * 10.0) / 10.0); if h.len() > 80 { h.corta(0, 1); }
     }
@@ -44,11 +44,13 @@ pub fn carreras(y: &V, d: &V) {
 }
 /// Cada 4 temporadas un club chico saca una camada única. No se anuncia en ningún lado: el usuario la tiene que descubrir
 fn camada(y: &V, tm: &Tamano) {
-    let ge = y.crea(k!("gems"), || arr![]); let l: Vec<V> = clubes(y).into_iter().filter(|id| tam(tm, id) < 0.5 && !ge.tiene(id)).collect(); if l.is_empty() { return; } let r = rnd(); let id = r.uno(&l).clone(); let q = plantel_de(y, &id); let m = media(&q); let ns: Vec<V> = g!(q.players).columnas([(k!("nat"), None)]).into_iter().map(|[n]| n).filter(|n| *n != "XX").collect(); ge.push(&id); let te = g!(y.season).n(); let u = if r.si(0.5) { "ARQ" } else { "MED" };
+    let ge = y.crea(k!("gems"), || arr![]); let l: Vec<V> = clubes(y).into_iter().filter(|id| tam(tm, id) < 0.5 && !ge.tiene(id) && g!(y.mio) != *id).collect(); if l.is_empty() { return; } let r = rnd(); let id = r.uno(&l).clone(); let q = plantel_de(y, &id); let m = media(&q); let ns: Vec<V> = g!(q.players).columnas([(k!("nat"), None)]).into_iter().map(|[n]| n).filter(|n| *n != "XX").collect(); ge.push(&id); let te = g!(y.season).n(); let u = if r.si(0.5) { "ARQ" } else { "MED" };
     for pos in ["DEF", "DEF", "MED", "MED", "DEL", "DEL", u] { let w = peor(g!(q.players).filtra(|p| g!(p.pos) == pos && !g!(p.gem).t())); let nat = nat_cantera(y, || if ns.is_empty() { "AR".into() } else { r.uno(&ns).clone() }); let n = nombre(&nat, r); let j = jugador(obj! { name: n, age: rint(17.0, 19.0), nat: nat, pos: pos, ovr: entre(m + rint(-2.0, 5.0), 30.0, 84.0), pot: rint(84.0, 94.0), ctr: 6, gem: te + rint(4.0, 6.0) }); if w.t() { reemplaza(&q, &w, &j); } else { g!(q.players).push(j); } } arregla(&q);
 }
 
 /* ---------- Retiros ---------- */
+/// En el club del usuario el que se retira deja su lugar libre
+fn se_va(y: &V, id: &V, q: &V, p: &V) { let i = g!(p.id); s!(q.players = g!(q.players).filtra(|x| g!(x.id) != i)); s!(q.starters = g!(q.starters).o(arr![]).filtra(|z| *z != i)); crate::historia::se_retira(y, p); noticia(y, format!("{} ({}) se retira en {}.", g!(p.name), g!(p.age), nom(id)), "👴", obj! { p: p, cid: id }); }
 fn aviso_retiro(y: &V, id: &V, p: &V, j: &V) { crate::historia::se_retira(y, p); noticia(y, format!("{} ({}) se retira de {}. Llega el juvenil {} ({}, {}).", g!(p.name), g!(p.age), nom(id), g!(j.name), g!(j.age), g!(j.ovr)), "👴", obj! { p: p, cid: id }); }
 /// Veteranos que quieren dejar el fútbol
 pub fn quieren_retirarse(y: &V) -> Vec<V> { clubes(y).iter().flat_map(|id| g!((plantel_de(y, id)).players).filtra(|p| { if g!(p.nat) == "XX" { return false; } let (e, v) = (g!(p.age).n(), edad_vet(p)); e > v - 1.0 && (g!(p.ovr).n() < 72.0 || e >= v + 3.0) }).into_iter().map(move |p| obj! { id: id, p: p })).collect() }

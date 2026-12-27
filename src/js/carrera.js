@@ -122,7 +122,7 @@
     const c = car(), yo = c.club; if (M.h !== yo && M.a !== yo) { if (T.done && T.comp && T.teams.includes(yo)) finTorneo(T); return; }
     const l = M.h === yo ? 'h' : 'a', r = M.r, gf = l === 'h' ? r.hg : r.ag, gc = l === 'h' ? r.ag : r.hg, x = gf > gc ? 'g' : gf < gc ? 'p' : 'e', riv = C.clubName(l === 'h' ? M.a : M.h); [c.dt.tot, c.act].forEach(o => { o.pj++; o[x]++; o.gf += gf; o.gc += gc; });
     c.act.ult.push(x); if (c.act.ult.length > 40) c.act.ult.shift(); const q = { g: 'Ganaste', e: 'Empataste', p: 'Perdiste' }[x]; avisa('Asistente', `${q} ${gf}-${gc} ${l === 'h' ? 'como local' : 'de visitante'} contra ${riv} (${T.name}).${r.pens ? ` En los penales, ${r.w === l ? 'pasaste vos' : 'pasó el rival'}: ${r.pens[0]}-${r.pens[1]}.` : ''}`, 0, 'partido:' + T.id + ':' + M.id);
-    ((sis().disc || {}).les || []).filter(e => e.c === yo && e.q > 0 && e.q === e.t && (sm.players || []).some(p => p.pid === e.p)).forEach(e => avisa('Cuerpo médico', `${e.n} sufrió ${e.d} y se pierde ${e.q === 1 ? 'el próximo partido' : `los próximos ${e.q} partidos`}.`, 1, 'plantel'));
+    ((sis().disc || {}).les || []).filter(e => e.c === yo && e.q > 0 && e.q === e.t && (sm.players || []).some(p => p.pid === e.p)).forEach(e => avisa('Cuerpo médico', `${e.n} sufrió ${e.d}. ${K.parte(e)}`, 1, 'dt-en:med'));
     if (T.done) finTorneo(T);
   };
   const finTorneo = T => { const yo = car().club, c = compDe(T); if (Tn.champList(T).some(x => x.id === yo)) { car().dt.titulos.push({ t: K.nomTemp(), n: T.name, club: yo, cn: C.clubName(yo), c: c && c.id }); avisa('Directiva', `¡Sos campeón de ${T.name}! El club te felicita.`, 1); } else if (T.champion) avisa('Prensa', `${C.clubName(T.champion)} es el campeón de ${T.name}.`, 0, 'torneo:' + T.id); };
