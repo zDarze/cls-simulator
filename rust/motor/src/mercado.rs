@@ -35,9 +35,9 @@ fn registra(y: &V, o: V) { s!(o.season = g!(y.season)); s!(o.year = g!(y.year).o
 fn quien(p: &V) -> String { format!("{} ({}, {})", g!(p.name), g!(p.pos), g!(p.ovr)) }
 /// Pase entre clubes del sistema. Devuelve falso si ya no se puede hacer
 pub fn pase(y: &V, de: &V, a: &V, pid: &V, v: f64, prestamo: bool, por: &str) -> bool {
-    let q = plantel_de(y, de); let p = por_id(&g!(q.players), pid); if !p.t() || de == a || presupuesto(y, a) < v { return false; } sale(y, &q, &p); if prestamo { s!(p.loan = obj! { from: de, opt: 0 }); } llega(&plantel_de(y, a), &p); paga(y, a, v); paga(y, de, -v);
+    let q = plantel_de(y, de); let p = por_id(&g!(q.players), pid); if !p.t() || de == a || presupuesto(y, a) < v { return false; } let nivel = media(&q); sale(y, &q, &p); if prestamo { s!(p.loan = obj! { from: de, opt: 0 }); } llega(&plantel_de(y, a), &p); paga(y, a, v); paga(y, de, -v);
     let (nd, na) = (nom(de), nom(a)); let o = ficha(&p); o.asigna(&obj! { kind: "L", from: nd, to: na, v: v, loan: prestamo }); registra(y, o);
-    noticia(y, if prestamo { format!("{na} tomó a préstamo a {} de {nd}; vuelve al terminar la próxima temporada.", quien(&p)) } else { format!("{na} fichó a {} desde {nd} por {}.{}", quien(&p), plata(v), if por.is_empty() { String::new() } else { format!(" {nd} vende {por}.") }) }, "💱", U); true
+    noticia(y, if prestamo { format!("{na} tomó a préstamo a {} de {nd}; vuelve al terminar la próxima temporada.", quien(&p)) } else { format!("{na} fichó a {} desde {nd} por {}.{}", quien(&p), plata(v), if por.is_empty() { String::new() } else { format!(" {nd} vende {por}.") }) }, "💱", U); if !prestamo { crate::historia::clasico_pase(y, de, a, &p, nivel); } true
 }
 /// Venta al exterior: el jugador deja el sistema
 pub fn al_exterior(y: &V, de: &V, p: &V, v: f64, por: &str, nombre: &str) {

@@ -238,7 +238,7 @@ pub fn arma_promos(y: &V) -> V {
 pub fn promo_siguiente(y: &V) { let l = promos(y); for x in &l { if !g!(x.rv).t() || l.iter().any(|z| g!(z.pl) == g!(x.li)) { continue; } if let Some(t) = jugado(x) { g!(y.promo).push(arma_promocion(y, &g!(x.rv), &g!(t.champion), &g!(x.li))); } } }
 /// Cruce rápido a doble partido (promociones)
 fn cruce_rapido(y: &V, a: &V, b: &V) -> (V, String) {
-    let t = obj! { sys: g!(y.id), promoTie: true, played: 1, cfg: obj! {} }; let (h, w) = (club(a), club(b)); let j = |x: &V, z: &V, c: V| { let (x, z) = (crate::disciplina::disponibles(&t, x), crate::disciplina::disponibles(&t, z)); let q = crate::partido::prepara(&x, &z, &obj! { ctx: c }); s!(q.h.club = x); s!(q.a.club = z); s!(q.h.useClub = true); s!(q.a.useClub = true); let r = crate::partido::al_toque(&q); crate::disciplina::registra(&t, &r); r }; let r1 = j(&w, &h, obj! { needWinner: false }); let r2 = j(&h, &w, obj! { needWinner: true, agg: obj! { h: g!(r1.ag), a: g!(r1.hg) } }); let p = g!(r2.pens);
+    let t = obj! { sys: g!(y.id), promoTie: true, played: 1, cfg: obj! {} }; let (h, w) = (club(a), club(b)); let pica = crate::historia::rivalidad_en(y, a, b); let j = |x: &V, z: &V, c: V| { s!(c.classic = pica); let (x, z) = (crate::disciplina::disponibles(&t, x), crate::disciplina::disponibles(&t, z)); let q = crate::partido::prepara(&x, &z, &obj! { ctx: c }); s!(q.h.club = x); s!(q.a.club = z); s!(q.h.useClub = true); s!(q.a.useClub = true); let r = crate::partido::al_toque(&q); crate::disciplina::registra(&t, &r); r }; let r1 = j(&w, &h, obj! { needWinner: false }); let r2 = j(&h, &w, obj! { needWinner: true, agg: obj! { h: g!(r1.ag), a: g!(r1.hg) } }); let p = g!(r2.pens);
     (if g!(r2.w) == "h" { a.clone() } else { b.clone() }, format!("{}-{} / {}-{}{}", g!(r1.hg), g!(r1.ag), g!(r2.hg), g!(r2.ag), if p.t() { format!(" pen. {}-{}", p.get(0), p.get(1)) } else { String::new() }))
 }
 /// Aplica los resultados de la temporada: ascensos, descensos y clasificados, y deja el sistema listo para la siguiente
@@ -266,7 +266,7 @@ fn cierra_tablas(y: &V) -> V {
     }
     let q: Vec<Option<Vec<V>>> = cs.iter().map(|c| { let x = clasif(y, &g!(c.id)); if x.links.is_empty() { return None; } let t = x.listas.concat(); log.push(format!("🎟️ Clasifican a {}: {}", g!(c.name), nombres(&t))); Some(t) }).collect();
     for (c, q) in cs.iter().zip(q) { let mut l = sig.remove(&g!(c.id).s()).unwrap(); if g!(c.mode) == "links" { l.clear(); } else if let Some(q) = q { l.extend(q); let mut v = HashSet::new(); l.retain(|x| v.insert(x.s())); } s!(c.teams = l); }
-    g!(y.history).push(obj! { season: g!(y.season), year: g!(y.year).o(Nul), res: res, log: &log, moves: movs }); s!(y.calI = 0); s!(y.calMode = false); s!(y.log = &log); y.mas(k!("season"), 1.0); if g!(y.year).t() { y.mas(k!("year"), 1.0); } s!(y.cur = obj! {}); s!(y.pend = obj! {}); s!(y.promo = Nul); s!(y.promPick = Nul); log
+    g!(y.history).push(obj! { season: g!(y.season), year: g!(y.year).o(Nul), res: res, log: &log, moves: movs }); if g!(y.promo).cant() > 0 { s!((g!(y.history).ult()).defs = g!(y.promo)); } s!(y.calI = 0); s!(y.calMode = false); s!(y.log = &log); y.mas(k!("season"), 1.0); if g!(y.year).t() { y.mas(k!("year"), 1.0); } s!(y.cur = obj! {}); s!(y.pend = obj! {}); s!(y.promo = Nul); s!(y.promPick = Nul); log
 }
 /// Anota en cada club los ascensos y descensos de la temporada que se cierra: exactamente los que produjeron los vínculos
 fn anota_movimientos(y: &V, se: &V) {
@@ -278,7 +278,7 @@ pub fn cierra(y: &V) -> V {
     paso("gala"); paso("noteOvr"); let datos = paso("careerData"); paso("closeStaff"); if eco { paso("ecoPre"); } paso("newsSeason"); let lab = anio(y); let log = cierra_tablas(y); anota_movimientos(y, &lab); for l in log.lista() { noticia(y, l.txt(), "🔁", obj! { ss: &lab, w: "Cierre" }); }
     if datos.t() && (eco || g!(y.dynamic).t()) { intenta("careers", &[y.clone(), datos]); } y.borra("power"); if g!(y.archive).t() { paso("archive"); }
     if g!(y.sync).t() { sincroniza_etiquetas(y); copia_afuera(y); }
-    if eco { paso("ecoPost"); } paso("infra"); guarda(); log
+    if eco { paso("ecoPost"); } paso("infra"); paso("historia"); guarda(); log
 }
 /// Pone a cada club la categoría y las etiquetas de su competición. Un club solo cambia de categoría entre las que usa el sistema: el que viene de otra
 /// (un invitado, o el original de un club duplicado) se queda en la suya, con sus etiquetas. En las copas mandan las etiquetas de su liga

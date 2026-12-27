@@ -66,7 +66,7 @@ pub fn progreso(t: &V) -> f64 {
 }
 pub fn prepara_partido(t: &V, st: &V, m: &V, o: &V) -> V {
     let (hi, ai) = (g!(m.h), g!(m.a)); let (h, a) = (con_fuerza(t, &club(&hi)), con_fuerza(t, &club(&ai))); let ko = g!(m.ko).t(); let fin = ko && g!(m.dist) == 0.0; let leg = g!(m.leg);
-    let ctx = obj! { classic: rivalidad(&hi, &ai), decider: fin || ((g!(st.type) == "league" || g!(st.type) == "groups") && { let id = g!(m.id); definitorios(t).iter().any(|x| g!(x.id) == id) }), final: fin, needWinner: ko && leg != 1.0 };
+    let ctx = obj! { classic: crate::historia::rivalidad_en(&sistema_de(t), &hi, &ai), decider: fin || ((g!(st.type) == "league" || g!(st.type) == "groups") && { let id = g!(m.id); definitorios(t).iter().any(|x| g!(x.id) == id) }), final: fin, needWinner: ko && leg != 1.0 };
     if leg == 2.0 { let c = cruce_de(st, m); let p = g!(st.M).get(&g!(c.legs[0])); s!(ctx.agg = obj! { h: g!(p.r.ag), a: g!(p.r.hg) }); }
     let (mut kind, mut est) = ("home", g!(h.stadium)); if g!(m.neutral).t() { kind = "neutral"; est = g!(t.venue); if !est.t() { let mut b: Option<(f64, V)> = None; for id in g!(t.teams).lista() { let c = club(&id); if !c.t() { continue; } let e = g!(c.stadium); let q = g!(e.cap).n(); if b.as_ref().is_none_or(|x| q > x.0) { b = Some((q, e)); } } est = b.unwrap().1; } }
     let can = if cansancio::activo(t) { let d = cansancio::dia(t, st, m); s!(ctx.dia = d); let de = |c: &V| cansancio::de(t, &g!(c.players), Some(d)); obj! { h: de(&h), a: de(&a) } } else { Nul };
@@ -121,10 +121,10 @@ pub fn aplica(t: &V, st: &V, m: &V, sm: &V) {
         for (q, v) in [(k!("pj"), 1.0), (k!("g"), g!(p.g).n()), (k!("a"), g!(p.a).n()), (k!("rt"), rt), (k!("rn"), 1.0), (k!("cs"), (cs && pos == "ARQ") as u8 as f64), (k!("pa"), g!(p.pa).no(0.0)), (k!("def"), g!(p.dfa).n() * 0.2 + if cs && def { 2.0 } else { 0.0 } + if def { rt * 0.05 } else { 0.0 })] { if v != 0.0 { x.set(q, V::N(x.get(q).no(0.0) + v)); } }
     }
     if mvp.t() { let x = es.get(&mvp); if x.t() { s!(x.mvp = g!(x.mvp).n() + 1.0); } } idolos(sm, 1.0);
-    let (h, a) = (g!(m.h), g!(m.a)); let tn = g!(t.name); t.crea(k!("hlog"), || arr![]).push(arr![&h, &a, hg, ag]); if g!(t.official) != false { h2h_suma(&h, &a, "o", hg, ag, 1.0); } registro::anota(sm, &tn, &g!(t.season), &g!(t.id));
+    let (h, a) = (g!(m.h), g!(m.a)); let tn = g!(t.name); t.crea(k!("hlog"), || arr![]).push(arr![&h, &a, hg, ag]); if g!(t.official) != false { h2h_suma(&h, &a, "o", hg, ag, 1.0); } let y = sistema_de(t); let pica = crate::historia::rivalidad_en(&y, &h, &a); registro::anota(sm, &tn, &g!(t.season), &g!(t.id), pica);
     let ty = g!(st.type); if ty == "ko" { avanza_ko(st); } else if ty == "de" { avanza_de(st); } dinamica(t, sm); disciplina::registra(t, sm); cansancio::registra(t, sm); avanza(t); js("onMatch", &[t.clone(), m.clone(), sm.clone()]);
-    let y = sistema_de(t); if y.t() {
-        let res = format!("{} {hg}-{ag} {}", nom(&h), nom(&a)); if rivalidad(&h, &a) >= 4.0 { noticia(&y, format!("Clásico en {tn}: {res}."), "🔥", U); } else if (hg - ag).abs() >= 5.0 { noticia(&y, format!("Goleada en {tn}: {res}."), "💥", U); }
+    if y.t() {
+        let res = format!("{} {hg}-{ag} {}", nom(&h), nom(&a)); crate::historia::clasico_partido(&y, t, m); if pica >= 4.0 { noticia(&y, format!("Clásico en {tn}: {res}."), "🔥", U); } else if (hg - ag).abs() >= 5.0 { noticia(&y, format!("Goleada en {tn}: {res}."), "💥", U); }
         intenta("newsMatch", &[y, t.clone(), m.clone(), sm.clone()]);
     }
     guarda();

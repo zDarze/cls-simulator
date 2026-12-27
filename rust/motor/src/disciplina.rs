@@ -49,6 +49,11 @@ pub fn registro(t: &V, crea: bool) -> V {
 fn espejo(y: &V, club: &V, p: &V, q: f64) { if !y.t() { return; } let l = if g!(y.eco).t() { g!((plantel_de(y, club)).players) } else { g!(y.sq).sub(club).sub(k!("players")) }; if l.t() { let j = por_id(&l, p); if j.t() { s!(j.inj = q); } } }
 /// Da el alta a un jugador
 pub fn cura(d: &V, club: &V, p: &V) { let x = g!(d.disc); if x.t() { s!(x.les = g!(x.les).filtra(|e| g!(e.p) != *p)); } espejo(d, club, p, 0.0); }
+/// Pone una lesión de `f` fechas, o le da el alta si es 0
+pub fn lesiona(y: &V, id: &V, p: &V, f: f64) {
+    let i = g!(p.id); cura(y, id, &i); if f <= 0.0 { return; } let d = y.crea(k!("disc"), vacio); let tx = PARTES.iter().flatten().filter(|x| x.1 <= f).max_by(|a, b| a.2.total_cmp(&b.2)).map_or("contusión", |x| x.0); let co = liga(y, id); let co = if co.t() { g!(co.id) } else { Nul };
+    g!(d.les).push(obj! { p: &i, c: id, n: g!(p.name), k: &co, t: f, q: f, d: tx }); d.crea(k!("h"), || obj! {}).crea(&i, || arr![]).push(arr![anio(y), "l", f, tx, co]); espejo(y, id, &i, f);
+}
 
 /* ---------- Antes del partido ---------- */
 /// Los que no pueden jugar este partido: todos los lesionados y los suspendidos en esta competición
