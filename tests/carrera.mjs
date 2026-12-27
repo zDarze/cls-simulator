@@ -3,7 +3,7 @@ import { abre, nuevo } from './entorno.mjs';
 let mal = 0, n = 0; const ok = (c, t) => { n++; if (!c) { mal++; console.log('✗', t); } }, corre = g => { let r; while (!(r = g.next()).done); return r.value; };
 const { C, semilla } = await abre(nuevo(), { motor: true }), Tn = C.Tourn, K = C.Car, U = C.Uni; C.save = C.toast = () => { }; C.setDB(null); semilla(5);
 const DT = { nombre: 'Mateo', apellido: 'Rivas', edad: 44, nac: 'AR', exp: 3, fil: 'ofensivo' }, base = C.db, antes = JSON.stringify(base);
-const temporada = () => { let j = 0; for (let i = 0; i < 1500; i++) { const r = corre(K.avanza()); if (r === 'partido') { K.simulaMio(); j++; } if (r === 'fin') return j; } return -1; };
+const temporada = () => { let j = 0; for (let i = 0; i < 1500; i++) { if (C.db.car.of) C.db.car.of.conf = 70; /* acá no se prueban los despidos: están en oficina.mjs */ const r = corre(K.avanza()); if (r === 'partido') { K.simulaMio(); j++; } if (r === 'fin') return j; } return -1; };
 /** Ningún club juega dos veces con menos de dos días de diferencia, la vuelta va después de la ida y cada torneo cae en sus días */
 const calendario = q => {
   const por = new Map(), dias = {}; let sin = 0, malos = 0, vuelta = 0; K.torneos().forEach(T => { const c = K.sis().comps.find(x => x.id === T.comp); T.stages.forEach(st => { Object.values(st.M).forEach(M => { const d = K.diaDe(T, M); if (!d) { sin++; return; } if (c) (dias[c.tipo] = dias[c.tipo] || Array(7).fill(0))[K.sem(d)]++; [M.h, M.a].forEach(i => { if (!por.has(i)) por.set(i, []); por.get(i).push(d); }); }); (st.rounds || []).forEach(r => (r.ties || []).forEach(t => { if (t.legs[1] && !(K.diaDe(T, st.M[t.legs[1]]) > K.diaDe(T, st.M[t.legs[0]]))) vuelta++; })); }); });

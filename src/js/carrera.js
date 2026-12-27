@@ -241,7 +241,9 @@
     } finally { C.db = era; ix = null; }
   };
   /** Deja puesto mi once: el que ya estaba guardado o el que arma el juego */
-  K.once = () => { const s = sis(), id = car().club, c = C.club(id), q = Tn.sqOf(s, id); s.gala = s.gala || {}; const g = s.gala[id]; if (g && g.xi.every(i => q.players.some(p => p.id === i))) return g; const x = Object.assign({}, c, { players: q.players, starters: q.starters || [], captain: q.captain }); C.ensureLineup(x); return s.gala[id] = { form: x.formation, att: x.attitude, xi: x.starters.slice(0, 11), cap: x.starters.includes(x.captain) ? x.captain : x.starters[0] }; };
+  K.once = () => { const s = sis(), id = car().club, c = C.club(id), q = Tn.sqOf(s, id); s.gala = s.gala || {}; const g = s.gala[id]; if (g && g.xi.every(i => q.players.some(p => p.id === i))) return g;
+    if (g) { const hay = i => q.players.some(p => p.id === i), sl = C.slotsOf(g.form); g.xi.forEach((i, k) => { if (hay(i)) return; const L = q.players.filter(p => !g.xi.includes(p.id)).sort((a, b) => (b.pos === sl[k]) - (a.pos === sl[k]) || b.ovr - a.ovr); if (L[0]) g.xi[k] = L[0].id; }); if (g.xi.every(hay)) { if (!g.xi.includes(g.cap)) g.cap = g.xi[0]; return g; } } // se fue un titular: entra el mejor de su puesto y el resto queda como estaba
+    const x = Object.assign({}, c, { players: q.players, starters: q.starters || [], captain: q.captain }); C.ensureLineup(x); return s.gala[id] = { form: x.formation, att: x.attitude, xi: x.starters.slice(0, 11), cap: x.starters.includes(x.captain) ? x.captain : x.starters[0] }; };
   /** Resumen de una carrera para su ranura */
   K.ficha = d => { const c = d.car, k = d.clubs.find(x => x.id === c.club) || {}; return { dt: `${c.dt.nombre} ${c.dt.apellido}`.trim(), club: k.name, esc: { name: k.name, crest: k.crest }, liga: ((d.systems[0] || { comps: [] }).comps.find(x => esLiga(x) && x.teams.includes(c.club)) || {}).name, temp: c.temp, tn: K.nomTemp(c.ini), hoy: c.hoy, pj: c.dt.tot.pj, tit: c.dt.titulos.length }; };
 })(globalThis.CLS);
