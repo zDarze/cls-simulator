@@ -79,15 +79,19 @@
   /* ================= Velocidades ================= */
   C.SPD = { x1: { n: 'x1 · Muy lento (1 min por tiempo)', h: 60 }, x2: { n: 'x2 · Lento (30 s por tiempo)', h: 30 }, x3: { n: 'x3 · Normal (15 s por tiempo)', h: 15 }, x4: { n: 'x4 · Rápido (7 s por tiempo)', h: 7 }, x5: { n: 'x5 · Muy rápido (3 s por tiempo)', h: 3 } };
   C.SPDALL = Object.assign({ susp: { n: '🎭 Suspenso' } }, C.SPD, { inst: { n: '⚡ Instantáneo' } });
-  C.curSpeed = () => { let s = C.db.set.speed; if (!C.SPDALL[s]) { s = 'x3'; C.db.set.speed = s; } return s; };
-  C.speedSelect = (cur, attr) => `<select ${attr}>${Object.entries(C.SPDALL).map(([k, v]) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${v.n}</option>`).join('')}</select>`;
-  C.halfMs = k => ((C.SPD[k] || C.SPD.x3).h * 1000) / 47;
+  /** Las velocidades que se ofrecen: una carrera tiene las suyas y las recuerda aparte */
+  const spds = () => C.db.car ? C.Car.SPD() : C.SPDALL, recuerda = k => { if (C.db.car) C.db.car.opt.vel = k; else { C.db.set.speed = k; if (k !== 'inst') C.db.set.lastSpd = k; } C.save(); }, vel0 = () => C.db.car ? 'nor' : C.db.set.lastSpd || 'x3';
+  C.curSpeed = () => { if (C.db.car) return spds()[C.db.car.opt.vel] ? C.db.car.opt.vel : 'nor'; let s = C.db.set.speed; if (!C.SPDALL[s]) { s = 'x3'; C.db.set.speed = s; } return s; };
+  C.speedSelect = (cur, attr) => `<select ${attr}>${Object.entries(spds()).map(([k, v]) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${v.n}</option>`).join('')}</select>`;
+  C.halfMs = k => (((spds()[k] || {}).h || C.SPD.x3.h) * 1000) / 47;
   /* ================= Equipo de gala (campeonato libre) ================= */
   const galaSys = MC => { const t = MC.arg.tn; return t && t.T.sys ? C.Tourn.sysOf(t.T) : null; };
   /** Lados cuyo equipo de gala tiene bajas y todavía no se reconfiguraron */
-  const galaPend = MC => galaSys(MC) ? ['h', 'a'].filter(s => ((MC.arg.setup[s] || {}).faltan || []).length && !(MC.galaOk || {})[s]) : [];
+  const galaPend = MC => galaSys(MC) && !C.db.car ? ['h', 'a'].filter(s => ((MC.arg.setup[s] || {}).faltan || []).length && !(MC.galaOk || {})[s]) : [];
   const galaWhy = (MC, s) => { const D = galaSys(MC).disc || { les: [], sus: [] }, en = (l, id) => l.some(e => e.p === id && e.q > 0), P = MC.m.T[s].club.players; return MC.arg.setup[s].faltan.map(id => { const p = P.find(x => x.id === id) || (C.club(MC.m.T[s].club.id).players || []).find(x => x.id === id); return `${esc(p ? p.name : 'Un jugador')} (${en(D.les, id) ? 'lesionado' : en(D.sus, id) ? 'suspendido' : 'ya no está en el plantel'})`; }).join(', '); };
-  const galaWarn = MC => galaPend(MC).map(s => `<div class="gala-w" role="alert"><b>⛔ ${esc(MC.m.T[s].club.name)} no puede poner a su equipo de gala</b><span>No están disponibles: ${galaWhy(MC, s)}. Tenés que reconfigurar el plantel para jugar.</span><button class="sm pri" data-a="mc-subs" data-s="${s}">Reconfigurar el plantel</button></div>`).join('');
+  /** En una carrera no frena: el asistente ya cubrió los puestos */
+  const bajasDT = MC => ['h', 'a'].filter(s => MC.m.T[s].club.id === C.db.car.club && (MC.arg.setup[s].faltan || []).length).map(s => `<div class="gala-w" role="status"><b>Tu once tiene bajas</b><span>No pueden jugar: ${galaWhy(MC, s)}. El asistente puso a los mejores suplentes de cada puesto.</span><button class="sm" data-a="mc-subs" data-s="${s}">Ver el equipo</button></div>`).join('');
+  const galaWarn = MC => C.db.car ? galaSys(MC) ? bajasDT(MC) : '' : galaPend(MC).map(s => `<div class="gala-w" role="alert"><b>⛔ ${esc(MC.m.T[s].club.name)} no puede poner a su equipo de gala</b><span>No están disponibles: ${galaWhy(MC, s)}. Tenés que reconfigurar el plantel para jugar.</span><button class="sm pri" data-a="mc-subs" data-s="${s}">Reconfigurar el plantel</button></div>`).join('');
   const galaDraw = MC => { const b = $('#mgala'), st = $('#mstart'); if (b) b.innerHTML = galaWarn(MC); if (st) st.disabled = !!galaPend(MC).length; };
   /** Al empezar el partido queda guardado el once de los lados con la casilla marcada */
   const galaSave = MC => { const s = galaSys(MC), G = MC.gala; if (!s || !G) return; ['h', 'a'].forEach(k => { if (G[k] == null) return; const T = MC.m.T[k]; C.Tourn.setGala(s, T.club.id, G[k] ? { form: T.form, att: T.att, xi: T.xi.map(p => p.id), cap: T.capId } : null); }); };
@@ -96,23 +100,23 @@
     const setup = arg.setup; if (C.dev.goal) { setup.forceGoal = C.dev.goal; C.dev.goal = null; } if (C.dev.stop) { setup.forceStop = true; C.dev.stop = false; }
     setup.rare = C.db.dev.rare || 1; setup.real = C.db.set.realism;
     const m = new C.Match(setup); const H = m.T.h.club, Aw = m.T.a.club;
-    const MC = { m, ri: 0, speed: (C.curSpeed() === 'susp' || C.curSpeed() === 'inst') ? (C.db.set.lastSpd || 'x3') : C.curSpeed(), instant: C.curSpeed() === 'inst', started: false, stop: false, paused: 0, applied: false, arg, endShown: false };
-    C.live = { stop() { MC.stop = true; $$('.anim').forEach(x => x.remove()); } }; C.mc = MC;
+    const MC = { m, ri: 0, speed: (C.curSpeed() === 'susp' || C.curSpeed() === 'inst') ? vel0() : C.curSpeed(), instant: C.curSpeed() === 'inst', started: false, stop: false, paused: 0, applied: false, arg, endShown: false };
+    C.live = { stop() { MC.stop = true; $$('.anim').forEach(x => x.remove()); } }; C.mc = MC; const vivo = C.db.car && C.Car.vivo; if (vivo) { vivo.arma(MC); MC.pintaTodo = () => { drawLog(MC); refreshHead(MC); }; }
     const w = C.WEATHER[m.weather]; const sunTxt = m.sunTeam ? `☀️ El sol da de frente a ${esc(m.T[m.sunTeam].club.name)} en el 1T (se invierte en el 2T)` : '';
     const att = m.att;
     const catN = c => { const ct = C.cat(c.catId); return ct ? ct.name : ''; };
-    const SP = Object.fromEntries(Object.entries(C.SPDALL).map(([k, v]) => [k, v.n])); if (C.curSpeed() === 'susp') setup.susp = true;
+    const SP = Object.fromEntries(Object.entries(spds()).map(([k, v]) => [k, v.n])); if (C.curSpeed() === 'susp') setup.susp = true;
     const html = `<button class="sm sbtn ${setup.susp ? 'on' : ''}" id="sbtn" data-a="mc-susp" title="Modo suspenso">S</button>
-    <div class="mscreen">
+    <div class="mscreen${C.db.car ? ' dt-mv' : ''}">
     <div class="card mtop"><div class="mtop-row"><div class="mteam">${C.crest(H, 72)}<div><b>${esc(H.name)}</b><div class="sm-t mut">${esc(catN(H))} · ${m.venue.kind === 'neutral' ? 'Cancha neutral' : 'Local'}</div></div></div>
       <div class="c"><div class="minute" id="mmin">0'</div><div class="score" id="msc">0 - 0</div><div class="b" id="magg" style="margin-top:-4px"></div><div class="sm-t mut" id="mpen"></div></div>
       <div class="mteam r"><div><b>${esc(Aw.name)}</b><div class="sm-t mut">${esc(catN(Aw))} · ${m.venue.kind === 'neutral' ? 'Cancha neutral' : 'Visitante'}</div></div>${C.crest(Aw, 72)}</div></div>
       <div class="meta"><span class="pill">${w.i} ${w.n}</span>${sunTxt ? `<span class="pill">${sunTxt}</span>` : ''}<span class="pill">🏟️ ${esc(m.st.name)}${m.venue.kind === 'neutral' ? ' (neutral)' : ''}</span><span class="pill">🧑‍⚖️ ${esc(m.ref.name)} ${'★'.repeat(m.ref.r || 0)}</span>${m.ctx.classic ? `<span class="pill">🔥 Clásico ${m.ctx.classic}/5</span>` : ''}
         <span class="pill">👥 ${esc(H.abbr)}: ${C.fmt(att.h)}</span><span class="pill">👥 ${esc(Aw.abbr)}: ${C.fmt(att.a)}</span><span class="pill">Aforo ${C.fmt(att.tot)} / ${C.fmt(att.cap)}${att.sold ? ' · ¡LLENO!' : ''}</span></div>
       <div class="pg" style="margin-top:8px"><i id="mbar" style="width:0%"></i></div>
-      <div class="row" style="margin-top:8px" id="mctl"><button class="ic" data-a="mc-subs" title="Cambios y formación">⇄</button>
-        <div class="spd"><button class="sm" data-a="mc-spdmenu" id="spdbtn">⚙ Velocidad: <b id="spdlab">${MC.instant ? SP.inst : SP[MC.speed] || SP.x3}</b> ▾</button><div class="spd-menu" id="spdmenu" hidden>${Object.entries(SP).map(([k, v]) => `<button data-a="mc-speed" data-k="${k}">${v}</button>`).join('')}</div></div>
-        <button class="sm" data-a="mc-filt">🔍 Filtrar acciones</button><button class="sm" data-a="mc-snd">🔊 Sonidos</button><span class="sp"></span><button class="sm dng" data-a="mc-exit">Salir</button></div></div>
+      <div class="row" style="margin-top:8px" id="mctl"><button class="ic" data-a="mc-subs" title="Cambios y formación">⇄</button>${vivo ? vivo.botones() : ''}
+        <div class="spd"><button class="sm" data-a="mc-spdmenu" id="spdbtn">⚙ Velocidad: <b id="spdlab">${MC.instant ? SP.inst : SP[MC.speed] || SP[vel0()]}</b> ▾</button><div class="spd-menu" id="spdmenu" hidden>${Object.entries(SP).map(([k, v]) => `<button data-a="mc-speed" data-k="${k}">${v}</button>`).join('')}</div></div>
+        <button class="sm" data-a="mc-filt">🔍 Filtrar acciones</button><button class="sm" data-a="mc-snd">🔊 Sonidos</button><span class="sp"></span><button class="sm dng" data-a="mc-exit">Salir</button></div></div>${vivo ? vivo.panel() : ''}
     <div id="mpre" class="card c col" style="align-items:center;margin:8px 0"><b>El partido está listo</b><div class="row" style="gap:8px;justify-content:center"><span class="mut sm-t">Velocidad:</span>${C.speedSelect(C.curSpeed(), 'data-c="mc-pspd"')}</div><div id="mgala" style="width:100%">${galaWarn(MC)}</div><button class="pri" style="font-size:20px;padding:12px 36px" data-a="mc-start" id="mstart" ${galaPend(MC).length ? 'disabled' : ''}>▶ Simular</button>${arg.tn ? C.bansBtn : ''}${C.previaHTML(H, Aw, setup)}${C.db.set.lineups !== false ? `<div id="mlu" style="width:100%">${C.lineupsHTML(m)}</div>` : ''}</div>
     <div id="mpbar" class="pensbar" style="margin:6px 0"></div>
     <div class="mgrid"><div class="card mcol"><div class="mh">${esc(H.name)}</div><div class="feed" id="feedH"></div></div>
@@ -125,15 +129,15 @@
   A['mc-spdmenu'] = () => { const m = $('#spdmenu'); if (m) m.hidden = !m.hidden; };
   A['mc-speed'] = el => { const k = el.dataset.k, MC = C.mc; const mn = $('#spdmenu'); if (mn) mn.hidden = true; const l = $('#spdlab');
     if (k === 'susp') { const m = MC.m; m.susp = !m.susp; const sb = $('#sbtn'); if (sb) sb.classList.toggle('on', m.susp); C.toast(m.susp ? 'Modo suspenso activado' : 'Modo suspenso desactivado'); C.db.set.speed = m.susp ? 'susp' : (C.db.set.lastSpd || 'x3'); C.save(); return; }
-    if (k === 'inst') { MC.instant = true; C.db.set.speed = 'inst'; C.save(); if (l) l.textContent = C.SPDALL.inst.n; $$('.anim').forEach(x => x._res && x._res()); return; }
-    MC.instant = false; MC.speed = k; C.db.set.speed = k; C.db.set.lastSpd = k; C.save(); if (l) l.textContent = C.SPDALL[k].n; };
+    if (k === 'inst') { MC.instant = true; recuerda(k); if (C.db.car && MC.paus) A['dv-pausa'](); if (l) l.textContent = spds().inst.n; $$('.anim').forEach(x => x._res && x._res()); return; }
+    MC.instant = false; MC.speed = k; recuerda(k); if (l) l.textContent = spds()[k].n; };
   I['mc-pspd'] = el => A['mc-speed']({ dataset: { k: el.value } });
   A['mc-start'] = () => { const MC = C.mc; if (MC.started) return; if (galaPend(MC).length) { C.toast('Primero reconfigura el plantel'); return; } galaSave(MC); MC.started = true; const p = $('#mpre'); if (p) { if (MC.instant) { MC.keepPre = true; p.innerHTML = '<b>⚡ Simulando…</b>'; } else p.remove(); } };
   A['mc-cont'] = el => { const d = el.closest('.anim'); d._res && d._res(); };
   A['mc-exit'] = () => C.confirm('¿Salir del partido? Si es de un torneo, no se contará como jugado.', () => { C.mc.stop = true; C.live = null; const a = C.mc.arg; if (a.tn) C.openT(a.tn.T); else C.go('amistoso'); }, 'Salir');
   A['mc-cam'] = () => { const sm = C.mc.m.summary(), a = C.mc.arg, r = C.Tourn.compact(sm); C.matchCard(sm.hid, sm.aid, r, a.tn ? C.matchCtx(a.tn.T, a.tn.st, a.tn.M, r) : { comp: a.gira ? 'Gira' : 'Partido amistoso' }); };
   A['mc-susp-go'] = () => { C.mc.resumeNow && C.mc.resumeNow(); };
-  const tickMs = MC => { const m = MC.m; if (m.state === 'pens') return MC.speed === 'x5' || MC.speed === 'x4' ? 350 : MC.speed === 'x1' ? 1500 : 800; return C.halfMs(MC.speed); };
+  const tickMs = MC => { const m = MC.m; if (m.state === 'pens') return ['x5', 'x4', 'rap'].includes(MC.speed) ? 350 : MC.speed === 'x1' ? 1500 : 800; return C.halfMs(MC.speed); };
   function cont(html, label) { return new Promise(res => { const d = document.createElement('div'); d.className = 'anim'; d.innerHTML = html + `<button class="pri" data-a="mc-cont">${label || 'Continuar'}</button>`; document.body.appendChild(d); d._res = () => { d.remove(); res(); }; }); }
   async function flash(html, ms) { const d = document.createElement('div'); d.className = 'anim'; d.style.background = 'rgba(0,0,0,.6)'; d.innerHTML = html; document.body.appendChild(d); const t0 = Date.now(); while (Date.now() - t0 < ms && !C.mc.instant && !C.mc.stop) await wait(60); d.remove(); }
   function setBoard(MC, sc) { $('#msc') && ($('#msc').textContent = sc[0] + ' - ' + sc[1]); const ag = MC.m.agg, ge = $('#magg'); if (ag && ge) ge.textContent = 'Global: ' + (sc[0] + ag.h) + ' - ' + (sc[1] + ag.a); }
@@ -213,11 +217,12 @@
     while (!m.done && !MC.stop) {
       while (MC.paused > 0 && !MC.stop) await wait(120);
       if (MC.stop) return; if (m.pide && !MC.instant) { await elegir(MC); if (MC.stop) return; }
+      if (C.db.car) { await C.Car.vivo.espera(MC); if (MC.stop) return; }
       const res = m.next(); const evs = res.evs;
       const special = MC.instant ? false : evs.some(e => e.penAnim || e.fkAnim || (e.k === 'goal' && e.var) || e.special || (e.k === 'pen'));
       if (special) await animations(MC, evs);
       if (!MC.instant) { drawLog(MC); refreshHead(MC); }
-      if (MC.stop) return;
+      if (MC.stop) return; if (C.db.car) await C.Car.vivo.paso(MC, evs, res.pause);
       const ke = evs.filter(e => e.k === 'kick'); if (ke.length && m.susp && !MC.instant) await flash(`<div class="big" style="font-size:clamp(26px,6vw,50px)">${ke[0].ok ? '✅ GOL' : '❌ FALLÓ'}</div><div class="b" style="font-size:20px">${esc(ke[0].taker)}</div><div class="goalimg"><span class="ball" style="left:${ke[0].ok ? { izquierda: 22, centro: 50, derecha: 78 }[ke[0].dir] : (ke[0].miss === 'afuera' ? 106 : { izquierda: 22, centro: 50, derecha: 78 }[ke[0].dir])}%;top:40%">⚽</span></div>`, 900);
       if (m.suspended) { await new Promise(res2 => { const box = $('#msusp'); box.innerHTML = `<div class="card" style="border-color:var(--bad);margin-top:8px"><b>⛔ Partido suspendido (${esc(m.suspended.min)})</b><p>${esc(m.suspended.reason)}</p><p class="mut">Han pasado ${m.suspended.days} día${m.suspended.days > 1 ? 's' : ''} desde el incidente. Se jugarán los minutos restantes.</p><button class="pri" data-a="mc-susp-go">▶ Recontinuar el encuentro</button></div>`; MC.resumeNow = () => { box.innerHTML = ''; m.resume(); drawLog(MC); res2(); }; if (MC.instant) MC.resumeNow(); }); continue; }
       if (res.pause && m.susp && !MC.instant && (res.pause === 'ht' || res.pause === 'ft')) { const e = evs.find(x => x.pause === res.pause); await cont(`<div class="big" style="font-size:clamp(30px,7vw,60px)">⏸️ ${res.pause === 'ft' ? 'Final del tiempo reglamentario' : 'Descanso'}</div><div class="score">${m.sc.h} - ${m.sc.a}</div><div class="mut">${esc(e.txt)}</div>`); }
@@ -234,8 +239,9 @@
       /* en un torneo el resultado se aplica al continuar (así se puede reiniciar el partido) */
       if (!a.tn) { C.h2hAdd(sm.hid, sm.aid, 'f', sm.hg, sm.ag); C.logMatch(sm, a.gira ? 'Gira' : 'Amistoso', String(new Date().getFullYear())); C.logFriendly(sm, a.gira ? 'Gira' : 'Amistoso'); C.addCoins(5); if (a.gira) C.giraRecord(a.gira.i, sm.hg, sm.ag, sm); C.save(); }
     }
-    $('#msusp').innerHTML = `<div class="row" style="margin-top:10px;justify-content:center;gap:8px;flex-wrap:wrap">${a.tn ? `<button class="pri" data-a="mc-back">Continuar al torneo</button><button data-a="mc-restart">🔄 Reiniciar partido</button>` : a.gira ? `<button class="pri" data-a="gr-back">🚌 Volver a la gira</button><button data-a="mc-menu">🏠 Menú general</button>` : `<button class="pri" data-a="mc-again">🔁 Simular otra vez</button><button data-a="mc-lobby">⚽ Menú de partido</button><button data-a="mc-menu">🏠 Menú general</button>`}</div><div class="c mut sm-t">+5 LudwigCoins por partido simulado</div>`;
+    $('#msusp').innerHTML = `<div class="row" style="margin-top:10px;justify-content:center;gap:8px;flex-wrap:wrap">${a.tn ? `<button class="pri" data-a="mc-back">${C.db.car ? 'Continuar' : 'Continuar al torneo'}</button>${C.db.car ? '' : '<button data-a="mc-restart">🔄 Reiniciar partido</button>'}` : a.gira ? `<button class="pri" data-a="gr-back">🚌 Volver a la gira</button><button data-a="mc-menu">🏠 Menú general</button>` : `<button class="pri" data-a="mc-again">🔁 Simular otra vez</button><button data-a="mc-lobby">⚽ Menú de partido</button><button data-a="mc-menu">🏠 Menú general</button>`}</div><div class="c mut sm-t">+5 LudwigCoins por partido simulado</div>`;
     if (MC.keepPre && $('#mpre')) { $('#mpre').innerHTML = $('#msusp').innerHTML; $('#msusp').innerHTML = ''; }
+    if (C.db.car) C.Car.vivo.fin(MC, sm);
     if (!a.tn && !a.gira && !MC.keepPre) setTimeout(() => { if (C.mc === MC && C.scr === 'match') A['mc-cam'](); }, 600);
   }
   A['mc-back'] = () => { const MC = C.mc, a = MC.arg.tn; if (MC.sm && !a.M.r) C.Tourn.apply(a.T, a.st, a.M, MC.sm); C.openT(a.T); };
@@ -251,16 +257,16 @@
   C.serpentinas = serpentinas;
   /* ---- cambios en vivo ---- */
   A['mc-subs'] = btn => {
-    const MC = C.mc, m = MC.m, gs = galaSys(MC); MC.paused++; let side = btn && btn.dataset.s || galaPend(MC)[0] || 'h';
+    const MC = C.mc, m = MC.m, gs = galaSys(MC); MC.paused++; const mio = C.db.car && (m.T.h.club.id === C.db.car.club ? 'h' : 'a'); let side = mio || btn && btn.dataset.s || galaPend(MC)[0] || 'h'; /* en una carrera solo se maneja el equipo propio */
     const ov = C.modal('<div id="sp-t"></div><div id="lu-h"></div><div id="lu-g"></div>', 'xl', () => { if (gs && !MC.started) galaDraw(MC); MC.paused = Math.max(0, MC.paused - 1); drawLog(MC); refreshHead(MC); const lu = $('#mlu'); if (lu && pre()) lu.innerHTML = C.lineupsHTML(m); }), pre = () => m.state === 'ko' && !MC.started; const { A, I } = C.local(ov);
     const lates = k => { const L = gs && (gs.late || {})[k.id], c = C.club(k.id); return L && c ? c.players.filter(p => L[p.id] && !k.players.some(x => x.id === p.id)).map(p => ({ id: p.id, name: p.name, pos: p.pos, ovr: p.ovr, late: true })) : []; }, ad = s => { const T = m.T[s], en = p => pre() ? (MC.arg.setup[s].can ? 100 - (MC.arg.setup[s].can[p.id] || 0) : null) : p.energy; return {
       get() { return { form: T.form, att: T.att, cols: T.club.colors, kit: C.kitOf(T.club), xi: T.xi.map(p => ({ id: p.id, name: p.name, pos: p.pos, ovr: p.ovr, sl: p.sl, cap: T.capId === p.id, en: en(p) })), bench: T.bench.map(p => ({ id: p.id, name: p.name, pos: p.pos, ovr: p.ovr, en: en(p) })).concat(T.out.filter(p => p.gone).map(p => ({ id: p.id, name: p.name, pos: p.pos, ovr: p.ovr, gone: true })), lates(T.club)), note: pre() ? '✔ El partido no empezó: armá el once que quieras, no gasta cambios.' : `Cambios: ${T.subs}/${T.maxSubs}${T.auto ? '' : ' · gestión manual'}` }; },
       swap(i, j) { m.swapSlots(s, i, j); }, sub(i, bid) { if (pre()) return m.swapBefore(s, T.xi[i].id, bid); if (T.subs >= T.maxSubs) { C.toast('No quedan cambios'); return false; } const ok = m.manualSub(s, T.xi[i].id, bid); drawLog(MC); refreshHead(MC); return ok; },
       form(f) { m.setFormation(s, f); }, att(a) { m.setAttitude(s, a); }
     }; };
-    const draw = () => { $('#sp-t', ov).innerHTML = `<h3>${pre() ? '📋 Formaciones iniciales' : `⇄ Cambios y formación · minuto ${esc(m.curLab || "0'")}`}${C.xBtn}</h3><div class="tabs">${['h', 'a'].map(s => `<button class="${side === s ? 'on' : ''}" data-a="sp-side2" data-s="${s}">${C.crest(m.T[s].club, 20)} ${esc(m.T[s].club.name)}</button>`).join('')}</div>`; C.lineupPanel(ad(side), $('#lu-h', ov));
+    const draw = () => { $('#sp-t', ov).innerHTML = `<h3>${pre() ? '📋 Formaciones iniciales' : `⇄ Cambios y formación · minuto ${esc(m.curLab || "0'")}`}${C.xBtn}</h3><div class="tabs">${(mio ? [mio] : ['h', 'a']).map(s => `<button class="${side === s ? 'on' : ''}" data-a="sp-side2" data-s="${s}">${C.crest(m.T[s].club, 20)} ${esc(m.T[s].club.name)}</button>`).join('')}</div>`; C.lineupPanel(ad(side), $('#lu-h', ov));
       const id = m.T[side].club.id, had = !!((gs || {}).gala || {})[id], bajas = (MC.arg.setup[side].faltan || []).length, G = MC.gala = MC.gala || {}; if (gs && pre()) { if (bajas) (MC.galaOk = MC.galaOk || {})[side] = true; const on = G[side] != null ? G[side] : had && !bajas; if (on) G[side] = true;
-        $('#lu-g', ov).innerHTML = `<label class="gala-c"><input type="checkbox" data-c="lu-fix" ${on ? 'checked' : ''}><span><b>🎩 Fijar equipo de gala</b><small>${bajas ? 'Tu equipo de gala sigue guardado y vuelve cuando estén todos. Marcala solo si querés reemplazarlo por este once.' : `Los próximos partidos de ${esc(m.T[side].club.name)} en ${esc(gs.name)} arrancan con esta formación y este once.`}</small></span></label>`; } else $('#lu-g', ov).innerHTML = ''; };
+        $('#lu-g', ov).innerHTML = `<label class="gala-c"><input type="checkbox" data-c="lu-fix" ${on ? 'checked' : ''}><span><b>${mio ? 'Usar siempre este equipo' : '🎩 Fijar equipo de gala'}</b><small>${mio ? (bajas ? 'Tu once habitual sigue guardado y vuelve cuando estén todos. Marcala solo si querés reemplazarlo por este.' : 'Los próximos partidos arrancan con esta formación y este once.') : bajas ? 'Tu equipo de gala sigue guardado y vuelve cuando estén todos. Marcala solo si querés reemplazarlo por este once.' : `Los próximos partidos de ${esc(m.T[side].club.name)} en ${esc(gs.name)} arrancan con esta formación y este once.`}</small></span></label>`; } else $('#lu-g', ov).innerHTML = ''; };
     I['lu-fix'] = e => { MC.gala[side] = e.checked ? true : (MC.arg.setup[side].faltan || []).length ? null : false; };
     A['sp-side2'] = el => { side = el.dataset.s; draw(); }; draw();
   };

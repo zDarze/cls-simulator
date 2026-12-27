@@ -1,0 +1,12 @@
+import fs from 'node:fs'; import crypto from 'node:crypto'; import { execFile } from 'node:child_process';
+const UA='DatosFutbol/1.0 (offline data builder)'; const espera=ms=>new Promise(r=>setTimeout(r,ms));
+let cola=Promise.resolve(), ult=0;
+const curl=(url,body)=>new Promise((ok,no)=>{const g=body.length<6000,a=['-s','--compressed','-m','90','-A',UA,'-w','\n%{http_code} %header{retry-after}',g?url+'?'+body:url]; if(!g)a.push('--data-binary','@-','-H','Content-Type: application/x-www-form-urlencoded'); const p=execFile('curl',a,{maxBuffer:3e8},(e,o)=>e?no(e):ok(o)); if(!g){p.stdin.on('error',()=>{});p.stdin.end(body);}});
+export const cuenta={ok:0,no:0};
+export const api=async(base,q)=>{const body=new URLSearchParams(q).toString(),k='cache/'+crypto.createHash('md5').update(base+body).digest('hex')+'.json'; if(fs.existsSync(k))return JSON.parse(fs.readFileSync(k,'utf8'));
+ for(let i=0;i<400;i++){const o=await curl(base,body).catch(()=>'\n0 5'),n=o.lastIndexOf('\n'),[c,ra]=o.slice(n+1).split(' '); if(c==='200'){const j=JSON.parse(o.slice(0,n)); if(j.error)throw new Error(JSON.stringify(j.error)); fs.writeFileSync(k,o.slice(0,n)); cuenta.ok++; return j;} cuenta.no++; await espera((Math.min(+ra||2,60)+Math.random())*1000);} throw new Error('sin respuesta '+base);};
+export const EN='https://en.wikipedia.org/w/api.php', WD='https://query.wikidata.org/sparql';
+/** titulo -> { t: titulo final, w: texto } */
+export const paginas=async(tit,sec)=>{const out=new Map(),L=[...new Set(tit)],lot=[];for(let i=0;i<L.length;i+=50)lot.push(L.slice(i,i+50)); let hechos=0;
+ const uno=async l=>{const base={action:'query',format:'json',formatversion:'2',prop:'revisions|pageprops',ppprop:'wikibase_item',rvprop:'content',rvslots:'main',redirects:'1',titles:l.join('|')}; if(sec!=null)base.rvsection=String(sec); let c={}; const red=new Map(),pg=new Map(); for(;;){const j=await api(EN,{...base,...c}); (j.query.normalized||[]).concat(j.query.redirects||[]).forEach(r=>red.set(r.from,r.to)); (j.query.pages||[]).forEach(p=>{const x=pg.get(p.title)||{t:p.title}; if(p.revisions)x.w=p.revisions[0].slots.main.content; if(p.pageprops)x.q=p.pageprops.wikibase_item; if(p.missing)x.no=1; pg.set(p.title,x);}); if(!j.continue)break; c=j.continue;} l.forEach(t=>{let d=t,g=0;while(red.has(d)&&g++<5)d=red.get(d); out.set(t,pg.get(d));}); hechos++; if(hechos%20===0)console.error(hechos+'/'+lot.length);};
+ const N=1; await Promise.all(Array.from({length:N},async()=>{while(lot.length)await uno(lot.shift());})); return out;};

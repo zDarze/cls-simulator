@@ -171,7 +171,7 @@ public class ClsPlugin extends Plugin {
     /* Partidas por partes: saves/partidas/<id> y saves/partes/<contenido>, igual que en Windows. Las arma y las lee el juego (src/js/guardado.js) */
 
     private File loose(String path) throws IOException {
-        if (path == null || !path.matches("(partidas|partes)/[\\w-]{1,64}")) throw new IOException("bad path");
+        if (path == null || !path.matches("(partidas|partes|paquetes)/[\\w-]{1,64}")) throw new IOException("bad path");
         int i = path.indexOf('/');
         return new File(dir("saves/" + path.substring(0, i)), path.substring(i + 1));
     }

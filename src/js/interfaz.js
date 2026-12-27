@@ -174,16 +174,16 @@
 
   /* ---------- Enrutador ---------- */
   C.scr = null; C.arg = null;
-  const MADRE = { partidas: 'config', hist: 'clubs', club: 'clubs', tview: 'tmenu', tcreate: 'tmenu', lview: 'lmenu', lcreate: 'lmenu', lmap: 'lmenu', 'intl-season': 'intl', 'intl-t': 'intl', 'intl-q': 'intl', 'intl-rank': 'intl' };
+  const MADRE = { partidas: 'config', 'carrera-nueva': 'carrera', 'carrera-paquetes': 'carrera', hist: 'clubs', club: 'clubs', tview: 'tmenu', tcreate: 'tmenu', lview: 'lmenu', lcreate: 'lmenu', lmap: 'lmenu', 'intl-season': 'intl', 'intl-t': 'intl', 'intl-q': 'intl', 'intl-rank': 'intl' };
   /** Sección a la que pertenece una pantalla, para marcarla en las barras: un torneo de un campeonato libre es de Campeonato libre, y uno de gira, de Gira */
   C.seccion = (name = C.scr, a = C.arg) => { const T = (a && a.T) || {}; return T.intl ? 'intl' : T.sys ? 'lmenu' : T.fr || (name === 'tcreate' && C.tc && C.tc.fr) ? 'gira' : MADRE[name] || name; };
-  const MUSIC = { menu: 'menu', clubs: 'menu', amistoso: 'menu', gira: 'menu', config: 'menu', partidas: 'menu', tmenu: 'torneo', tcreate: 'torneo', intl: 'torneo', 'intl-season': 'torneo', 'intl-q': 'torneo', 'intl-rank': 'torneo', 'intl-t': 'copa', lmenu: 'libre', lcreate: 'libre', lmap: 'libre', match: null };
+  const MUSIC = { menu: 'menu', clubs: 'menu', amistoso: 'menu', gira: 'menu', config: 'menu', partidas: 'menu', carrera: 'menu', 'carrera-nueva': 'menu', 'carrera-paquetes': 'menu', dt: 'menu', 'dt-pl': 'menu', 'dt-cal': 'menu', 'dt-comp': 'menu', 'dt-yo': 'menu', 'dt-mu': 'menu', 'dt-re': 'menu', 'dt-av': 'menu', tmenu: 'torneo', tcreate: 'torneo', intl: 'torneo', 'intl-season': 'torneo', 'intl-q': 'torneo', 'intl-rank': 'torneo', 'intl-t': 'copa', lmenu: 'libre', lcreate: 'libre', lmap: 'libre', match: null };
   /* pantallas que se arman solas al dibujarse: van siempre enteras */
   const ENTERAS = new Set(['intro', 'menu', 'match', 'multi', 'lmap', 'config']), mismo = (a, b) => a === b || (a && b && typeof a === 'object' && typeof b === 'object' && ['T', 'sys', 'y', 't', 'id', 'past'].every(k => a[k] === b[k]));
   /* pantallas hijas: al volver a la madre se recupera la posición del scroll */
   const PARENT = { club: 'clubs', hist: 'clubs', tview: 'tmenu', lview: 'lmenu', tcreate: 'tmenu', lcreate: 'lmenu', lmap: 'lmenu' }, scrollMem = {};
   C.go = function (name, arg) {
-    const prev = C.scr, antes = C.arg, foco = document.activeElement, y = window.scrollY || document.documentElement.scrollTop || 0; if (prev) scrollMem[prev] = y;
+    if (C.db.car) name = C.Car.va(name); const prev = C.scr, antes = C.arg, foco = document.activeElement, y = window.scrollY || document.documentElement.scrollTop || 0; if (prev) scrollMem[prev] = y;
     if (name !== 'match') C.songStop(); if (name === 'config' && prev !== 'config') { C.realDraft = null; C.AERI.cfg.en = false; }
     if (C.live && C.live.stop) C.live.stop(); C.live = null; C.scr = name; C.arg = arg;
     const it = name === 'intl-t' ? arg : ((arg && (arg.T || (arg.tn && arg.tn.T))) || {}).intl; if (it) document.body.dataset.cup = it.t; else delete document.body.dataset.cup; // estética de la copa
@@ -259,6 +259,7 @@
     <div class="corner">${C.partidaTag()}${C.coinsHTML()}<button class="ic" data-a="mute" title="Música">${C.db.set.music > 0 ? '🔊' : '🔇'}</button></div>
     <div class="menu m3">
       <div class="logo"><small>Simulador de Fútbol</small>CLS</div>
+      ${mBt('carrera', 'carrera', '📋', 'Modo carrera', 'Dirigí un club temporada tras temporada')}
       ${mBt('amistoso', 'amistoso', '⚽', 'Partido amistoso', 'Dos clubes, un partido')}
       ${mBt('gira', 'gira', '🚌', 'Gira', 'Amistosos de pretemporada')}
       ${mBt('tmenu', 'torneos', '🏆', 'Torneos', 'Ligas, copas y diez formatos')}
@@ -291,7 +292,7 @@
         <div class="au-gen"><button data-a="song" data-id="gen">🎵 Sonidos generales <span class="pill">${C.audCount('gen')}/5</span></button><span class="mut sm-t">Los audios de gol y de hinchada que suenan cuando un club no tiene los suyos.${C.GENERICOS.length ? '' : ' Solo suenan audios importados.'}</span></div>${C.genRows()}</div>
       <div class="card"><h3>🎚️ Efectos de sonido</h3><p class="mut sm-t">Elegí qué sonidos querés escuchar. El volumen es el del sonido ambiente.</p>${C.sndRows()}</div>
       ${C.cfgCards.map(f => f(s)).join('')}
-      <div class="card"><h3>💾 Datos</h3><div class="row"><button data-a="exp-all">Exportar todo</button><button data-a="imp-all">Importar todo</button>${window.clsFS ? '<button data-a="baks">Copias de seguridad</button>' : '<button data-a="prev-exp" title="La partida tal como estaba antes de abrirla con esta versión">Exportar la copia de la versión anterior</button>'}<button data-a="save-now">Guardar ahora</button><button class="dng" data-a="reset-all">Borrar todo</button></div>
+      <div class="card"><h3>💾 Datos</h3><div class="row">${C.db.car ? '' : '<button data-a="exp-all">Exportar todo</button><button data-a="imp-all">Importar todo</button>'}${window.clsFS ? '<button data-a="baks">Copias de seguridad</button>' : '<button data-a="prev-exp" title="La partida tal como estaba antes de abrirla con esta versión">Exportar la copia de la versión anterior</button>'}<button data-a="save-now">Guardar ahora</button>${C.db.car ? '' : '<button class="dng" data-a="reset-all">Borrar todo</button>'}</div>
         <label for="autoS">Guardado automático</label><select id="autoS" data-c="autoS">${[[0, 'Con cada cambio'], [1, 'Cada minuto'], [5, 'Cada 5 minutos'], [15, 'Cada 15 minutos']].map(o => `<option value="${o[0]}" ${(s.autoS || 0) === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select><p class="mut sm-t" style="margin:2px 0 8px">Al cerrar el juego siempre se guarda. Más espaciado alivia los equipos lentos, pero si se corta la luz se pierde lo último. Por defecto, con cada cambio.</p>
         ${window.clsFS ? `<label for="bakF">Frecuencia de las copias de seguridad</label><select id="bakF" data-c="bakF">${[['hora', 'Cada hora de juego'], ['dia', 'Una por día'], ['3d', 'Cada 3 días'], ['sem', 'Una por semana'], ['no', 'Sin copias periódicas']].map(o => `<option value="${o[0]}" ${(s.bakF || 'dia') === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select><p class="mut sm-t" style="margin:2px 0 8px">Las copias al cambiar de versión y antes de importar, restaurar o borrar se hacen siempre.</p>
         <label>Versiones conservadas de cada tipo: <b id="v-bn">${C.bakKeep()}</b></label><input type="range" min="1" max="20" value="${C.bakKeep()}" data-i="bakN"><p class="mut sm-t" style="margin:2px 0 8px">Las más viejas se borran al hacer la copia siguiente. Las copias van enteras y sin comprimir, así que pesan más que tu partida. Por defecto, 4.</p>` : ''}
@@ -311,7 +312,7 @@
   C.replaceDB = async (d, msg) => {
     if (C.saveLock) throw new Error(C.loadNote);
     if (d && d.v > C.FMT) throw new Error('Estos datos son de una versión más nueva del juego. Actualizá el juego y volvé a intentarlo');
-    try { await C.backup('antes'); } catch (e) { throw new Error('no se pudo guardar una copia de seguridad, así que no se cambió nada'); }
+    if (!!(d && d.car) !== !!C.db.car || (d && d.car && d.car.ranura !== C.db.car.ranura)) throw new Error(d && d.car ? 'esa copia es de una carrera: entrá a esa carrera para restaurarla' : 'esa copia no es de esta carrera'); try { await C.backup('antes'); } catch (e) { throw new Error('no se pudo guardar una copia de seguridad, así que no se cambió nada'); }
     const prev = C.db; try { C.setDB(d && C.junta(d)); } catch (e) { C.db = prev; throw new Error('el archivo no se puede leer, así que no se cambió nada'); }
     C.save(true); C.applyTheme(); C.go('config'); C.toast(msg);
   };
@@ -324,7 +325,7 @@
       ${L.map(n => { const t = C.bakTipo(n); return `<div class="row" style="margin-top:8px"><span class="sp"><b>${C.bakDate(n)}</b><br><span class="mut sm-t">${BAK[t] || t}</span></span><button class="sm" data-a="bak-exp" data-n="${n}">Exportar</button>${t === 'rota' ? '' : `<button class="sm pri" data-a="bak-ok" data-n="${n}">Restaurar</button>`}</div>`; }).join('') || '<p>Todavía no hay copias.</p>'}`);
   };
   A['bak-exp'] = async b => C.download(`cls-copia-${b.dataset.n}.json`, await window.clsFS.readBackup(b.dataset.n));
-  A['bak-ok'] = b => C.bakTipo(b.dataset.n) === 'borrada' ? window.clsFS.readBackup(b.dataset.n).then(async t => { const d = JSON.parse(t), n = C.freeName(C.Partidas.lista().map(M => ({ name: M.n })), d.partida || 'Partida recuperada'); await C.Partidas.nueva(n, C.junta(d)); document.querySelectorAll('#modals .ov').forEach(o => C.close(o)); C.go('partidas'); C.toast(`“${n}” volvió a tus partidas`); }) : C.confirm(`¿Volver a la copia del ${C.bakDate(b.dataset.n)}? Antes se guarda una copia de los datos actuales.`, async () => { let d; try { d = JSON.parse(await window.clsFS.readBackup(b.dataset.n)); if (!d.clubs) throw 0; } catch (e) { C.toast('Esa copia no se puede leer'); return; } await C.replaceDB(d, 'Copia restaurada').catch(C.oops); }, 'Restaurar');
+  A['bak-ok'] = b => C.bakTipo(b.dataset.n) === 'borrada' ? window.clsFS.readBackup(b.dataset.n).then(async t => { const d = JSON.parse(t); if (d.car) { const X = C.Partidas.carreras(), r = [d.car.ranura, 1, 2, 3].find(i => !X[i]); if (!r) { C.toast('Las tres ranuras de carrera están ocupadas. Liberá una para recuperarla', 5000); return; } d.car.ranura = r; await C.Partidas.nueva(d.partida || 'Carrera', C.junta(d)); document.querySelectorAll('#modals .ov').forEach(o => C.close(o)); C.go('carrera'); C.toast('La carrera volvió a su ranura'); return; } const n = C.freeName(C.Partidas.lista().map(M => ({ name: M.n })), d.partida || 'Partida recuperada'); await C.Partidas.nueva(n, C.junta(d)); document.querySelectorAll('#modals .ov').forEach(o => C.close(o)); C.go('partidas'); C.toast(`“${n}” volvió a tus partidas`); }) : C.confirm(`¿Volver a la copia del ${C.bakDate(b.dataset.n)}? Antes se guarda una copia de los datos actuales.`, async () => { let d; try { d = JSON.parse(await window.clsFS.readBackup(b.dataset.n)); if (!d.clubs) throw 0; } catch (e) { C.toast('Esa copia no se puede leer'); return; } await C.replaceDB(d, 'Copia restaurada').catch(C.oops); }, 'Restaurar');
 
   /* ---------- Menú DEV (admin) ---------- */
   A.dev = () => {

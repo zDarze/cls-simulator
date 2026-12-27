@@ -1,0 +1,4 @@
+import fs from 'node:fs';import {plantel} from './jug.mjs';import {paginas} from './wiki.mjs';import {limpia} from './tablas.mjs';
+const M=new Map(JSON.parse(fs.readFileSync('clubes.json'))),T=new Map();
+for(const [k,p] of M){if(!p||!p.w||plantel(p.w).length>=14)continue;const w=limpia(p.w);const x=[...w.matchAll(/\{\{\s*([^{}|\n]*(?:squad|roster)[^{}|\n]*)(\||\}\})/gi)].map(m=>m[1].trim().replace(/^:?Template:/i,'')).filter(t=>!/football squad|fs2|start|end|player|on pitch|navbox|updated/i.test(t));if(x.length)T.set(k,'Template:'+x[0]);}
+console.log(T.size,[...T].slice(0,5)); const m=await paginas([...T.values()]);const o=[...T].map(([k,t])=>[k,m.get(t)]).filter(x=>x[1]&&x[1].w);let n=0;const pl=[];for(const [k,p] of o){const c=plantel(p.w).length;if(c>=14)n++;else pl.push(k+':'+c+p.w.slice(0,60));}console.log(o.length,n,pl.slice(0,8));fs.writeFileSync('plantillas.json',JSON.stringify(o));

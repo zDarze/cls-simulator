@@ -26,7 +26,7 @@
     a = Math.imul(c ^ (a >>> 18), 597399067); b = Math.imul(d ^ (b >>> 22), 2869860233); c = Math.imul(a ^ (c >>> 17), 951274213); d = Math.imul(b ^ (d >>> 19), 2716044179);
     return [a ^ b ^ c ^ d, b ^ a, c ^ a, d ^ a, n].map(x => (x >>> 0).toString(36)).join('_');
   };
-  const TROZO = 262144, LISTAS = ['clubs', 'tourns', 'systems', 'papel'], SUELTAS = ['h2h', 'hist', 'avgHist', 'histPts', 'friendLog', 'giraStats', 'statImports', 'intlStats', 'matchLog', 'intl'];
+  const TROZO = 262144, LISTAS = ['clubs', 'tourns', 'systems', 'papel'], SUELTAS = ['h2h', 'hist', 'avgHist', 'histPts', 'friendLog', 'giraStats', 'statImports', 'intlStats', 'matchLog', 'intl', 'car'];
   /** La partida en textos: [de qué es, JSON]. Las listas van en trozos de unos 256 KB, así un partido jugado solo reescribe los suyos */
   const textos = d => {
     const out = [], resto = Object.assign({}, d);
@@ -50,7 +50,7 @@
       if (!v) { const L = [], r = t.replace(IMG, (_, u) => { const i = huella(u); L.push(i); T.set(i, u); return `"cls-img:${i}"`; }); v = [L.length ? huella(r) : h, L]; T.set(v[0], r); }
       nuevo.set(h, v); M.partes.push([k, v[0]]); v[1].forEach(i => im.add(i));
     });
-    M.imgs = [...im]; const c = d.clubs.reduce((a, b) => !a || b.members > a.members ? b : a, null); M.esc = c ? { name: c.name, crest: c.crest } : null; return { M, T, nuevo };
+    M.imgs = [...im]; const c = d.clubs.reduce((a, b) => !a || b.members > a.members ? b : a, null); M.esc = c ? { name: c.name, crest: c.crest } : null; delete M.car; delete M.dt; if (d.car) { M.car = d.car.ranura; M.dt = C.Car.ficha(d); M.esc = M.dt.esc; } return { M, T, nuevo };
   };
   const usa = M => M.partes.map(p => p[1]).concat(M.imgs);
   const FALTA = new Error('falta una parte');
@@ -93,14 +93,14 @@
   const ALM = FS ? disco : nav;
 
   /* ---------- Fichas ---------- */
-  let fichas = {}, act = null; /* act: id de la partida abierta */
+  let fichas = {}, act = null, base = null; /* act: id de la partida abierta. base: la última que no es una carrera, a la que se vuelve al salir de una */
   /** Junta las partes de una ficha. Si falta alguna o está dañada, da error */
   const lee = async M => {
     const X = new Map(); await deA([...new Set(usa(M))], 8, async h => { const b = await ALM.lee(h); if (b == null) throw FALTA; peso.set(h, b.length); if (typeof b === 'string') crudas.add(h); X.set(h, await abreParte(b)); });
     const im = new Set(M.imgs), d = {}; M.partes.forEach(([k, h]) => { const v = JSON.parse(X.get(h).replace(REF, (t, i) => im.has(i) ? `"${X.get(i)}"` : t)); if (!k) Object.assign(d, v); else if (LISTAS.includes(k)) d[k] = (d[k] || []).concat(v); else d[k] = v; });
     LISTAS.forEach(k => { d[k] = d[k] || []; }); return d;
   };
-  const comun = com => Object.assign({ v: FICHA, act }, com);
+  const comun = com => Object.assign({ v: FICHA, act, base }, com);
   /** Escribe una partida: solo las partes que no estaban */
   const graba = async (id, toma) => {
     for (let i = 0; ; i++) {
@@ -166,7 +166,10 @@
     if (FS && !C.sinCopia) await FS.writeDB('{"v":99,"partes":1,"clubs":[]}').catch(() => { });
   };
   const abreActual = async com => {
-    const ids = Object.keys(fichas), orden = ids.filter(k => !fichas[k].mal).sort((a, b) => fichas[b].fecha - fichas[a].fecha); act = com && fichas[com.act] ? com.act : orden[0] || ids[0]; let M = fichas[act], d = null;
+    const ids = Object.keys(fichas), orden = ids.filter(k => !fichas[k].mal).sort((a, b) => fichas[b].fecha - fichas[a].fecha); act = com && fichas[com.act] ? com.act : orden.find(k => !fichas[k].car) || orden[0] || ids[0];
+    /* el juego arranca siempre en el menú de siempre: a una carrera se entra desde Modo carrera (P.abre deja el aviso) */
+    let entra = null; try { entra = sessionStorage.getItem('cls_abre'); } catch (e) { } base = com && fichas[com.base] && !fichas[com.base].car ? com.base : null; if (!fichas[act].car) base = act; else { base = base || orden.find(k => !fichas[k].car) || null; if (!entra && base) act = base; }
+    let M = fichas[act], d = null;
     if (M.v > FICHA || M.fmt > C.FMT || (com && com.v > FICHA)) return traba(NUEVA); com = elige(com, k => COMUN.includes(k) || k === 'set'); if (!com.set) com = separa(C.defaultDB()).com;
     try { d = await lee(M); C.setDB(junta(d, com)); } catch (e) { d = null; if (e.disco) return traba(ILEGIBLE); console.error(e); }
     if (!d) { /* dañada: no se toca. Se abre su copia más nueva como una partida aparte */
@@ -212,7 +215,11 @@
   /* ---------- Partidas (la pantalla está en partidas.js) ---------- */
   const P = C.Partidas = {
     /** false en un navegador que no deja guardar datos: hay una sola partida */
-    hay: () => !!act, act: () => act, lista: () => Object.values(fichas).sort((a, b) => (b.id === act) - (a.id === act) || b.fecha - a.fecha),
+    hay: () => !!act, act: () => act, lista: () => Object.values(fichas).filter(M => !M.car).sort((a, b) => (b.id === act) - (a.id === act) || b.fecha - a.fecha),
+    /** Carreras guardadas, una por ranura: { 1: ficha, 2: ficha, 3: ficha }. Si una se dañó y hay una recuperada, manda la sana */
+    carreras: () => { const o = {}; Object.values(fichas).filter(M => M.car).sort((a, b) => !!b.mal - !!a.mal || a.fecha - b.fecha).forEach(M => { o[M.car] = M; }); return o; },
+    /** Partida normal a la que se vuelve al salir de una carrera. Si no queda ninguna, se crea */
+    base: async () => base || P.nueva('Mi partida', C.junta(C.defaultDB())),
     /** Guarda unos datos como partida nueva. No cambia de partida */
     nueva: async (n, d) => { const id = C.uid(); await graba(id, () => ({ d: separa(d).d, base: { id, n, creada: Date.now() } })); return id; },
     /** Los datos de una partida, sin lo común */
@@ -221,7 +228,7 @@
     duplica: async (id, n) => { if (id === act) await yaGuardado(); const M = Object.assign({}, fichas[id], { id: C.uid(), n, creada: Date.now(), fecha: Date.now() }); delete M.vieja; await ALM.graba({ [M.id]: M }, new Map()); fichas[M.id] = M; return M.id; },
     /** Cambia el nombre (n) o la portada (img) */
     cambia: async (id, x) => { while (writing) await pausa(20); Object.assign(fichas[id], x); await ALM.graba({ [id]: fichas[id] }, new Map()); },
-    abre: async id => { await yaGuardado(); act = id; await ALM.graba({ comun: comun(separa(C.db).com) }, new Map()); C.saveLock = true; try { sessionStorage.setItem('cls_abre', fichas[id].n); } catch (e) { } location.reload(); },
+    abre: async id => { await yaGuardado(); act = id; if (!fichas[id].car) base = id; await ALM.graba({ comun: comun(separa(C.db).com) }, new Map()); C.saveLock = true; try { sessionStorage.setItem('cls_abre', fichas[id].n); } catch (e) { } location.reload(); },
     borra: async id => {
       const M = fichas[id]; if (FS) { let d = null; try { d = await lee(M); } catch (e) { } if (d) await C.backup('borrada', JSON.stringify(Object.assign(junta(d, separa(C.db).com), { partida: M.n }))); }
       await ALM.graba({}, new Map(), [id]); delete fichas[id]; for (const k of M.aud || []) await P.audLibre(k); if (FS) for (const n of await FS.backups()) if (dePartida(M)(n)) await FS.borra('backups/' + n).catch(() => { });
