@@ -40,7 +40,7 @@ fn suma_tardios(y: &V) {
 }
 pub fn arranca(y: &V) {
     suma_tardios(y);
-    s!(y.pend = obj! {}); s!(y.promo = Nul); s!(y.promPick = Nul); if g!(y.eco).t() { crate::economia::siembra(y, true); } crate::carrera::medias_a_planteles(y);
+    s!(y.pend = obj! {}); s!(y.promo = Nul); s!(y.promPick = Nul); if g!(y.eco).t() { crate::economia::siembra(y, true); } crate::disciplina::temporada_nueva(y); crate::carrera::medias_a_planteles(y);
     for c in g!(y.comps).lista() { if g!(c.mode) == "links" { continue; } let te = g!(c.teams).lista(); if te.len() < 2 { continue; } if pregunta_previa(&c, &te) { espera(y, &c, &te, true); } else { arma(y, &c, &te, &U); } } activa(y); guarda();
 }
 /// Competiciones que dependen de otras: arrancan cuando sus clasificados están definidos
@@ -237,8 +237,8 @@ pub fn arma_promos(y: &V) -> V {
 /// Cuando termina un reducido que lleva a una promoción, arma el cruce de su ganador
 pub fn promo_siguiente(y: &V) { let l = promos(y); for x in &l { if !g!(x.rv).t() || l.iter().any(|z| g!(z.pl) == g!(x.li)) { continue; } if let Some(t) = jugado(x) { g!(y.promo).push(arma_promocion(y, &g!(x.rv), &g!(t.champion), &g!(x.li))); } } }
 /// Cruce rápido a doble partido (promociones)
-fn cruce_rapido(a: &V, b: &V) -> (V, String) {
-    let (h, w) = (club(a), club(b)); let j = |x: &V, z: &V, c: V| crate::partido::al_toque(&crate::partido::prepara(x, z, &obj! { ctx: c })); let r1 = j(&w, &h, obj! { needWinner: false }); let r2 = j(&h, &w, obj! { needWinner: true, agg: obj! { h: g!(r1.ag), a: g!(r1.hg) } }); let p = g!(r2.pens);
+fn cruce_rapido(y: &V, a: &V, b: &V) -> (V, String) {
+    let t = obj! { sys: g!(y.id), promoTie: true, played: 1, cfg: obj! {} }; let (h, w) = (club(a), club(b)); let j = |x: &V, z: &V, c: V| { let (x, z) = (crate::disciplina::disponibles(&t, x), crate::disciplina::disponibles(&t, z)); let q = crate::partido::prepara(&x, &z, &obj! { ctx: c }); s!(q.h.club = x); s!(q.a.club = z); s!(q.h.useClub = true); s!(q.a.useClub = true); let r = crate::partido::al_toque(&q); crate::disciplina::registra(&t, &r); r }; let r1 = j(&w, &h, obj! { needWinner: false }); let r2 = j(&h, &w, obj! { needWinner: true, agg: obj! { h: g!(r1.ag), a: g!(r1.hg) } }); let p = g!(r2.pens);
     (if g!(r2.w) == "h" { a.clone() } else { b.clone() }, format!("{}-{} / {}-{}{}", g!(r1.hg), g!(r1.ag), g!(r2.hg), g!(r2.ag), if p.t() { format!(" pen. {}-{}", p.get(0), p.get(1)) } else { String::new() }))
 }
 /// Aplica los resultados de la temporada: ascensos, descensos y clasificados, y deja el sistema listo para la siguiente
@@ -247,7 +247,7 @@ fn cierra_tablas(y: &V) -> V {
     for c in &cs { let t = torneo_de(y, &g!(c.id)); if t.t() { let w = g!(t.champion); res.set(&g!(c.id), obj! { champ: nom(&w), tid: g!(t.id), cid: w }); } sig.insert(g!(c.id).s(), g!(c.teams).lista()); }
     let mut mueve = |id: &V, sube: bool, l: &V| { let m = mov(id.clone(), sube, l); let (a, b) = (g!(m.from).s(), g!(m.to).s()); movs.push(m); for q in [a, b] { sig.entry(q).or_default().retain(|x| x != id); } sig.get_mut(&b).unwrap().push(id.clone()); }; let ps = promos(y); let li_de = |x: &V, i: usize, q: S| x.get(q) == i as f64;
     // promoción: si ya se jugó vale ese resultado
-    let duelo = |a: &V, b: &V, t: Option<V>, l: &V, mueve: &mut dyn FnMut(&V, bool, &V)| { let (w, x) = t.map_or_else(|| cruce_rapido(a, b), |t| (g!(t.champion), g!(t.name).txt())); log.push(format!("🔀 Promoción: {} vs {} → pasa {} ({x})", nom(a), nom(b), nom(&w))); if w == *b { mueve(a, false, l); mueve(b, true, l); } };
+    let duelo = |a: &V, b: &V, t: Option<V>, l: &V, mueve: &mut dyn FnMut(&V, bool, &V)| { let (w, x) = t.map_or_else(|| cruce_rapido(y, a, b), |t| (g!(t.champion), g!(t.name).txt())); log.push(format!("🔀 Promoción: {} vs {} → pasa {} ({x})", nom(a), nom(b), nom(&w))); if w == *b { mueve(a, false, l); mueve(b, true, l); } };
     let (mut z, d) = directos(y);
     for (l, li, r) in d { match r {
         Destino::Baja(r) => { if !r.is_empty() { log.push(format!("⬇️ Descienden a {}: {}", nc(g!(l.to)), nombres(&r))); } for id in &r { mueve(id, false, &l); } }

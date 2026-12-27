@@ -9,6 +9,7 @@ pub mod registro;
 pub mod tablas;
 pub mod torneo;
 pub mod avance;
+pub mod disciplina;
 pub mod sistema;
 pub mod calendario;
 pub mod economia;

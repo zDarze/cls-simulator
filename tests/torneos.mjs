@@ -1,17 +1,17 @@
 // Los mismos torneos, de principio a fin, con el motor de la 1.0.7 y con el de Rust: sorteos, partidos, tablas, llaves, campeones y estadísticas tienen que ser idénticos.
 // Uso: node tests/torneos.mjs [cantidad] [formato]    DESDE=n empieza en otra semilla
-import { abre, viejo, nuevo, dif, mulberry } from './entorno.mjs';
+import { abre, viejo, nuevo, dif, mulberry, SIN_SANCIONES } from './entorno.mjs';
 const N = +process.argv[2] || 200, D = +process.env.DESDE || 0, solo = process.argv[3], A = await abre(viejo()), B = await abre(nuevo(), { motor: true }); let mal = 0, n = 0;
 const falla = (q, d) => { mal++; if (mal < 12) console.log('✗', q, '\n   ', d); return false; };
 const mira = (q, f) => { n++; const [a, b] = [A, B].map(e => { try { return { v: f(e.C, e) }; } catch (x) { return { error: x.message, stack: x.stack.split('\n').slice(0, 7).join('\n') }; } });
   if (a.error || b.error) return a.error && b.error ? null : falla(q, a.error ? 'solo falla la 1.0.7: ' + a.stack : 'solo falla la nueva: ' + b.stack); const d = dif(a.v, b.v, ''); return d ? falla(q, d) : true; };
-for (const e of [A, B]) { e.C.setDB(null); e.semilla(7); for (const l of ['arg', 'esp', 'bra', 'fra']) e.C.importLeague(l); }
+for (const e of [A, B]) { e.C.setDB(null); e.C.db.set.noInj = true; e.semilla(7); for (const l of ['arg', 'esp', 'bra', 'fra']) e.C.importLeague(l); }
 const FMT = ['liga', 'dividida', 'copa', 'apcl', 'playoff', 'champions', 'doble', 'copagrupos', 'gruposliguilla', 'dosgrupos'].filter(f => !solo || f === solo), hechos = {};
 /** Configuración al azar, la misma para los dos */
 function config(i, C) {
   const r = mulberry(5000 + i), u = l => l[Math.floor(r() * l.length)], si = p => r() < p, f = FMT[i % FMT.length], L = C.db.clubs.map(c => c.id); let n = u({ copa: [2, 3, 4, 5, 6, 7, 8, 8, 11, 16, 16, 20, 32], champions: [6, 8, 10, 12, 16, 24, 36], doble: [4, 5, 6, 7, 8, 11, 16], dosgrupos: [8, 12, 13, 16, 20], copagrupos: [6, 8, 9, 12, 16, 20], gruposliguilla: [6, 8, 12, 16] }[f] || [4, 5, 6, 8, 10, 13]);
   const te = []; while (te.length < n) { const x = u(L); if (!te.includes(x)) te.push(x); }
-  const c = { format: f, name: 'Torneo ' + f + ' ' + i % 3, teams: te, season: 2024 + i % 5, double: si(0.4), koLegs: u([1, 2]), finalLegs: u([1, 1, 2]), finalNeutral: si(0.5), prelim: u(['random', 'worst', 'fewest', 'worstcat', 'manual']), dynamic: si(0.5), linkTrophy: si(0.6), sameCat: si(0.3), liveDraw: si(0.2), imp: u([undefined, 1, 5, 9]) };
+  const c = { format: f, name: 'Torneo ' + f + ' ' + i % 3, teams: te, season: 2024 + i % 5, double: si(0.4), koLegs: u([1, 2]), finalLegs: u([1, 1, 2]), finalNeutral: si(0.5), prelim: u(['random', 'worst', 'fewest', 'worstcat', 'manual']), dynamic: si(0.5), linkTrophy: si(0.6), sameCat: si(0.3), liveDraw: si(0.2), imp: u([undefined, 1, 5, 9]), ...SIN_SANCIONES };
   const map = k => Object.fromEntries(te.map((x, j) => [x, j % k]));
   if (f === 'dividida') Object.assign(c, { carry: u(['full', 'half', 'none']), double2: u([undefined, true, false]) });
   if (f === 'copa') { c.seeded = u([true, false, 'order', 'manual', 'cross']); c.catDraw = u([undefined, 'avoid', 'same']); if (c.seeded === 'manual') c.manualPairs = te.reduce((p, x, j) => (j % 2 ? p[p.length - 1].push(x) : p.push([x]), p), []); if (c.seeded === 'cross') c.xsrc = [te.slice(0, n / 2), te.slice(n / 2)]; if (c.prelim === 'manual' && si(0.6)) c.prePairs = C.Tourn.preDefault(te).map(p => p.slice().reverse()); }
