@@ -555,7 +555,7 @@
   };
   A['ls-trad'] = el => { C.close(el.closest('.ov')); C.go('lcreate', { sys: C.db.systems.find(s => s.id === el.dataset.id) }); }; A['ls-map'] = el => { C.close(el.closest('.ov')); C.go('lmap', { sys: C.db.systems.find(s => s.id === el.dataset.id) }); };
   A['ls-del'] = el => { const s = C.db.systems.find(x => x.id === el.dataset.id); if (s) C.confirm(`¿Eliminar “${s.name}” con sus torneos? Queda 30 días en la papelera.`, () => { C.tira('camp', s.name, () => { C.db.tourns = C.db.tourns.filter(t => t.sys !== s.id); C.db.systems = C.db.systems.filter(x => x !== s); }); C.go('lmenu'); }, 'Eliminar'); };
-  A['ls-exp'] = el => { const s = C.deep(C.db.systems.find(x => x.id === el.dataset.id)); s.comps.forEach(c => c.teams = []); s.cur = {}; s.history = []; s.season = 1; s.promo = s.promPick = null; delete s.fold; delete s.ev; delete s.galas; if (s.intT) s.intT.won = {}; C.download(`sistema-${s.name}.json`, { type: 'cls-system', sys: s }); };
+  A['ls-exp'] = el => { const s = C.deep(C.db.systems.find(x => x.id === el.dataset.id)); s.comps.forEach(c => c.teams = []); s.cur = {}; s.history = []; s.season = 1; s.promo = s.promPick = null; ['fold', 'ev', 'galas', 'pica', 'picaH', 'pide', 'asamH', 'epoca', 'gems', 'rama'].forEach(k => delete s[k]); if (s.intT) s.intT.won = {}; C.download(`sistema-${s.name}.json`, { type: 'cls-system', sys: s }); };
   A['ls-imp'] = () => C.pickFile('.json', txt => { try { const d = JSON.parse(txt); if (d.type !== 'cls-system') throw 0; const s = d.sys, m = {}; s.id = C.uid(); s.comps.forEach(c => { const o = c.id; c.id = C.uid(); m[o] = c.id; }); s.links.forEach(l => { l.from = m[l.from]; l.to = m[l.to]; if (m[l.fb]) l.fb = m[l.fb]; if (l.id) l.id = C.uid(); }); if (s.map) s.map = { pos: Object.fromEntries(Object.entries(s.map.pos || {}).filter(x => m[x[0]]).map(([k, v]) => [m[k], v])) }; Tn.fixLinks(s); s.fold = {}; C.db.systems.push(s); C.save(); C.go('lcreate', { sys: s }); } catch (e) { C.toast('Archivo inválido'); } }, true);
   const TROPHIES = C.TROPHIES = ['🏆', '🥇', '🏅', '👑', '⭐', '🎖️', '🥈', '🔱'], PRIZES = C.PRIZES = [['champ', 'Campeón'], ['p2', '2º'], ['p3', '3º'], ['base', 'Base por participar'], ['asc', 'Ascenso'], ['clas', 'Clasificar']];
   const opt = (v, cur, l) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(l)}</option>`;
@@ -676,6 +676,10 @@
       ${chk('sx', 'retire', s.retire, 'Retiros al final de la temporada (reemplazo de veteranos por juveniles)')}
       ${chk('sx', 'manualProm', s.manualProm !== false, 'Simular las promociones y los reducidos a mano (si no, se resuelven solos)')}
       ${chk('sx', 'fatiga', s.fatiga !== false, 'Cansancio entre partidos: sube con los minutos y la intensidad, baja con los días de descanso (los jóvenes se recuperan antes) y pesa en el rendimiento y las lesiones. Los DT rotan por eso')}
+      <div class="b sm-t" style="margin-top:10px">Un mundo con historia</div>
+      ${chk('sx', 'vivos', s.vivos, 'Clásicos vivos: la intensidad de cada rivalidad sube con las finales, las goleadas, los descensos y los pases polémicos, y baja con el tiempo. También pueden nacer clásicos. Sin marcar, valen siempre las rivalidades de cada club')}
+      ${chk('sx', 'asam', s.asam, 'Asamblea de reglas: cada tanto la liga propone un cambio de reglamento y vos lo aprobás o lo rechazás antes de empezar la temporada')}
+      <label class="row mut sm-t" style="margin:0 0 0 26px">Propone un cambio cada <input type="number" min="1" max="20" value="${s.asamC || 3}" data-c="as-c" style="width:64px"> temporadas</label>
       <div class="b sm-t" style="margin-top:10px">Gestión automática <span class="mut" style="font-weight:400">(usa el sistema de economía)</span></div>
       ${chk('sx', 'autoSpon', s.autoSpon, 'Los contratos con las marcas se gestionan automáticamente')}
       ${chk('sx', 'autoFree', s.autoFree, 'Los jugadores libres firman contratos automáticamente')}

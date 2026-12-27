@@ -151,14 +151,15 @@
   A.idols = el => {
     const c = C.club(el.dataset.id); c.idols = c.idols || []; const ov = C.modal('', 'w'); const { A, I } = C.local(ov); const d = () => {
       $('.md', ov).innerHTML = `<h3>⭐ Ídolos de ${esc(c.name)} <span class="pill">${c.idols.length}/100</span>${C.xBtn}</h3>
-      <p class="mut sm-t">Los jugadores se guardan desde el botón 📊 de cada jugador o al envejecer el plantel. Los que siguen en actividad suman cada partido en tiempo real. Podés editar todo a mano.</p>
+      <p class="mut sm-t">Los jugadores se guardan desde el botón 📊 de cada jugador o al envejecer el plantel. Los que siguen en actividad suman cada partido en tiempo real. Podés editar todo a mano. Un ídolo retirado puede volver al club con un cargo.</p>
       ${c.idols.map((x, i) => `<div class="card" style="margin:6px 0"><div class="row" style="gap:6px"><input value="${esc(x.name)}" data-c="id-f" data-i="${i}" data-f="name" style="flex:2"><select data-c="id-f" data-i="${i}" data-f="pos">${C.POS.map(q => `<option ${q === x.pos ? 'selected' : ''}>${q}</option>`).join('')}</select><input value="${esc(x.years || '')}" placeholder="Años en el club" data-c="id-f" data-i="${i}" data-f="years" style="flex:1"><button class="sm dng" data-a="id-del" data-i="${i}">✕</button></div>
-        <div class="row" style="gap:8px;margin-top:6px">${activeIn(c, x) ? '<span class="pill live-p"><i></i>En actividad</span>' : ''}<span class="mut sm-t">${esc(statsLine(x.pos, x.st))}</span></div>
+        <div class="row" style="gap:8px;margin-top:6px">${activeIn(c, x) ? '<span class="pill live-p"><i></i>En actividad</span>' : ''}<span class="mut sm-t">${x.ret ? `Se retiró en ${+x.ret < 1000 ? 'T' : ''}${esc(String(x.ret))} · ` : ''}${esc(statsLine(x.pos, x.st))}</span><span class="sp"></span>${C.idoloCargo(c, x, i, activeIn(c, x))}</div>
         <div class="row" style="gap:6px;margin-top:4px">${(x.pos === 'ARQ' ? ['pj', 'cs', 'pa', 'mvp'] : x.pos === 'DEF' ? ['pj', 'g', 'a', 'def', 'mvp'] : ['pj', 'g', 'a', 'mvp']).map(k => `<div><label class="sm-t">${LBL[k]}</label><input type="number" data-c="id-s" data-i="${i}" data-k="${k}" value="${x.st[k] || 0}" style="width:62px"></div>`).join('')}</div></div>`).join('') || '<div class="mut">Aún no hay ídolos.</div>'}
       <button class="sm pri" data-a="id-add" style="margin-top:8px">+ Agregar ídolo a mano</button>`;
     }; d();
     I['id-f'] = e => { c.idols[+e.dataset.i][e.dataset.f] = e.value; C.save(); if (e.dataset.f === 'pos') d(); };
     I['id-s'] = e => { c.idols[+e.dataset.i].st[e.dataset.k] = Math.max(0, +e.value || 0); C.save(); };
+    I['id-car'] = e => { const k = e.value, x = c.idols[+e.dataset.i]; e.value = ''; if (k) C.idoloVuelve(c, x, k, d); };
     A['id-del'] = e => { c.idols.splice(+e.dataset.i, 1); C.save(); d(); };
     A['id-add'] = () => { if (c.idols.length >= 100) { C.toast('Lista llena (100)'); return; } c.idols.push({ id: C.uid(), name: 'Nuevo ídolo', nat: 'AR', pos: 'DEL', age: 30, ovr: 80, years: '', st: { pj: 0, g: 0, a: 0, cs: 0, pa: 0, mvp: 0, def: 0 } }); C.save(); d(); };
   };

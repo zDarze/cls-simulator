@@ -18,7 +18,7 @@ fn numeros(l: &[usize]) -> V { l.iter().map(|x| V::from(*x)).collect::<Vec<V>>()
 fn reales(l: &V) -> Vec<f64> { l.lista().iter().map(V::n).collect() }
 
 pub static TABLA: &[(&str, Fun)] = &[
-    ("raiz", |a| { pone_raiz(a[0].clone()); U }), ("reglas", |_| reglas()), ("slotsOf", |a| puestos(&a[0]).into_iter().map(|p| p.txt().into()).collect::<Vec<V>>().into()), ("rivalry", |a| rivalidad(&a[0], &a[1]).into()),
+    ("raiz", |a| { pone_raiz(a[0].clone()); U }), ("reglas", |_| reglas()), ("slotsOf", |a| puestos(&a[0]).into_iter().map(|p| p.txt().into()).collect::<Vec<V>>().into()), ("rivalry", |a| crate::historia::rivalidad_en(&op(a, 2), &a[0], &a[1]).into()),
     ("posOvr", |a| red(g!((a[0]).ovr).n() * k_puesto(Pos::de(&g!((a[0]).pos)), Pos::de(&op(a, 1)))).into()),
     ("forceMedia", |a| { fuerza_media(&a[0], a[1].n()); U }), ("genSquad", |a| plantel(a[0].n(), &a[1], crate::azar::rnd())), ("genCoach", |a| tecnico(a[0].n(), &a[1], crate::azar::rnd())), ("nameFor", |a| nombre(&a[0], crate::azar::rnd())), ("ensureLineup", |a| { completa_once(&a[0]); U }),
     ("coachPlan", |a| crate::dt::plan(&a[0], &crate::dt::Sit::default())), ("fatigue", |a| crate::cansancio::de(&a[0], &a[1], None)), ("attendance", |a| aforo(&a[0], &a[1], &a[2], &a[3])), ("rollWeather", |a| sortea_clima(&a[0])), ("rollRef", |_| sortea_arbitro()), ("prepareSetup", |a| prepara(&a[0], &a[1], &a[2])), ("quickSim", |a| al_toque(&a[0])),
@@ -61,6 +61,8 @@ pub static TABLA: &[(&str, Fun)] = &[
     // carrera de los jugadores
     ("admPts", |a| crate::admin::quita(&a[0], &a[1], a[2].n(), &op(a, 3))), ("admRes", |a| crate::admin::escritorio(&a[0], &a[1], a[2].n(), a[3].n(), &op(a, 4))), ("admMove", |a| crate::admin::reprograma(&a[0], &a[1], a[2].i(), &op(a, 3))),
     ("gala", |a| crate::gala::gala(&a[0])), ("noteOvr", |a| { crate::gala::anota_medias(&a[0]); U }),
+    ("historia", |a| { crate::historia::cierra_historia(&a[0]); U }), ("vota", |a| crate::historia::vota(&a[0], a[1].t())), ("idoloVuelve", |a| crate::historia::vuelve(&a[0], &a[1], &a[2], &a[3].txt()).into()), ("idoloCargo", |a| crate::historia::cargo(&a[0], &a[1], &a[2])),
+    ("ramaVuelve", |a| { crate::rama::rebobina(&a[0], a[1].n(), a[2].t()); U }), ("ramaCambia", |a| crate::rama::cambia(&a[0], &a[1])),
     ("careerData", |a| datos(&a[0])), ("careers", |a| { carreras(&a[0], &a[1]); U }), ("retireList", |a| quieren_retirarse(&a[0]).into()), ("retire", |a| { retira(&a[0], &a[1], &a[2]); U }), ("closeStaff", |a| { cierre_tecnicos(&a[0]); U }), ("agePlayer", |a| cumple(&a[0]).into()), ("isVet", |a| veterano(&a[0]).into()), ("vetSwap", |a| renueva_veteranos(&a[0])),
     // temporada completa y sorteos internacionales
     ("promWait", |a| temp::espera_promo(&a[0]).into()), ("seasonStep", |a| temp::paso(&a[0], &a[1])), ("autoSeason", |a| temp::gestiona(&a[0])),

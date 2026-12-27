@@ -18,6 +18,11 @@ fn anota(t: &V, st: &V, motivo: &V, o: V, txt: String) {
     let m = motivo.txt().trim().to_string(); s!(o.m = &m); s!(o.s = g!(t.season)); s!(o.f = ronda_actual(st) + 1); t.crea(k!("intv"), || arr![]).ante(o);
     let y = sistema_de(t); if y.t() { let fin = if m.ends_with(['.', '!', '?', '…']) { "" } else { "." }; noticia(&y, format!("Tribunal de {}: {txt}. Motivo: {m}{fin}", g!(t.name)), "⚖️", U); } guarda();
 }
+/// Cambia un resultado ya jugado en los historiales
+pub fn corrige(t: &V, (h, a): (&V, &V), (vh, va): (&V, &V), (hg, ag): (f64, f64)) {
+    if let Some(x) = g!(t.hlog).o(arr![]).lista().into_iter().rev().find(|x| x.get(0) == *h && x.get(1) == *a && x.get(2) == *vh && x.get(3) == *va) { x.set(2usize, hg.into()); x.set(3usize, ag.into()); }
+    if g!(t.official) != false { h2h_suma(h, a, "o", vh.n(), va.n(), -1.0); h2h_suma(h, a, "o", hg, ag, 1.0); } registro::corrige(h, a, (vh, va), (hg, ag), &g!(t.id));
+}
 fn puntos_txt(n: f64) -> String { format!("{n} punto{}", if n == 1.0 { "" } else { "s" }) }
 
 /// Quita puntos a un club en la fase que se está jugando. Con un número negativo se los devuelve
@@ -34,12 +39,12 @@ pub fn escritorio(t: &V, mid: &V, hg: f64, ag: f64, motivo: &V) -> V {
     let (h, a, r) = (g!(m.h), g!(m.a), g!(m.r)); let mut w: V = if hg > ag { "h".into() } else if ag > hg { "a".into() } else { Nul }; let cuenta = g!(t.official) != false;
     if r.t() {
         if !con_tabla(&st) { return "En una llave no se puede cambiar un partido ya jugado: el cruce siguiente depende de él".into(); } let (vh, va) = (g!(r.hg), g!(r.ag)); if vh == hg && va == ag { return "Ese ya es el resultado".into(); }
-        if let Some(x) = g!(t.hlog).o(arr![]).lista().into_iter().rev().find(|x| x.get(0) == h && x.get(1) == a && x.get(2) == vh && x.get(3) == va) { x.set(2usize, hg.into()); x.set(3usize, ag.into()); } if cuenta { h2h_suma(&h, &a, "o", vh.n(), va.n(), -1.0); h2h_suma(&h, &a, "o", hg, ag, 1.0); } registro::corrige(&h, &a, (&vh, &va), (hg, ag), &g!(t.id));
+        corrige(t, (&h, &a), (&vh, &va), (hg, ag));
         s!(m.r = obj! { hg: hg, ag: ag, w: w, z: 1, esc: 1 }); anota(t, &st, motivo, obj! { k: "esc", h: &h, a: &a, r: arr![hg, ag], o: arr![&vh, &va] }, format!("el {} {vh}-{va} {} pasa a ser {hg}-{ag}", nom(&h), nom(&a))); return "".into();
     }
     if !se_juega(t, &st, &m) { return "Ese partido todavía no se puede definir".into(); }
     if g!(m.ko).t() && g!(m.leg) != 1.0 { let (mut x, mut z) = (hg, ag); if g!(m.leg) == 2.0 { let p = ida(&st, &m); x += g!(p.r.ag).n(); z += g!(p.r.hg).n(); } if x == z { return if g!(m.leg) == 2.0 { "Con ese resultado el global queda igualado: tiene que haber un ganador" } else { "Tiene que haber un ganador" }.into(); } w = if x > z { "h" } else { "a" }.into(); }
-    s!(m.r = obj! { hg: hg, ag: ag, w: w, z: 1, esc: 1 }); t.mas(k!("played"), 1.0); t.crea(k!("hlog"), || arr![]).push(arr![&h, &a, hg, ag]); if cuenta { h2h_suma(&h, &a, "o", hg, ag, 1.0); } registro::anota(&obj! { hid: &h, aid: &a, hg: hg, ag: ag, pens: Nul }, &g!(t.name), &g!(t.season), &g!(t.id));
+    s!(m.r = obj! { hg: hg, ag: ag, w: w, z: 1, esc: 1 }); t.mas(k!("played"), 1.0); t.crea(k!("hlog"), || arr![]).push(arr![&h, &a, hg, ag]); if cuenta { h2h_suma(&h, &a, "o", hg, ag, 1.0); } registro::anota(&obj! { hid: &h, aid: &a, hg: hg, ag: ag, pens: Nul }, &g!(t.name), &g!(t.season), &g!(t.id), crate::historia::rivalidad_en(&sistema_de(t), &h, &a));
     anota(t, &st, motivo, obj! { k: "esc", h: &h, a: &a, r: arr![hg, ag] }, format!("{} {hg}-{ag} {}, por escritorio", nom(&h), nom(&a)));
     let q = g!(st.type); if q == "ko" { crate::torneo::avanza_ko(&st); } else if q == "de" { crate::torneo::avanza_de(&st); } avanza(t); guarda(); "".into()
 }

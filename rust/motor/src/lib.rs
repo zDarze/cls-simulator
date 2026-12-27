@@ -20,6 +20,8 @@ pub mod carrera;
 pub mod temporada;
 pub mod gala;
 pub mod admin;
+pub mod historia;
+pub mod rama;
 pub mod internacional;
 mod puente;
 mod tabla;

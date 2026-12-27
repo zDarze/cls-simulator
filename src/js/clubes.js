@@ -10,7 +10,7 @@
     if (!['az', 'med', 'cat'].includes(ord)) return L; const pos = new Map(); C.db.cats.forEach((c, i) => { pos.set(c.id, i); c.tags.forEach((t, j) => pos.set(t.id, j)); }); const at = k => pos.has(k) ? pos.get(k) : 1e6;
     return L.map(c => ({ c, m: ord === 'med' ? C.clubMedia(c) : 0 })).sort((x, y) => (ord === 'med' ? y.m - x.m : ord === 'cat' ? at(x.c.catId) - at(y.c.catId) || at(x.c.tagId) - at(y.c.tagId) : 0) || x.c.name.localeCompare(y.c.name, 'es')).map(x => x.c);
   };
-  const RIV = { 5: 'Se odian', 4: 'Mucha pica e historia', 3: 'Hay respeto', 2: 'Hay historial', 1: 'No hay indiferencia' };
+  const RIV = C.RIV = { 5: 'Se odian', 4: 'Mucha pica e historia', 3: 'Hay respeto', 2: 'Hay historial', 1: 'No hay indiferencia' };
   const EXP = { 5: 'Súper genio', 4: 'Trayectoria respetada', 3: 'Experimentado', 2: 'Poco recorrido', 1: 'Nuevo' };
   const QUAL = { 1: 'Categoría 1 · Clase mundial', 2: 'Categoría 2 · Nivel de primera', 3: 'Categoría 3 · Normal', 4: 'Categoría 4 · Pequeño', 5: 'Categoría 5 · Amateur' };
   C.clubIssues = function (c) {

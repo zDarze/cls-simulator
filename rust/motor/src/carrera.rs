@@ -49,7 +49,7 @@ fn camada(y: &V, tm: &Tamano) {
 }
 
 /* ---------- Retiros ---------- */
-fn aviso_retiro(y: &V, id: &V, p: &V, j: &V) { noticia(y, format!("{} ({}) se retira de {}. Llega el juvenil {} ({}, {}).", g!(p.name), g!(p.age), nom(id), g!(j.name), g!(j.age), g!(j.ovr)), "👴", obj! { p: p, cid: id }); }
+fn aviso_retiro(y: &V, id: &V, p: &V, j: &V) { crate::historia::se_retira(y, p); noticia(y, format!("{} ({}) se retira de {}. Llega el juvenil {} ({}, {}).", g!(p.name), g!(p.age), nom(id), g!(j.name), g!(j.age), g!(j.ovr)), "👴", obj! { p: p, cid: id }); }
 /// Veteranos que quieren dejar el fútbol
 pub fn quieren_retirarse(y: &V) -> Vec<V> { clubes(y).iter().flat_map(|id| g!((plantel_de(y, id)).players).filtra(|p| { if g!(p.nat) == "XX" { return false; } let (e, v) = (g!(p.age).n(), edad_vet(p)); e > v - 1.0 && (g!(p.ovr).n() < 72.0 || e >= v + 3.0) }).into_iter().map(move |p| obj! { id: id, p: p })).collect() }
 /// Retira a un jugador y pone en su lugar a un juvenil de la cantera (o uno nuevo). Sus estadísticas quedan en el historial del sistema

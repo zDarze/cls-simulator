@@ -906,9 +906,10 @@
   A['sum-copy'] = el => copyCv(el.closest('.sum-w')._sum.cv);
   A['sum-save'] = el => { const { m, cv } = el.closest('.sum-w')._sum; saveCv(cv, `resumen-${cn(m.hid)}-${m.r.hg}-${m.r.ag}-${cn(m.aid)}`); };
   /** Torneo, fecha y resultado global de un partido, para el resumen */
-  C.matchCtx = (T, st, M, r) => { const n = Tn.nRounds(st); let i = 0; while (i < n && !Tn.roundMatches(st, i).some(x => x && x.id === M.id)) i++; const l1 = C.web.leg1(st, M); return { comp: `${T.name} ${T.season}${i < n ? ' · ' + C.web.roundName(st, i) : ''}`, glob: l1 ? [r.hg + l1.ag, r.ag + l1.hg] : null }; };
+  C.matchCtx = (T, st, M, r) => { const n = Tn.nRounds(st); let i = 0; while (i < n && !Tn.roundMatches(st, i).some(x => x && x.id === M.id)) i++; const l1 = C.web.leg1(st, M); return { comp: `${T.name} ${T.season}${i < n ? ' · ' + C.web.roundName(st, i) : ''}`, glob: l1 ? [r.hg + l1.ag, r.ag + l1.hg] : null, T: T.id, mid: M.id }; };
   C.matchCard = (hid, aid, r, ctx) => {
-    const ov = C.modal(`<h3>📸 Resumen del partido${C.xBtn}</h3><div class="sum-w exp"><div class="sum-act"><button data-a="sum-cfg" aria-expanded="false">🎨 Personalizar</button><span class="sp"></span><button data-a="sum-copy">📋 Copiar</button><button class="pri" data-a="sum-save">💾 Exportar imagen</button></div><div class="sum-b"><div class="sum-ui"></div><div class="sum-pv"></div></div></div>`, 'w');
+    const T = ctx && ctx.mid && C.db.tourns.find(t => t.id === ctx.T), rama = T && T.sys && T.comp ? `<button data-a="pm-rama" data-t="${T.id}" data-mid="${ctx.mid}">🔀 ¿Y si…?</button>` : '';
+    const ov = C.modal(`<h3>📸 Resumen del partido${C.xBtn}</h3><div class="sum-w exp"><div class="sum-act"><button data-a="sum-cfg" aria-expanded="false">🎨 Personalizar</button>${rama}<span class="sp"></span><button data-a="sum-copy">📋 Copiar</button><button class="pri" data-a="sum-save">💾 Exportar imagen</button></div><div class="sum-b"><div class="sum-ui"></div><div class="sum-pv"></div></div></div>`, 'w');
     sumMount($('.sum-w', ov), { hid, aid, r, ctx });
   };
   /* partido de muestra con todos los datos, para que cada opción se vea en la vista previa */
